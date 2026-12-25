@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_DB: omni, POSTGRES_USER: omni, POSTGRES_PASSWORD: omni }
+    volumes: [db:/var/lib/postgresql/data]
+  redis:
+    image: redis:7
+  web:
+    build: .
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    environment: &env
+      DATABASE_HOST: db
+      DATABASE_PASSWORD: omni
+      OMNI_EDITION: community
+      REDIS_URL: redis://redis:6379/0
+    ports: ["8000:8000"]
+    depends_on: [db, redis]
+  worker:                       # webhooks and other background tasks
+    build: .
+    command: celery -A omni worker --loglevel=info
+    environment: *env
+    depends_on: [db, redis]
+  beat:                         # scheduled tasks declared in the manifests (scheduled_tasks)
+    build: .
+    command: celery -A omni beat --loglevel=info
+    environment: *env
+    depends_on: [db, redis]
+volumes:
+  db:

@@ -1,0 +1,103 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "To do"
+msgstr "À faire"
+
+msgid "In progress"
+msgstr "En cours"
+
+msgid "Done"
+msgstr "Terminée"
+
+msgid "Low"
+msgstr "Basse"
+
+msgid "Normal"
+msgstr "Normale"
+
+msgid "High"
+msgstr "Haute"
+
+msgid "title"
+msgstr "titre"
+
+msgid "description"
+msgstr "description"
+
+msgid "status"
+msgstr "statut"
+
+msgid "priority"
+msgstr "priorité"
+
+msgid "due on"
+msgstr "échéance"
+
+msgid "assignee"
+msgstr "personne affectée"
+
+msgid "unit"
+msgstr "unité"
+
+msgid "parent task"
+msgstr "tâche parente"
+
+msgid "cancel reason"
+msgstr "motif d'annulation"
+
+msgid "completed at"
+msgstr "terminée le"
+
+msgid "task"
+msgstr "tâche"
+
+msgid "tasks"
+msgstr "tâches"
+
+msgid "Choose a unit of this entity."
+msgstr "Choisissez une unité de cette entité."
+
+msgid "This person holds no position in this entity."
+msgstr "Cette personne n'occupe aucun poste dans cette entité."
+
+msgid "The parent task belongs to another entity."
+msgstr "La tâche parente appartient à une autre entité."
+
+msgid "This field cannot be changed."
+msgstr "Ce champ ne peut pas être modifié."
+
+msgid "Complete or cancel the subtasks first."
+msgstr "Terminez ou annulez d'abord les sous-tâches."
+
+msgid "Give the reason for cancelling."
+msgstr "Indiquez le motif de l'annulation."
+
+msgid "Tasks"
+msgstr "Tâches"
+
+msgid "Title"
+msgstr "Titre"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Priority"
+msgstr "Priorité"
+
+msgid "Low, normal or high."
+msgstr "Basse, normale ou haute."
+
+msgid "Due date"
+msgstr "Échéance"
+
+msgid "DD/MM/YYYY."
+msgstr "JJ/MM/AAAA."
+
+msgctxt "task status"
+msgid "Cancelled"
+msgstr "Annulée"

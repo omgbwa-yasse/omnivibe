@@ -1,0 +1,97 @@
+# Manifeste du module 126 Recouvrement : balance âgée, scénarios de relance, promesses, litiges, contentieux.
+name: collections
+number: 126
+label: Recouvrement
+kind: module
+category: finance
+version: 1.0.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, accounting]
+  configured: [accounting]
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [collections_legal]
+  conditional: []
+incompatible_with: []
+public_interface: [aged_balance]
+settings:
+  - key: penalty.interest_rate
+    code: P01
+    type: decimal
+    default: 0
+    min: 0
+    max: 100
+    scope: [organisation, entity]
+    editable_by: collections.admin
+    section: penalties
+    label: Taux annuel des intérêts de retard affiché dans les relances (%) — pack pays
+  - key: penalty.fixed_indemnity
+    code: P02
+    type: decimal
+    default: 0
+    min: 0
+    scope: [organisation, entity]
+    editable_by: collections.admin
+    section: penalties
+    label: Indemnité forfaitaire de recouvrement — pack pays
+  - key: promise.grace_days
+    code: P03
+    type: integer
+    default: 3
+    min: 0
+    max: 60
+    scope: [organisation, entity]
+    editable_by: collections.admin
+    section: general
+    label: Jours de tolérance après la date d'une promesse avant de la déclarer non tenue
+  - key: case.min_overdue
+    code: P04
+    type: decimal
+    default: 1000
+    min: 0
+    scope: [organisation, entity]
+    editable_by: collections.admin
+    section: general
+    label: Montant échu minimal pour ouvrir un dossier de recouvrement
+  - key: receivables.account_prefix
+    code: P05
+    type: text
+    default: ""
+    scope: [entity]
+    editable_by: collections.admin
+    section: general
+    label: Comptes clients suivis (début du numéro ; vide = tous les comptes de créances)
+  - key: reminders.auto_email
+    code: P06
+    type: boolean
+    default: false
+    scope: [entity]
+    editable_by: collections.admin
+    section: notifications
+    label: Envoyer automatiquement par courriel les relances du canal courriel lors du traitement de nuit
+reference_data: [Scenario]
+configuration_checks: [C01, C02]
+default_positions: [collector, accountant, lawyer, module_admin]
+scheduled_tasks:
+  - { name: run_dunning, command: collections_run, schedule: "30 2 * * *" }
+permissions:
+  objects:
+    Case:
+      actions:
+        view_collections: Consulter la balance âgée, les dossiers et les relances
+        manage: Envoyer les relances, enregistrer promesses, échéanciers et litiges
+        escalate: Passer un dossier au contentieux ou le clore
+        admin: Scénarios, paramètres, lancer les relances
+      sensitive_fields: []
+  separation_of_duties: []
+events:
+  emits: [collections.case_opened, collections.reminder_sent, collections.promise_broken, collections.case_escalated,
+          collections.case_closed]
+  consumes: []
+mcp_tools:
+  - { name: aged_balance, access: read }
+migrations: true

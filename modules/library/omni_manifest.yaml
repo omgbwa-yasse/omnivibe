@@ -1,0 +1,76 @@
+# Manifeste du module 71 Bibliothèque : notices MARC 21 / UNIMARC, exemplaires, circulation, OPAC public,
+# import et export MARCXML compatibles Koha (952 / 995) et PMB (995).
+name: library
+number: 71
+label: Bibliothèque
+kind: module
+category: culture
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: fine.grace_days, code: P01, type: integer, default: 0, min: 0, max: 30, scope: [organisation, entity], editable_by: library.admin, section: circulation, label: Jours de grâce avant amende}
+  - {key: hold.pickup_days, code: P02, type: integer, default: 5, min: 1, max: 30, scope: [organisation, entity], editable_by: library.admin, section: circulation, label: Délai de retrait d'une réservation (jours)}
+  - {key: lost.default_price, code: P03, type: decimal, default: "10000", min: 0, scope: [organisation, entity], editable_by: library.admin, section: circulation, label: Prix facturé pour un document perdu sans prix}
+reports: {R01: overdue, R02: circulation_stats}
+default_positions: [librarian, circulation_desk, cataloguer, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Record:
+      actions:
+        view_record: Consulter (Notices)
+        add_record: Créer (Notices)
+        change_record: Modifier, archiver (Notices)
+    ItemType:
+      actions:
+        view_itemtype: Consulter (Types d'exemplaire)
+        add_itemtype: Créer (Types d'exemplaire)
+        change_itemtype: Modifier, archiver (Types d'exemplaire)
+    Item:
+      actions:
+        view_item: Consulter (Exemplaires)
+        add_item: Créer (Exemplaires)
+        change_item: Modifier, archiver (Exemplaires)
+        weed_item: Transition « withdraw »
+        circulate_item: Action « circulate_item »
+    PatronCategory:
+      actions:
+        view_patroncategory: Consulter (Catégories de lecteurs)
+        add_patroncategory: Créer (Catégories de lecteurs)
+        change_patroncategory: Modifier, archiver (Catégories de lecteurs)
+    Patron:
+      actions:
+        view_patron: Consulter (Lecteurs)
+        add_patron: Créer (Lecteurs)
+        change_patron: Modifier, archiver (Lecteurs)
+    Loan:
+      actions:
+        view_loan: Consulter (Prêts)
+        add_loan: Créer (Prêts)
+        change_loan: Modifier, archiver (Prêts)
+    Hold:
+      actions:
+        view_hold: Consulter (Réservations)
+        add_hold: Créer (Réservations)
+        change_hold: Modifier, archiver (Réservations)
+    Fine:
+      actions:
+        view_fine: Consulter (Amendes)
+        add_fine: Créer (Amendes)
+        change_fine: Modifier, archiver (Amendes)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - library.item.withdrawn
+  - library.item.checked_out
+  - library.hold.ready
+  consumes: []

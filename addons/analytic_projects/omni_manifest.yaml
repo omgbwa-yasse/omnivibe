@@ -1,0 +1,20 @@
+# Add-on « Projets en analytique » : chaque projet devient une section d'un axe analytique « Projets » (créé au
+# besoin) ; les écritures des factures et commandes nées d'un projet (origine « projects:<id> ») y sont affectées
+# d'office ; chaque projet affiche ses produits, ses charges et sa marge à côté de son budget.
+name: analytic_projects
+label: Projects as analytic sections
+kind: addon
+parent: analytic
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [analytic, projects, accounting]
+settings:
+  - { key: axis_code, code: P01, type: text, default: projects, scope: [organisation, entity],
+      editable_by: analytic.admin, section: addons, label: Code de l'axe analytique des projets }
+events:
+  consumes: [project.created, project.closed, project.cancelled, journal_entry.posted]
+extension_points:
+  adds_endpoints: ["GET /api/v1/analytic_projects/projects", "POST /api/v1/analytic_projects/sync"]
+own_tables: []

@@ -1,0 +1,27 @@
+# Add-on « Virements des salaires » de 32 Paie : à partir d'une période close, prépare un lot de virements
+# bancaires et un lot Mobile Money (net de chaque bulletin), produit le fichier à remettre à la banque ou à
+# l'opérateur (CSV, SEPA pain.001, CSV Mobile Money), puis, une fois le lot exécuté, enregistre la sortie d'argent
+# dans la Trésorerie. Les salariés sans coordonnées de paiement sont signalés, jamais virés.
+name: payroll_bank_transfer
+label: Salary transfers
+kind: addon
+parent: payroll
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [payroll, treasury]
+settings:
+  - { key: bank_format, code: P01, type: choice, default: csv, choices: [csv, sepa], scope: [organisation, entity],
+      editable_by: payroll.admin, section: addons, label: Format du fichier de virements bancaires,
+      help: "« csv » : fichier tableur accepté par les banques de la zone CEMAC ; « sepa » : XML pain.001.001.03 (zone euro)." }
+  - { key: reference, code: P02, type: text, default: "Salaire {MM}/{YYYY}", max: 35, scope: [organisation, entity],
+      editable_by: payroll.admin, section: addons, label: "Libellé du virement vu par le salarié ({MM}, {YYYY})" }
+  - { key: prefer, code: P03, type: choice, default: bank, choices: [bank, mobile_money], scope: [organisation, entity],
+      editable_by: payroll.admin, section: addons, label: Mode préféré quand le salarié a un compte et un numéro Mobile Money }
+extension_points:
+  uses_services: [payroll.interface.net_to_pay, treasury.record_movement]
+  adds_endpoints: ["GET /api/v1/payroll_bank_transfer/periods", "POST /api/v1/payroll_bank_transfer/periods/<id>/prepare",
+                   "GET /api/v1/payroll_bank_transfer/batches/<id>", "GET /api/v1/payroll_bank_transfer/batches/<id>/file",
+                   "POST /api/v1/payroll_bank_transfer/batches/<id>/execute"]
+own_tables: [omni_payroll_bank_transfer_transferbatch, omni_payroll_bank_transfer_transferline]

@@ -1,0 +1,67 @@
+# Manifeste du module 14 Archivage / GED (lu par le registre, module 3).
+name: archives
+number: 14
+label: Archives / DMS
+kind: module
+category: collaboration
+version: 0.2.1
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [documents]
+  configured: []
+  addons: []
+  packs: []
+# "Requis configuré" (catalogue § 9): dependants stay inactive until every item is done.
+configuration_checklist:
+  - filing_plan          # at least one active filing node
+  - retention_rules      # every active node has a retention and a final action
+  - storage_space        # the active storage (local or add-on) passed its last test
+addons:
+  mandatory: [filing_plan, retention_rules]          # built in
+  optional: [e_signature, ai_ocr, bulk_scanning, evidential_archiving,
+             archives_storage_s3, archives_storage_onedrive, archives_storage_gdrive, archives_storage_box,
+             archives_storage_dropbox, archives_storage_webdav, archives_storage_smb,
+             archives_antivirus_clamav]
+  conditional:
+    - addon: evidential_archiving
+      becomes_mandatory_when: { regulated_vertical: true }
+      grace_period_days: 30
+extension_points:
+  storage_providers: modules.archives.storage.register        # add-ons register a StorageProvider
+  file_scanners: modules.archives.files.register_scanner     # add-ons register an antivirus Scanner
+incompatible_with: []
+settings:
+  - key: upload.max_mb
+    code: P01
+    type: integer
+    default: 20
+    min: 1
+    max: 500
+    scope: [organisation, entity]
+    editable_by: archives.manage_plan
+    section: general
+    label: Taille maximale d'un fichier (Mo)
+    help: "Plafonnée par la limite du serveur (OMNI_MAX_UPLOAD_MB)."
+configuration_checks: [C01, C02, C03]
+permissions:
+  objects:
+    Document:
+      actions:
+        view_document: Consulter et télécharger (chaque téléchargement est journalisé)
+        add_document: Déposer un document (A03)
+        change_document: Modifier la notice, ajouter une version, clôturer (A04 à A06)
+        dispose_document: Sort final, détruire ou conserver (A08 à A10)
+        manage_plan: Gérer le plan de classement et les règles de conservation (A01)
+        manage_storage: Configurer l'espace de stockage (local, S3, OneDrive, Google Drive, Box, Dropbox, WebDAV)
+        view_confidential_document: Voir le titre et le contenu des documents confidentiels
+      sensitive_fields: [title, file]
+  separation_of_duties: []
+events:
+  emits: [filing_plan.changed, document.filed, document.versioned, document.updated, document.closed,
+          document.destroyed, document.kept]
+  consumes: []
+mcp_tools:
+  - { name: search_documents, access: read }
+  - { name: get_document, access: read }
+migrations: true

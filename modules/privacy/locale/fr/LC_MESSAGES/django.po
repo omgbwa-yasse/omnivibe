@@ -1,0 +1,365 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: privacy\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Open data subject requests"
+msgstr "Demandes de droits ouvertes"
+
+msgid "Overdue data subject requests"
+msgstr "Demandes de droits en retard"
+
+msgid "Requests answered on time"
+msgstr "Demandes traitées dans le délai"
+
+msgid "Personal data breaches"
+msgstr "Violations de données personnelles"
+
+msgid "Breaches notified on time"
+msgstr "Violations notifiées dans le délai"
+
+msgid "Processing reviews overdue"
+msgstr "Revues de traitements en retard"
+
+msgid "data category"
+msgstr "catégorie de données"
+
+msgid "Consent"
+msgstr "Consentement"
+
+msgid "Contract"
+msgstr "Contrat"
+
+msgid "Legal obligation"
+msgstr "Obligation légale"
+
+msgid "Vital interests"
+msgstr "Intérêts vitaux"
+
+msgid "Public task"
+msgstr "Mission d'intérêt public"
+
+msgid "Legitimate interests"
+msgstr "Intérêts légitimes"
+
+msgid "Low"
+msgstr "Basse"
+
+msgid "Medium"
+msgstr "Moyen"
+
+msgid "High"
+msgstr "Haute"
+
+msgid "Special category (health, biometrics, opinions…)"
+msgstr "Catégorie particulière (santé, biométrie, opinions…)"
+
+msgid "Draft"
+msgstr "Brouillon"
+
+msgid "Active"
+msgstr "Actif"
+
+msgid "Retired"
+msgstr "Retiré"
+
+msgid "Categories of data subjects"
+msgstr "Catégories de personnes concernées"
+
+msgid "Submitted"
+msgstr "Soumise"
+
+msgid "Validated"
+msgstr "Validée"
+
+msgid "Access"
+msgstr "Accès"
+
+msgid "Rectification"
+msgstr "Rectification"
+
+msgid "Erasure"
+msgstr "Effacement"
+
+msgid "Restriction"
+msgstr "Limitation"
+
+msgid "Portability"
+msgstr "Portabilité"
+
+msgid "Objection"
+msgstr "Opposition"
+
+msgid "Consent withdrawal"
+msgstr "Retrait du consentement"
+
+msgid "Received"
+msgstr "Reçue"
+
+msgid "In progress"
+msgstr "En cours"
+
+msgid "Answered"
+msgstr "Répondu"
+
+msgid "Rejected"
+msgstr "Refusé"
+
+msgid "Closed"
+msgstr "Clôturé"
+
+msgid "Not assessed"
+msgstr "Non évaluée"
+
+msgid "Unlikely to result in a risk"
+msgstr "Risque improbable"
+
+msgid "Risk"
+msgstr "Risque"
+
+msgid "High risk"
+msgstr "Risque élevé"
+
+msgid "Open"
+msgstr "Ouvert"
+
+msgid "Assessed"
+msgstr "Évaluée"
+
+msgid "Breach reported."
+msgstr "Violation signalée."
+
+msgid "Closed."
+msgstr "Close."
+
+#, python-format
+msgid "Assessed: %(r)s."
+msgstr "Évaluée : %(r)s."
+
+#, python-format
+msgid "Supervisory authority notified%(a)s."
+msgstr "Autorité de contrôle notifiée%(a)s."
+
+msgid "Data subjects informed."
+msgstr "Personnes concernées informées."
+
+msgid "Write the note."
+msgstr "Rédigez la note."
+
+msgid "Describe what happened."
+msgstr "Décrivez ce qui s'est passé."
+
+#, python-format
+msgid "Data subjects not informed: %(r)s"
+msgstr "Personnes concernées non informées : %(r)s"
+
+msgid "The date cannot be in the future."
+msgstr "La date ne peut pas être dans le futur."
+
+msgid "Give a title."
+msgstr "Donnez un titre."
+
+msgid "Choose the level of risk."
+msgstr "Choisissez le niveau de risque."
+
+msgid "Choose the nature of the breach."
+msgstr "Choisissez la nature de la violation."
+
+msgid "The notification is late: give the reasons for the delay."
+msgstr "La notification est tardive : indiquez les raisons du retard."
+
+msgid "Assess the breach before closing it."
+msgstr "Évaluez la violation avant de la clore."
+
+msgid "Notify the supervisory authority before closing."
+msgstr "Notifiez l'autorité de contrôle avant de clore."
+
+msgid "Inform the data subjects, or record why it is not needed."
+msgstr ""
+"Informez les personnes concernées, ou indiquez pourquoi ce n'est pas "
+"nécessaire."
+
+#, python-format
+msgid "Personal data breach %(n)s reported: assess it before %(d)s"
+msgstr "Violation de données %(n)s signalée : évaluez-la avant le %(d)s"
+
+msgid "Enter a whole number."
+msgstr "Saisissez un nombre entier."
+
+#, python-format
+msgid "Breach %(n)s: the notification deadline has passed"
+msgstr "Violation %(n)s : le délai de notification est dépassé"
+
+#, python-format
+msgid "Breach %(n)s: notification deadline on %(d)s"
+msgstr "Violation %(n)s : délai de notification le %(d)s"
+
+#, python-format
+msgid "Processing %(n)s is due for review"
+msgstr "Le traitement %(n)s doit être revu"
+
+#, python-format
+msgid "Data subject request %(n)s is overdue"
+msgstr "La demande de droits %(n)s est en retard"
+
+#, python-format
+msgid "Data subject request %(n)s due in %(k)s day(s)"
+msgstr "Demande de droits %(n)s à traiter dans %(k)s jour(s)"
+
+msgid "Give a code."
+msgstr "Indiquez un code."
+
+msgid "Give a name."
+msgstr "Indiquez un nom."
+
+msgid "Give the reason."
+msgstr "Indiquez le motif."
+
+msgid "Give a label."
+msgstr "Indiquez un libellé."
+
+msgid "Choose active data categories."
+msgstr "Choisissez des catégories de données actives."
+
+msgid "Describe the purpose."
+msgstr "Décrivez la finalité."
+
+msgid "Give the retention period."
+msgstr "Indiquez la durée de conservation."
+
+msgid "Describe the legitimate interest pursued."
+msgstr "Décrivez l'intérêt légitime poursuivi."
+
+msgid "A transfer abroad needs a safeguard."
+msgstr "Un transfert hors du pays exige une garantie."
+
+msgid "This processing needs a validated impact assessment."
+msgstr "Ce traitement exige une analyse d'impact validée."
+
+msgid "Unknown risk level."
+msgstr "Niveau de risque inconnu."
+
+msgid "The assessment is being reviewed."
+msgstr "L'analyse est en cours de revue."
+
+msgid "There is no draft assessment to submit."
+msgstr "Aucune analyse en brouillon à soumettre."
+
+msgid "There is no submitted assessment."
+msgstr "Aucune analyse soumise."
+
+msgid "The author cannot validate their own assessment."
+msgstr "L'auteur ne peut pas valider sa propre analyse."
+
+msgid "Choose the legal basis."
+msgstr "Choisissez la base légale."
+
+msgid "Unknown unit."
+msgstr "Unité inconnue."
+
+msgid "Choose a member of the entity."
+msgstr "Choisissez un membre de l'entité."
+
+msgid "Complete the assessment before submitting it."
+msgstr "Complétez l'analyse avant de la soumettre."
+
+#, python-format
+msgid "Impact assessment of %(n)s to review"
+msgstr "Analyse d'impact de %(n)s à revoir"
+
+msgid ""
+"A high residual risk requires the prior consultation of the supervisory "
+"authority."
+msgstr ""
+"Un risque résiduel élevé impose la consultation préalable de l'autorité de "
+"contrôle."
+
+msgid "Give the reason, it must be told to the requester."
+msgstr "Indiquez le motif, il doit être communiqué au demandeur."
+
+msgid "Write the answer sent to the requester."
+msgstr "Rédigez la réponse envoyée au demandeur."
+
+msgid "Answered."
+msgstr "Répondue."
+
+#, python-format
+msgid "Request received; answer due by %(d)s."
+msgstr "Demande reçue ; réponse attendue avant le %(d)s."
+
+#, python-format
+msgid "Assigned to %(n)s."
+msgstr "Attribuée à %(n)s."
+
+msgid "Say how the identity was checked."
+msgstr "Indiquez comment l'identité a été vérifiée."
+
+#, python-format
+msgid "Identity verified (%(m)s)."
+msgstr "Identité vérifiée (%(m)s)."
+
+#, python-format
+msgid "Deadline extended to %(d)s: %(r)s"
+msgstr "Délai prolongé jusqu'au %(d)s : %(r)s"
+
+#, python-format
+msgid "Rejected: %(r)s"
+msgstr "Rejetée : %(r)s"
+
+msgid "Unknown processing."
+msgstr "Traitement inconnu."
+
+msgid "Choose the type of request."
+msgstr "Choisissez le type de demande."
+
+msgid "Give the requester's name."
+msgstr "Indiquez le nom du demandeur."
+
+msgid "Choose a person allowed to handle requests."
+msgstr "Choisissez une personne habilitée à traiter les demandes."
+
+msgid "The deadline has already been extended."
+msgstr "Le délai a déjà été prolongé."
+
+msgid "The deadline has passed: it can no longer be extended."
+msgstr "Le délai est dépassé : il ne peut plus être prolongé."
+
+msgid "Verify the requester's identity before answering."
+msgstr "Vérifiez l'identité du demandeur avant de répondre."
+
+#, python-format
+msgid "Between 1 and %(n)s days."
+msgstr "Entre 1 et %(n)s jours."
+
+#, python-format
+msgid "Data subject request %(n)s assigned to you (due %(d)s)"
+msgstr "Demande de droits %(n)s qui vous est attribuée (échéance %(d)s)"
+
+msgid "A data protection officer is designated"
+msgstr "Un délégué à la protection des données est désigné"
+
+msgid "Grant privacy.manage to the data protection officer."
+msgstr "Accordez privacy.manage au délégué à la protection des données."
+
+msgid "Numbering formats are valid"
+msgstr "Formats de numérotation valides"
+
+msgid "The numbering formats must contain {SEQ}."
+msgstr "Les formats de numérotation doivent contenir {SEQ}."
+
+msgid "Data categories are defined"
+msgstr "Les catégories de données sont définies"
+
+msgid "Install the default data categories."
+msgstr "Installez les catégories de données par défaut."
+
+msgid "The record of processing is started"
+msgstr "Le registre des traitements est commencé"
+
+msgid "Describe and activate your processing activities."
+msgstr "Décrivez et activez vos traitements."

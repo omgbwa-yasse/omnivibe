@@ -1,0 +1,78 @@
+# Manifeste du module 77 Interventions terrain (lu par le registre, module 3).
+name: field_service
+number: 77
+label: Field service
+kind: module
+category: operations
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [field_service_stock, field_service_billing, field_service_contracts, field_service_maintenance]
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: numbering.intervention_pattern, code: P01, type: template, default: "{TYPE}-{YYYY}-{SEQ:5}",
+      scope: [entity], editable_by: field_service.admin, lock_after_use: true, requires_tokens: [SEQ],
+      section: numbering, label: Format du numéro d'intervention, help: "{TYPE} = préfixe du type d'intervention." }
+  - { key: schedule.default_minutes, code: P02, type: integer, default: 60, min: 15, max: 1440, scope: [entity],
+      editable_by: field_service.admin, section: schedule, label: Durée par défaut d'une intervention (minutes) }
+  - { key: schedule.allow_overlap, code: P03, type: boolean, default: false, scope: [entity],
+      editable_by: field_service.admin, section: schedule, label: Autoriser deux interventions simultanées pour un technicien }
+  - { key: checkin.max_distance_m, code: P04, type: integer, default: 500, min: 0, max: 50000, scope: [entity],
+      editable_by: field_service.admin, section: checkin, label: Écart maximal au site lors du pointage (mètres),
+      help: "0 = pas de contrôle." }
+  - { key: completion.signature_default, code: P05, type: boolean, default: true, scope: [entity],
+      editable_by: field_service.admin, section: completion, label: Signature exigée par défaut pour un nouveau type }
+  - { key: reminders.enabled, code: P06, type: boolean, default: true, scope: [entity],
+      editable_by: field_service.admin, section: schedule, label: Relancer les interventions en retard }
+  - { key: stock.consume_parts, code: P07, type: boolean, default: false, scope: [entity],
+      editable_by: field_service.admin, section: addons, label: Sortir du stock les pièces liées à un article,
+      help: "À la validation de l'intervention (add-on field_service_stock)." }
+  - { key: billing.enabled, code: P08, type: boolean, default: false, scope: [entity],
+      editable_by: field_service.admin, section: addons, label: Facturer les interventions validées,
+      help: "Main-d'œuvre au taux du type, pièces au prix de vente de l'article ou à leur coût (add-on field_service_billing)." }
+reference_data: [ServiceType, FailureReason]
+sequences:
+  - { name: intervention, setting: numbering.intervention_pattern, reset: yearly, gapless: true }
+configuration_checks: [C01, C02, C03, C04]
+default_positions: [requester, technician, dispatcher, service_manager]
+permissions:
+  objects:
+    Intervention:
+      actions:
+        request: Demander une intervention (A01)
+        execute: Réaliser ses interventions (A04–A09)
+        view: Voir les interventions (entité ou unité du technicien)
+        dispatch: Planifier, valider, annuler (A02, A10, A11)
+        manage: Gérer les sites, types et techniciens (A13)
+        report: Consulter les rapports R01–R04
+        admin: Administrer le module
+      sensitive_fields: [ServiceSite.address, ServiceSite.phone, ServiceSite.access_notes, ServiceSite.latitude,
+                         ServiceSite.longitude, Intervention.signature_image, Intervention.arrival_lat,
+                         Intervention.arrival_lng]
+  separation_of_duties: []
+notifications: [N01, N02, N03, N04]
+scheduled_tasks:
+  - { name: daily, command: field_service_daily, schedule: "0 9 * * *" }   # A12
+events:
+  emits:
+    - field_service.intervention_requested
+    - field_service.intervention_scheduled
+    - field_service.intervention_started
+    - field_service.intervention_done
+    - field_service.intervention_closed
+    - field_service.intervention_cancelled
+    - field_service.visit_failed
+    - field_service.intervention_late
+  consumes: []
+mcp_tools:
+  - { name: my_interventions_today, access: read }
+  - { name: request_intervention, access: write }
+migrations: true

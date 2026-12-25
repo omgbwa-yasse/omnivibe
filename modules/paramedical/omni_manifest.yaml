@@ -1,0 +1,54 @@
+# Manifeste du module 109 Cabinet paramédical.
+name: paramedical
+number: 109
+label: Cabinet paramédical
+kind: module
+category: health
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: invoice.tax_rate, code: P01, type: decimal, default: "0", min: 0, max: 100, scope: [organisation, entity], editable_by: paramedical.admin, section: general, label: Taux de taxe des séances (%)}
+  - {key: no_show.charged, code: P02, type: boolean, default: true, scope: [organisation, entity], editable_by: paramedical.admin, section: general, label: Facturer les séances manquées sans prévenir}
+  - {key: cancel.notice_hours, code: P03, type: integer, default: 24, min: 0, max: 168, scope: [organisation, entity], editable_by: paramedical.admin, section: general, label: Délai d'annulation gratuite (heures)}
+configuration_checks: []
+reports: {R01: balance}
+default_positions: [practitioner, secretary, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Discipline:
+      actions:
+        view_discipline: Consulter (Disciplines)
+        add_discipline: Créer (Disciplines)
+        change_discipline: Modifier, archiver (Disciplines)
+    ClientFile:
+      actions:
+        view_clientfile: Consulter (Dossiers)
+        add_clientfile: Créer (Dossiers)
+        change_clientfile: Modifier, archiver (Dossiers)
+    Package:
+      actions:
+        view_package: Consulter (Forfaits)
+        add_package: Créer (Forfaits)
+        change_package: Modifier, archiver (Forfaits)
+    Session:
+      actions:
+        view_session: Consulter (Séances)
+        add_session: Créer (Séances)
+        change_session: Modifier, archiver (Séances)
+        treat_session: Transition « done »
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - paramedical.session.done
+  - paramedical.session.no_show
+  consumes: []

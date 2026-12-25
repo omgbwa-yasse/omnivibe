@@ -1,0 +1,18 @@
+# Add-on « Signature des contrats » : un contrat (ou un avenant) part en signature électronique (module
+# documents_sign) ; quand toutes les parties ont signé, le contrat brouillon passe « En vigueur » à la date du jour.
+name: contracts_sign
+label: Electronic signature of contracts
+kind: addon
+parent: contracts
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [contracts, documents_sign, documents]
+settings:
+  - { key: activate_on_signature, code: P01, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: contracts.manage, section: addons, label: Mettre le contrat en vigueur quand il est signé }
+extension_points:
+  uses_services: [documents_sign.create, contracts.sign]
+  adds_endpoints: ["GET|POST /api/v1/contracts_sign/contracts/<id>", "POST /api/v1/contracts_sign/amendments/<id>"]
+own_tables: []

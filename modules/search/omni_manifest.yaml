@@ -1,0 +1,31 @@
+# Manifeste du module 122 Recherche globale (noyau). Le registre est dans omni/search.py ;
+# chaque module y inscrit sa recherche, construite sur ses propres règles de visibilité.
+name: search
+number: 122
+label: Global search
+kind: core
+category: core
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [search_fulltext]
+  conditional: []
+incompatible_with: []
+settings: []
+configuration_checks: []
+permissions:
+  objects: {}
+  separation_of_duties: []
+events:
+  emits: []
+  consumes: []
+mcp_tools:
+  - { name: search, access: read }
+migrations: false

@@ -1,0 +1,24 @@
+# Add-on « Envoi des liens de paiement » des Paiements : le lien mobile money d'un encaissement part au client par
+# SMS, WhatsApp ou e-mail en un clic, au numéro ou à l'adresse de sa fiche contact (modifiable), et chaque envoi
+# est tracé.
+name: payments_links
+label: Payment links by SMS, WhatsApp and email
+kind: addon
+parent: payments
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [payments, payments_mobile_money]
+settings:
+  - { key: default_channel, code: P01, type: choice, default: sms, choices: [sms, whatsapp, email],
+      scope: [organisation, entity, user], editable_by: payments.admin, section: addons, label: Canal proposé par défaut }
+  - { key: text, code: P02, type: text, max: 300, scope: [organisation, entity], editable_by: payments.admin,
+      default: "{entity} : paiement de {amount} ({label}). Payez par mobile money : {link}",
+      section: addons, label: Texte du message, help: "Variables : {entity}, {amount}, {label}, {link}, {expires}." }
+  - { key: max_per_day, code: P03, type: integer, default: 3, min: 1, max: 20, scope: [organisation, entity],
+      editable_by: payments.admin, section: addons, label: Envois au plus par paiement et par jour }
+extension_points:
+  uses_services: [payments_mobile_money.create_link, notifications_sms_whatsapp.send]
+  adds_endpoints: ["GET|POST /api/v1/payments_links/payments/<id>/send"]
+own_tables: [omni_payments_links_linksending]

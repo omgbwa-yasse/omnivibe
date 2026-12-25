@@ -1,0 +1,26 @@
+# Add-on « Valorisation comptable du stock » : inventaire permanent SYSCOHADA. Chaque entrée en stock est passée
+# au débit du compte de stock (31) contre la variation de stock (6031), chaque sortie à l'inverse, au coût moyen
+# pondéré du module Stock. Les transferts entre magasins ne passent pas d'écriture. Un mouvement non comptabilisé
+# (compte absent, exercice fermé) est tracé et peut être repris.
+name: stock_valuation_accounting
+label: Stock valuation in accounting
+kind: addon
+parent: stock
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [stock, accounting]
+settings:
+  - { key: stock_account, code: P01, type: text, default: "31", scope: [organisation, entity],
+      editable_by: accounting.admin, section: addons, label: Compte de stock }
+  - { key: variation_account, code: P02, type: text, default: "6031", scope: [organisation, entity],
+      editable_by: accounting.admin, section: addons, label: Compte de variation de stock }
+  - { key: journal, code: P03, type: text, default: OD, scope: [organisation, entity], editable_by: accounting.admin,
+      section: addons, label: Journal des écritures de stock }
+events:
+  consumes: [stock.moved]
+extension_points:
+  uses_services: [accounting.post_entry]
+  adds_endpoints: ["GET /api/v1/stock_valuation_accounting/postings", "POST /api/v1/stock_valuation_accounting/retry"]
+own_tables: [omni_stock_valuation_accounting_posting]

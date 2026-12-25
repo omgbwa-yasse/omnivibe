@@ -1,0 +1,21 @@
+# Add-on « Déclarations sociales et fiscales (Cameroun) » de la Paie (32) : la paie fige chaque mois la DIPE à la
+# clôture ; l'add-on suit son dépôt (numéro, date), son paiement à la CNPS et à la DGI (montant, quittance), signale
+# les retards et produit le récapitulatif annuel par salarié (base de la DIPE annuelle et des attestations).
+name: payroll_cm_declarations
+label: Cameroon payroll declarations
+kind: addon
+parent: payroll
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [payroll]
+  addons: [payroll_cm]
+settings:
+  - { key: warn_days, code: P01, type: integer, default: 5, scope: [organisation, entity],
+      editable_by: payroll.manage_reference, section: addons, label: Prévenir N jours avant l'échéance }
+extension_points:
+  uses_models: [omni_payroll.Declaration]
+  adds_endpoints: ["GET /api/v1/payroll_cm_declarations/board", "POST /api/v1/payroll_cm_declarations/declarations/<id>/file",
+                   "POST /api/v1/payroll_cm_declarations/declarations/<id>/pay", "GET /api/v1/payroll_cm_declarations/annual"]
+own_tables: [omni_payroll_cm_declarations_filing]

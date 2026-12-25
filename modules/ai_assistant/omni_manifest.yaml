@@ -1,0 +1,77 @@
+# Manifeste du module 8 Assistant IA (noyau). docs/01 à 07.
+name: ai_assistant
+number: 8
+label: AI assistant
+kind: core
+category: collaboration
+version: 0.3.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [api, documents]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [ai_voice, ai_rag_archives, ai_a2a]
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: policy.allow_external, code: P01, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: ai_assistant.admin, section: general, label: Autoriser les fournisseurs externes (non locaux),
+      help: "Désactivé : seules les données traitées par un modèle local quittent la base. RG03." }
+  - { key: policy.mask_personal_data, code: P02, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: ai_assistant.admin, section: general, label: Masquer courriels et téléphones envoyés aux fournisseurs externes }
+  - { key: retention_days, code: P03, type: integer, default: 90, min: 1, max: 3650, scope: [organisation, entity],
+      editable_by: ai_assistant.admin, section: general, label: Conservation des conversations (jours) }
+  - { key: quota.user_monthly_tokens, code: P04, type: integer, default: 500000, min: 0, max: 1000000000,
+      scope: [organisation, entity, user], editable_by: ai_assistant.admin, section: general,
+      label: Jetons par utilisateur et par mois, help: "0 = illimité." }
+  - { key: quota.entity_monthly_cost, code: P05, type: decimal, default: "0", min: 0, max: 100000000,
+      scope: [organisation, entity], editable_by: ai_assistant.admin, section: general,
+      label: Plafond de coût mensuel de l'entité, help: "Dans la devise des modèles ; 0 = sans plafond." }
+  - { key: agent.max_steps, code: P06, type: integer, default: 5, min: 1, max: 20, scope: [organisation, entity],
+      editable_by: ai_assistant.admin, section: general, label: Appels d'outils enchaînés au plus par question }
+  - { key: memory.enabled, code: P07, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: ai_assistant.admin, section: memory, label: Mémoire de l'assistant (personnelle à chaque utilisateur) }
+  - { key: memory.auto, code: P08, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: ai_assistant.admin, section: memory, label: Résumer et classer chaque conversation automatiquement }
+  - { key: memory.retention_days, code: P09, type: integer, default: 365, min: 0, max: 3650, scope: [organisation, entity],
+      editable_by: ai_assistant.admin, section: memory, label: Conservation d'un souvenir (jours), help: "0 = sans limite." }
+  - { key: memory.idle_minutes, code: P10, type: integer, default: 30, min: 5, max: 1440, scope: [organisation, entity],
+      editable_by: ai_assistant.admin, section: memory, label: Inactivité avant le résumé d'une conversation (minutes) }
+  - { key: memory.max_per_user, code: P11, type: integer, default: 2000, min: 10, max: 100000, scope: [organisation, entity],
+      editable_by: ai_assistant.admin, section: memory, label: Souvenirs au plus par utilisateur }
+  - { key: memory.index_categories, code: P12, type: integer, default: 30, min: 1, max: 200, scope: [organisation, entity],
+      editable_by: ai_assistant.admin, section: memory, label: Catégories de mémoire envoyées au modèle à chaque question }
+  - { key: skills.enabled, code: P15, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: ai_assistant.admin, section: skills, label: Skills de l'assistant (système, personnels et partagés) }
+  - { key: skills.sharing, code: P16, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: ai_assistant.admin, section: skills, label: Autoriser le partage de skills avec l'organisation }
+  - { key: mentions.app_sign, code: P13, type: choice, default: "@", choices: ["@", "#", "/", "!", "+", "&", "$"],
+      scope: [organisation, entity], editable_by: ai_assistant.admin, section: mentions,
+      label: Symbole pour mentionner une application, help: "Tapé dans l'assistant, il propose les applications installées." }
+  - { key: mentions.person_sign, code: P14, type: choice, default: "__", choices: ["__", "@@", "~", "+", "&", "#"],
+      scope: [organisation, entity], editable_by: ai_assistant.admin, section: mentions,
+      label: Symbole pour mentionner une personne, help: "Doit différer de celui des applications ; sinon les valeurs par défaut (@ et __) s'appliquent." }
+reference_data: [UsageProfile]
+templates: [ai_system_prompt]
+configuration_checks: [C01, C02]
+permissions:
+  objects:
+    Conversation:
+      actions:
+        use: Utiliser l'assistant
+        view_usage: Voir l'usage et les coûts de l'entité
+        admin: Fournisseurs, modèles, profils, politique de données
+      sensitive_fields: [content]
+  separation_of_duties: []
+scheduled_tasks:
+  - { name: purge_conversations, command: ai_purge, schedule: "15 3 * * *" }
+  - { name: summarize_conversations, command: ai_memory, schedule: "*/15 * * * *" }
+events:
+  emits: [ai.usage_recorded]
+  consumes: []
+mcp_tools: []
+migrations: true

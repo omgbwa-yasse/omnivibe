@@ -1,0 +1,192 @@
+# Manifeste du module 49 Garage (v0.2.0 : docs/01b à 07).
+name: garage
+number: 49
+label: Garage
+kind: module
+category: transport
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales, stock]
+  configured: []
+  addons: []
+  packs: []
+optional_modules: [purchases]          # commande des pièces manquantes (F09) ; sans lui, réception manuelle
+addons:
+  optional: [garage_insurance, garage_appointments]
+settings:
+  - {key: numbering.order_pattern, code: P01, type: template, default: "OR-{YYYY}-{SEQ:5}", scope: [entity], editable_by: garage.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro des ordres de réparation}
+  - {key: labour.hourly_rate, code: P02, type: decimal, default: "10000", min: 0, scope: [organisation, entity], editable_by: garage.admin, section: general, label: Taux horaire par défaut (si l'opération n'a pas de métier)}
+  - {key: quote.approval_threshold, code: P03, type: decimal, default: "50000", min: 0, scope: [organisation, entity], editable_by: garage.admin, section: quotes, label: Montant au-delà duquel un devis accepté est obligatoire avant travaux}
+  - {key: warranty.days, code: P04, type: integer, default: 90, min: 0, max: 1095, scope: [organisation, entity], editable_by: garage.admin, section: warranty, label: Garantie par défaut des réparations (jours)}
+  - {key: service.interval_km, code: P05, type: integer, default: 10000, min: 0, max: 100000, scope: [organisation, entity], editable_by: garage.admin, section: service, label: Intervalle d'entretien proposé sans plan (km)}
+  - {key: invoice.tax_rate, code: P06, type: decimal, default: "19.25", min: 0, max: 100, scope: [organisation, entity], editable_by: garage.admin, section: general, label: Taux de taxe des factures (%)}
+  - {key: quote.validity_days, code: P07, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity], editable_by: garage.admin, section: quotes, label: Validité d'un devis (jours)}
+  - {key: quote.tolerance_percent, code: P08, type: decimal, default: "10", min: 0, max: 100, scope: [organisation, entity], editable_by: garage.admin, section: quotes, label: Dépassement toléré du devis accepté (%)}
+  - {key: qc.required, code: P09, type: boolean, default: true, scope: [organisation, entity], editable_by: garage.admin, section: quality, label: Contrôle qualité obligatoire avant livraison}
+  - {key: qc.independent, code: P10, type: boolean, default: true, scope: [organisation, entity], editable_by: garage.admin, section: quality, label: Le contrôleur n'a pas travaillé sur l'ordre}
+  - {key: sublet.margin_percent, code: P11, type: decimal, default: "15", min: 0, max: 200, scope: [organisation, entity], editable_by: garage.admin, section: general, label: Marge sur la sous-traitance sans prix saisi (%)}
+  - {key: reminder.lead_days, code: P12, type: integer, default: 14, min: 0, max: 120, scope: [organisation, entity], editable_by: garage.admin, section: service, label: Rappel d'entretien envoyé N jours avant l'échéance}
+  - {key: reminder.lead_km, code: P13, type: integer, default: 500, min: 0, max: 10000, scope: [organisation, entity], editable_by: garage.admin, section: service, label: Rappel d'entretien envoyé N km avant l'échéance}
+  - {key: workshop.hours_per_day, code: P14, type: decimal, default: "9", min: 1, max: 24, scope: [entity], editable_by: garage.admin, section: planning, label: Heures d'ouverture par pont et par jour}
+  - {key: courtesy.free_days, code: P15, type: integer, default: 3, min: 0, max: 60, scope: [organisation, entity], editable_by: garage.admin, section: courtesy, label: Jours de véhicule de courtoisie offerts}
+  - {key: courtesy.day_price, code: P16, type: decimal, default: "15000", min: 0, scope: [organisation, entity], editable_by: garage.admin, section: courtesy, label: Prix d'un jour de courtoisie au-delà}
+  - {key: vin.check_digit, code: P17, type: boolean, default: false, scope: [organisation, entity], editable_by: garage.admin, section: general, label: Vérifier le chiffre de contrôle du VIN (véhicules nord-américains)}
+  - {key: order.default_days, code: P18, type: integer, default: 2, min: 0, max: 60, scope: [organisation, entity], editable_by: garage.admin, section: planning, label: Délai de restitution proposé (jours)}
+  - {key: service.interval_months, code: P19, type: integer, default: 12, min: 0, max: 60, scope: [organisation, entity], editable_by: garage.admin, section: service, label: Intervalle d'entretien proposé sans plan (mois)}
+  - {key: warranty.km, code: P20, type: integer, default: 0, min: 0, max: 200000, scope: [organisation, entity], editable_by: garage.admin, section: warranty, label: Limite kilométrique des garanties (0 = sans limite)}
+reference_data: [Bay, LabourRate, Operation, ServicePlan, InspectionPoint, RecallCampaign, CourtesyVehicle]
+sequences:
+  - {name: order, setting: numbering.order_pattern, reset: yearly, gapless: true}
+configuration_checks: [C01, C02, C03, C04]
+reports: {R01: vehicle_history, R02: service_due, R03: workshop_load, R04: productivity}
+notifications: [N01, N02, N03, N04, N05]
+scheduled_tasks:
+  - {name: garage_daily, command: garage_daily, schedule: "0 6 * * *"}
+interfaces:
+  open_repair_order: "services.open_repair_order(entity_id, plate, complaint, mileage, owner, make, source, source_ref, actor)"
+default_positions: [service_advisor, technician, workshop_manager, parts_clerk, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    RepairOrder:
+      actions:
+        view_repairorder: Consulter (Ordres de réparation)
+        add_repairorder: Créer (Ordres de réparation)
+        change_repairorder: Modifier, archiver (Ordres de réparation)
+        work_repairorder: Transition « start »
+        deliver_repairorder: Transition « deliver »
+        check_repairorder: Action « check_repairorder »
+    Booking:
+      actions:
+        view_booking: Consulter (Rendez-vous atelier)
+        add_booking: Créer (Rendez-vous atelier)
+        change_booking: Modifier, archiver (Rendez-vous atelier)
+    Job:
+      actions:
+        view_job: Consulter (Opérations)
+        add_job: Créer (Opérations)
+        change_job: Modifier, archiver (Opérations)
+    RepairLine:
+      actions:
+        view_repairline: Consulter (Lignes (main-d'œuvre, pièces))
+        add_repairline: Créer (Lignes (main-d'œuvre, pièces))
+        change_repairline: Modifier, archiver (Lignes (main-d'œuvre, pièces))
+    Quote:
+      actions:
+        view_quote: Consulter (Devis)
+        add_quote: Créer (Devis)
+        change_quote: Modifier, archiver (Devis)
+    CheckIn:
+      actions:
+        view_checkin: Consulter (Réceptions (état des lieux))
+        add_checkin: Créer (Réceptions (état des lieux))
+        change_checkin: Modifier, archiver (Réceptions (état des lieux))
+    TimeEntry:
+      actions:
+        view_timeentry: Consulter (Pointages)
+        add_timeentry: Créer (Pointages)
+        change_timeentry: Modifier, archiver (Pointages)
+    PartRequest:
+      actions:
+        view_partrequest: Consulter (Pièces à commander)
+        add_partrequest: Créer (Pièces à commander)
+        change_partrequest: Modifier, archiver (Pièces à commander)
+    Sublet:
+      actions:
+        view_sublet: Consulter (Sous-traitance)
+        add_sublet: Créer (Sous-traitance)
+        change_sublet: Modifier, archiver (Sous-traitance)
+    QualityCheck:
+      actions:
+        view_qualitycheck: Consulter (Contrôles qualité)
+        add_qualitycheck: Créer (Contrôles qualité)
+        change_qualitycheck: Modifier, archiver (Contrôles qualité)
+    CourtesyLoan:
+      actions:
+        view_courtesyloan: Consulter (Prêts de véhicules de courtoisie)
+        add_courtesyloan: Créer (Prêts de véhicules de courtoisie)
+        change_courtesyloan: Modifier, archiver (Prêts de véhicules de courtoisie)
+    Vehicle:
+      actions:
+        view_vehicle: Consulter (Véhicules clients)
+        add_vehicle: Créer (Véhicules clients)
+        change_vehicle: Modifier, archiver (Véhicules clients)
+    Warranty:
+      actions:
+        view_warranty: Consulter (Garanties)
+        add_warranty: Créer (Garanties)
+        change_warranty: Modifier, archiver (Garanties)
+    WarrantyClaim:
+      actions:
+        view_warrantyclaim: Consulter (Retours sous garantie)
+        add_warrantyclaim: Créer (Retours sous garantie)
+        change_warrantyclaim: Modifier, archiver (Retours sous garantie)
+        decide_warrantyclaim: Transition « accept »
+    ServiceReminder:
+      actions:
+        view_servicereminder: Consulter (Rappels d'entretien)
+        add_servicereminder: Créer (Rappels d'entretien)
+        change_servicereminder: Modifier, archiver (Rappels d'entretien)
+    RecallCampaign:
+      actions:
+        view_recallcampaign: Consulter (Campagnes de rappel)
+        add_recallcampaign: Créer (Campagnes de rappel)
+        change_recallcampaign: Modifier, archiver (Campagnes de rappel)
+    RecallMatch:
+      actions:
+        view_recallmatch: Consulter (Véhicules concernés par un rappel)
+        add_recallmatch: Créer (Véhicules concernés par un rappel)
+        change_recallmatch: Modifier, archiver (Véhicules concernés par un rappel)
+    Bay:
+      actions:
+        view_bay: Consulter (Ponts et postes)
+        add_bay: Créer (Ponts et postes)
+        change_bay: Modifier, archiver (Ponts et postes)
+    LabourRate:
+      actions:
+        view_labourrate: Consulter (Taux horaires)
+        add_labourrate: Créer (Taux horaires)
+        change_labourrate: Modifier, archiver (Taux horaires)
+    Operation:
+      actions:
+        view_operation: Consulter (Barème des opérations)
+        add_operation: Créer (Barème des opérations)
+        change_operation: Modifier, archiver (Barème des opérations)
+    ServicePlan:
+      actions:
+        view_serviceplan: Consulter (Plans d'entretien)
+        add_serviceplan: Créer (Plans d'entretien)
+        change_serviceplan: Modifier, archiver (Plans d'entretien)
+    ServicePlanItem:
+      actions:
+        view_serviceplanitem: Consulter (Opérations des plans)
+        add_serviceplanitem: Créer (Opérations des plans)
+        change_serviceplanitem: Modifier, archiver (Opérations des plans)
+    InspectionPoint:
+      actions:
+        view_inspectionpoint: Consulter (Points de contrôle)
+        add_inspectionpoint: Créer (Points de contrôle)
+        change_inspectionpoint: Modifier, archiver (Points de contrôle)
+    CourtesyVehicle:
+      actions:
+        view_courtesyvehicle: Consulter (Véhicules de courtoisie)
+        add_courtesyvehicle: Créer (Véhicules de courtoisie)
+        change_courtesyvehicle: Modifier, archiver (Véhicules de courtoisie)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - garage.order.approved
+  - garage.order.cancelled
+  - garage.order.delivered
+  - garage.order.done
+  - garage.order.quoted
+  - garage.order.started
+  - garage.quote.revised
+  - garage.service.due
+  - garage.warranty.accepted
+  consumes: []

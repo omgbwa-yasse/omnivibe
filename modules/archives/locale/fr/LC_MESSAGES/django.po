@@ -1,0 +1,240 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Destroy"
+msgstr "Détruire"
+
+msgid "Keep permanently"
+msgstr "Conserver définitivement"
+
+msgid "Review"
+msgstr "Réexaminer"
+
+msgid "parent heading"
+msgstr "rubrique parente"
+
+msgid "title"
+msgstr "titre"
+
+msgid "retention (years)"
+msgstr "durée de conservation (années)"
+
+msgid "final action"
+msgstr "sort final"
+
+msgid "active"
+msgstr "actif"
+
+msgid "filing plan heading"
+msgstr "rubrique du plan de classement"
+
+msgid "Active"
+msgstr "Actif"
+
+msgid "Closed"
+msgstr "Clôturé"
+
+msgid "Destroyed"
+msgstr "Détruit"
+
+msgid "Kept permanently"
+msgstr "Conservé définitivement"
+
+msgid "filing heading"
+msgstr "rubrique"
+
+msgid "document date"
+msgstr "date du document"
+
+msgid "confidential"
+msgstr "confidentiel"
+
+msgid "status"
+msgstr "statut"
+
+msgid "closed at"
+msgstr "clôturé le"
+
+msgid "final action due on"
+msgstr "sort final à partir du"
+
+msgid "final action done at"
+msgstr "sort final appliqué le"
+
+msgid "reason"
+msgstr "motif"
+
+msgid "document"
+msgstr "document"
+
+msgid "documents"
+msgstr "documents"
+
+msgid "Choose a file."
+msgstr "Choisissez un fichier."
+
+msgid "The file is empty."
+msgstr "Le fichier est vide."
+
+msgid "The file exceeds %(mb)s MB."
+msgstr "Le fichier dépasse %(mb)s Mo."
+
+msgid "This file type is not accepted (PDF, images, office documents, text)."
+msgstr ""
+"Ce type de fichier n'est pas accepté (PDF, images, documents bureautiques, "
+"texte)."
+
+msgid "Unknown field."
+msgstr "Champ inconnu."
+
+msgid "This heading belongs to another entity."
+msgstr "Cette rubrique appartient à une autre entité."
+
+msgid "A heading cannot be its own parent."
+msgstr "Une rubrique ne peut pas être sa propre parente."
+
+msgid "Choose a heading of this entity."
+msgstr "Choisissez une rubrique de cette entité."
+
+msgid ""
+"The archives are not configured yet (filing plan, retention rules, storage)."
+msgstr ""
+"L'archivage n'est pas encore configuré (plan de classement, règles de "
+"conservation, stockage)."
+
+msgid "Choose an active heading of this entity."
+msgstr "Choisissez une rubrique active de cette entité."
+
+msgid "This field cannot be changed."
+msgstr "Ce champ ne peut pas être modifié."
+
+msgid "This heading has no retention rule."
+msgstr "Cette rubrique n'a pas de règle de conservation."
+
+msgid "Give the reason or the reference of the destruction."
+msgstr "Indiquez le motif ou la référence de la destruction (bordereau)."
+
+msgid "Confidential document"
+msgstr "Document confidentiel"
+
+msgid "Disposal list"
+msgstr "Bordereau d'élimination"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Due on"
+msgstr "Échéance"
+
+msgid "Checksum"
+msgstr "Empreinte"
+
+msgid "No document is due for destruction."
+msgstr "Aucun document n'est à détruire."
+
+msgid "The documents listed above may be destroyed. Signatures:"
+msgstr "Les documents ci-dessus peuvent être détruits. Signatures :"
+
+msgid "Reference"
+msgstr "Référence"
+
+msgid "Page"
+msgstr "Page"
+
+msgid "Producing service"
+msgstr "Service producteur"
+
+msgid "Archivist"
+msgstr "Archiviste"
+
+msgid "Approving authority"
+msgstr "Autorité de visa"
+
+msgid "Date and signature"
+msgstr "Date et signature"
+
+msgid "%(count)s document(s)"
+msgstr "%(count)s document(s)"
+
+msgid "The antivirus cannot check the file right now; try again later."
+msgstr ""
+"L'antivirus ne peut pas vérifier le fichier pour le moment ; réessayez plus "
+"tard."
+
+msgid "A virus was detected in this file (%(name)s)."
+msgstr "Un virus a été détecté dans ce fichier (%(name)s)."
+
+msgid "provider"
+msgstr "fournisseur"
+
+msgid "This storage provider is not installed."
+msgstr "Ce fournisseur de stockage n'est pas installé."
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "The file could not be stored: %(error)s"
+msgstr "Le fichier n'a pas pu être enregistré : %(error)s"
+
+msgid "Connection test failed: %(error)s"
+msgstr "Échec du test de connexion : %(error)s"
+
+msgid "At least one active heading"
+msgstr "Au moins une rubrique active"
+
+msgid "Create the filing plan: at least one active heading."
+msgstr "Créez le plan de classement : au moins une rubrique active."
+
+msgid "A retention period and a final action for each active heading"
+msgstr ""
+"Une durée de conservation et un sort final pour chaque rubrique active"
+
+msgid "Give every active heading a retention period and a final action."
+msgstr ""
+"Donnez à chaque rubrique active une durée de conservation et un sort final."
+
+msgid "File storage reachable"
+msgstr "Espace de stockage accessible"
+
+msgid "The file storage cannot be written: check it in Storage."
+msgstr ""
+"L'espace de stockage n'est pas accessible en écriture : vérifiez-le dans "
+"Stockage."
+
+msgid "Parent heading “%(code)s” not found (put parents first)."
+msgstr ""
+"Rubrique parente « %(code)s » introuvable (placez les parents en premier)."
+
+msgid "Enter a number of years."
+msgstr "Saisissez un nombre d'années."
+
+msgid "Filing plan"
+msgstr "Plan de classement"
+
+msgid "One heading per line, parents before their children."
+msgstr "Une rubrique par ligne, les parents avant leurs enfants."
+
+msgid "Parent code"
+msgstr "Code parent"
+
+msgid "Retention (years)"
+msgstr "Conservation (années)"
+
+msgid "Final action"
+msgstr "Sort final"
+
+msgid "Destroy, keep or review."
+msgstr "Détruire, conserver ou revoir."
+
+msgid "Heading title"
+msgstr "Intitulé"
+
+msgid "classification code"
+msgstr "cote"
+
+msgid "Classification code"
+msgstr "Cote"

@@ -1,0 +1,28 @@
+# Add-on « Douane en ligne » du module 93 Transit : la déclaration en douane part vers Sydonia (ASYCUDA World) ou
+# le guichet unique (GUCE) sous forme de message XML ; Omni suit ensuite son état à la douane (enregistrée,
+# liquidée, bon à enlever, rejetée) et le reporte sur le dossier. L'accès aux systèmes douaniers est accordé
+# par l'administration au commissionnaire agréé : ses identifiants restent dans l'environnement du serveur.
+name: freight_customs_edi
+label: Customs EDI (Sydonia / GUCE)
+kind: addon
+parent: freight_forwarding
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [freight_forwarding, connectors]
+settings:
+  - { key: provider, code: P01, type: choice, default: demo, choices: [demo, sydonia, guce], scope: [organisation, entity],
+      editable_by: freight_forwarding.admin, section: addons, label: Système douanier,
+      help: "« demo » simule la douane. « sydonia » et « guce » demandent l'adresse et les identifiants du service." }
+  - { key: office_code, code: P02, type: text, default: "CMDLA", scope: [organisation, entity],
+      editable_by: freight_forwarding.admin, section: addons, label: Code du bureau de dédouanement }
+  - { key: declarant_code, code: P03, type: text, default: "", scope: [organisation, entity],
+      editable_by: freight_forwarding.admin, section: addons, label: Code agréé du commissionnaire en douane }
+extension_points:
+  uses_services: [freight_forwarding.declaration_flow, connectors.register]
+  adds_endpoints: ["GET /api/v1/freight_customs_edi/declarations", "POST /api/v1/freight_customs_edi/declarations/<id>/send|refresh", "GET /api/v1/freight_customs_edi/declarations/<id>/message.xml"]
+environment: [OMNI_SYDONIA_URL, OMNI_SYDONIA_USER, OMNI_SYDONIA_PASSWORD, OMNI_GUCE_URL, OMNI_GUCE_TOKEN]
+scheduled_tasks:
+  - { name: customs_refresh, command: customs_refresh, schedule: "*/15 * * * *" }
+own_tables: [omni_freight_customs_edi_customssubmission]

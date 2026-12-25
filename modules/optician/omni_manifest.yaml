@@ -1,0 +1,50 @@
+# Manifeste du module 108 Opticien.
+name: optician
+number: 108
+label: Opticien
+kind: module
+category: health
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, products, stock, sales]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.order_pattern, code: P01, type: template, default: "OPT-{YYYY}-{SEQ:5}", scope: [entity], editable_by: optician.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des commandes}
+  - {key: prescription.validity_months, code: P02, type: integer, default: 36, min: 1, max: 120, scope: [organisation, entity], editable_by: optician.admin, section: general, label: Validité d'une ordonnance de vue (mois)}
+  - {key: invoice.tax_rate, code: P03, type: decimal, default: "19.25", min: 0, max: 100, scope: [organisation, entity], editable_by: optician.admin, section: general, label: Taux de taxe des factures (%)}
+configuration_checks: []
+reports: {R01: to_chase}
+default_positions: [optician, sales_assistant, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    EyePrescription:
+      actions:
+        view_eyeprescription: Consulter (Ordonnances de vue)
+        add_eyeprescription: Créer (Ordonnances de vue)
+        change_eyeprescription: Modifier, archiver (Ordonnances de vue)
+    OpticalOrder:
+      actions:
+        view_opticalorder: Consulter (Commandes d'équipement)
+        add_opticalorder: Créer (Commandes d'équipement)
+        change_opticalorder: Modifier, archiver (Commandes d'équipement)
+        deliver_opticalorder: Transition « deliver »
+    OrderLine:
+      actions:
+        view_orderline: Consulter (Lignes (monture, verres))
+        add_orderline: Créer (Lignes (monture, verres))
+        change_orderline: Modifier, archiver (Lignes (monture, verres))
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - optician.order.delivered
+  - optician.order.ordered
+  - optician.order.received
+  consumes: []

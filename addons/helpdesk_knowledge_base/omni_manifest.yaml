@@ -1,0 +1,20 @@
+# Add-on « Base de connaissances » : articles d'aide rédigés par l'équipe du support, rangés par catégorie de
+# ticket ; les articles publics sont lisibles sans compte sur /help/<entité> (recherche, « cet article vous
+# a-t-il aidé ? ») ; à la saisie d'un ticket, les articles proches de son objet sont proposés.
+name: helpdesk_knowledge_base
+label: Help desk knowledge base
+kind: addon
+parent: helpdesk
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [helpdesk]
+settings:
+  - { key: public, code: P01, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: helpdesk.admin, section: addons, label: Publier les articles publics sur le site d'aide }
+extension_points:
+  adds_endpoints: ["GET|POST /api/v1/helpdesk_kb/articles", "PATCH /api/v1/helpdesk_kb/articles/<id>",
+                   "GET /api/v1/helpdesk_kb/suggest", "GET /api/v1/helpdesk_kb/public/<entity>",
+                   "GET /api/v1/helpdesk_kb/public/<entity>/<slug>", "POST /api/v1/helpdesk_kb/public/<entity>/<slug>/vote"]
+own_tables: [omni_helpdesk_knowledge_base_article]

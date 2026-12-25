@@ -1,0 +1,25 @@
+# Add-on « Paiement par carte » du module Paiements : le lien de paiement envoyé au client se paie aussi par carte
+# bancaire, sur la page sécurisée de CinetPay ou de Stripe (Omni ne voit jamais le numéro de carte). Le paiement est
+# confirmé tout seul dès que le prestataire l'accepte.
+name: payments_card
+label: Card payments
+kind: addon
+parent: payments
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [payments_mobile_money, connectors]
+settings:
+  - { key: provider, code: P01, type: choice, default: demo, choices: [demo, cinetpay, stripe], scope: [organisation, entity],
+      editable_by: payments.admin, section: addons, label: Prestataire de paiement par carte,
+      help: "« demo » simule la page de paiement. CinetPay demande OMNI_CINETPAY_API_KEY et OMNI_CINETPAY_SITE_ID ; Stripe demande OMNI_STRIPE_SECRET_KEY." }
+  - { key: enabled, code: P02, type: boolean, default: true, scope: [organisation, entity], editable_by: payments.admin,
+      section: addons, label: Proposer le paiement par carte sur les liens de paiement }
+extension_points:
+  uses_services: [payments_mobile_money.PUBLIC_EXTRAS, payments.confirm_payment, connectors.register]
+  adds_endpoints: ["POST /api/v1/pay/<token>/card", "POST /api/v1/pay/<token>/card/demo", "POST /api/v1/payments_card/callback/<provider>"]
+environment: [OMNI_CINETPAY_API_KEY, OMNI_CINETPAY_SITE_ID, OMNI_STRIPE_SECRET_KEY, OMNI_PUBLIC_API_URL, OMNI_PUBLIC_WEB_URL]
+scheduled_tasks:
+  - { name: card_refresh, command: card_refresh, schedule: "*/2 * * * *" }
+own_tables: [omni_payments_card_cardcheckout]

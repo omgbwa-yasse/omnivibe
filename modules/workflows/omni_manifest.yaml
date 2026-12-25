@@ -1,0 +1,165 @@
+# Manifeste du module 16 Workflows (v0.2.0 : circuits versionnés et conditionnels, délégations, signatures,
+# décisions externes, calendrier ouvré, moteur de déclencheurs ; inspiré de Shelve). docs/01 à 07.
+name: workflows
+number: 16
+label: Workflows
+kind: module
+category: collaboration
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [tasks]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [workflows_visual_editor, workflows_signature]
+  conditional: []
+incompatible_with: []
+settings:
+  - {key: numbering.pattern, code: P01, type: template, default: "WF-{YYYY}-{SEQ:5}", scope: [entity], editable_by: workflows.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Format de la référence d'une demande}
+  - {key: reminder_days, code: P02, type: integer, default: 3, min: 0, max: 30, scope: [organisation, entity], editable_by: workflows.admin, section: deadlines, label: Relance d'une étape en attente tous les N jours (0 = aucune)}
+  - {key: escalation_days, code: P03, type: integer, default: 2, min: 0, max: 60, scope: [organisation, entity], editable_by: workflows.admin, section: deadlines, label: Escalade N jours ouvrés après l'échéance d'une étape}
+  - {key: external_link_hours, code: P04, type: integer, default: 72, min: 1, max: 720, scope: [organisation, entity], editable_by: workflows.admin, section: general, label: Validité d'un lien de décision externe (heures)}
+  - {key: allow_self_approval, code: P05, type: boolean, default: false, scope: [organisation, entity], editable_by: workflows.admin, section: general, label: Le demandeur peut décider une étape de sa propre demande}
+  - {key: delegation_max_days, code: P06, type: integer, default: 90, min: 1, max: 365, scope: [organisation, entity], editable_by: workflows.admin, section: general, label: Durée maximale d'une délégation (jours)}
+  - {key: trigger_max_depth, code: P07, type: integer, default: 3, min: 1, max: 10, scope: [organisation, entity], editable_by: workflows.admin, section: automations, label: Profondeur maximale d'enchaînement des déclencheurs}
+  - {key: reject_needs_comment, code: P08, type: boolean, default: true, scope: [organisation, entity], editable_by: workflows.admin, section: general, label: Un rejet doit être motivé}
+  - {key: item_max_mb, code: P09, type: integer, default: 20, min: 1, max: 2048, scope: [organisation, entity], editable_by: workflows.admin, section: general, label: Taille maximale d'une pièce (Mo)}
+  - {key: default_due_days, code: P10, type: integer, default: 3, min: 0, max: 90, scope: [organisation, entity], editable_by: workflows.admin, section: deadlines, label: Délai d'une étape sans délai propre (jours ouvrés)}
+reference_data: [WorkflowCategory, WorkCalendar, Holiday]
+sequences:
+  - {name: instance, setting: numbering.pattern, reset: yearly, gapless: true}
+configuration_checks: [C01, C02]
+reports: {R01: my_tasks, R02: dashboard}
+notifications: [N01, N02, N03, N04, N05]
+scheduled_tasks:
+  - {name: workflows_daily, command: workflows_daily, schedule: "0 7 * * *"}
+interfaces:
+  start: "services.start(entity_id=, code=, subject=, actor=, data=, source=(type, id, label)) -> WorkflowInstance"
+  my_tasks: "services.my_tasks(user) -> QuerySet[StepTask]"
+default_positions: [requester, approver, circuit_manager, module_admin]
+mcp_tools:
+  - { name: my_approvals, access: read }
+  - { name: get_instance, access: read }
+  - { name: submit_workflow, access: write }
+  - { name: decide_step, access: write }
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    WorkflowDefinition:
+      actions:
+        view_workflowdefinition: Consulter (Circuits)
+        add_workflowdefinition: Créer (Circuits)
+        change_workflowdefinition: Modifier, archiver (Circuits)
+        manage_definition: Transition « publish »
+    WorkflowStep:
+      actions:
+        view_workflowstep: Consulter (Étapes)
+        add_workflowstep: Créer (Étapes)
+        change_workflowstep: Modifier, archiver (Étapes)
+    WorkflowTransition:
+      actions:
+        view_workflowtransition: Consulter (Transitions)
+        add_workflowtransition: Créer (Transitions)
+        change_workflowtransition: Modifier, archiver (Transitions)
+    WorkflowInstance:
+      actions:
+        view_workflowinstance: Consulter (Demandes)
+        add_workflowinstance: Créer (Demandes)
+        change_workflowinstance: Modifier, archiver (Demandes)
+        submit: Transition « submit »
+        cancel: Transition « cancel »
+        view_all: Action « view_all »
+    StepTask:
+      actions:
+        view_steptask: Consulter (Étapes à décider)
+        add_steptask: Créer (Étapes à décider)
+        change_steptask: Modifier, archiver (Étapes à décider)
+        approve: Action « approve »
+        manage_definition: Action « manage_definition »
+    ChecklistItem:
+      actions:
+        view_checklistitem: Consulter (Listes de contrôle)
+        add_checklistitem: Créer (Listes de contrôle)
+        change_checklistitem: Modifier, archiver (Listes de contrôle)
+    Signature:
+      actions:
+        view_signature: Consulter (Signatures)
+        add_signature: Créer (Signatures)
+        change_signature: Modifier, archiver (Signatures)
+    InstanceItem:
+      actions:
+        view_instanceitem: Consulter (Pièces)
+        add_instanceitem: Créer (Pièces)
+        change_instanceitem: Modifier, archiver (Pièces)
+    Watcher:
+      actions:
+        view_watcher: Consulter (Observateurs)
+        add_watcher: Créer (Observateurs)
+        change_watcher: Modifier, archiver (Observateurs)
+    InstanceEvent:
+      actions:
+        view_instanceevent: Consulter (Journal des demandes)
+        add_instanceevent: Créer (Journal des demandes)
+        change_instanceevent: Modifier, archiver (Journal des demandes)
+    Delegation:
+      actions:
+        view_delegation: Consulter (Délégations et intérims)
+        add_delegation: Créer (Délégations et intérims)
+        change_delegation: Modifier, archiver (Délégations et intérims)
+    ExternalToken:
+      actions:
+        view_externaltoken: Consulter (Liens de décision externe)
+        add_externaltoken: Créer (Liens de décision externe)
+        change_externaltoken: Modifier, archiver (Liens de décision externe)
+    Trigger:
+      actions:
+        view_trigger: Consulter (Déclencheurs)
+        add_trigger: Créer (Déclencheurs)
+        change_trigger: Modifier, archiver (Déclencheurs)
+    TriggerVersion:
+      actions:
+        view_triggerversion: Consulter (Versions des déclencheurs)
+        add_triggerversion: Créer (Versions des déclencheurs)
+        change_triggerversion: Modifier, archiver (Versions des déclencheurs)
+    TriggerRun:
+      actions:
+        view_triggerrun: Consulter (Exécutions des déclencheurs)
+        add_triggerrun: Créer (Exécutions des déclencheurs)
+        change_triggerrun: Modifier, archiver (Exécutions des déclencheurs)
+    WorkflowCategory:
+      actions:
+        view_workflowcategory: Consulter (Catégories de circuits)
+        add_workflowcategory: Créer (Catégories de circuits)
+        change_workflowcategory: Modifier, archiver (Catégories de circuits)
+    WorkCalendar:
+      actions:
+        view_workcalendar: Consulter (Calendriers ouvrés)
+        add_workcalendar: Créer (Calendriers ouvrés)
+        change_workcalendar: Modifier, archiver (Calendriers ouvrés)
+    Holiday:
+      actions:
+        view_holiday: Consulter (Jours fériés)
+        add_holiday: Créer (Jours fériés)
+        change_holiday: Modifier, archiver (Jours fériés)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - workflows.definition.published
+  - workflows.definition.retired
+  - workflows.instance.approved
+  - workflows.instance.cancelled
+  - workflows.instance.rejected
+  - workflows.instance.submitted
+  - workflows.step.activated
+  - workflows.step.decided
+  - workflows.step.overdue
+  - workflows.step.reminder
+  - workflows.step.signed
+  consumes: []

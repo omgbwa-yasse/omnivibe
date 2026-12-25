@@ -1,0 +1,14 @@
+# Storage provider add-on of module 14 Archives: Amazon S3 / S3-compatible storage.
+name: archives_storage_s3
+label: Amazon S3 / S3-compatible storage
+kind: addon
+parent: archives
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [archives]
+extension_points:
+  provides: [storage_providers.s3]
+python_requirements: [boto3]
+own_tables: []        # settings live in archives.StorageConfig (credentials encrypted)

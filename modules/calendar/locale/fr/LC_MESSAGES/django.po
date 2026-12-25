@@ -1,0 +1,214 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Busy"
+msgstr "Occupé"
+
+msgid "Valid time zone"
+msgstr "Fuseau horaire valide"
+
+msgid "Choose the time zone of the entity."
+msgstr "Choisissez le fuseau horaire de l'entité."
+
+msgid "Consistent working hours"
+msgstr "Heures ouvrées cohérentes"
+
+msgid "The start of working hours must come before the end."
+msgstr "Le début des heures ouvrées doit précéder la fin."
+
+msgid "At least one active event category"
+msgstr "Au moins une catégorie d'événement active"
+
+msgid "Activate at least one event category."
+msgstr "Activez au moins une catégorie d'événement."
+
+msgid "Entity calendar created"
+msgstr "Agenda de l'entité créé"
+
+msgid "Create the entity calendar to share official events."
+msgstr "Créez l'agenda de l'entité pour partager les événements officiels."
+
+msgid "Enter a valid date."
+msgstr "Saisissez une date valide."
+
+msgid "Choose a period of at most 400 days."
+msgstr "Choisissez une période de 400 jours au plus."
+
+msgid "The iCalendar export is disabled for this entity."
+msgstr "L'export iCalendar est désactivé pour cette entité."
+
+msgid "Enter a colour such as #2563eb."
+msgstr "Saisissez une couleur comme #2563eb."
+
+msgid "colour"
+msgstr "couleur"
+
+msgid "counts as unavailable"
+msgstr "compte comme indisponible"
+
+msgid "event category"
+msgstr "catégorie d'événement"
+
+msgid "event categories"
+msgstr "catégories d'événement"
+
+msgid "kind"
+msgstr "type"
+
+msgid "name"
+msgstr "nom"
+
+msgid "visibility"
+msgstr "visibilité"
+
+msgid "active"
+msgstr "actif"
+
+msgid "calendar"
+msgstr "calendrier"
+
+msgid "title"
+msgstr "titre"
+
+msgid "description"
+msgstr "description"
+
+msgid "location"
+msgstr "lieu"
+
+msgid "start"
+msgstr "début"
+
+msgid "end"
+msgstr "fin"
+
+msgid "all day"
+msgstr "journée entière"
+
+msgid "status"
+msgstr "statut"
+
+msgid "cancellation reason"
+msgstr "motif d'annulation"
+
+msgid "event"
+msgstr "événement"
+
+msgid "email"
+msgstr "courriel"
+
+msgid "response"
+msgstr "réponse"
+
+msgid "comment"
+msgstr "commentaire"
+
+msgid "Personal"
+msgstr "Personnel"
+
+msgid "Unit"
+msgstr "Unité"
+
+msgid "Entity"
+msgstr "Entité"
+
+msgid "Members of the unit"
+msgstr "Membres de l'unité"
+
+msgid "Whole entity"
+msgstr "Toute l'entité"
+
+msgid "Tentative"
+msgstr "Provisoire"
+
+msgid "Confirmed"
+msgstr "Confirmé"
+
+msgid "Cancelled"
+msgstr "Annulé"
+
+msgid "Public"
+msgstr "Public"
+
+msgid "Private"
+msgstr "Privé"
+
+msgid "Invited"
+msgstr "Invité"
+
+msgid "Accepted"
+msgstr "Accepté"
+
+msgid "Declined"
+msgstr "Refusé"
+
+msgid "External participant"
+msgstr "Participant externe"
+
+msgid "Choose a unit or entity calendar."
+msgstr "Choisissez un calendrier d'unité ou d'entité."
+
+msgid "The entity already has a calendar."
+msgstr "L'entité a déjà un calendrier."
+
+msgid "This field cannot be changed."
+msgstr "Ce champ ne peut pas être modifié."
+
+msgid "Move or cancel the upcoming events first."
+msgstr "Déplacez ou annulez d'abord les événements à venir."
+
+msgid "Enter the start and the end."
+msgstr "Saisissez le début et la fin."
+
+msgid "The end must be after the start."
+msgstr "La fin doit être après le début."
+
+msgid "Choose an active category of this entity."
+msgstr "Choisissez une catégorie active de cette entité."
+
+msgid "Invite active people of this entity only."
+msgstr "N'invitez que des personnes actives de cette entité."
+
+msgid "Choose at most 5 reminders among the proposed delays."
+msgstr "Choisissez au plus 5 rappels parmi les délais proposés."
+
+msgid "Choose a calendar of this entity."
+msgstr "Choisissez un calendrier de cette entité."
+
+msgid "The event is over: only the description and category can change."
+msgstr ""
+"L'événement est terminé : seules la description et la catégorie sont "
+"modifiables."
+
+msgid "The event has started."
+msgstr "L'événement a commencé."
+
+msgid "Give the reason for the cancellation."
+msgstr "Indiquez le motif de l'annulation."
+
+msgid "Choose accept, decline or tentative."
+msgstr "Choisissez accepter, refuser ou provisoire."
+
+msgid "Choose a unit of this entity."
+msgstr "Choisissez une unité de cette entité."
+
+msgid "An event cannot last more than %(n)s days."
+msgstr "Un événement ne peut pas durer plus de %(n)s jours."
+
+msgid "This slot overlaps %(n)s other event(s)."
+msgstr "Ce créneau chevauche %(n)s autre(s) événement(s)."
+
+msgid "Give each external participant a name."
+msgstr "Donnez un nom à chaque participant externe."
+
+msgid "At most %(n)s participants."
+msgstr "%(n)s participants au plus."
+
+msgid "Choose a calendar you can write to."
+msgstr "Choisissez un calendrier dans lequel vous pouvez écrire."

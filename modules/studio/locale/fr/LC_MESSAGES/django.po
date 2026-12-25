@@ -1,0 +1,190 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Created here"
+msgstr "Créé ici"
+
+msgid "Installed from a package"
+msgstr "Installé depuis un paquet"
+
+msgid "Text"
+msgstr "Texte"
+
+msgid "Long text"
+msgstr "Texte long"
+
+msgid "Integer"
+msgstr "Entier"
+
+msgid "Decimal"
+msgstr "Décimal"
+
+msgid "Amount"
+msgstr "Montant"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Yes / no"
+msgstr "Oui / non"
+
+msgid "Choice"
+msgstr "Choix"
+
+msgid "Multiple choice"
+msgstr "Choix multiple"
+
+msgid "Link"
+msgstr "Lien"
+
+msgid "Formula"
+msgstr "Formule"
+
+msgid "Email"
+msgstr "Courriel"
+
+msgid "Phone"
+msgstr "Téléphone"
+
+msgid "On creation"
+msgstr "À la création"
+
+msgid "On change"
+msgstr "À la modification"
+
+msgid "On creation or change"
+msgstr "À la création ou à la modification"
+
+msgid "Packaged"
+msgstr "Empaqueté"
+
+msgid "Submitted for review"
+msgstr "En relecture"
+
+msgid "Published"
+msgstr "Publié"
+
+msgid "Rejected"
+msgstr "Refusé"
+
+msgid "Lowercase letters, digits and _ (2 to 49), starting with a letter."
+msgstr ""
+"Lettres minuscules, chiffres et _ (2 à 49), en commençant par une lettre."
+
+msgid "Installed module: duplicate it to change it."
+msgstr "Module installé : dupliquez-le pour le modifier."
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "This code is already used."
+msgstr "Ce code est déjà utilisé."
+
+msgid "Unknown native object."
+msgstr "Objet natif inconnu."
+
+msgid "Unknown field type."
+msgstr "Type de champ inconnu."
+
+msgid "Records exist: this type change would lose data."
+msgstr ""
+"Des enregistrements existent : ce changement de type perdrait des données."
+
+msgid "Give at least one choice."
+msgstr "Indiquez au moins un choix."
+
+msgid "Choose an object of the module or a native object."
+msgstr "Choisissez un objet du module ou un objet natif."
+
+msgid "Unknown fields: %(f)s"
+msgstr "Champs inconnus : %(f)s"
+
+msgid "Unknown trigger."
+msgstr "Déclencheur inconnu."
+
+msgid "Add at least one action."
+msgstr "Ajoutez au moins une action."
+
+msgid "Unknown action."
+msgstr "Action inconnue."
+
+msgid "Unknown field."
+msgstr "Champ inconnu."
+
+msgid "Only objects of this module can be created."
+msgstr "Seuls des objets de ce module peuvent être créés."
+
+msgid "Write the message."
+msgstr "Écrivez le message."
+
+msgid "Rule"
+msgstr "Règle"
+
+msgid "Enter a valid email."
+msgstr "Saisissez un courriel valide."
+
+msgid "Unknown choice."
+msgstr "Choix inconnu."
+
+msgid "Invalid value."
+msgstr "Valeur invalide."
+
+msgid "Linked record not found."
+msgstr "Enregistrement lié introuvable."
+
+msgid "Choose the record this sheet complements."
+msgstr "Choisissez la fiche que celle-ci complète."
+
+msgid "Archived record."
+msgstr "Enregistrement archivé."
+
+msgid "The package was modified (checksum)."
+msgstr "Le paquet a été modifié (empreinte)."
+
+msgid "Invalid or unsigned package."
+msgstr "Paquet invalide ou non signé."
+
+msgid "Unknown package format."
+msgstr "Format de paquet inconnu."
+
+msgid "Version as MAJOR.MINOR.PATCH, e.g. 1.0.0."
+msgstr "Version au format MAJEUR.MINEUR.CORRECTIF, ex. 1.0.0."
+
+msgid "Only a module created here can be published."
+msgstr "Seul un module créé ici peut être publié."
+
+msgid "Choose a licence from the list."
+msgstr "Choisissez une licence dans la liste."
+
+msgid "The version must be higher than %(v)s."
+msgstr "La version doit être supérieure à %(v)s."
+
+msgid "Already submitted or published."
+msgstr "Déjà proposé ou publié."
+
+msgid "A proprietary module cannot be published for the community."
+msgstr "Un module propriétaire ne peut pas être publié pour la communauté."
+
+msgid "Nothing to review."
+msgstr "Rien à relire."
+
+msgid "Explain the refusal."
+msgstr "Expliquez le refus."
+
+msgid "A module with this code already exists here."
+msgstr "Un module avec ce code existe déjà ici."
+
+msgid "This version is already installed."
+msgstr "Cette version est déjà installée."
+
+msgid "The package needs a module that is not installed: %(m)s"
+msgstr "Le paquet demande un module non installé : %(m)s"
+
+msgid "Incompatible change of field %(f)s."
+msgstr "Changement incompatible du champ %(f)s."

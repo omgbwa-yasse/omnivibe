@@ -1,0 +1,28 @@
+# Add-on « Facturation des contrats » des Contrats : à la signature (et à chaque renouvellement), l'échéancier de
+# facturation est tiré du contrat (périodicité mensuelle, annuelle ou unique) ; chaque échéance arrivée devient une
+# facture du module Ventes au cocontractant (commande quotidienne ou bouton). La résiliation annule les échéances
+# à venir ; une échéance facturée n'est jamais modifiée.
+name: contracts_billing
+label: Contract billing schedule
+kind: addon
+parent: contracts
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [contracts, sales]
+settings:
+  - { key: amount_mode, code: P01, type: choice, default: total, choices: [total, per_period],
+      scope: [organisation, entity], editable_by: contracts.manage, section: addons,
+      label: "Montant du contrat : total réparti sur la durée (total) ou montant de chaque échéance (per_period)" }
+  - { key: tax_rate, code: P02, type: text, default: "0", scope: [organisation, entity], editable_by: contracts.manage,
+      section: addons, label: Taux de taxe des factures (%) }
+  - { key: days_before, code: P03, type: integer, default: 0, scope: [organisation, entity],
+      editable_by: contracts.manage, section: addons, label: Facturer N jours avant l'échéance }
+events:
+  consumes: [contract.signed, contract.renewed, contract.terminated]
+extension_points:
+  uses_services: [sales.create_invoice]
+  adds_endpoints: ["GET /api/v1/contracts_billing/installments", "POST /api/v1/contracts_billing/run",
+                   "POST /api/v1/contracts_billing/contracts/<id>/schedule"]
+own_tables: [omni_contracts_billing_installment]

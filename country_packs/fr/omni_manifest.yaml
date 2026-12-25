@@ -1,0 +1,11 @@
+name: pack_fr
+label: France country pack (PCG, EUR)
+kind: country_pack
+version: 0.1.0
+requires:
+  modules:
+  - localization
+provides:
+  chart_of_accounts: pcg
+  currency: EUR
+  finance_data: country_packs/fr/finance.py

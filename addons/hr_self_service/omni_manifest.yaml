@@ -1,0 +1,24 @@
+# Add-on « Espace salarié » des Dossiers RH (31) : le salarié consulte son dossier, ses bulletins et ses congés, et
+# demande la mise à jour de ses coordonnées ; les RH valident, et la fiche n'est modifiée qu'après validation.
+name: hr_self_service
+label: HR employee self-service
+kind: addon
+parent: hr
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [hr]
+settings:
+  - { key: fields, code: P01, type: text, max: 300, scope: [organisation, entity], editable_by: hr.admin,
+      default: "phone,personal_email,address,marital_status,bank_name,bank_account,mobile_money",
+      section: addons, label: Champs que le salarié peut demander à changer }
+  - { key: auto_approve, code: P02, type: text, default: "phone,personal_email", max: 200,
+      scope: [organisation, entity], editable_by: hr.admin, section: addons,
+      label: Champs appliqués sans validation, help: "Les coordonnées bancaires demandent toujours une validation." }
+consumes_events: []
+extension_points:
+  uses_services: [hr.employee_for_user, payroll /payroll/me, attendance /attendance/me]
+  adds_endpoints: ["GET /api/v1/hr_self_service/me", "POST /api/v1/hr_self_service/requests",
+                   "GET /api/v1/hr_self_service/requests", "POST /api/v1/hr_self_service/requests/<id>/decide"]
+own_tables: [omni_hr_self_service_changerequest]

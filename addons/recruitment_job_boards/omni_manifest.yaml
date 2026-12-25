@@ -1,0 +1,30 @@
+# Add-on « Sites d'emploi » du module 132 Recrutement : page carrières publique avec candidature en ligne, et flux
+# XML des offres pour les sites d'emploi (format Indeed) ; la source de chaque candidature est gardée.
+name: recruitment_job_boards
+label: Recruitment job boards
+kind: addon
+parent: recruitment
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [recruitment, connectors]
+settings:
+  - { key: provider, code: P01, type: choice, default: demo, choices: [demo, live], scope: [organisation, entity],
+      editable_by: recruitment.admin, section: addons, label: Sites d'emploi,
+      help: "« demo » permet de simuler une candidature venue d'un site d'emploi." }
+  - { key: careers_enabled, code: P02, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: recruitment.admin, section: addons, label: Page carrières ouverte au public }
+  - { key: careers_intro, code: P03, type: text, default: "", scope: [organisation, entity],
+      editable_by: recruitment.admin, section: addons, label: Texte d'accueil de la page carrières }
+  - { key: privacy_notice, code: P04, type: text,
+      default: "Vos données servent uniquement au traitement de votre candidature et sont conservées selon la durée fixée par l'entreprise.",
+      scope: [organisation, entity], editable_by: recruitment.admin, section: addons,
+      label: Mention sur les données personnelles acceptée par le candidat }
+extension_points:
+  uses_services: [recruitment.save_candidate, connectors.register]
+  adds_endpoints: ["GET|POST /api/v1/recruitment_job_boards/…", "GET /api/v1/recruitment_job_boards/feed/<token>.xml",
+                   "GET|POST /api/v1/recruitment_job_boards/public/<entity>/…"]
+environment: [OMNI_PUBLIC_WEB_URL]
+scheduled_tasks: []
+own_tables: [omni_recruitment_job_boards_jobboard, omni_recruitment_job_boards_webapplication]

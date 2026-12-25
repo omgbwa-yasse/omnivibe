@@ -1,0 +1,375 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: internal_audit\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Audits in progress"
+msgstr "Missions d'audit en cours"
+
+msgid "Audit plan completion"
+msgstr "Réalisation du plan d'audit"
+
+msgid "Open audit actions"
+msgstr "Actions d'audit ouvertes"
+
+msgid "Overdue audit actions"
+msgstr "Actions d'audit en retard"
+
+msgid "Major audit findings"
+msgstr "Constats d'audit majeurs"
+
+msgid "Audit actions implemented on time"
+msgstr "Actions d'audit réalisées à temps"
+
+msgid "audit type"
+msgstr "type d'audit"
+
+msgid "Low"
+msgstr "Basse"
+
+msgid "Medium"
+msgstr "Moyen"
+
+msgid "High"
+msgstr "Haute"
+
+msgid "Critical"
+msgstr "Critique"
+
+msgid "auditable area"
+msgstr "domaine auditable"
+
+msgid "Template questions copied at start"
+msgstr "Questions types copiées au lancement"
+
+msgid "Draft"
+msgstr "Brouillon"
+
+msgid "Approved"
+msgstr "Approuvé"
+
+msgid "Planned"
+msgstr "Planifiée"
+
+msgid "Fieldwork"
+msgstr "Terrain"
+
+msgid "Draft report"
+msgstr "Rapport provisoire"
+
+msgid "Report issued"
+msgstr "Rapport émis"
+
+msgid "Closed"
+msgstr "Clôturé"
+
+msgid "Cancelled"
+msgstr "Annulé"
+
+msgid "Satisfactory"
+msgstr "Satisfaisant"
+
+msgid "Needs improvement"
+msgstr "À améliorer"
+
+msgid "Unsatisfactory"
+msgstr "Insatisfaisant"
+
+msgid "Audited unit (unit-scoped rights)"
+msgstr "Unité auditée (droits limités à l'unité)"
+
+msgid "To do"
+msgstr "À faire"
+
+msgid "Conform"
+msgstr "Conforme"
+
+msgid "Nonconform"
+msgstr "Non conforme"
+
+msgid "Observation"
+msgstr "Observation"
+
+msgid "Not applicable"
+msgstr "Sans objet"
+
+msgid "Major"
+msgstr "Majeur"
+
+msgid "Minor"
+msgstr "Mineur"
+
+msgid "Opportunity for improvement"
+msgstr "Piste d'amélioration"
+
+msgid "Open"
+msgstr "Ouvert"
+
+msgid "Implemented"
+msgstr "Réalisée"
+
+msgid "Verified"
+msgstr "Vérifiée"
+
+msgid "Audit planned."
+msgstr "Mission planifiée."
+
+msgid "Audit team updated."
+msgstr "Équipe d'audit modifiée."
+
+msgid "Fieldwork started."
+msgstr "Travaux de terrain lancés."
+
+msgid "Final report issued."
+msgstr "Rapport définitif émis."
+
+msgid "Audit closed."
+msgstr "Mission close."
+
+#, python-format
+msgid "Draft report sent; responses expected by %(d)s."
+msgstr "Rapport provisoire envoyé ; réponses attendues le %(d)s."
+
+#, python-format
+msgid "Cancelled: %(r)s"
+msgstr "Annulé : %(r)s"
+
+msgid "Write the note."
+msgstr "Rédigez la note."
+
+msgid "Give a title."
+msgstr "Donnez un titre."
+
+#, python-format
+msgid "Added to the %(y)s plan."
+msgstr "Rattachée au plan %(y)s."
+
+msgid "Give the reason."
+msgstr "Indiquez le motif."
+
+msgid "Choose members of the entity."
+msgstr "Choisissez des membres de l'entité."
+
+msgid "The auditee cannot be part of the audit team."
+msgstr "L'audité ne peut pas faire partie de l'équipe d'audit."
+
+msgid "The end must follow the start."
+msgstr "La fin doit suivre le début."
+
+msgid "Choose an active audit type."
+msgstr "Choisissez un type d'audit actif."
+
+msgid "Choose an active auditable area."
+msgstr "Choisissez un domaine auditable actif."
+
+msgid "Unknown unit."
+msgstr "Unité inconnue."
+
+msgid "Choose a member of the entity."
+msgstr "Choisissez un membre de l'entité."
+
+msgid "Unknown plan."
+msgstr "Plan inconnu."
+
+msgid "Choose the lead auditor."
+msgstr "Choisissez le responsable de mission."
+
+msgid "Choose the opinion."
+msgstr "Choisissez l'opinion."
+
+msgid "Give the overall opinion first."
+msgstr "Donnez d'abord l'opinion globale."
+
+msgid "Independence: an auditor cannot audit their own unit."
+msgstr "Indépendance : un auditeur ne peut pas auditer sa propre unité."
+
+#, python-format
+msgid "Audit %(n)s planned (start %(d)s)"
+msgstr "Mission d'audit %(n)s planifiée (début %(d)s)"
+
+#, python-format
+msgid "%(n)s test(s) of the work programme are still to do."
+msgstr "%(n)s contrôle(s) du programme de travail restent à faire."
+
+#, python-format
+msgid "Agreed findings without an action: %(r)s."
+msgstr "Constats acceptés sans action : %(r)s."
+
+#, python-format
+msgid "Audit report %(n)s issued"
+msgstr "Rapport d'audit %(n)s émis"
+
+#, python-format
+msgid "%(n)s action(s) are not completed yet."
+msgstr "%(n)s action(s) ne sont pas encore soldées."
+
+#, python-format
+msgid "Draft audit report %(n)s: your responses are expected by %(d)s"
+msgstr ""
+"Rapport d'audit provisoire %(n)s : vos réponses sont attendues le %(d)s"
+
+#, python-format
+msgid "No response yet for: %(r)s."
+msgstr "Pas encore de réponse pour : %(r)s."
+
+#, python-format
+msgid "Finding %(r)s: %(t)s"
+msgstr "Constat %(r)s : %(t)s"
+
+#, python-format
+msgid "Nonconformity %(n)s opened for %(r)s."
+msgstr "Non-conformité %(n)s ouverte pour %(r)s."
+
+msgid "Write the test."
+msgstr "Rédigez le contrôle."
+
+msgid "Unknown result."
+msgstr "Résultat inconnu."
+
+msgid "Unknown test."
+msgstr "Contrôle inconnu."
+
+msgid "Unknown severity."
+msgstr "Gravité inconnue."
+
+msgid "A major or minor finding needs a recommendation."
+msgstr "Un constat majeur ou mineur exige une recommandation."
+
+msgid "Only a major or minor finding becomes a nonconformity."
+msgstr "Seul un constat majeur ou mineur devient une non-conformité."
+
+msgid "The Quality module is not enabled."
+msgstr "Le module Qualité n'est pas activé."
+
+#, python-format
+msgid "A nonconformity already exists: %(n)s."
+msgstr "Une non-conformité existe déjà : %(n)s."
+
+msgid "Describe what was done."
+msgstr "Décrivez ce qui a été fait."
+
+#, python-format
+msgid "Action on %(r)s due %(d)s."
+msgstr "Action sur %(r)s pour le %(d)s."
+
+#, python-format
+msgid "Action on %(r)s implemented."
+msgstr "Action sur %(r)s réalisée."
+
+#, python-format
+msgid "%(r)s: agreed."
+msgstr "%(r)s : accepté."
+
+#, python-format
+msgid "%(r)s: risk accepted by management."
+msgstr "%(r)s : risque accepté par la direction."
+
+msgid "Describe the action."
+msgstr "Décrivez l'action."
+
+#, python-format
+msgid "Action on %(r)s verified."
+msgstr "Action sur %(r)s vérifiée."
+
+#, python-format
+msgid "Action on %(r)s reopened: %(m)s"
+msgstr "Action sur %(r)s rouverte : %(m)s"
+
+#, python-format
+msgid "Audit action overdue (%(n)s %(r)s)"
+msgstr "Action d'audit en retard (%(n)s %(r)s)"
+
+msgid "Explain why the risk is accepted."
+msgstr "Expliquez pourquoi le risque est accepté."
+
+msgid "The risk of this finding was accepted: no action is expected."
+msgstr "Le risque de ce constat a été accepté : aucune action n'est attendue."
+
+msgid "Give the due date."
+msgstr "Indiquez la date d'échéance."
+
+msgid "The date is in the past."
+msgstr "La date est passée."
+
+#, python-format
+msgid "Audit action due in %(k)s day(s) (%(n)s %(r)s)"
+msgstr "Action d'audit à échéance dans %(k)s jour(s) (%(n)s %(r)s)"
+
+#, python-format
+msgid "Action on %(n)s %(r)s to verify"
+msgstr "Action sur %(n)s %(r)s à vérifier"
+
+#, python-format
+msgid "Responses to audit report %(n)s are overdue"
+msgstr "Les réponses au rapport d'audit %(n)s sont en retard"
+
+msgid "Give a code."
+msgstr "Indiquez un code."
+
+msgid "Give a prefix."
+msgstr "Indiquez un préfixe."
+
+msgid "Give a label."
+msgstr "Indiquez un libellé."
+
+msgid "Give one question per line."
+msgstr "Indiquez une question par ligne."
+
+msgid "At most 100 questions."
+msgstr "100 questions au plus."
+
+msgid "Up to 6 letters or digits."
+msgstr "6 lettres ou chiffres au plus."
+
+msgid "Unknown risk level."
+msgstr "Niveau de risque inconnu."
+
+msgid "The date cannot be in the future."
+msgstr "La date ne peut pas être dans le futur."
+
+msgid "Enter a year."
+msgstr "Saisissez une année."
+
+msgid "A plan already exists for this year."
+msgstr "Un plan existe déjà pour cette année."
+
+msgid "The plan is already approved."
+msgstr "Le plan est déjà approuvé."
+
+msgid "Add at least one audit to the plan first."
+msgstr "Rattachez d'abord au moins une mission au plan."
+
+msgid "Between 1 and 120 months."
+msgstr "Entre 1 et 120 mois."
+
+msgid "Enter a whole number."
+msgstr "Saisissez un nombre entier."
+
+msgid "At least one audit type"
+msgstr "Au moins un type d'audit"
+
+msgid "Create an audit type (or install the defaults)."
+msgstr "Créez un type d'audit (ou installez les valeurs par défaut)."
+
+msgid "Numbering format is valid"
+msgstr "Format de numérotation valide"
+
+msgid "The numbering format must contain {SEQ}."
+msgstr "Le format de numérotation doit contenir {SEQ}."
+
+msgid "Someone heads internal audit"
+msgstr "Un responsable de l'audit interne est désigné"
+
+msgid "Grant internal_audit.manage to at least one person."
+msgstr "Accordez internal_audit.manage à au moins une personne."
+
+msgid "The audit universe is described"
+msgstr "L'univers d'audit est décrit"
+
+msgid "Add the auditable areas and rate their risk."
+msgstr "Saisissez les domaines auditables et notez leur risque."

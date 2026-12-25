@@ -1,0 +1,34 @@
+# Manifeste du module 44 Boutique (lu par le registre, module 3). docs/01-cadrage.md.
+name: shop
+number: 44
+label: Shop
+kind: module
+category: commerce
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [sales, stock, pos]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: loyalty.amount_per_point, code: P01, type: decimal, default: "1000", scope: [entity], section: general }
+permissions:
+  objects: {}
+  actions:
+    shop.operate: Exécuter les opérations métier du module (transitions, encaissements, clôtures)
+    shop.view: Consulter les données du module
+    shop.manage: Créer et modifier les fiches et référentiels du module
+  separation_of_duties: []
+events:
+  emits:
+    - shop.sale_done
+    - shop.reorder_needed
+  consumes: []
+migrations: true

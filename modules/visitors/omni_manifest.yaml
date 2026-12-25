@@ -1,0 +1,66 @@
+# Manifeste du module 135 Accueil des visiteurs (lu par le registre, module 3). docs/01 à 04.
+name: visitors
+number: 135
+label: Visitors
+kind: module
+category: collaboration
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [visitors_badges, visitors_preregistration]
+  conditional: []
+incompatible_with: []
+settings:
+  - key: retention.months
+    code: P01
+    type: integer
+    default: 12
+    min: 0
+    max: 120
+    scope: [organisation, entity]
+    editable_by: visitors.admin
+    section: privacy
+    label: Durée de conservation du registre (mois)
+    help: "0 = conservation illimitée. Au-delà, les champs personnels sont anonymisés."
+  - key: notify_host
+    code: P02
+    type: boolean
+    default: true
+    scope: [organisation, entity]
+    editable_by: visitors.admin
+    section: general
+    label: Prévenir l'hôte à l'arrivée
+    help: "Émet visitor.arrived ; la notification est traitée par le module 5."
+configuration_checklist: [visitor_sites_defined]
+permissions:
+  objects:
+    Visit:
+      actions:
+        view_visit: Voir ses propres visiteurs et le registre de son site
+        add_visit: Enregistrer une arrivée (A07)
+        checkout_visit: Enregistrer un départ (A09)
+        change_visit: Corriger une visite avant le départ (A12)
+        view_all_visit: Voir tout le registre de l'entité (responsable de site)
+        deny_visit: Refuser l'accès (A11)
+        export_visit: Exporter le registre en CSV
+        anonymize_visit: Lancer ou vérifier l'anonymisation (DPO)
+        manage_site: Gérer les sites d'accueil
+        admin: Administrer le module (paramètres, conservation)
+      sensitive_fields: [visitor_name, visitor_company, purpose, vehicle_plate, id_type, id_number, notes]
+  separation_of_duties: []
+events:
+  emits: [visitor.arrived, visitor.checked_out, visitor.denied, visitor.visit_cancelled, visitor.anonymized]
+  consumes: []
+scheduled_tasks:
+  - { name: anonymise_visits, command: visitors_anonymise, schedule: "15 2 * * *" }
+mcp_tools:
+  - { name: visitors_on_site, access: read }
+  - { name: check_in_visitor, access: write }
+migrations: true

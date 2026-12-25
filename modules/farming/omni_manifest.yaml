@@ -1,0 +1,81 @@
+# Manifeste du module 82 Exploitation agricole. L'entretien du matériel relève de 35 Maintenance et les
+# contrôles qualité de 38 Qualité (autre session) : liaison par événements, pas de dépendance.
+name: farming
+number: 82
+label: Exploitation agricole
+kind: module
+category: agriculture
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, stock, sales]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: rotation.enforce, code: P01, type: boolean, default: true, scope: [organisation, entity], editable_by: farming.admin, section: agronomy, label: Interdire la même famille botanique deux campagnes de suite}
+  - {key: stock.consume_inputs, code: P02, type: boolean, default: true, scope: [organisation, entity], editable_by: farming.admin, section: stock, label: Sortir les intrants du stock}
+  - {key: numbering.lot_pattern, code: P03, type: template, default: "LOT-{YYYY}-{SEQ:5}", scope: [entity], editable_by: farming.admin, requires_tokens: [SEQ], section: numbering, label: Numéro des lots de récolte}
+  - {key: sales.tax_rate, code: P04, type: decimal, default: "0", min: 0, max: 50, scope: [organisation, entity], editable_by: farming.admin, section: sales, label: TVA sur les ventes de récolte (%)}
+reports: {R01: cycle_margin, R02: traceability}
+default_positions: [farm_manager, field_supervisor, storekeeper, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Plot:
+      actions:
+        view_plot: Consulter (Parcelles)
+        add_plot: Créer (Parcelles)
+        change_plot: Modifier, archiver (Parcelles)
+    Crop:
+      actions:
+        view_crop: Consulter (Cultures)
+        add_crop: Créer (Cultures)
+        change_crop: Modifier, archiver (Cultures)
+    Season:
+      actions:
+        view_season: Consulter (Campagnes)
+        add_season: Créer (Campagnes)
+        change_season: Modifier, archiver (Campagnes)
+    CropCycle:
+      actions:
+        view_cropcycle: Consulter (Cycles culturaux)
+        add_cropcycle: Créer (Cycles culturaux)
+        change_cropcycle: Modifier, archiver (Cycles culturaux)
+        harvest_cropcycle: Transition « close_harvest »
+    OperationType:
+      actions:
+        view_operationtype: Consulter (Types d'intervention)
+        add_operationtype: Créer (Types d'intervention)
+        change_operationtype: Modifier, archiver (Types d'intervention)
+    Operation:
+      actions:
+        view_operation: Consulter (Interventions)
+        add_operation: Créer (Interventions)
+        change_operation: Modifier, archiver (Interventions)
+    InputUse:
+      actions:
+        view_inputuse: Consulter (Intrants)
+        add_inputuse: Créer (Intrants)
+        change_inputuse: Modifier, archiver (Intrants)
+    HarvestLot:
+      actions:
+        view_harvestlot: Consulter (Lots de récolte)
+        add_harvestlot: Créer (Lots de récolte)
+        change_harvestlot: Modifier, archiver (Lots de récolte)
+        sell_harvestlot: Action « sell_harvestlot »
+    LotSale:
+      actions:
+        view_lotsale: Consulter (Ventes de lots)
+        add_lotsale: Créer (Ventes de lots)
+        change_lotsale: Modifier, archiver (Ventes de lots)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - farming.cycle.harvested
+  - farming.cycle.sown
+  consumes: []

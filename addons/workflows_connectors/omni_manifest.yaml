@@ -1,0 +1,27 @@
+# Add-on « Connecteurs des circuits » du module 16 Workflows : des déclencheurs venus de l'extérieur (une adresse
+# privée qui reçoit un webhook et lance un circuit ou un déclencheur) et des actions vers l'extérieur (message
+# Slack, Teams ou Google Chat, ou appel d'une API) quand un événement d'Omni remplit ses conditions.
+name: workflows_connectors
+label: Workflow connectors
+kind: addon
+parent: workflows
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [workflows, connectors]
+settings:
+  - { key: provider, code: P01, type: choice, default: demo, choices: [demo, http], scope: [organisation, entity],
+      editable_by: workflows.admin, section: addons, label: Envoi des actions externes,
+      help: "« demo » n'envoie rien et garde le message prêt à partir ; « http » l'envoie vraiment." }
+  - { key: max_inbound_kb, code: P02, type: integer, default: 256, min: 1, max: 2048, scope: [organisation, entity],
+      editable_by: workflows.admin, section: addons, label: Taille maximale d'un webhook reçu (Ko) }
+events:
+  emits: [workflows_connectors.received]
+extension_points:
+  uses_services: [workflows.start, workflows.holds, api.webhooks.post, connectors.register]
+  subscribes: ["*"]
+  adds_endpoints: ["GET|POST /api/v1/workflows_connectors/…", "POST /api/v1/workflows_connectors/in/<token>"]
+scheduled_tasks:
+  - { name: workflow_calls_retry, command: workflow_calls_retry, schedule: "*/5 * * * *" }
+own_tables: [omni_workflows_connectors_inboundhook, omni_workflows_connectors_inboundcall, omni_workflows_connectors_outboundaction, omni_workflows_connectors_outboundrun]

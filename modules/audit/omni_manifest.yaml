@@ -1,0 +1,48 @@
+# Manifeste du module 6 Audit et sécurité (noyau). Plan : docs/NOYAU-ANALYSE.md.
+# Journal des actions : omni.core.models.AuditLog (ajout seul) ; journal des connexions : LoginEvent.
+name: audit
+number: 6
+label: Audit and security
+kind: core
+category: core
+version: 1.0.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [users]
+  configured: []
+  addons: []
+  packs: []
+addons: { mandatory: [], optional: [], conditional: [] }
+incompatible_with: []
+settings:
+  - { key: retention.days, code: P01, type: integer, default: 3650, min: 365, max: 36500,
+      scope: [organisation, entity], editable_by: audit.admin, section: general,
+      label: Conservation du journal des actions (jours),
+      help: "Les lignes plus anciennes sont supprimées chaque nuit (au moins un an)." }
+  - { key: logins.retention_days, code: P02, type: integer, default: 365, min: 30, max: 3650,
+      scope: [organisation], editable_by: audit.admin, section: general,
+      label: Conservation du journal des connexions (jours) }
+reference_data: []
+templates: []
+configuration_checks: []
+permissions:
+  objects:
+    AuditLog:
+      actions:
+        view_log: Consulter et exporter le journal des actions de l'entité (F01)
+        admin: Régler la conservation du journal (P01, P02)
+      sensitive_fields: [data]
+    LoginEvent:
+      actions:
+        view_logins: Consulter le journal des connexions des membres de l'entité (F02)
+      sensitive_fields: [ip, user_agent]
+  separation_of_duties:
+    - "RG01 : le journal est en ajout seul ; seule la purge de conservation supprime des lignes"
+scheduled_tasks:
+  - { name: audit_purge, command: audit_purge, schedule: "30 2 * * *" }
+events:
+  emits: []
+  consumes: []
+mcp_tools: []
+migrations: true

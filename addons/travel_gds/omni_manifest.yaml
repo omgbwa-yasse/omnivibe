@@ -1,0 +1,30 @@
+# Add-on « Amadeus » du module 60 Agence de voyages : recherche et réservation des vols depuis le dossier client.
+# Le PNR devient une prestation « vol » du dossier ; le fournisseur de démonstration invente des offres.
+name: travel_gds
+label: Travel GDS (Amadeus)
+kind: addon
+parent: travel_agency
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [travel_agency, connectors]
+settings:
+  - { key: provider, code: P01, type: choice, default: demo, choices: [demo, amadeus], scope: [organisation, entity],
+      editable_by: travel_agency.manage, section: addons, label: Système de réservation,
+      help: "« demo » invente des offres. « amadeus » demande OMNI_AMADEUS_CLIENT_ID et OMNI_AMADEUS_CLIENT_SECRET." }
+  - { key: sandbox, code: P02, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: travel_agency.manage, section: addons, label: Utiliser l'environnement de test d'Amadeus }
+  - { key: markup_percent, code: P03, type: integer, default: 8, min: 0, max: 100, scope: [organisation, entity],
+      editable_by: travel_agency.manage, section: addons, label: Frais d'agence ajoutés au prix du billet (%) }
+  - { key: supplier_id, code: P04, type: integer, default: 0, min: 0, scope: [organisation, entity],
+      editable_by: travel_agency.manage, section: addons,
+      label: Contact fournisseur des billets (consolidateur), 0 pour aucun }
+  - { key: max_offers, code: P05, type: integer, default: 10, min: 1, max: 50, scope: [organisation, entity],
+      editable_by: travel_agency.manage, section: addons, label: Nombre d'offres affichées }
+extension_points:
+  uses_services: [connectors.register]
+  adds_endpoints: ["GET|POST /api/v1/travel_gds/…"]
+environment: [OMNI_AMADEUS_CLIENT_ID, OMNI_AMADEUS_CLIENT_SECRET]
+scheduled_tasks: []
+own_tables: [omni_travel_gds_flightsearch, omni_travel_gds_flightorder]

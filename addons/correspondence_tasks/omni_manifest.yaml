@@ -1,0 +1,14 @@
+# Add-on "Processing tasks" of module 116 (catalogue § 9): one task per mail to process.
+name: correspondence_tasks
+label: Processing tasks
+kind: addon
+parent: correspondence
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [tasks]
+extension_points:
+  consumes_events: [mail.assigned, mail.answered, mail.closed, mail.dismissed]
+  uses_services: [tasks.create_task, tasks.assign_task, tasks.complete_task]
+own_tables: []        # no table of its own: tasks carry source_type=correspondence.mail

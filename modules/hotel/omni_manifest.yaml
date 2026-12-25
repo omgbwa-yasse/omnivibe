@@ -1,0 +1,37 @@
+# Manifeste du module 46 Hôtel (lu par le registre, module 3). docs/01-cadrage.md.
+name: hotel
+number: 46
+label: Hotel
+kind: module
+category: services
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: numbering.reservation_pattern, code: P01, type: template, default: "RES-{ENTITY}-{YYYY}-{SEQ:5}", scope: [entity], section: numbering }
+  - { key: stay.tourist_tax_per_night, code: P02, type: decimal, default: "0", scope: [entity], section: general }
+permissions:
+  objects: {}
+  actions:
+    hotel.operate: Exécuter les opérations métier du module (transitions, encaissements, clôtures)
+    hotel.view: Consulter les données du module
+    hotel.manage: Créer et modifier les fiches et référentiels du module
+  separation_of_duties: []
+events:
+  emits:
+    - hotel.reserved
+    - hotel.checked_in
+    - hotel.checked_out
+    - hotel.cancelled
+  consumes: []
+migrations: true

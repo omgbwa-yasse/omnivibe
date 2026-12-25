@@ -1,0 +1,25 @@
+# Add-on « Tickets par e-mail et WhatsApp » du Helpdesk : un message reçu dans la boîte de réception (Communication 73)
+# sur un canal choisi ouvre un ticket ; les messages suivants du client s'y ajoutent ; la réponse publique d'un agent
+# repart au client par le même canal, et la résolution du ticket le prévient.
+name: helpdesk_email_whatsapp
+label: Helpdesk tickets from email and WhatsApp
+kind: addon
+parent: helpdesk
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [helpdesk, communication]
+settings:
+  - { key: channels, code: P01, type: text, default: "email,whatsapp", max: 80, scope: [organisation, entity],
+      editable_by: helpdesk.admin, section: addons, label: Canaux qui ouvrent un ticket,
+      help: "Codes séparés par des virgules : email, whatsapp, sms, facebook, instagram, webchat." }
+  - { key: category_code, code: P02, type: text, default: "", max: 40, scope: [organisation, entity],
+      editable_by: helpdesk.admin, section: addons, label: Catégorie des tickets créés (code ; vide = aucune) }
+  - { key: notify_resolved, code: P03, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: helpdesk.admin, section: addons, label: Prévenir le client quand le ticket est résolu }
+consumes_events: [communication.message.received, helpdesk.comment_added, helpdesk.ticket_resolved]
+extension_points:
+  uses_services: [helpdesk.create_ticket, helpdesk.add_comment, communication.reply]
+  adds_endpoints: ["GET /api/v1/helpdesk_email_whatsapp/links"]
+own_tables: [omni_helpdesk_email_whatsapp_ticketlink]

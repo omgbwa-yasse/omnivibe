@@ -1,0 +1,22 @@
+# Add-on « Bordereaux des assureurs » de l'Hôpital (39) : l'hôpital facture déjà la part de l'assureur (RG10) ;
+# l'add-on regroupe ces factures par assureur dans un bordereau, l'envoie, puis enregistre le règlement ligne par
+# ligne (montant accepté, motif de rejet). Le montant accepté est encaissé sur la facture (module 17) ; le montant
+# rejeté reste dû et apparaît dans la liste des rejets, à refacturer ou à passer en perte.
+name: hospital_insurance_billing
+label: Insurer claim forms
+kind: addon
+parent: hospital
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [hospital, sales]
+settings:
+  - { key: payment_method, code: P01, type: text, default: transfer, scope: [organisation, entity],
+      editable_by: hospital.admin, section: addons, label: Mode d'encaissement des règlements des assureurs }
+extension_points:
+  uses_services: [sales.register_payment]
+  adds_endpoints: ["GET /api/v1/hospital_insurance_billing/claims", "POST /api/v1/hospital_insurance_billing/claims",
+                   "GET /api/v1/hospital_insurance_billing/claims/<id>", "POST /api/v1/hospital_insurance_billing/claims/<id>/submit",
+                   "POST /api/v1/hospital_insurance_billing/claims/<id>/settle", "GET /api/v1/hospital_insurance_billing/claims/<id>/export"]
+own_tables: [omni_hospital_insurance_billing_claim, omni_hospital_insurance_billing_claimline]

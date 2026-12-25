@@ -1,0 +1,90 @@
+# Manifeste du module 72 Musée : gestion des collections selon les procédures primaires de Spectrum 5.1,
+# code de déontologie de l'ICOM, export LIDO 1.1. La billetterie passe par 18 Caisse (hors de ce module).
+name: museum
+number: 72
+label: Musée
+kind: module
+category: culture
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.inventory_pattern, code: P01, type: template, default: "{YYYY}.{SEQ:4}", scope: [entity], editable_by: museum.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Numéro d'inventaire (année.numéro)}
+  - {key: accession.require_provenance, code: P02, type: boolean, default: true, scope: [organisation, entity], editable_by: museum.admin, section: ethics, label: Provenance et titre légal vérifiés avant inscription à l'inventaire}
+  - {key: display.allow_sensitive, code: P03, type: boolean, default: false, scope: [organisation, entity], editable_by: museum.admin, section: ethics, label: Exposer les objets sacrés ou sensibles}
+  - {key: loan.condition_max_age_days, code: P04, type: integer, default: 90, min: 1, max: 730, scope: [organisation, entity], editable_by: museum.admin, section: loans, label: Âge maximal du constat d'état avant un prêt (jours)}
+  - {key: loan.max_months, code: P05, type: integer, default: 12, min: 1, max: 60, scope: [organisation, entity], editable_by: museum.admin, section: loans, label: Durée maximale d'un prêt sortant (mois)}
+  - {key: collection.inalienable, code: P06, type: boolean, default: true, scope: [organisation], editable_by: museum.admin, section: ethics, label: Collections publiques inaliénables (pas de déclassement)}
+  - {key: condition.cycle_days, code: P07, type: integer, default: 365, min: 30, max: 3650, scope: [organisation, entity], editable_by: museum.admin, section: conservation, label: Récolement / constat d'état tous les (jours)}
+  - {key: numbering.entry_pattern, code: P08, type: template, default: "E-{YYYY}-{SEQ:4}", scope: [entity], editable_by: museum.admin, requires_tokens: [SEQ], section: numbering, label: Numéro des entrées}
+  - {key: numbering.loan_pattern, code: P09, type: template, default: "PR-{YYYY}-{SEQ:3}", scope: [entity], editable_by: museum.admin, requires_tokens: [SEQ], section: numbering, label: Numéro des prêts}
+reports: {R01: needing_attention}
+default_positions: [curator, registrar, conservator, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Location:
+      actions:
+        view_location: Consulter (Emplacements)
+        add_location: Créer (Emplacements)
+        change_location: Modifier, archiver (Emplacements)
+    ObjectName:
+      actions:
+        view_objectname: Consulter (Dénominations)
+        add_objectname: Créer (Dénominations)
+        change_objectname: Modifier, archiver (Dénominations)
+    Entry:
+      actions:
+        view_entry: Consulter (Entrées)
+        add_entry: Créer (Entrées)
+        change_entry: Modifier, archiver (Entrées)
+    MuseumObject:
+      actions:
+        view_museumobject: Consulter (Objets)
+        add_museumobject: Créer (Objets)
+        change_museumobject: Modifier, archiver (Objets)
+        accession_museumobject: Transition « accession »
+        deaccession_museumobject: Transition « deaccession »
+        move_museumobject: Action « move_museumobject »
+    Movement:
+      actions:
+        view_movement: Consulter (Mouvements)
+        add_movement: Créer (Mouvements)
+        change_movement: Modifier, archiver (Mouvements)
+    ConditionCheck:
+      actions:
+        view_conditioncheck: Consulter (Constats d'état)
+        add_conditioncheck: Créer (Constats d'état)
+        change_conditioncheck: Modifier, archiver (Constats d'état)
+    Treatment:
+      actions:
+        view_treatment: Consulter (Restaurations)
+        add_treatment: Créer (Restaurations)
+        change_treatment: Modifier, archiver (Restaurations)
+    Loan:
+      actions:
+        view_loan: Consulter (Prêts)
+        add_loan: Créer (Prêts)
+        change_loan: Modifier, archiver (Prêts)
+        approve_loan: Transition « approve »
+    Exhibition:
+      actions:
+        view_exhibition: Consulter (Expositions)
+        add_exhibition: Créer (Expositions)
+        change_exhibition: Modifier, archiver (Expositions)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - museum.loan.returned
+  - museum.loan.started
+  - museum.object.accessioned
+  - museum.object.deaccessioned
+  consumes: []

@@ -1,0 +1,96 @@
+# Manifeste du module 62 BTP / construction.
+name: construction
+number: 62
+label: BTP / construction
+kind: module
+category: real_estate
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [projects, sales, purchases, stock]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.estimate_pattern, code: P01, type: template, default: "DQE-{YYYY}-{SEQ:4}", scope: [entity], editable_by: construction.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des devis métrés}
+  - {key: progress.max_overrun, code: P02, type: decimal, default: "10", min: 0, max: 100, scope: [organisation, entity], editable_by: construction.admin, section: general, label: Dépassement toléré des quantités du devis (%)}
+  - {key: guarantee.months, code: P03, type: integer, default: 12, min: 0, max: 120, scope: [organisation, entity], editable_by: construction.admin, section: general, label: Délai de garantie après réception provisoire (mois)}
+  - {key: subcontract.client_approval, code: P04, type: boolean, default: true, scope: [organisation, entity], editable_by: construction.admin, section: general, label: Agrément du sous-traitant par le maître d'ouvrage obligatoire}
+  - {key: numbering.statement_pattern, code: P05, type: template, default: "SIT-{YYYY}-{SEQ:4}", scope: [entity], editable_by: construction.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des situations de travaux}
+configuration_checks: [C01]
+reference_data: [WorkUnit]
+reports: {R01: site_margin}
+default_positions: [site_manager, works_engineer, quantity_surveyor, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    WorkUnit:
+      actions:
+        view_workunit: Consulter (Unités d'ouvrage)
+        add_workunit: Créer (Unités d'ouvrage)
+        change_workunit: Modifier, archiver (Unités d'ouvrage)
+    Site:
+      actions:
+        view_site: Consulter (Chantiers)
+        add_site: Créer (Chantiers)
+        change_site: Modifier, archiver (Chantiers)
+        manage_site: Transition « start »
+        accept_site: Transition « receive »
+        issue_material: Action « issue_material »
+    Estimate:
+      actions:
+        view_estimate: Consulter (Devis métrés (DQE))
+        add_estimate: Créer (Devis métrés (DQE))
+        change_estimate: Modifier, archiver (Devis métrés (DQE))
+        accept_estimate: Transition « accept »
+    EstimateLine:
+      actions:
+        view_estimateline: Consulter (Lignes de devis)
+        add_estimateline: Créer (Lignes de devis)
+        change_estimateline: Modifier, archiver (Lignes de devis)
+    ProgressStatement:
+      actions:
+        view_progressstatement: Consulter (Situations de travaux)
+        add_progressstatement: Créer (Situations de travaux)
+        change_progressstatement: Modifier, archiver (Situations de travaux)
+        validate_progressstatement: Transition « validate »
+        invoice_progressstatement: Transition « invoice »
+    StatementLine:
+      actions:
+        view_statementline: Consulter (Avancement par poste)
+        add_statementline: Créer (Avancement par poste)
+        change_statementline: Modifier, archiver (Avancement par poste)
+    Subcontract:
+      actions:
+        view_subcontract: Consulter (Sous-traitance)
+        add_subcontract: Créer (Sous-traitance)
+        change_subcontract: Modifier, archiver (Sous-traitance)
+        manage_subcontract: Transition « activate »
+        pay_subcontract: Action « pay_subcontract »
+    SiteDiary:
+      actions:
+        view_sitediary: Consulter (Journal de chantier)
+        add_sitediary: Créer (Journal de chantier)
+        change_sitediary: Modifier, archiver (Journal de chantier)
+    MaterialIssue:
+      actions:
+        view_materialissue: Consulter (Sorties de matériaux)
+        add_materialissue: Créer (Sorties de matériaux)
+        change_materialissue: Modifier, archiver (Sorties de matériaux)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - construction.estimate.accepted
+  - construction.estimate.sent
+  - construction.site.closed
+  - construction.site.received
+  - construction.site.started
+  - construction.site.suspended
+  - construction.statement.invoiced
+  - construction.statement.validated
+  - construction.subcontract.activated
+  consumes: []

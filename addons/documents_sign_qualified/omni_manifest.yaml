@@ -1,0 +1,31 @@
+# Add-on « Signature qualifiée et horodatage » : la signature électronique d'Omni est « simple ». Cet add-on
+# ajoute un horodatage RFC 3161 au dossier de preuve de chaque document signé, par une autorité d'horodatage,
+# et permet d'envoyer un document à un prestataire de signature qualifiée. Les clés restent dans
+# l'environnement du serveur.
+name: documents_sign_qualified
+label: Qualified signature and timestamping
+kind: addon
+parent: documents
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [documents_sign, connectors]
+settings:
+  - { key: tsa_provider, code: P01, type: choice, default: demo, choices: [demo, rfc3161], scope: [organisation, entity],
+      editable_by: documents.admin, section: addons, label: Autorité d'horodatage,
+      help: "« demo » horodate sur le serveur (sans valeur probante). « rfc3161 » appelle l'autorité de OMNI_TSA_URL." }
+  - { key: timestamp_on_complete, code: P02, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: documents.admin, section: addons, label: Horodater chaque document signé }
+  - { key: qualified_provider, code: P03, type: choice, default: demo, choices: [demo, yousign],
+      scope: [organisation, entity], editable_by: documents.admin, section: addons,
+      label: Prestataire de signature qualifiée }
+  - { key: sandbox, code: P04, type: boolean, default: true, scope: [organisation, entity], editable_by: documents.admin,
+      section: addons, label: Utiliser le bac à sable du prestataire }
+extension_points:
+  uses_services: [documents_sign.PROOF_EXTRAS, connectors.register]
+  adds_endpoints: ["GET|POST /api/v1/documents_sign_qualified/requests/<uuid>…", "POST /api/v1/documents_sign_qualified/timestamp"]
+environment: [OMNI_TSA_URL, OMNI_TSA_USER, OMNI_TSA_PASSWORD, OMNI_YOUSIGN_API_KEY]
+scheduled_tasks:
+  - { name: qualified_refresh, command: qualified_refresh, schedule: "*/10 * * * *" }
+own_tables: [omni_documents_sign_qualified_timestamp, omni_documents_sign_qualified_qualifiedenvelope]

@@ -1,0 +1,50 @@
+# Pack conformité financière, requis par 66 Microfinance : classement des créances, provisions,
+# taux effectif global et taux d'usure, ratios prudentiels. Les valeurs livrées sont des valeurs de
+# départ : elles se règlent selon la réglementation en vigueur (CEMAC : COBAC ; UEMOA : BCEAO).
+name: compliance_finance
+label: Pack conformité financière (microfinance)
+kind: compliance_pack
+category: finance
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+public_interface: [classify_loan, effective_annual_rate, usury_rate, check_usury, prudential_ratios, portfolio_at_risk]
+settings:
+  - {key: usury.annual_rate, code: P01, type: decimal, default: "24", min: 0, max: 200, scope: [organisation, entity], editable_by: compliance_finance.admin, section: rates, label: "Taux d'usure annuel (%)", help: "Taux maximal publié par l'autorité monétaire ; à mettre à jour à chaque publication."}
+  - {key: usury.block, code: P02, type: boolean, default: true, scope: [organisation], editable_by: compliance_finance.admin, section: rates, label: Bloquer un crédit dont le TEG dépasse le taux d'usure}
+  - {key: ratio.min_solvency, code: P03, type: decimal, default: "10", min: 0, max: 100, scope: [organisation], editable_by: compliance_finance.admin, section: ratios, label: Ratio de solvabilité minimal (%)}
+  - {key: ratio.min_liquidity, code: P04, type: decimal, default: "100", min: 0, max: 1000, scope: [organisation], editable_by: compliance_finance.admin, section: ratios, label: Ratio de liquidité minimal (%)}
+  - {key: ratio.max_single_exposure, code: P05, type: decimal, default: "15", min: 0, max: 100, scope: [organisation], editable_by: compliance_finance.admin, section: ratios, label: "Encours maximal sur un seul emprunteur (% des fonds propres)"}
+  - {key: par.alert_days, code: P06, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity], editable_by: compliance_finance.admin, section: ratios, label: "Jours de retard du portefeuille à risque suivi (PAR n)"}
+  - {key: restructured.min_class, code: P07, type: text, default: "watch", scope: [organisation], editable_by: compliance_finance.admin, section: ratios, label: Classe minimale d'une créance restructurée (code du barème)}
+  - {key: provision.deduct_guarantees, code: P08, type: boolean, default: true, scope: [organisation], editable_by: compliance_finance.admin, section: ratios, label: Déduire les garanties retenues de la base de provision}
+configuration_checks: [C01, C02]
+reference_data: [LoanClass, UsuryRate, PrudentialNorm]
+permissions:
+  objects:
+    LoanClass:
+      actions:
+        view_loanclass: Consulter le barème de classement et de provisionnement
+        change_loanclass: Modifier le barème
+    UsuryRate:
+      actions:
+        view_usuryrate: Consulter les taux d'usure
+        change_usuryrate: Saisir les taux d'usure publiés
+    PrudentialNorm:
+      actions:
+        view_prudentialnorm: Consulter les normes prudentielles
+        change_prudentialnorm: Modifier les normes prudentielles
+    PrudentialReport:
+      actions:
+        view_prudentialreport: Consulter les états prudentiels
+        change_prudentialreport: Préparer un état prudentiel
+        validate_prudentialreport: Valider et déposer un état prudentiel
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: [[change_prudentialreport, validate_prudentialreport]]
+events:
+  emits: []
+  consumes: []

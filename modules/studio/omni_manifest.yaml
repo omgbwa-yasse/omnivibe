@@ -1,0 +1,39 @@
+# Manifeste du module 81 Omni Studio (noyau). docs/01 à 07.
+# Règle (décision utilisateur) : Studio ne modifie que les modules qu'il crée. Les objets natifs ne sont que lus.
+name: studio
+number: 81
+label: Omni Studio
+kind: core
+category: core
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [api]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [studio_portal, studio_maps]
+  conditional: []
+incompatible_with: []
+settings: []
+reference_data: []
+templates: []
+configuration_checks: []
+permissions:
+  objects:
+    StudioModule:
+      actions:
+        design: Créer et modifier les modules Studio de l'entité
+        publish: Empaqueter et proposer un module à la publication
+        install: Installer un paquet dans l'entité
+      sensitive_fields: []
+  separation_of_duties:
+    - [publish, moderate]       # la modération est réservée à l'administrateur de l'installation
+events:
+  emits: [studio.record_created, studio.record_updated, studio.package_published]
+  consumes: []
+mcp_tools: []
+migrations: true

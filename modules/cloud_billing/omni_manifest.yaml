@@ -1,0 +1,40 @@
+# Manifeste du module 124 Facturation Omni Cloud (noyau, édition Cloud). docs/01 à 07.
+name: cloud_billing
+number: 124
+label: Omni Cloud billing
+kind: core
+category: core
+version: 0.1.0
+edition: cloud
+license: LGPL-3.0-or-later
+requires:
+  modules: [documents, notifications]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [billing_partners, billing_einvoicing]
+  conditional: []
+incompatible_with: []
+settings: []
+reference_data: [Plan, BillableItem, Price, TaxRate, Coupon]
+templates: [billing_invoice]
+configuration_checks: [C01, C02]
+environment:
+  - { name: OMNI_EDITION, help: "cloud = abonnements actifs : un compte suspendu passe en lecture seule." }
+permissions:
+  objects:
+    BillingAccount:
+      actions:
+        manage: Gérer l'abonnement, les moyens de paiement et payer les factures de son organisation
+      sensitive_fields: [tax_id]
+  separation_of_duties: []
+scheduled_tasks:
+  - { name: billing_run, command: billing_run, schedule: "0 4 * * *" }
+events:
+  emits: [billing.invoice_issued, billing.invoice_paid, billing.invoice_overdue, billing.subscription_suspended,
+          billing.subscription_reactivated]
+  consumes: [ai.usage_recorded]
+mcp_tools: []
+migrations: true

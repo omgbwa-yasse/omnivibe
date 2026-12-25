@@ -1,0 +1,128 @@
+# Manifeste du module 73 Communication (v0.1.0 : docs/01 à 07).
+name: communication
+number: 73
+label: Communication
+kind: module
+category: collaboration
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, crm]
+  configured: []
+  addons: []
+  packs: []
+optional_modules: [marketing, notifications_sms_whatsapp, webmail, ai_gateway]
+addons:
+  optional: [communication_whatsapp_cloud, communication_meta_inbox, communication_webchat_widget]
+settings:
+  - {key: numbering.conversation_pattern, code: P01, type: template, default: "CV-{YYYY}-{SEQ:6}", scope: [entity], editable_by: communication.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro des conversations}
+  - {key: sla.first_response_minutes, code: P02, type: integer, default: 240, min: 5, max: 10080, scope: [organisation, entity], editable_by: communication.admin, section: inbox, label: Délai de première réponse (minutes) pour un canal sans délai propre}
+  - {key: conversation.reopen_days, code: P03, type: integer, default: 7, min: 0, max: 90, scope: [organisation, entity], editable_by: communication.admin, section: inbox, label: Un nouveau message rouvre la conversation résolue depuis moins de N jours}
+  - {key: conversation.close_after_days, code: P04, type: integer, default: 14, min: 1, max: 365, scope: [organisation, entity], editable_by: communication.admin, section: inbox, label: Une conversation résolue est close après N jours}
+  - {key: press.four_eyes, code: P05, type: boolean, default: true, scope: [organisation, entity], editable_by: communication.admin, section: press, label: Le valideur d'un communiqué n'est pas son auteur}
+  - {key: press.approval_required, code: P06, type: boolean, default: true, scope: [organisation, entity], editable_by: communication.admin, section: press, label: Un communiqué est validé avant sa diffusion}
+  - {key: numbering.press_pattern, code: P07, type: template, default: "CP-{YYYY}-{SEQ:3}", scope: [entity], editable_by: communication.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro des communiqués}
+reference_data: [InboxChannel, CannedResponse, BrandAsset]
+sequences:
+  - {name: conversation, setting: numbering.conversation_pattern, reset: yearly, gapless: true}
+  - {name: press, setting: numbering.press_pattern, reset: yearly, gapless: true}
+configuration_checks: [C01, C02, C03]
+reports: {R01: inbox_performance, R02: press_coverage, R03: plan_progress, R04: announcement_reads}
+notifications: [N01, N02, N03, N04]
+scheduled_tasks:
+  - {name: communication_sweep, command: communication_sweep, schedule: "*/15 * * * *"}
+interfaces:
+  receive: "services.receive(channel, address, body, name, subject, external_id, attachment_url)"
+public_endpoints: ["communication/inbound/<token>"]
+default_positions: [communication_officer, support_agent, press_officer, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Conversation:
+      actions:
+        view_conversation: Consulter (Conversations)
+        add_conversation: Créer (Conversations)
+        change_conversation: Modifier, archiver (Conversations)
+        close_conversation: Transition « close »
+        reply_conversation: Action « reply_conversation »
+        assign_conversation: Action « assign_conversation »
+    Message:
+      actions:
+        view_message: Consulter (Messages)
+        add_message: Créer (Messages)
+        change_message: Modifier, archiver (Messages)
+    InboxChannel:
+      actions:
+        view_inboxchannel: Consulter (Canaux)
+        add_inboxchannel: Créer (Canaux)
+        change_inboxchannel: Modifier, archiver (Canaux)
+    ChannelAgent:
+      actions:
+        view_channelagent: Consulter (Agents des canaux)
+        add_channelagent: Créer (Agents des canaux)
+        change_channelagent: Modifier, archiver (Agents des canaux)
+    CannedResponse:
+      actions:
+        view_cannedresponse: Consulter (Réponses types)
+        add_cannedresponse: Créer (Réponses types)
+        change_cannedresponse: Modifier, archiver (Réponses types)
+    PressRelease:
+      actions:
+        view_pressrelease: Consulter (Communiqués de presse)
+        add_pressrelease: Créer (Communiqués de presse)
+        change_pressrelease: Modifier, archiver (Communiqués de presse)
+        approve_pressrelease: Transition « approve »
+        publish_pressrelease: Transition « publish »
+    MediaContact:
+      actions:
+        view_mediacontact: Consulter (Journalistes et médias)
+        add_mediacontact: Créer (Journalistes et médias)
+        change_mediacontact: Modifier, archiver (Journalistes et médias)
+    PressDistribution:
+      actions:
+        view_pressdistribution: Consulter (Envois aux médias)
+        add_pressdistribution: Créer (Envois aux médias)
+        change_pressdistribution: Modifier, archiver (Envois aux médias)
+    MediaCoverage:
+      actions:
+        view_mediacoverage: Consulter (Retombées presse)
+        add_mediacoverage: Créer (Retombées presse)
+        change_mediacoverage: Modifier, archiver (Retombées presse)
+    Announcement:
+      actions:
+        view_announcement: Consulter (Annonces internes)
+        add_announcement: Créer (Annonces internes)
+        change_announcement: Modifier, archiver (Annonces internes)
+        publish_announcement: Transition « publish »
+    BrandAsset:
+      actions:
+        view_brandasset: Consulter (Charte et banque de visuels)
+        add_brandasset: Créer (Charte et banque de visuels)
+        change_brandasset: Modifier, archiver (Charte et banque de visuels)
+    CommunicationPlan:
+      actions:
+        view_communicationplan: Consulter (Plans de communication)
+        add_communicationplan: Créer (Plans de communication)
+        change_communicationplan: Modifier, archiver (Plans de communication)
+    PlanAction:
+      actions:
+        view_planaction: Consulter (Actions du plan)
+        add_planaction: Créer (Actions du plan)
+        change_planaction: Modifier, archiver (Actions du plan)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - communication.announcement.published
+  - communication.conversation.assigned
+  - communication.conversation.created
+  - communication.conversation.overdue
+  - communication.conversation.resolved
+  - communication.message.received
+  - communication.message.sent
+  - communication.press.approved
+  - communication.press.published
+  consumes: []

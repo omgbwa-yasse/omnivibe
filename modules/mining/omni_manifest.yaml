@@ -1,0 +1,86 @@
+# Manifeste du module 85 Mines et carrières. Maintenance des engins : 35 ; sécurité au travail : module ohs ;
+# qualité (38) : liaison par événements, pas de dépendance.
+name: mining
+number: 85
+label: Mines et carrières
+kind: module
+category: agriculture
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.ticket_pattern, code: P01, type: template, default: "PS-{YYYY}{MM}-{SEQ:5}", scope: [entity], editable_by: mining.admin, requires_tokens: [SEQ], section: numbering, label: Numéro des tickets de pesée}
+  - {key: sales.tax_rate, code: P02, type: decimal, default: "19.25", min: 0, max: 50, scope: [organisation, entity], editable_by: mining.admin, section: sales, label: TVA sur les ventes (%)}
+  - {key: weighbridge.max_gross_by_axles, code: P04, type: json, default: {"2": 19, "3": 26, "4": 32, "5": 40, "6": 44}, scope: [organisation, entity], editable_by: mining.admin, section: weighbridge, label: Poids total autorisé par nombre d'essieux (t)}
+  - {key: rehabilitation.per_tonne, code: P06, type: decimal, default: "25", min: 0, scope: [organisation, entity], editable_by: mining.admin, section: environment, label: Provision de réhabilitation par tonne extraite}
+  - {key: env.max_dust, code: P07, type: decimal, default: "150", min: 0, scope: [organisation, entity], editable_by: mining.admin, section: environment, label: Poussières PM10 maximales (µg/m³)}
+  - {key: env.max_noise, code: P08, type: decimal, default: "70", min: 0, scope: [organisation, entity], editable_by: mining.admin, section: environment, label: Bruit maximal en limite de site (dB(A))}
+  - {key: env.max_vibration, code: P09, type: decimal, default: "10", min: 0, scope: [organisation, entity], editable_by: mining.admin, section: environment, label: Vibrations maximales (mm/s)}
+  - {key: env.max_turbidity, code: P10, type: decimal, default: "50", min: 0, scope: [organisation, entity], editable_by: mining.admin, section: environment, label: Turbidité maximale des rejets (NTU)}
+reports: {R01: royalties, R02: site_dashboard}
+default_positions: [site_manager, shot_firer, weighbridge_clerk, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Title:
+      actions:
+        view_title: Consulter (Titres)
+        add_title: Créer (Titres)
+        change_title: Modifier, archiver (Titres)
+    Site:
+      actions:
+        view_site: Consulter (Sites)
+        add_site: Créer (Sites)
+        change_site: Modifier, archiver (Sites)
+    Material:
+      actions:
+        view_material: Consulter (Produits)
+        add_material: Créer (Produits)
+        change_material: Modifier, archiver (Produits)
+    Explosive:
+      actions:
+        view_explosive: Consulter (Explosifs)
+        add_explosive: Créer (Explosifs)
+        change_explosive: Modifier, archiver (Explosifs)
+    MagazineEntry:
+      actions:
+        view_magazineentry: Consulter (Registre des explosifs)
+        add_magazineentry: Créer (Registre des explosifs)
+        change_magazineentry: Modifier, archiver (Registre des explosifs)
+    Blast:
+      actions:
+        view_blast: Consulter (Tirs)
+        add_blast: Créer (Tirs)
+        change_blast: Modifier, archiver (Tirs)
+        fire_blast: Transition « fire »
+        reconcile_blast: Transition « reconcile »
+    Production:
+      actions:
+        view_production: Consulter (Production)
+        add_production: Créer (Production)
+        change_production: Modifier, archiver (Production)
+    Ticket:
+      actions:
+        view_ticket: Consulter (Pesées)
+        add_ticket: Créer (Pesées)
+        change_ticket: Modifier, archiver (Pesées)
+    EnvReading:
+      actions:
+        view_envreading: Consulter (Suivi environnemental)
+        add_envreading: Créer (Suivi environnemental)
+        change_envreading: Modifier, archiver (Suivi environnemental)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - mining.blast.fired
+  - mining.blast.reconciled
+  - mining.environment.exceedance
+  consumes: []

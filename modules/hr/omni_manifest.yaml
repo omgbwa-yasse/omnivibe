@@ -1,0 +1,148 @@
+# Manifeste du module 31 Dossiers RH (lu par le registre, module 3). docs/01 à 07.
+name: hr
+number: 31
+label: HR records
+kind: module
+category: hr
+version: 0.1.1
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [hr_portal, hr_documents, hr_disciplinary, hr_org_chart]
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: numbering.employee_pattern, code: P01, type: template, default: "MAT-{SEQ:5}", requires_tokens: [SEQ],
+      scope: [organisation, entity], editable_by: hr.admin, section: numbering, lock_after_use: true,
+      label: Format du matricule, help: "Jamais remis à zéro ; le matricule ne change plus une fois attribué." }
+  - { key: numbering.contract_pattern, code: P02, type: template, default: "CT-{YYYY}-{SEQ:5}", requires_tokens: [SEQ],
+      scope: [organisation, entity], editable_by: hr.admin, section: numbering, lock_after_use: true,
+      label: Format du numéro de contrat, help: "Remis à zéro chaque année." }
+  - { key: alerts.fixed_term_days, code: P03, type: integer, default: 30, min: 1, max: 180,
+      scope: [organisation, entity], editable_by: hr.admin, section: alerts, label: Alerte de fin de CDD (jours avant) }
+  - { key: alerts.document_days, code: P04, type: integer, default: 30, min: 1, max: 180,
+      scope: [organisation, entity], editable_by: hr.admin, section: alerts, label: Alerte d'expiration de pièce (jours avant) }
+  - { key: alerts.probation_days, code: P05, type: integer, default: 15, min: 1, max: 90,
+      scope: [organisation, entity], editable_by: hr.admin, section: alerts, label: Alerte de fin d'essai (jours avant) }
+  - { key: probation.auto_confirm, code: P06, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: hr.admin, section: contracts, label: Essai réputé concluant sans décision (RG19) }
+  - { key: seniority.rehire_keeps, code: P07, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: hr.admin, section: contracts, label: Reprise de l'ancienneté à la réembauche (RG07) }
+  - { key: hire.propose_user_account, code: P08, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: hr.admin, section: general, label: Proposer la création d'un compte utilisateur à l'embauche }
+  - { key: hire.declaration_days, code: P09, type: integer, default: 8, min: 1, max: 60, scope: [organisation, entity],
+      editable_by: hr.admin, section: alerts, label: Délai de la déclaration d'embauche (jours, RG20),
+      help: "Valeur proposée par le pack paie du pays." }
+  - { key: amendment.requires_approval, code: P10, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: hr.admin, section: contracts, label: Validation des avenants avant signature }
+  - { key: movement.approval_kinds, code: P11, type: multichoice,
+      default: [promotion, regrading, secondment, inter_entity],
+      choices: [transfer, promotion, regrading, step_change, position_change, secondment, inter_entity],
+      scope: [organisation, entity], editable_by: hr.admin, section: contracts, label: Mouvements soumis à validation }
+  - { key: documents.block_on_missing, code: P12, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: hr.admin, section: documents, label: Bloquer la signature si une pièce exigée bloquante manque (RG15) }
+  - { key: exit.account_disable_days, code: P13, type: integer, default: 0, min: 0, max: 30,
+      scope: [organisation, entity], editable_by: hr.admin, section: general,
+      label: Désactivation du compte après la sortie (jours) }
+  - { key: documents.allowed_extensions, code: P14, type: text, default: "pdf,jpg,jpeg,png", max: 200,
+      scope: [organisation, entity], editable_by: hr.admin, section: documents, label: Extensions autorisées pour les pièces }
+  - { key: alerts.fixed_term_repeat, code: P16, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: hr.admin, section: alerts, label: Répéter chaque semaine l'alerte de fin de CDD }
+  - { key: privacy.anonymize_after_years, code: P17, type: integer, default: 5, min: 1, max: 50,
+      scope: [organisation, entity], editable_by: hr.admin, section: privacy,
+      label: Anonymiser les données non légales des employés sortis après (années) }
+  - { key: privacy.register_keep_years, code: P18, type: integer, default: 30, min: 5, max: 99,
+      scope: [organisation, entity], editable_by: hr.admin, section: privacy,
+      label: Conserver l'identité au registre après la sortie (années) }
+  - { key: fte.weekly_hours, code: P19, type: decimal, default: "40", min: 1, max: 80, scope: [organisation, entity],
+      editable_by: hr.admin, section: general, label: Durée hebdomadaire de référence d'un ETP (heures) }
+  - { key: jobs.isco_required, code: P20, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: hr.admin, section: general, label: Code CITP-08 obligatoire pour les emplois }
+  - { key: agreement.default, code: P21, type: text, default: "", max: 30, scope: [organisation, entity],
+      editable_by: hr.admin, section: contracts, label: Convention collective par défaut (code) }
+  - { key: salary.minimum_policy, code: P22, type: choice, default: block, choices: [warn, block],
+      scope: [organisation, entity], editable_by: hr.admin, section: contracts,
+      label: Salaire inférieur au minimum conventionnel (RG03) }
+  - { key: age.minimum, code: P23, type: integer, default: 14, min: 12, max: 18, scope: [organisation, entity],
+      editable_by: hr.admin, section: general, label: Âge minimum à l'embauche (RG06) }
+  - { key: age.majority, code: P30, type: integer, default: 18, min: 15, max: 21, scope: [organisation, entity],
+      editable_by: hr.admin, section: general, label: Âge de la majorité (autorisation parentale en dessous) }
+  - { key: dependents.child_age_limit, code: P24, type: integer, default: 18, min: 10, max: 30,
+      scope: [organisation, entity], editable_by: hr.admin, section: family, label: Enfant à charge jusqu'à (âge, RG08) }
+  - { key: dependents.school_age_limit, code: P25, type: integer, default: 21, min: 10, max: 30,
+      scope: [organisation, entity], editable_by: hr.admin, section: family, label: Enfant scolarisé à charge jusqu'à (âge) }
+  - { key: dependents.max_spouses, code: P26, type: integer, default: 1, min: 1, max: 10,
+      scope: [organisation, entity], editable_by: hr.admin, section: family, label: Conjoints déclarables au plus (RG09) }
+  - { key: contract.visa_for_foreigners, code: P27, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: hr.admin, section: contracts, label: Visa du contrat exigé pour les travailleurs étrangers (RG14) }
+  - { key: reports.age_bands, code: P28, type: text, default: "25,35,45,55", max: 60, scope: [organisation, entity],
+      editable_by: hr.admin, section: general, label: Bornes des tranches d'âge de la pyramide }
+  - { key: documents.max_size_mb, code: P29, type: integer, default: 10, min: 1, max: 100,
+      scope: [organisation, entity], editable_by: hr.admin, section: documents, label: Taille maximale d'une pièce (Mo) }
+sequences:
+  - { name: employee, setting: numbering.employee_pattern, reset: never, gapless: false }
+  - { name: contract, setting: numbering.contract_pattern, reset: yearly, gapless: true }
+reference_data: [JobFamily, Job, CollectiveAgreement, PayGrade, ProbationRule, NoticeRule, EmployeeType, ContractType,
+                 SuspensionReason, ExitReason, DocumentType, DocumentRequirement, ChecklistTemplate, MetadataDefinition]
+templates: [hr_employment_contract, hr_work_certificate, hr_employment_attestation]
+configuration_checks: [C01, C02, C03, C04, C05, C06]
+scheduled_tasks:
+  - { name: daily, command: hr_daily, schedule: "15 5 * * *" }
+  - { name: monthly_steps, command: hr_propose_steps, schedule: "30 5 1 * *" }
+  - { name: privacy, command: hr_anonymize, schedule: "45 3 * * 0" }
+default_positions: [hr_officer, hr_manager, line_manager, director, hr_admin]
+permissions:
+  objects:
+    Employee:
+      actions:
+        view_employee: Consulter les dossiers (entité ou unité, ou périmètre délégué)
+        view_sensitive: Voir les champs sensibles (identité, CNPS, banque, famille, pièces confidentielles)
+        add_employee: Créer un dossier
+        change_employee: Modifier un dossier
+        export_personal_data: Exporter le dossier complet d'un employé (demande d'accès)
+      sensitive_fields: [social_security_number, id_type, id_number, id_expires_on, bank_name, bank_account,
+                         mobile_money, birth_place, marital_status, rehireable, rehire_note]
+    Contract:
+      actions:
+        add_contract: Établir contrats et avenants, suspendre
+        sign_contract: Signer un contrat ou un avenant
+        approve_amendment: Valider un avenant
+      sensitive_fields: [base_salary]
+    CareerMovement:
+      actions:
+        add_movement: Préparer un mouvement de carrière ou un intérim
+        approve_movement: Valider un mouvement
+    Exit:
+      actions:
+        manage_exit: Préparer une sortie
+        approve_exit: Valider une sortie
+    EmployeeDocument:
+      actions:
+        manage_documents: Déposer et remplacer les pièces
+    Reference:
+      actions:
+        manage_reference: Gérer emplois, grilles, types, motifs, pièces exigées, listes de contrôle
+        report: Rapports RH, registre du personnel, DSMO
+        import_data: Importer des employés et des contrats
+        export_data: Exporter les listes
+        admin: Configurer le module
+  separation_of_duties:
+    - { code: SoD1, rule: "L'auteur d'un avenant ou d'un mouvement ne le valide pas" }
+    - { code: SoD2, rule: "L'auteur d'une sortie pour licenciement ne la valide pas" }
+events:
+  emits: [hr.employee_created, hr.employee_updated, hr.employee_hired, hr.dependents_changed, hr.contract_signed,
+          hr.contract_activated, hr.contract_terminated, hr.contract_suspended, hr.contract_resumed,
+          hr.amendment_applied, hr.probation_confirmed, hr.probation_renewed, hr.movement_applied,
+          hr.acting_started, hr.acting_ended, hr.exit_notified, hr.exit_confirmed, hr.pay_grade_changed,
+          hr.document_expiring, hr.alert]
+  consumes: [recruitment.hired]
+mcp_tools:
+  - { name: hr_headcount, access: read }
+  - { name: hr_find_employee, access: read }
+migrations: true

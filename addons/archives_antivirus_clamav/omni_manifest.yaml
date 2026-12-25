@@ -1,0 +1,14 @@
+# Antivirus add-on of module 14 Archives: every uploaded file is scanned by ClamAV (clamd).
+name: archives_antivirus_clamav
+label: ClamAV antivirus
+kind: addon
+parent: archives
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [archives]
+extension_points:
+  provides: [file_scanners.clamav]
+environment: [OMNI_CLAMAV_HOST, OMNI_CLAMAV_PORT, OMNI_CLAMAV_TIMEOUT, OMNI_SCAN_FAIL_OPEN]
+own_tables: []

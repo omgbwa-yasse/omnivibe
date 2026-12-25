@@ -1,0 +1,55 @@
+# Manifeste du module 40 Laboratoire.
+name: laboratory
+number: 40
+label: Laboratoire
+kind: module
+category: health
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.request_pattern, code: P01, type: template, default: "LAB-{YYYY}-{SEQ:6}", scope: [entity], editable_by: laboratory.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des demandes d'analyses}
+  - {key: invoice.tax_rate, code: P02, type: decimal, default: "0", min: 0, max: 100, scope: [organisation, entity], editable_by: laboratory.admin, section: general, label: Taux de taxe des factures d'analyses (%)}
+  - {key: validation.separation, code: P03, type: boolean, default: true, scope: [organisation, entity], editable_by: laboratory.admin, section: general, label: Validation par une autre personne que celle qui a saisi les résultats}
+  - {key: urgent.surcharge_percent, code: P04, type: decimal, default: "0", min: 0, max: 200, scope: [organisation, entity], editable_by: laboratory.admin, section: general, label: Majoration des analyses urgentes (%)}
+  - {key: urgent.max_hours, code: P05, type: integer, default: 2, min: 1, max: 72, scope: [organisation, entity], editable_by: laboratory.admin, section: general, label: Délai maximal de rendu d'une analyse urgente (heures)}
+configuration_checks: []
+reports: {R01: report, R02: late}
+default_positions: [receptionist, technician, biologist, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    LabTest:
+      actions:
+        view_labtest: Consulter (Catalogue des analyses)
+        add_labtest: Créer (Catalogue des analyses)
+        change_labtest: Modifier, archiver (Catalogue des analyses)
+    LabRequest:
+      actions:
+        view_labrequest: Consulter (Demandes d'analyses)
+        add_labrequest: Créer (Demandes d'analyses)
+        change_labrequest: Modifier, archiver (Demandes d'analyses)
+        collect_labrequest: Transition « collect »
+        analyse_labrequest: Transition « analysed »
+        validate_labrequest: Transition « validate »
+        deliver_labrequest: Transition « deliver »
+    LabResult:
+      actions:
+        view_labresult: Consulter (Résultats)
+        add_labresult: Créer (Résultats)
+        change_labresult: Modifier, archiver (Résultats)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - laboratory.request.collected
+  - laboratory.request.delivered
+  - laboratory.request.validated
+  consumes: []

@@ -1,0 +1,25 @@
+# Add-on « Immobilisations et maintenance » : une immobilisation mise en service devient un équipement de
+# maintenance (même nom, numéro de série, fabricant), relié à elle ; sa cession met l'équipement au rebut.
+# La fiche de l'immobilisation montre son équipement, ses ordres de travail et leur coût.
+name: fixed_assets_maintenance
+label: Fixed assets as maintenance equipment
+kind: addon
+parent: fixed_assets
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [fixed_assets, maintenance]
+settings:
+  - { key: auto_create, code: P01, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: fixed_assets.manage, section: addons, label: Créer l'équipement à la mise en service }
+  - { key: site_code, code: P02, type: text, default: "", scope: [organisation, entity],
+      editable_by: fixed_assets.manage, section: addons, label: Site de maintenance (code ; vide = le premier) }
+  - { key: type_code, code: P03, type: text, default: "", scope: [organisation, entity],
+      editable_by: fixed_assets.manage, section: addons, label: Type d'équipement (code ; vide = le premier) }
+events:
+  consumes: [asset.in_service, asset.disposed]
+extension_points:
+  uses_services: [maintenance.create_equipment, maintenance.scrap_equipment]
+  adds_endpoints: ["GET|POST /api/v1/fixed_assets_maintenance/assets/<id>"]
+own_tables: [omni_fixed_assets_maintenance_link]

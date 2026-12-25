@@ -1,0 +1,19 @@
+# Add-on « Listes de prix » des Ventes : une liste de prix par client (ou la liste par défaut) fixe le prix d'un article
+# et des remises par volume (à partir de N unités). Elle s'applique aux lignes de vente créées au prix du catalogue ;
+# un prix saisi à la main n'est jamais remplacé.
+name: sales_pricelists
+label: Price lists
+kind: addon
+parent: sales
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [sales, products, contacts]
+settings: []
+extension_points:
+  uses_signals: [pre_save SalesLine]
+  adds_endpoints: ["GET|POST /api/v1/sales_pricelists/lists", "POST /api/v1/sales_pricelists/lists/<id>/items",
+                   "POST /api/v1/sales_pricelists/items/<id>/delete", "POST /api/v1/sales_pricelists/lists/<id>/customers",
+                   "GET /api/v1/sales_pricelists/price"]
+own_tables: [omni_sales_pricelists_pricelist, omni_sales_pricelists_item, omni_sales_pricelists_assignment]

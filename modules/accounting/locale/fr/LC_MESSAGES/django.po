@@ -1,0 +1,407 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "A fiscal year lasts 1 to 24 months."
+msgstr "Un exercice dure de 1 à 24 mois."
+
+msgid "A fiscal year starts on the first day of a month."
+msgstr "Un exercice commence le premier jour d'un mois."
+
+#, python-format
+msgid "A partner is required on account %(code)s."
+msgstr "Un tiers est obligatoire sur le compte %(code)s."
+
+msgid "Add at least two lines."
+msgstr "Ajoutez au moins deux lignes."
+
+msgid "An entry has at least two lines."
+msgstr "Une écriture compte au moins deux lignes."
+
+msgid "Asset"
+msgstr "Actif"
+
+msgid "Bank"
+msgstr "Banque"
+
+msgid "Cash"
+msgstr "Caisse"
+
+msgid "Chart of accounts installed"
+msgstr "Plan de comptes installé"
+
+msgid "Choose at least two lines of this entity."
+msgstr "Choisissez au moins deux lignes de cette entité."
+
+msgid "Close the previous fiscal year first."
+msgstr "Clôturez d'abord l'exercice précédent."
+
+msgid "Closed"
+msgstr "Clôturé"
+
+msgid "Closing"
+msgstr "Clôture"
+
+msgid "Closing and exchange accounts"
+msgstr "Comptes de clôture et de change"
+
+#, python-format
+msgid "Closing of %(name)s"
+msgstr "Clôture de %(name)s"
+
+#, python-format
+msgid "Create an active journal of kind « %(kind)s »."
+msgstr "Créez un journal actif de type « %(kind)s »."
+
+msgid "Create at least one active sales, purchases and miscellaneous journal."
+msgstr ""
+"Créez au moins un journal actif de ventes, d'achats et d'opérations "
+"diverses."
+
+msgid "Currency revaluation"
+msgstr "Réévaluation des devises"
+
+#, python-format
+msgid "Currency revaluation on %(date)s"
+msgstr "Réévaluation des devises au %(date)s"
+
+msgid "Customers"
+msgstr "Clients"
+
+msgid "Draft"
+msgstr "Brouillon"
+
+msgid "Enter a 3-letter ISO 4217 currency code."
+msgstr "Saisissez un code devise ISO 4217 à 3 lettres."
+
+msgid "Enter a whole number."
+msgstr "Saisissez un nombre entier."
+
+msgid "Enter either a debit or a credit, positive."
+msgstr "Saisissez soit un débit soit un crédit, positif."
+
+msgid "Equity"
+msgstr "Capitaux propres"
+
+msgid "Expense"
+msgstr "Charge"
+
+msgid "General ledger"
+msgstr "Grand livre"
+
+msgid "Income"
+msgstr "Produit"
+
+msgid ""
+"Install the chart of accounts of the country pack or create the accounts."
+msgstr "Installez le plan de comptes du pack pays ou créez les comptes."
+
+msgid "Internal transfers"
+msgstr "Virements internes"
+
+msgid "Invalid date."
+msgstr "Date invalide."
+
+msgid "Liability"
+msgstr "Passif"
+
+msgid "Miscellaneous operations"
+msgstr "Opérations diverses"
+
+#, python-format
+msgid "No exchange rate for %(currency)s on or before %(date)s."
+msgstr "Aucun cours pour %(currency)s au %(date)s ou avant."
+
+#, python-format
+msgid "No fiscal year is open on %(date)s."
+msgstr "Aucun exercice ouvert au %(date)s."
+
+msgid "Normal"
+msgstr "Normale"
+
+msgid "Nothing to revalue."
+msgstr "Rien à réévaluer."
+
+msgid "Off-balance sheet"
+msgstr "Hors bilan"
+
+msgid "Only posted lines not yet matched can be matched."
+msgstr "Seules les lignes validées et non lettrées peuvent être lettrées."
+
+msgid "Open"
+msgstr "Ouvert"
+
+msgid "Open fiscal year covering today"
+msgstr "Exercice ouvert couvrant la date du jour"
+
+msgid "Open the fiscal year of today's date."
+msgstr "Ouvrez l'exercice de la date du jour."
+
+msgid "Opening balance"
+msgstr "Solde d'ouverture"
+
+msgid "Opening balances"
+msgstr "À-nouveaux"
+
+#, python-format
+msgid "Opening balances %(name)s"
+msgstr "À-nouveaux %(name)s"
+
+msgid "Other"
+msgstr "Autre"
+
+msgid "Post or delete the drafts of this fiscal year first."
+msgstr "Validez ou supprimez d'abord les brouillons de cet exercice."
+
+msgid "Post or delete the drafts of this period first."
+msgstr "Validez ou supprimez d'abord les brouillons de cette période."
+
+msgid "Posted"
+msgstr "Validée"
+
+msgid "Purchases"
+msgstr "Achats"
+
+msgid "Result of the fiscal year"
+msgstr "Résultat de l'exercice"
+
+#, python-format
+msgid "Revaluation %(currency)s"
+msgstr "Réévaluation %(currency)s"
+
+#, python-format
+msgid "Reversal of %(number)s"
+msgstr "Extourne de %(number)s"
+
+msgid "Sales"
+msgstr "Ventes"
+
+msgid "Sales, purchases and miscellaneous journals"
+msgstr "Journaux de ventes, d'achats et d'opérations diverses"
+
+msgid "Set the exchange difference accounts (P07, P08) first."
+msgstr "Renseignez d'abord les comptes d'écart de change (P07, P08)."
+
+msgid "Set the result accounts (P05, P06) first."
+msgstr "Renseignez d'abord les comptes de résultat (P05, P06)."
+
+msgid "Set the result and exchange difference accounts (P05–P08)."
+msgstr "Renseignez les comptes de résultat et d'écart de change (P05–P08)."
+
+msgid "Signed: positive for a debit."
+msgstr "Signé : positif pour un débit."
+
+msgid "Some lines of this account are matched."
+msgstr "Des lignes de ce compte sont lettrées."
+
+msgid "Suppliers and other payables"
+msgstr "Fournisseurs et autres dettes"
+
+msgid "Tax"
+msgstr "Taxe"
+
+#, python-format
+msgid "The account %(code)s is inactive."
+msgstr "Le compte %(code)s est inactif."
+
+msgid "The accounting is not set up for this entity."
+msgstr "La comptabilité n'est pas installée pour cette entité."
+
+msgid "The country pack has no layout for this statement."
+msgstr "Le pack pays ne définit pas la présentation de cet état."
+
+msgid "The end date is before the start date."
+msgstr "La date de fin précède la date de début."
+
+msgid "The entry is not balanced."
+msgstr "L'écriture n'est pas équilibrée."
+
+#, python-format
+msgid "The entry is not balanced: total debit %(d)s, total credit %(c)s."
+msgstr ""
+"L'écriture n'est pas équilibrée : total débit %(d)s, total crédit %(c)s."
+
+msgid "The lines must belong to one account that can be matched."
+msgstr "Les lignes doivent appartenir à un même compte lettrable."
+
+msgid "The matched lines do not balance."
+msgstr "Les lignes lettrées ne s'équilibrent pas."
+
+#, python-format
+msgid "The period of %(date)s is closed."
+msgstr "La période du %(date)s est clôturée."
+
+msgid "The rate must be positive."
+msgstr "Le cours doit être positif."
+
+msgid "The reversal cannot be dated before the entry."
+msgstr "L'extourne ne peut pas être datée avant l'écriture."
+
+msgid "This account already has entries: it cannot change."
+msgstr "Ce compte a déjà des écritures : il ne peut plus changer."
+
+msgid "This account cannot be matched."
+msgstr "Ce compte n'est pas lettrable."
+
+msgid "This account number already exists."
+msgstr "Ce numéro de compte existe déjà."
+
+msgid "This code is already used."
+msgstr "Ce code est déjà utilisé."
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "This fiscal year overlaps another one."
+msgstr "Cet exercice chevauche un autre exercice."
+
+msgid "This journal already has entries: its kind cannot change."
+msgstr "Ce journal a déjà des écritures : son type ne peut plus changer."
+
+msgid "This journal is inactive."
+msgstr "Ce journal est inactif."
+
+#, python-format
+msgid "Unknown account: %(code)s."
+msgstr "Compte inconnu : %(code)s."
+
+#, python-format
+msgid "Unknown journal: %(code)s."
+msgstr "Journal inconnu : %(code)s."
+
+msgid "Unknown kind."
+msgstr "Type inconnu."
+
+msgid "Unknown nature."
+msgstr "Nature inconnue."
+
+msgid "Use letters and digits only."
+msgstr "Utilisez uniquement des lettres et des chiffres."
+
+msgid "Value of one unit of the document currency in the ledger currency."
+msgstr ""
+"Valeur d'une unité de la devise du document dans la devise du grand livre."
+
+msgid "Year-end closing"
+msgstr "Clôture de l'exercice"
+
+msgid "account"
+msgstr "compte"
+
+msgid "account number"
+msgstr "numéro de compte"
+
+msgid "accounting framework"
+msgstr "référentiel comptable"
+
+msgid "active"
+msgstr "actif"
+
+msgid "amount in document currency"
+msgstr "montant en devise du document"
+
+msgid "code"
+msgstr "code"
+
+msgid "credit"
+msgstr "crédit"
+
+msgid "currency"
+msgstr "devise"
+
+msgid "date"
+msgstr "date"
+
+msgid "debit"
+msgstr "débit"
+
+msgid "due date"
+msgstr "échéance"
+
+msgid "end"
+msgstr "fin"
+
+msgid "entry line"
+msgstr "ligne d'écriture"
+
+msgid "exchange rate"
+msgstr "cours de change"
+
+msgid "fiscal year"
+msgstr "exercice"
+
+msgid "journal"
+msgstr "journal"
+
+msgid "journal entries"
+msgstr "écritures comptables"
+
+msgid "journal entry"
+msgstr "écriture comptable"
+
+msgid "kind"
+msgstr "type"
+
+msgid "label"
+msgstr "libellé"
+
+msgid "ledger"
+msgstr "grand livre"
+
+msgid "matched (lettering)"
+msgstr "lettré"
+
+msgid "matching"
+msgstr "lettrage"
+
+msgid "matching code"
+msgstr "code de lettrage"
+
+msgid "name"
+msgstr "nom"
+
+msgid "nature"
+msgstr "nature"
+
+msgid "number"
+msgstr "numéro"
+
+msgid "partner"
+msgstr "tiers"
+
+msgid "partner reference"
+msgstr "référence du tiers"
+
+msgid "period"
+msgstr "période"
+
+msgid "primary ledger"
+msgstr "grand livre principal"
+
+msgid "rate"
+msgstr "taux"
+
+msgid "source module"
+msgstr "module d'origine"
+
+msgid "source reference"
+msgstr "référence d'origine"
+
+msgid "start"
+msgstr "début"
+
+msgid "state"
+msgstr "état"
+
+msgid "supporting document"
+msgstr "pièce justificative"
+
+msgid "tax"
+msgstr "taxe"
+
+msgid "taxable base"
+msgstr "base imposable"

@@ -1,0 +1,16 @@
+# Liaison Événements → Espace client et Paiement mobile : billetterie en ligne. Le public choisit son billet,
+# paie par mobile money, et reçoit ses codes de billets par courriel ou SMS ; le contrôle à l'entrée reste
+# celui du module Événements.
+name: events_online_tickets
+label: Online ticketing
+kind: addon
+parent: events
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [events, portal, payments_mobile_money]
+extension_points:
+  uses_services: [portal.shop.OFFERS, events.sell_tickets, sales.register_payment]
+  adds_pages: ["/booking/<entité>/billetterie"]
+own_tables: []

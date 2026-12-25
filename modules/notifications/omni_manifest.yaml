@@ -1,0 +1,53 @@
+# Manifeste du module 5 Notifications (noyau). docs/01 à 07.
+name: notifications
+number: 5
+label: Notifications
+kind: core
+category: core
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules:
+  - users
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [notifications_sms, notifications_whatsapp, notifications_push]
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: channels.email, code: P01, type: boolean, default: false, scope: [organisation, entity, user],
+      editable_by: notifications.admin, section: notifications, label: Recevoir aussi les notifications par courriel,
+      help: "Envoyé à l'adresse du compte, si elle est renseignée." }
+  - { key: muted, code: P02, type: multichoice, default: [],
+      choices: [mail_assigned, task_assigned, calendar_invitation, calendar_answer, calendar_rescheduled,
+                calendar_removed, calendar_cancelled],
+      scope: [organisation, entity, user], editable_by: notifications.admin, section: notifications,
+      label: Notifications désactivées }
+  - { key: retention_days, code: P03, type: integer, default: 90, min: 7, max: 3650, scope: [organisation, entity],
+      editable_by: notifications.admin, section: general, label: Conservation des notifications lues (jours) }
+reference_data: []
+templates: []
+configuration_checks: [C01]
+environment:
+  - { name: EMAIL_HOST, help: "Serveur SMTP ; sans lui, les courriels sont écrits dans la console (développement)." }
+  - { name: DEFAULT_FROM_EMAIL, help: "Expéditeur des courriels." }
+permissions:
+  objects:
+    Notification:
+      actions:
+        admin: Administrer le module (paramètres)
+      sensitive_fields: []
+  separation_of_duties: []
+scheduled_tasks:
+  - { name: notifications_purge, command: notifications_purge, schedule: "0 3 * * *" }
+events:
+  emits: []
+  consumes: [mail.assigned, task.assigned, task.created, calendar.event_created, calendar.event_updated,
+             calendar.event_cancelled, calendar.invitation_answered, calendar.participant_removed]
+mcp_tools:
+  - { name: my_notifications, access: read }
+migrations: true

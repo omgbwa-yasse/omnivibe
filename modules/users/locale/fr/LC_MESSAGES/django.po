@@ -1,0 +1,49 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "A unit scope needs a position."
+msgstr "Le périmètre « unité » exige un poste."
+
+msgid "At least %(n)s characters."
+msgstr "Au moins %(n)s caractères."
+
+msgid "Choose a position or a person."
+msgstr "Choisissez un poste ou une personne."
+
+msgid "Give rights to at least one position of the entity."
+msgstr "Donnez des droits à au moins un poste de l'entité."
+
+msgid "Invalid date."
+msgstr "Date invalide."
+
+msgid "Not found."
+msgstr "Introuvable."
+
+msgid "Required."
+msgstr "Obligatoire."
+
+msgid "Rights given to positions"
+msgstr "Droits attribués aux postes"
+
+msgid "The end date is before the start date."
+msgstr "La date de fin précède la date de début."
+
+msgid "The position belongs to another entity."
+msgstr "Le poste appartient à une autre entité."
+
+msgid "This right is already given."
+msgstr "Ce droit est déjà attribué."
+
+msgid "This username is already taken."
+msgstr "Cet identifiant est déjà pris."
+
+msgid "Unknown permission."
+msgstr "Permission inconnue."
+
+msgid "Unknown scope."
+msgstr "Périmètre inconnu."

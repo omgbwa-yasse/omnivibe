@@ -1,0 +1,90 @@
+# Manifeste du module 128 Santé et sécurité au travail (lu par le registre, module 3). docs/01 à 07.
+name: ohs
+number: 128
+label: Occupational health and safety
+kind: module
+category: hr
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [hr, tasks]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [ohs_medical, ohs_lockout, ohs_chemicals]
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: numbering.incident_pattern, code: P01, type: template, default: "INC-{YYYY}-{SEQ:4}", scope: [entity],
+      editable_by: ohs.admin, section: numbering, lock_after_use: true, label: Format du numéro d'incident }
+  - { key: numbering.permit_pattern, code: P02, type: template, default: "PT-{YYYY}-{SEQ:4}", scope: [entity],
+      editable_by: ohs.admin, section: numbering, label: Format du numéro de permis de travail }
+  - { key: numbering.inspection_pattern, code: P03, type: template, default: "INS-{YYYY}-{SEQ:4}", scope: [entity],
+      editable_by: ohs.admin, section: numbering, label: Format du numéro d'inspection }
+  - { key: declaration.delay_hours, code: P04, type: integer, default: 72, min: 1, max: 720,
+      scope: [organisation, entity], editable_by: ohs.admin, section: declaration,
+      label: Délai de déclaration d'un accident du travail (heures) }
+  - { key: declaration.delay_confirmed, code: P05, type: boolean, default: false, scope: [entity],
+      editable_by: ohs.admin, section: declaration, label: Délai de déclaration confirmé pour le pays (C05) }
+  - { key: risk.review_months, code: P06, type: integer, default: 12, min: 1, max: 60,
+      scope: [organisation, entity], editable_by: ohs.admin, section: risks,
+      label: Réévaluation des risques (mois) }
+  - { key: risk.high_threshold, code: P07, type: integer, default: 9, min: 1, max: 16,
+      scope: [organisation, entity], editable_by: ohs.admin, section: risks,
+      label: Seuil de risque élevé (gravité × probabilité) }
+  - { key: ppe.notice_days, code: P08, type: integer, default: 30, min: 0, max: 180,
+      scope: [organisation, entity], editable_by: ohs.admin, section: ppe,
+      label: Préavis de renouvellement des EPI (jours) }
+  - { key: kpi.monthly_hours, code: P09, type: decimal, default: "173.33", min: 1, max: 400,
+      scope: [organisation, entity], editable_by: ohs.admin, section: kpi,
+      label: Heures travaillées par salarié et par mois (TF, TG) }
+  - { key: permit.max_hours, code: P10, type: integer, default: 12, min: 1, max: 168,
+      scope: [organisation, entity], editable_by: ohs.admin, section: permits,
+      label: Durée maximale d'un permis de travail (heures) }
+  - { key: permit.check_qualifications, code: P11, type: boolean, default: true,
+      scope: [organisation, entity], editable_by: ohs.admin, section: permits,
+      label: Vérifier les habilitations des intervenants (module 129) }
+  - { key: actions.default_days, code: P12, type: integer, default: 30, min: 1, max: 365,
+      scope: [organisation, entity], editable_by: ohs.admin, section: actions,
+      label: Délai par défaut d'une action corrective (jours) }
+  - { key: incident.self_report, code: P13, type: boolean, default: true, scope: [entity],
+      editable_by: ohs.admin, section: general, label: Tout salarié peut déclarer un incident }
+sequences:
+  - { name: incident, setting: numbering.incident_pattern, reset: yearly, gapless: true }
+  - { name: permit, setting: numbering.permit_pattern, reset: yearly, gapless: false }
+  - { name: inspection, setting: numbering.inspection_pattern, reset: yearly, gapless: false }
+reference_data: [Site, Zone, HazardCategory, PpeItem, InspectionTemplate, PermitType]
+templates: [ohs_accident_declaration, ohs_risk_register]
+configuration_checks: [C01, C02, C03, C04, C05]
+scheduled_tasks:
+  - { name: daily, command: ohs_daily, schedule: "0 6 * * *" }
+default_positions: [hse_manager, site_manager, ohs_admin, employee]
+permissions:
+  objects:
+    Incident:
+      actions:
+        view: Voir les incidents, risques, inspections et permis
+        declare: Déclarer un incident
+        manage: Gérer incidents, enquêtes, risques, EPI, inspections et actions (responsable HSE)
+        view_medical: Voir les lésions et arrêts de travail des victimes
+        approve_permit: Approuver et clôturer les permis de travail
+        report: Indicateurs et rapports
+      sensitive_fields: [injury, body_part, lost_days, sick_leave_from, sick_leave_to, medical_note]
+    Reference:
+      actions:
+        manage_reference: Gérer sites, zones, catégories de danger, EPI, grilles et types de permis
+        admin: Paramètres du module
+  separation_of_duties:
+    - [request_permit, approve_permit]   # RG17: on ne s'approuve pas son propre permis
+notifications: [N01, N02, N03, N04, N05, N06, N07, N08]
+events:
+  emits: [ohs.incident_reported, ohs.incident_closed, ohs.accident_declared, ohs.permit_approved,
+          ohs.permit_closed, ohs.alert]
+  consumes: [task.completed, task.cancelled, task.reopened]
+mcp_tools:
+  - { name: ohs_kpis, access: read }
+  - { name: report_incident, access: write }
+migrations: true

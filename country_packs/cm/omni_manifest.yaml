@@ -1,0 +1,12 @@
+name: pack_cm
+label: Cameroon country pack (SYSCOHADA, XAF)
+kind: country_pack
+version: 0.2.0
+requires:
+  modules:
+  - localization
+provides:
+  chart_of_accounts: syscohada_revised
+  currency: XAF
+  vat_rate: 19.25
+  finance_data: country_packs/cm/finance.py

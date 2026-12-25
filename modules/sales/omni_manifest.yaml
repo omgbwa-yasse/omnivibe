@@ -1,0 +1,34 @@
+# Manifeste du module 17 Ventes : devis, commandes, factures, avoirs. Interface publique : services.create_invoice.
+name: sales
+number: 17
+label: Sales
+kind: module
+category: commercial
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, tax_engine, products]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - { key: numbering.invoice_pattern, code: P01, type: template, default: "FA-{ENTITY}-{YYYY}-{SEQ:5}", scope: [entity], section: numbering }
+  - { key: numbering.quote_pattern, code: P02, type: template, default: "DV-{ENTITY}-{YYYY}-{SEQ:5}", scope: [entity], section: numbering }
+  - { key: invoice.payment_days, code: P03, type: integer, default: 30, scope: [organisation, entity], section: general }
+permissions:
+  objects: {}
+  actions:
+    sales.operate: Valider, encaisser et annuler les pièces de vente
+    sales.view: Consulter les données du module
+    sales.manage: Créer et modifier les fiches et référentiels du module
+  separation_of_duties: []
+events:
+  emits:
+  - invoice.posted
+  - invoice.paid
+  - credit_note.posted
+  - invoice.cancelled
+  - quote.accepted
+  consumes: []
+migrations: true

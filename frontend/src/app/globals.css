@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+/* Dark mode follows the `.dark` class on <html> (set from the OS preference in layout.tsx). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Omni design tokens — see ../../design.md. Components use these utilities, never raw hex. */
+@theme {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Ubuntu, "Noto Sans", Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --font-mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.5;
+  --text-sm: 0.8125rem;
+  --text-xs: 0.75rem;
+
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 12px;
+
+  --color-primary-50: #eef3fe;
+  --color-primary-100: #dce6fd;
+  --color-primary-200: #b9ccfb;
+  --color-primary-300: #8baaf7;
+  --color-primary-400: #5c85f0;
+  --color-primary-500: #3466e6;
+  --color-primary-600: #1d4ed8;
+  --color-primary-700: #1a3fa8;
+  --color-primary-800: #162f7d;
+  --color-primary-900: #111f52;
+
+  --color-accent: #c2410c;
+  --color-accent-subtle: #fdede3;
+
+  --color-gray-50: #f6f8fb;
+  --color-gray-100: #eef1f6;
+  --color-gray-200: #e3e8ef;
+  --color-gray-300: #d5dbe4;
+  --color-gray-400: #b4bdcb;
+  --color-gray-500: #8a94a6;
+  --color-gray-600: #5b6678;
+  --color-gray-700: #3f4a5c;
+  --color-gray-800: #283244;
+  --color-gray-900: #17202e;
+  --color-gray-950: #0b111b;
+
+  --color-success: #16a34a;
+  --color-success-text: #0f7a3d;
+  --color-success-subtle: #e7f6ec;
+  --color-info: #0ea5c6;
+  --color-info-text: #0b6e8f;
+  --color-info-subtle: #e4f5fa;
+  --color-warning: #f59e0b;
+  --color-warning-text: #8a5a00;
+  --color-warning-subtle: #fef4e2;
+  --color-danger: #dc2626;
+  --color-danger-text: #b42318;
+  --color-danger-subtle: #fdecec;
+
+  /* Semantic surfaces, swapped in dark mode below */
+  --color-canvas: var(--omni-canvas);
+  --color-surface: var(--omni-surface);
+  --color-line: var(--omni-line);
+  --color-fg: var(--omni-fg);
+  --color-muted: var(--omni-muted);
+  --color-brand: var(--omni-brand);
+  --color-brand-hover: var(--omni-brand-hover);
+  --color-brand-subtle: var(--omni-brand-subtle);
+
+  --shadow-sm: 0 1px 2px rgb(11 17 27 / 0.06);
+  --shadow-md: 0 4px 12px rgb(11 17 27 / 0.1);
+  --shadow-lg: 0 12px 32px rgb(11 17 27 / 0.18);
+
+  --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+
+:root {
+  --omni-canvas: #f6f8fb;
+  --omni-surface: #ffffff;
+  --omni-line: #d5dbe4;
+  --omni-fg: #17202e;
+  --omni-muted: #5b6678;
+  --omni-brand: #1d4ed8;
+  --omni-brand-hover: #1a3fa8;
+  --omni-brand-subtle: #e8eefc;
+  color-scheme: light;
+}
+
+.dark {
+  --omni-canvas: #0f1520;
+  --omni-surface: #161e2c;
+  --omni-line: #2a3547;
+  --omni-fg: #e6eaf0;
+  --omni-muted: #9aa4b5;
+  --omni-brand: #6b93f5;
+  --omni-brand-hover: #8baaf7;
+  --omni-brand-subtle: #1a2a4d;
+  color-scheme: dark;
+}
+
+@layer base {
+  /* Tailwind v4 draws a bare `border` in the text colour (near black): use the soft theme line instead. */
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--omni-line);
+  }
+  html {
+    font-size: 17px;
+  }
+  body {
+    @apply bg-canvas text-fg font-sans text-base antialiased;
+  }
+  /* Field labels in bold on every form, so the eye finds the fields first (checkbox/radio captions stay normal). */
+  label:not(:has(input[type="checkbox"], input[type="radio"])),
+  dt {
+    font-weight: 600;
+  }
+  /* Always-visible focus ring (design.md §5) */
+  :focus-visible {
+    outline: 2px solid var(--omni-brand);
+    outline-offset: 2px;
+  }
+  @media (pointer: coarse) {
+    body {
+      font-size: 1rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
+  }
+}
+
+/* A button keeps the width of its label, even inside a flex column or a grid cell that would stretch
+   it across the page. In the base layer, so an explicit w-full / flex-1 / grow still wins. */
+@layer base {
+  :where([class^="btn-"], [class*=" btn-"], .btn) {
+    width: fit-content;
+  }
+}
+
+/* Component classes (usable with @apply because they are declared as utilities). */
+@utility btn {
+  @apply inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors duration-[120ms] disabled:opacity-50 pointer-coarse:h-11;
+}
+
+@utility btn-primary {
+  @apply btn bg-brand text-white hover:bg-brand-hover dark:text-gray-950;
+}
+
+@utility btn-secondary {
+  @apply btn border border-line bg-surface text-fg hover:bg-gray-100 dark:hover:bg-gray-800;
+}
+
+@utility input {
+  @apply h-8 w-full rounded-md border border-gray-500 bg-surface px-2 text-base text-fg placeholder:text-muted pointer-coarse:h-11;
+}
+
+@utility card {
+  @apply rounded-lg border border-line bg-surface shadow-sm;
+}
+
+/* ── Top bar in the brand colour (  navbar: white entries at 90 %, hover/active 8–15 % black) ── */
+.topbar {
+  background: var(--nav-bg, #71639e);
+  color: rgb(255 255 255 / 0.9);
+  border-bottom: 1px solid rgb(0 0 0 / 0.12);
+}
+.topbar .nav-entry {
+  color: rgb(255 255 255 / 0.9);
+}
+.topbar .nav-entry:hover {
+  color: #fff;
+  background: rgb(0 0 0 / 0.08);
+}
+.topbar .nav-entry[aria-current="page"] {
+  color: #fff;
+  background: rgb(0 0 0 / 0.18);
+}
+.topbar > a,
+.topbar .btn-secondary,
+.topbar summary {
+  color: rgb(255 255 255 / 0.9);
+  background: transparent;
+  border-color: transparent;
+}
+.topbar .btn-secondary:hover,
+.topbar summary:hover {
+  color: #fff;
+  background: rgb(0 0 0 / 0.08);
+}
+.topbar .input {
+  background: rgb(255 255 255 / 0.15);
+  border-color: transparent;
+  color: #fff;
+}
+.topbar .input::placeholder,
+.topbar form svg {
+  color: rgb(255 255 255 / 0.75);
+}
+.topbar details > div {
+  color: var(--color-fg);
+}
+
+/* Keyboard shortcut letter, shown while Alt is held (components/hotkeys.tsx). */
+[data-hotkey-hint] {
+  position: relative;
+}
+[data-hotkey-hint]::after {
+  content: attr(data-hotkey-hint);
+  position: absolute;
+  inset-block-start: -0.5rem;
+  inset-inline-end: -0.5rem;
+  z-index: 50;
+  min-width: 1.25rem;
+  padding: 0 0.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-gray-900);
+  color: var(--color-gray-50);
+  font: 600 0.6875rem/1.25rem var(--font-mono);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Module 140: the AI side panel splits the screen (the page keeps the left part). */
+@media (min-width: 768px) {
+  html.ai-open #main {
+    margin-inline-end: 420px;
+  }
+}

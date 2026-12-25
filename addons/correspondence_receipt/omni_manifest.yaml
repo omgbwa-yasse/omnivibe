@@ -1,0 +1,10 @@
+name: correspondence_receipt
+label: Acknowledgement of receipt
+kind: addon
+parent: correspondence
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules:
+  - notifications

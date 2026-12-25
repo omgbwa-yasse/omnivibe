@@ -1,0 +1,18 @@
+# Add-on « Caisse hors ligne » : l'écran de caisse /caisse fonctionne sans réseau. Le catalogue et les prix
+# sont gardés sur l'appareil ; les ouvertures, tickets et clôtures faits hors ligne attendent dans l'appareil
+# et sont envoyés dans l'ordre au retour du réseau, une seule fois chacun. Le serveur refait tous les
+# contrôles du Point de vente (session ouverte, paiement suffisant, stock, écart de caisse).
+name: pos_offline
+label: Offline point of sale
+kind: addon
+parent: pos
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [pos, offline]
+settings: []
+extension_points:
+  uses_services: [offline.APPS, pos.open_session, pos.checkout, pos.close_session]
+  adds_pages: ["/cash-register"]
+own_tables: []

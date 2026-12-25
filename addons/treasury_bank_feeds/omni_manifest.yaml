@@ -1,0 +1,25 @@
+# Add-on « Relevés bancaires automatiques » du module 13 Trésorerie : les opérations d'un compte bancaire arrivent
+# seules (agrégateur bancaire) et sont rapprochées automatiquement ; le format CAMT.053 (ISO 20022) s'ajoute aux
+# formats CSV et OFX de l'import de relevés.
+name: treasury_bank_feeds
+label: Bank feeds
+kind: addon
+parent: treasury
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [treasury, connectors]
+settings:
+  - { key: provider, code: P01, type: choice, default: demo, choices: [demo, gocardless], scope: [organisation, entity],
+      editable_by: treasury.admin, section: addons, label: Agrégateur bancaire,
+      help: "« demo » invente des opérations plausibles. « gocardless » (Bank Account Data) demande OMNI_GOCARDLESS_SECRET_ID et OMNI_GOCARDLESS_SECRET_KEY." }
+  - { key: days_back, code: P02, type: integer, default: 30, min: 1, max: 730, scope: [organisation, entity],
+      editable_by: treasury.admin, section: addons, label: Jours relus à la première récupération }
+extension_points:
+  uses_services: [treasury.import_statement, treasury.auto_reconcile, connectors.register]
+  adds_endpoints: ["GET /api/v1/treasury_bank_feeds/accounts", "POST /api/v1/treasury_bank_feeds/accounts/<id>/link|fetch|unlink", "POST /api/v1/treasury_bank_feeds/accounts/<id>/camt"]
+environment: [OMNI_GOCARDLESS_SECRET_ID, OMNI_GOCARDLESS_SECRET_KEY]
+scheduled_tasks:
+  - { name: bank_feeds_fetch, command: bank_feeds_fetch, schedule: "0 */4 * * *" }
+own_tables: [omni_treasury_bank_feeds_bankfeed]

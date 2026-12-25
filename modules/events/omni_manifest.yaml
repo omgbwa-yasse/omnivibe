@@ -1,0 +1,33 @@
+# Manifeste du module 59 Événementiel (lu par le registre, module 3). docs/01-cadrage.md.
+name: events
+number: 59
+label: Events
+kind: module
+category: services
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, calendar, sales]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+permissions:
+  objects: {}
+  actions:
+    events.operate: Exécuter les opérations métier du module (transitions, encaissements, clôtures)
+    events.view: Consulter les données du module
+    events.manage: Créer et modifier les fiches et référentiels du module
+  separation_of_duties: []
+events:
+  emits:
+    - show_event.published
+    - show_event.ticket_sold
+    - show_event.checked_in
+  consumes: []
+migrations: true

@@ -1,0 +1,14 @@
+# Storage provider add-on of module 14 Archives: WebDAV (Nextcloud, ownCloud…).
+name: archives_storage_webdav
+label: WebDAV (Nextcloud, ownCloud…)
+kind: addon
+parent: archives
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [archives]
+extension_points:
+  provides: [storage_providers.webdav]
+python_requirements: [requests]
+own_tables: []        # settings live in archives.StorageConfig (credentials encrypted)

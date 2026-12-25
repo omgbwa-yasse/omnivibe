@@ -1,0 +1,47 @@
+# Pack conformité anti-blanchiment (LBC/FT), requis par 98 Transfert d'argent et utilisable par 66 Microfinance.
+name: compliance_aml
+label: Pack conformité anti-blanchiment (LBC/FT)
+kind: compliance_pack
+category: finance
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts]
+public_interface: [kyc_level_for, screen_name, check_operation, open_alert, country_level]
+settings:
+  - {key: threshold.cash_declaration, code: P01, type: decimal, default: "5000000", min: 0, scope: [organisation, entity], editable_by: compliance_aml.admin, section: thresholds, label: "Seuil de déclaration des opérations en espèces (devise de l'entité)", help: "À fixer selon le texte national en vigueur (CEMAC : règlement LBC/FT/FP de 2016 et instructions ANIF)."}
+  - {key: threshold.kyc_enhanced, code: P02, type: decimal, default: "1000000", min: 0, scope: [organisation, entity], editable_by: compliance_aml.admin, section: thresholds, label: Montant au-delà duquel la vigilance renforcée est exigée}
+  - {key: threshold.kyc_simplified, code: P03, type: decimal, default: "100000", min: 0, scope: [organisation, entity], editable_by: compliance_aml.admin, section: thresholds, label: Montant maximal d'une opération en vigilance simplifiée}
+  - {key: structuring.window_days, code: P04, type: integer, default: 7, min: 1, max: 90, scope: [organisation, entity], editable_by: compliance_aml.admin, section: detection, label: Fenêtre de détection du fractionnement (jours)}
+  - {key: structuring.ratio, code: P05, type: decimal, default: "0.9", min: 0.1, max: 1, scope: [organisation, entity], editable_by: compliance_aml.admin, section: detection, label: "Part du seuil P01 que doit atteindre le cumul d'opérations sous le seuil pour signaler un fractionnement"}
+  - {key: screening.match_score, code: P06, type: integer, default: 85, min: 50, max: 100, scope: [organisation, entity], editable_by: compliance_aml.admin, section: detection, label: Score minimal de correspondance avec une liste de sanctions (0–100)}
+  - {key: retention.years, code: P07, type: integer, default: 10, min: 5, max: 30, scope: [organisation], editable_by: compliance_aml.admin, section: general, label: Durée de conservation des pièces LBC/FT (ans)}
+  - {key: review.high_months, code: P08, type: integer, default: 12, min: 1, max: 60, scope: [organisation, entity], editable_by: compliance_aml.admin, section: general, label: Revue d'un client à risque élevé (mois)}
+  - {key: review.medium_months, code: P09, type: integer, default: 24, min: 1, max: 120, scope: [organisation, entity], editable_by: compliance_aml.admin, section: general, label: Revue d'un client à risque moyen (mois)}
+  - {key: review.low_months, code: P10, type: integer, default: 60, min: 1, max: 120, scope: [organisation, entity], editable_by: compliance_aml.admin, section: general, label: Revue d'un client à risque faible (mois)}
+  - {key: review.block_overdue, code: P11, type: boolean, default: false, scope: [organisation, entity], editable_by: compliance_aml.admin, section: general, label: Bloquer les opérations d'un client dont la revue est dépassée}
+configuration_checks: [C01, C02]
+reference_data: [Watchlist, CountryRisk]
+reports: {R01: reviews_due, R02: alert_statistics, R03: retention_due}
+permissions:
+  objects:
+    Alert:
+      actions:
+        view_alert: Consulter les alertes
+        review_alert: Instruire, classer une alerte
+        report_alert: Déclarer à la cellule de renseignement financier (déclaration de soupçon)
+      sensitive_fields: [details]
+    Watchlist:
+      actions:
+        view_watchlist: Consulter les listes et les dossiers de vigilance
+        manage_customer: Créer, mettre à jour un dossier de vigilance client
+        manage_watchlist: Gérer les listes de sanctions et de personnes politiquement exposées
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties:
+    - [review_alert, report_alert]   # l'instructeur ne déclare pas lui-même (validation par le correspondant LBC)
+events:
+  emits: [aml.alert.opened, aml.alert.reported, aml.alert.dismissed]
+  consumes: []

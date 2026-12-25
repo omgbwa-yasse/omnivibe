@@ -1,0 +1,16 @@
+# Add-on « Lecteur intégré » : les PDF, images, vidéos, sons et textes s'ouvrent dans Omni au lieu d'être
+# téléchargés, partout où un fichier est proposé. Rien n'est modifié côté serveur : le lecteur lit le fichier
+# par le même relais que le téléchargement, donc avec les mêmes droits et le même journal.
+name: viewer
+label: Integrated file viewer
+kind: addon
+parent: documents
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [documents]
+settings: []
+extension_points:
+  frontend: [components/file-viewer.tsx]
+own_tables: []

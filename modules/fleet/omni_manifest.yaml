@@ -1,0 +1,89 @@
+# Manifeste du module 36 Livraisons et flotte (lu par le registre, module 3).
+name: fleet
+number: 36
+label: Deliveries and fleet
+kind: module
+category: operations
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [fleet_gps, fleet_optimizer, fleet_billing, fleet_maintenance]
+  conditional: []
+integrates_with: [contacts, sales]
+incompatible_with: []
+settings:
+  - { key: numbering.delivery_pattern, code: P01, type: template, default: "LIV-{YYYY}-{SEQ:5}", scope: [entity],
+      editable_by: fleet.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering,
+      label: Format du numéro de livraison }
+  - { key: numbering.round_pattern, code: P02, type: template, default: "TRN-{YYYY}-{SEQ:4}", scope: [entity],
+      editable_by: fleet.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering,
+      label: Format du numéro de tournée }
+  - { key: documents.reminder_days, code: P03, type: text, default: "30,7", scope: [entity], editable_by: fleet.admin,
+      section: reminders, label: Rappels avant l'échéance d'un document ou d'un permis (jours) }
+  - { key: fuel.anomaly_percent, code: P04, type: integer, default: 25, min: 5, max: 200, scope: [entity],
+      editable_by: fleet.admin, section: general, label: Écart de consommation signalé (%) }
+  - { key: deliveries.max_attempts, code: P05, type: integer, default: 3, min: 1, max: 10, scope: [entity],
+      editable_by: fleet.admin, section: deliveries, label: Tentatives de livraison au maximum }
+  - { key: services.reminder_km, code: P06, type: integer, default: 500, min: 0, max: 20000, scope: [entity],
+      editable_by: fleet.admin, section: reminders, label: Alerte d'entretien avant l'échéance (km) }
+  - { key: services.reminder_days, code: P07, type: integer, default: 15, min: 0, max: 180, scope: [entity],
+      editable_by: fleet.admin, section: reminders, label: Alerte d'entretien avant l'échéance (jours) }
+  - { key: rounds.block_expired_documents, code: P08, type: boolean, default: true, scope: [entity],
+      editable_by: fleet.admin, section: deliveries, label: Refuser un véhicule aux documents obligatoires expirés }
+  - { key: tracking.enabled, code: P09, type: boolean, default: true, scope: [entity], editable_by: fleet.admin,
+      section: deliveries, label: Lien public de suivi des livraisons }
+  - { key: deliveries.require_signature, code: P10, type: boolean, default: false, scope: [entity],
+      editable_by: fleet.admin, section: deliveries, label: Signature obligatoire à la livraison }
+  - { key: gps.retention_days, code: P11, type: integer, default: 90, min: 1, max: 730, scope: [entity],
+      editable_by: fleet.admin, section: addons, label: Conservation des positions GPS (jours),
+      help: "Les positions plus anciennes sont effacées chaque nuit (données de localisation des conducteurs)." }
+  - { key: billing.mode, code: P12, type: choice, default: "off", choices: ["off", "each", "grouped"], scope: [entity],
+      editable_by: fleet.admin, section: addons, label: Facturation des frais de livraison,
+      help: "off = non facturés ; each = une facture à chaque livraison ; grouped = facture groupée par client à la demande." }
+reference_data: [VehicleType, DocumentType, Zone]
+sequences:
+  - { name: fleet_delivery, setting: numbering.delivery_pattern, reset: yearly, gapless: true }
+  - { name: fleet_round, setting: numbering.round_pattern, reset: yearly, gapless: true }
+configuration_checks: [C01, C02, C03, C04]
+default_positions: [fleet_manager, dispatcher, driver, management]
+permissions:
+  objects:
+    Fleet:
+      actions:
+        view: Lire la flotte et les livraisons
+        drive: Chauffeur (sa tournée, livrer, saisir pleins et sinistres de son véhicule du jour)
+        dispatch: Planifier livraisons et tournées
+        manage: Gérer véhicules, chauffeurs, documents, entretiens et référentiels
+        report: Consulter les rapports R01–R04
+        admin: Administrer le module
+      sensitive_fields: [Delivery.recipient_name, Delivery.recipient_phone, Delivery.address,
+                         Delivery.signature_image, Driver.licence_number]
+  separation_of_duties: []
+notifications: [N01, N02, N03, N04, N05, N06, N07, N08]
+scheduled_tasks:
+  - { name: daily, command: fleet_daily, schedule: "0 6 * * *" }
+events:
+  emits:
+    - fleet.delivery_created
+    - fleet.delivery_delivered
+    - fleet.delivery_failed
+    - fleet.round_planned
+    - fleet.round_started
+    - fleet.round_completed
+    - fleet.document_expiring
+    - fleet.document_expired
+    - fleet.licence_expiring
+    - fleet.service_due
+    - fleet.fuel_anomaly
+    - fleet.incident_reported
+  consumes: []
+mcp_tools:
+  - { name: fleet_today, access: read }
+migrations: true

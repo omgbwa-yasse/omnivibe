@@ -1,0 +1,285 @@
+# Manifeste du module 136 Archives historiques (v0.1.0 : docs/01 à 07).
+name: historical_archives
+number: 136
+label: Historical archives
+kind: module
+category: culture
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts]
+  configured: []
+  addons: []
+  packs: []
+optional_modules: [archives]          # 14 : sa couche de stockage est réutilisée s'il est installé
+addons:
+  optional: [historical_archives_transfer, historical_archives_portal, historical_archives_digitization]
+settings:
+  - {key: numbering.accession_pattern, code: P01, type: template, default: "ENT-{YYYY}-{SEQ:5}", scope: [entity], editable_by: historical_archives.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro d'entrée}
+  - {key: numbering.slip_pattern, code: P02, type: template, default: "BV-{YYYY}-{SEQ:4}", scope: [entity], editable_by: historical_archives.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro des bordereaux de versement}
+  - {key: numbering.request_pattern, code: P03, type: template, default: "COM-{YYYY}-{SEQ:5}", scope: [entity], editable_by: historical_archives.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro des communications}
+  - {key: numbering.reproduction_pattern, code: P04, type: template, default: "REP-{YYYY}-{SEQ:5}", scope: [entity], editable_by: historical_archives.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro des reproductions}
+  - {key: numbering.loan_pattern, code: P05, type: template, default: "PE-{YYYY}-{SEQ:3}", scope: [entity], editable_by: historical_archives.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro des prêts pour exposition}
+  - {key: numbering.weeding_pattern, code: P06, type: template, default: "EL-{YYYY}-{SEQ:3}", scope: [entity], editable_by: historical_archives.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro des éliminations}
+  - {key: numbering.reader_pattern, code: P07, type: template, default: "LEC-{YYYY}-{SEQ:5}", scope: [entity], editable_by: historical_archives.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro de carte de lecteur}
+  - {key: access.default_rule, code: P08, type: text, default: "g25", scope: [organisation, entity], editable_by: historical_archives.admin, section: access, label: Délai de communicabilité appliqué sans règle (code ; vide = communicable)}
+  - {key: description.dates_within_parent, code: P09, type: boolean, default: true, scope: [organisation, entity], editable_by: historical_archives.admin, section: description, label: Les dates d'une unité restent dans celles de son parent}
+  - {key: description.root_is_fonds, code: P10, type: boolean, default: true, scope: [organisation, entity], editable_by: historical_archives.admin, section: description, label: Une unité sans parent est un fonds}
+  - {key: storage.block_when_full, code: P11, type: boolean, default: true, scope: [organisation, entity], editable_by: historical_archives.admin, section: storage, label: Refuser un contenant sur un rayonnage plein}
+  - {key: transfer.unit_level, code: P12, type: text, default: "file", scope: [organisation, entity], editable_by: historical_archives.admin, section: transfers, label: Niveau des unités créées à l'intégration d'un versement}
+  - {key: accession.require_agreement, code: P13, type: boolean, default: true, scope: [organisation, entity], editable_by: historical_archives.admin, section: entries, label: Acte signé obligatoire pour les dons, dépôts, achats et legs}
+  - {key: transfer.accept_with_anomalies, code: P14, type: boolean, default: false, scope: [organisation, entity], editable_by: historical_archives.admin, section: transfers, label: Accepter un versement avec des lignes manquantes ou altérées}
+  - {key: transfer.default_medium, code: P15, type: text, default: "paper", scope: [organisation, entity], editable_by: historical_archives.admin, section: transfers, label: Support des lignes physiques sans type (code)}
+  - {key: environment.temperature_tolerance, code: P16, type: decimal, default: "2", min: 0, max: 20, scope: [organisation, entity], editable_by: historical_archives.admin, section: storage, label: Écart de température toléré (°C)}
+  - {key: environment.humidity_tolerance, code: P17, type: integer, default: 5, min: 0, max: 50, scope: [organisation, entity], editable_by: historical_archives.admin, section: storage, label: Écart d'humidité relative toléré (points)}
+  - {key: upload.max_mb, code: P18, type: integer, default: 2048, min: 1, max: 1048576, scope: [organisation, entity], editable_by: historical_archives.admin, section: digital, label: Taille maximale d'un fichier (Mo)}
+  - {key: weeding.visa_required, code: P19, type: boolean, default: true, scope: [organisation, entity], editable_by: historical_archives.admin, section: entries, label: Visa obligatoire avant toute élimination}
+  - {key: fixity.interval_days, code: P20, type: integer, default: 365, min: 1, max: 3650, scope: [organisation, entity], editable_by: historical_archives.admin, section: digital, label: Intervalle entre deux contrôles d'intégrité (jours)}
+  - {key: deposit.notice_days, code: P21, type: integer, default: 90, min: 0, max: 730, scope: [organisation, entity], editable_by: historical_archives.admin, section: entries, label: Alerte avant la fin d'un dépôt (jours)}
+  - {key: reader.validity_months, code: P22, type: integer, default: 12, min: 1, max: 120, scope: [organisation, entity], editable_by: historical_archives.admin, section: reading, label: Validité d'une carte de lecteur (mois)}
+  - {key: reading.hours, code: P23, type: integer, default: 8, min: 1, max: 720, scope: [organisation, entity], editable_by: historical_archives.admin, section: reading, label: Durée d'une communication avant retour attendu (heures)}
+  - {key: reading.protect_fragile, code: P24, type: boolean, default: true, scope: [organisation, entity], editable_by: historical_archives.admin, section: reading, label: Communiquer une copie au lieu d'un original en état critique}
+  - {key: risk.horizon_years, code: P25, type: integer, default: 2, min: 0, max: 20, scope: [organisation, entity], editable_by: historical_archives.admin, section: digital, label: Alerte N années avant la fin de vie estimée d'un support}
+  - {key: loan.max_months, code: P26, type: integer, default: 6, min: 1, max: 36, scope: [organisation, entity], editable_by: historical_archives.admin, section: loans, label: Durée maximale d'un prêt pour exposition (mois)}
+reference_data: [DescriptionLevel, MediumType, AccessRule, IndexTerm, ContainerType, FileFormat, ReaderCategory, TreatmentType, ReproductionType, Building, Room, Shelf]
+sequences:
+  - {name: accession, setting: numbering.accession_pattern, reset: yearly, gapless: true}
+  - {name: slip, setting: numbering.slip_pattern, reset: yearly, gapless: true}
+  - {name: request, setting: numbering.request_pattern, reset: yearly, gapless: true}
+  - {name: reproduction, setting: numbering.reproduction_pattern, reset: yearly, gapless: true}
+  - {name: loan, setting: numbering.loan_pattern, reset: yearly, gapless: true}
+  - {name: weeding, setting: numbering.weeding_pattern, reset: yearly, gapless: true}
+  - {name: reader, setting: numbering.reader_pattern, reset: yearly, gapless: true}
+configuration_checks: [C01, C02, C03, C04, C05]
+reports: {R01: finding_aid, R02: carriers_at_risk, R03: shelf_occupancy, R04: reading_room_stats, R05: accession_register, R06: holdings}
+notifications: [N01, N02, N03, N04, N05, N06, N07]
+scheduled_tasks:
+  - {name: historical_archives_daily, command: historical_archives_daily, schedule: "0 2 * * *"}
+interfaces:
+  register_fetcher: "services.register_fetcher(source, fn(line) -> (provider, ref, sha256, size))"
+  new_slip: "services.new_slip(entity_id, service, source, actor, **fields)"
+  add_slip_line: "services.add_slip_line(slip, **fields)"
+  store_file: "storage.save(entity_id, key, content, mime_type) -> (provider, ref)"
+  read_file: "storage.read(entity_id, provider, ref) -> bytes"
+interop: {export: [EAD 2002, EAC-CPF 2010, Dublin Core (OAI-DC)], import: [EAD 2002]}
+default_positions: [director, archivist, store_keeper, conservator, digital_archivist, reading_room_agent, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    DescriptionUnit:
+      actions:
+        view_descriptionunit: Consulter (Unités de description)
+        add_descriptionunit: Créer (Unités de description)
+        change_descriptionunit: Modifier, archiver (Unités de description)
+        validate_descriptionunit: Transition « validate »
+        publish_descriptionunit: Transition « publish »
+        report: Action « report »
+    UnitIndex:
+      actions:
+        view_unitindex: Consulter (Indexation)
+        add_unitindex: Créer (Indexation)
+        change_unitindex: Modifier, archiver (Indexation)
+    Creator:
+      actions:
+        view_creator: Consulter (Producteurs (ISAAR))
+        add_creator: Créer (Producteurs (ISAAR))
+        change_creator: Modifier, archiver (Producteurs (ISAAR))
+    CreatorRelation:
+      actions:
+        view_creatorrelation: Consulter (Relations entre producteurs)
+        add_creatorrelation: Créer (Relations entre producteurs)
+        change_creatorrelation: Modifier, archiver (Relations entre producteurs)
+    Accession:
+      actions:
+        view_accession: Consulter (Registre des entrées)
+        add_accession: Créer (Registre des entrées)
+        change_accession: Modifier, archiver (Registre des entrées)
+        process_accession: Transition « process »
+    TransferSlip:
+      actions:
+        view_transferslip: Consulter (Bordereaux de versement)
+        add_transferslip: Créer (Bordereaux de versement)
+        change_transferslip: Modifier, archiver (Bordereaux de versement)
+        receive_transferslip: Transition « receive »
+        accept_transferslip: Transition « accept »
+    TransferLine:
+      actions:
+        view_transferline: Consulter (Lignes de bordereau)
+        add_transferline: Créer (Lignes de bordereau)
+        change_transferline: Modifier, archiver (Lignes de bordereau)
+    Weeding:
+      actions:
+        view_weeding: Consulter (Éliminations (tri))
+        add_weeding: Créer (Éliminations (tri))
+        change_weeding: Modifier, archiver (Éliminations (tri))
+        approve_weeding: Transition « approve »
+    Building:
+      actions:
+        view_building: Consulter (Bâtiments)
+        add_building: Créer (Bâtiments)
+        change_building: Modifier, archiver (Bâtiments)
+    Room:
+      actions:
+        view_room: Consulter (Salles)
+        add_room: Créer (Salles)
+        change_room: Modifier, archiver (Salles)
+    Shelf:
+      actions:
+        view_shelf: Consulter (Rayonnages)
+        add_shelf: Créer (Rayonnages)
+        change_shelf: Modifier, archiver (Rayonnages)
+    Container:
+      actions:
+        view_container: Consulter (Contenants)
+        add_container: Créer (Contenants)
+        change_container: Modifier, archiver (Contenants)
+        move_container: Action « move_container »
+    EnvironmentReading:
+      actions:
+        view_environmentreading: Consulter (Relevés climatiques)
+        add_environmentreading: Créer (Relevés climatiques)
+        change_environmentreading: Modifier, archiver (Relevés climatiques)
+    Cart:
+      actions:
+        view_cart: Consulter (Chariots)
+        add_cart: Créer (Chariots)
+        change_cart: Modifier, archiver (Chariots)
+    CartEntry:
+      actions:
+        view_cartentry: Consulter (Contenu des chariots)
+        add_cartentry: Créer (Contenu des chariots)
+        change_cartentry: Modifier, archiver (Contenu des chariots)
+    Carrier:
+      actions:
+        view_carrier: Consulter (Supports)
+        add_carrier: Créer (Supports)
+        change_carrier: Modifier, archiver (Supports)
+        extract_carrier: Action « extract_carrier »
+    DigitalObject:
+      actions:
+        view_digitalobject: Consulter (Fichiers numériques)
+        add_digitalobject: Créer (Fichiers numériques)
+        change_digitalobject: Modifier, archiver (Fichiers numériques)
+    FixityCheck:
+      actions:
+        view_fixitycheck: Consulter (Contrôles d'intégrité)
+        add_fixitycheck: Créer (Contrôles d'intégrité)
+        change_fixitycheck: Modifier, archiver (Contrôles d'intégrité)
+    PreservationAction:
+      actions:
+        view_preservationaction: Consulter (Migrations et préservation)
+        add_preservationaction: Créer (Migrations et préservation)
+        change_preservationaction: Modifier, archiver (Migrations et préservation)
+    ConditionReport:
+      actions:
+        view_conditionreport: Consulter (Constats d'état)
+        add_conditionreport: Créer (Constats d'état)
+        change_conditionreport: Modifier, archiver (Constats d'état)
+    Treatment:
+      actions:
+        view_treatment: Consulter (Traitements de conservation)
+        add_treatment: Créer (Traitements de conservation)
+        change_treatment: Modifier, archiver (Traitements de conservation)
+    ExhibitionLoan:
+      actions:
+        view_exhibitionloan: Consulter (Prêts pour exposition)
+        add_exhibitionloan: Créer (Prêts pour exposition)
+        change_exhibitionloan: Modifier, archiver (Prêts pour exposition)
+        approve_exhibitionloan: Transition « approve »
+    LoanItem:
+      actions:
+        view_loanitem: Consulter (Supports prêtés)
+        add_loanitem: Créer (Supports prêtés)
+        change_loanitem: Modifier, archiver (Supports prêtés)
+    Reader:
+      actions:
+        view_reader: Consulter (Lecteurs)
+        add_reader: Créer (Lecteurs)
+        change_reader: Modifier, archiver (Lecteurs)
+    ReadingRequest:
+      actions:
+        view_readingrequest: Consulter (Communications)
+        add_readingrequest: Créer (Communications)
+        change_readingrequest: Modifier, archiver (Communications)
+        serve_readingrequest: Transition « approve »
+        derogate_readingrequest: Action « derogate_readingrequest »
+    ReproductionOrder:
+      actions:
+        view_reproductionorder: Consulter (Reproductions)
+        add_reproductionorder: Créer (Reproductions)
+        change_reproductionorder: Modifier, archiver (Reproductions)
+        serve_reproductionorder: Transition « deliver »
+    DescriptionLevel:
+      actions:
+        view_descriptionlevel: Consulter (Niveaux de description)
+        add_descriptionlevel: Créer (Niveaux de description)
+        change_descriptionlevel: Modifier, archiver (Niveaux de description)
+    MediumType:
+      actions:
+        view_mediumtype: Consulter (Types de supports)
+        add_mediumtype: Créer (Types de supports)
+        change_mediumtype: Modifier, archiver (Types de supports)
+    AccessRule:
+      actions:
+        view_accessrule: Consulter (Délais de communicabilité)
+        add_accessrule: Créer (Délais de communicabilité)
+        change_accessrule: Modifier, archiver (Délais de communicabilité)
+    IndexTerm:
+      actions:
+        view_indexterm: Consulter (Thésaurus)
+        add_indexterm: Créer (Thésaurus)
+        change_indexterm: Modifier, archiver (Thésaurus)
+    ContainerType:
+      actions:
+        view_containertype: Consulter (Types de contenants)
+        add_containertype: Créer (Types de contenants)
+        change_containertype: Modifier, archiver (Types de contenants)
+    FileFormat:
+      actions:
+        view_fileformat: Consulter (Formats de fichiers)
+        add_fileformat: Créer (Formats de fichiers)
+        change_fileformat: Modifier, archiver (Formats de fichiers)
+    ReaderCategory:
+      actions:
+        view_readercategory: Consulter (Catégories de lecteurs)
+        add_readercategory: Créer (Catégories de lecteurs)
+        change_readercategory: Modifier, archiver (Catégories de lecteurs)
+    TreatmentType:
+      actions:
+        view_treatmenttype: Consulter (Types de traitements)
+        add_treatmenttype: Créer (Types de traitements)
+        change_treatmenttype: Modifier, archiver (Types de traitements)
+    ReproductionType:
+      actions:
+        view_reproductiontype: Consulter (Types de reproductions)
+        add_reproductiontype: Créer (Types de reproductions)
+        change_reproductiontype: Modifier, archiver (Types de reproductions)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - historical_archives.accession.processed
+  - historical_archives.accession.received
+  - historical_archives.carrier.extracted
+  - historical_archives.deposit.ending
+  - historical_archives.environment.alert
+  - historical_archives.fixity.failed
+  - historical_archives.loan.out
+  - historical_archives.loan.returned
+  - historical_archives.preservation.done
+  - historical_archives.reading.delivered
+  - historical_archives.reading.overdue
+  - historical_archives.reading.returned
+  - historical_archives.transfer.accepted
+  - historical_archives.transfer.checked
+  - historical_archives.transfer.integrated
+  - historical_archives.transfer.received
+  - historical_archives.transfer.refused
+  - historical_archives.treatment.done
+  - historical_archives.unit.published
+  - historical_archives.unit.withdrawn
+  - historical_archives.weeding.done
+  consumes: []

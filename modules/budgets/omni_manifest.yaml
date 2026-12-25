@@ -1,0 +1,73 @@
+# Manifeste du module 29 Budgets : préparation, vote, engagements, virements de crédits, exécution.
+name: budgets
+number: 29
+label: Budgets
+kind: module
+category: finance
+version: 1.0.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [accounting]
+  configured: [accounting]
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [budgets_public_sector, budgets_projects]
+  conditional: []
+incompatible_with: []
+public_interface: [check_available, commit, release, consume]
+settings:
+  - key: control.mode
+    code: P01
+    type: choice
+    choices: [none, warn, block]
+    default: warn
+    scope: [organisation, entity]
+    editable_by: budgets.admin
+    section: general
+    label: Contrôle des engagements au-delà du crédit disponible (aucun, avertir, bloquer)
+  - key: alert.threshold_percent
+    code: P02
+    type: integer
+    default: 80
+    min: 1
+    max: 100
+    scope: [organisation, entity]
+    editable_by: budgets.admin
+    section: general
+    label: Taux de consommation d'une ligne qui déclenche une alerte (%)
+  - key: transfer.max_percent
+    code: P03
+    type: integer
+    default: 100
+    min: 0
+    max: 100
+    scope: [organisation, entity]
+    editable_by: budgets.admin
+    section: general
+    label: Part maximale du crédit initial d'une ligne transférable par virement sans nouveau vote (%)
+reference_data: []
+configuration_checks: [C01]
+default_positions: [budget_officer, authorising_officer, controller, module_admin]
+permissions:
+  objects:
+    Budget:
+      actions:
+        view_budgets: Consulter les budgets, engagements et l'exécution
+        prepare: Préparer et soumettre un budget, demander un virement de crédits
+        vote: Voter ou rejeter un budget, approuver un virement de crédits
+        commit: Engager, solder ou libérer des crédits
+        transfer: Demander un virement de crédits
+        admin: Paramètres, clôture d'un budget
+      sensitive_fields: []
+  separation_of_duties:
+    - { code: SoD1, rule: "Celui qui soumet un budget ne le vote pas" }
+    - { code: SoD2, rule: "Celui qui demande un virement de crédits ne l'approuve pas" }
+events:
+  emits: [budget.submitted, budget.voted, budget.threshold_reached, budget.committed, budget.credit_transferred]
+  consumes: []
+mcp_tools:
+  - { name: budget_execution, access: read }
+migrations: true

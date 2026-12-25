@@ -1,0 +1,168 @@
+# Manifeste du module 137 Espaces de travail (v0.1.0 : espaces collaboratifs, membres et rôles, documents
+# versionnés et droits par nœud, partages, conversations, forum, actualités ; inspiré de Shelve). docs/01 à 07.
+name: workplaces
+number: 137
+label: Workplaces
+kind: module
+category: collaboration
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  optional: [workplaces_archives]
+settings:
+  - {key: numbering.pattern, code: P01, type: template, default: "WP-{YYYY}-{SEQ:4}", scope: [entity], editable_by: workplaces.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Format du code d'un espace}
+  - {key: max_members, code: P02, type: integer, default: 50, min: 2, max: 10000, scope: [organisation, entity], editable_by: workplaces.admin, section: quotas, label: Membres au maximum par espace}
+  - {key: max_storage_mb, code: P03, type: integer, default: 5120, min: 10, max: 1048576, scope: [organisation, entity], editable_by: workplaces.admin, section: quotas, label: Stockage par espace (Mo)}
+  - {key: invitation_days, code: P04, type: integer, default: 14, min: 1, max: 90, scope: [organisation, entity], editable_by: workplaces.admin, section: general, label: Validité d'une invitation (jours)}
+  - {key: share_links_enabled, code: P05, type: boolean, default: true, scope: [organisation, entity], editable_by: workplaces.admin, section: sharing, label: Liens de partage externes autorisés}
+  - {key: share_max_days, code: P06, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity], editable_by: workplaces.admin, section: sharing, label: Durée maximale d'un lien de partage (jours)}
+  - {key: auto_archive_days, code: P07, type: integer, default: 30, min: 0, max: 730, scope: [organisation, entity], editable_by: workplaces.admin, section: general, label: Archivage automatique N jours après la fin prévue (0 = jamais)}
+  - {key: max_file_mb, code: P08, type: integer, default: 100, min: 1, max: 10240, scope: [organisation, entity], editable_by: workplaces.admin, section: quotas, label: Taille maximale d'un document (Mo)}
+  - {key: lock_hours, code: P09, type: integer, default: 24, min: 1, max: 720, scope: [organisation, entity], editable_by: workplaces.admin, section: general, label: Libération automatique d'un document en cours d'édition (heures)}
+  - {key: trash_days, code: P10, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity], editable_by: workplaces.admin, section: general, label: Durée de la corbeille avant purge (jours)}
+reference_data: [WorkplaceCategory, WorkplaceTemplate]
+sequences:
+  - {name: workplace, setting: numbering.pattern, reset: yearly, gapless: true}
+configuration_checks: [C01]
+reports: {R01: dashboard, R02: activity}
+notifications: [N01, N02, N03, N04]
+scheduled_tasks:
+  - {name: workplaces_daily, command: workplaces_daily, schedule: "0 3 * * *"}
+default_positions: [member, space_manager, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Workplace:
+      actions:
+        view_workplace: Consulter (Espaces de travail)
+        add_workplace: Créer (Espaces de travail)
+        change_workplace: Modifier, archiver (Espaces de travail)
+        manage_workplace: Transition « suspend »
+        view_all: Action « view_all »
+    Activity:
+      actions:
+        view_activity: Consulter (Fil d'activité)
+        add_activity: Créer (Fil d'activité)
+        change_activity: Modifier, archiver (Fil d'activité)
+    Member:
+      actions:
+        view_member: Consulter (Membres)
+        add_member: Créer (Membres)
+        change_member: Modifier, archiver (Membres)
+    Group:
+      actions:
+        view_group: Consulter (Groupes)
+        add_group: Créer (Groupes)
+        change_group: Modifier, archiver (Groupes)
+    GroupMember:
+      actions:
+        view_groupmember: Consulter (Membres des groupes)
+        add_groupmember: Créer (Membres des groupes)
+        change_groupmember: Modifier, archiver (Membres des groupes)
+    Invitation:
+      actions:
+        view_invitation: Consulter (Invitations)
+        add_invitation: Créer (Invitations)
+        change_invitation: Modifier, archiver (Invitations)
+        view_workplace: Transition « accept »
+    MembershipRequest:
+      actions:
+        view_membershiprequest: Consulter (Demandes d'adhésion)
+        add_membershiprequest: Créer (Demandes d'adhésion)
+        change_membershiprequest: Modifier, archiver (Demandes d'adhésion)
+        view_workplace: Transition « approve »
+    Folder:
+      actions:
+        view_folder: Consulter (Dossiers)
+        add_folder: Créer (Dossiers)
+        change_folder: Modifier, archiver (Dossiers)
+    Document:
+      actions:
+        view_document: Consulter (Documents)
+        add_document: Créer (Documents)
+        change_document: Modifier, archiver (Documents)
+    NodePermission:
+      actions:
+        view_nodepermission: Consulter (Droits d'accès)
+        add_nodepermission: Créer (Droits d'accès)
+        change_nodepermission: Modifier, archiver (Droits d'accès)
+    ShareLink:
+      actions:
+        view_sharelink: Consulter (Liens de partage)
+        add_sharelink: Créer (Liens de partage)
+        change_sharelink: Modifier, archiver (Liens de partage)
+    Bookmark:
+      actions:
+        view_bookmark: Consulter (Favoris)
+        add_bookmark: Créer (Favoris)
+        change_bookmark: Modifier, archiver (Favoris)
+    SavedSearch:
+      actions:
+        view_savedsearch: Consulter (Recherches enregistrées)
+        add_savedsearch: Créer (Recherches enregistrées)
+        change_savedsearch: Modifier, archiver (Recherches enregistrées)
+    Conversation:
+      actions:
+        view_conversation: Consulter (Conversations)
+        add_conversation: Créer (Conversations)
+        change_conversation: Modifier, archiver (Conversations)
+    Participant:
+      actions:
+        view_participant: Consulter (Participants)
+        add_participant: Créer (Participants)
+        change_participant: Modifier, archiver (Participants)
+    Message:
+      actions:
+        view_message: Consulter (Messages)
+        add_message: Créer (Messages)
+        change_message: Modifier, archiver (Messages)
+    Topic:
+      actions:
+        view_topic: Consulter (Forum)
+        add_topic: Créer (Forum)
+        change_topic: Modifier, archiver (Forum)
+    TopicPost:
+      actions:
+        view_topicpost: Consulter (Réponses du forum)
+        add_topicpost: Créer (Réponses du forum)
+        change_topicpost: Modifier, archiver (Réponses du forum)
+    Post:
+      actions:
+        view_post: Consulter (Actualités)
+        add_post: Créer (Actualités)
+        change_post: Modifier, archiver (Actualités)
+    WorkplaceCategory:
+      actions:
+        view_workplacecategory: Consulter (Catégories d'espaces)
+        add_workplacecategory: Créer (Catégories d'espaces)
+        change_workplacecategory: Modifier, archiver (Catégories d'espaces)
+    WorkplaceTemplate:
+      actions:
+        view_workplacetemplate: Consulter (Modèles d'espaces)
+        add_workplacetemplate: Créer (Modèles d'espaces)
+        change_workplacetemplate: Modifier, archiver (Modèles d'espaces)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - workplaces.document.added
+  - workplaces.invitation.accepted
+  - workplaces.invitation.declined
+  - workplaces.member.joined
+  - workplaces.message.posted
+  - workplaces.post.published
+  - workplaces.request.approved
+  - workplaces.request.refused
+  - workplaces.workplace.archived
+  - workplaces.workplace.closed
+  - workplaces.workplace.reactivated
+  - workplaces.workplace.suspended
+  consumes: []

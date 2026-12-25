@@ -1,0 +1,427 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: legal\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Open legal matters"
+msgstr "Dossiers juridiques ouverts"
+
+msgid "Litigation exposure (amount claimed)"
+msgstr "Exposition contentieuse (montants réclamés)"
+
+msgid "Provisions for litigation"
+msgstr "Provisions pour litiges"
+
+msgid "Overdue procedural deadlines"
+msgstr "Délais de procédure dépassés"
+
+msgid "Legal costs"
+msgstr "Frais juridiques"
+
+msgid "Litigation success rate"
+msgstr "Taux de succès contentieux"
+
+msgid "Litigation"
+msgstr "Contentieux"
+
+msgid "Pre-litigation"
+msgstr "Précontentieux"
+
+msgid "Legal advice"
+msgstr "Conseil juridique"
+
+msgid "Regulatory"
+msgstr "Réglementaire"
+
+msgid "matter type"
+msgstr "type de dossier"
+
+msgid "jurisdiction"
+msgstr "juridiction"
+
+msgid "deadline rule"
+msgstr "délai de procédure"
+
+msgid "Calendar days"
+msgstr "Jours calendaires"
+
+msgid "Working days"
+msgstr "Jours ouvrés"
+
+msgid "Months"
+msgstr "Mois"
+
+msgid "Event the time limit runs from"
+msgstr "Fait à partir duquel le délai court"
+
+msgid "Requested"
+msgstr "Demandé"
+
+msgid "Open"
+msgstr "Ouvert"
+
+msgid "Suspended"
+msgstr "Suspendu"
+
+msgid "Closed"
+msgstr "Clôturé"
+
+msgid "Cancelled"
+msgstr "Annulé"
+
+msgid "Plaintiff"
+msgstr "Demandeur"
+
+msgid "Defendant"
+msgstr "Défendeur"
+
+msgid "Other"
+msgstr "Autre"
+
+msgid "Remote"
+msgstr "Faible"
+
+msgid "Possible"
+msgstr "Possible"
+
+msgid "Probable"
+msgstr "Probable"
+
+msgid "Won"
+msgstr "Gagné"
+
+msgid "Lost"
+msgstr "Perdu"
+
+msgid "Settled"
+msgstr "Transigé"
+
+msgid "Withdrawn"
+msgstr "Désistement"
+
+msgid "Advice given"
+msgstr "Avis rendu"
+
+msgid "No further action"
+msgstr "Sans suite"
+
+msgid "Opposing party"
+msgstr "Partie adverse"
+
+msgid "Our counsel"
+msgstr "Notre avocat"
+
+msgid "Opposing counsel"
+msgstr "Avocat adverse"
+
+msgid "Bailiff"
+msgstr "Huissier"
+
+msgid "Expert"
+msgstr "Expert"
+
+msgid "Witness"
+msgstr "Témoin"
+
+msgid "Hearing"
+msgstr "Audience"
+
+msgid "Pre-trial conference"
+msgstr "Mise en état"
+
+msgid "Deliberation"
+msgstr "Délibéré"
+
+msgid "Expertise"
+msgstr "Expertise"
+
+msgid "Mediation"
+msgstr "Médiation"
+
+msgid "Scheduled"
+msgstr "Prévue"
+
+msgid "Held"
+msgstr "Tenue"
+
+msgid "Postponed"
+msgstr "Renvoyée"
+
+msgid "Appeal"
+msgstr "Appel"
+
+msgid "Opposition"
+msgstr "Opposition"
+
+msgid "Cassation"
+msgstr "Pourvoi"
+
+msgid "Submission"
+msgstr "Conclusions"
+
+msgid "Payment"
+msgstr "Paiement"
+
+msgid "Done"
+msgstr "Terminée"
+
+msgid "Dropped"
+msgstr "Abandonné"
+
+msgid "Lawyer fees"
+msgstr "Honoraires d'avocat"
+
+msgid "Court fees"
+msgstr "Frais de justice"
+
+msgid "Damages"
+msgstr "Dommages-intérêts"
+
+msgid "Settlement"
+msgstr "Transaction"
+
+msgid "Matter opened."
+msgstr "Dossier ouvert."
+
+msgid "Advice requested."
+msgstr "Avis demandé."
+
+msgid "Resumed."
+msgstr "Repris."
+
+msgid "Give the reason."
+msgstr "Indiquez le motif."
+
+#, python-format
+msgid "Assigned to %(name)s."
+msgstr "Confié à %(name)s."
+
+msgid "Write the note."
+msgstr "Rédigez la note."
+
+#, python-format
+msgid "Suspended: %(r)s"
+msgstr "Suspendu : %(r)s"
+
+#, python-format
+msgid "Closed: %(o)s."
+msgstr "Clos : %(o)s."
+
+#, python-format
+msgid "Reopened: %(r)s"
+msgstr "Rouvert : %(r)s"
+
+#, python-format
+msgid "Cancelled: %(r)s"
+msgstr "Annulé : %(r)s"
+
+msgid "Give a title."
+msgstr "Donnez un titre."
+
+msgid "Give a subject."
+msgstr "Indiquez l'objet."
+
+msgid "Write your question."
+msgstr "Rédigez votre question."
+
+msgid "Matter closed"
+msgstr "Dossier clos"
+
+msgid "The amount cannot be negative."
+msgstr "Le montant ne peut pas être négatif."
+
+msgid "Unknown risk level."
+msgstr "Niveau de risque inconnu."
+
+msgid "A probable risk needs a provision."
+msgstr "Un risque probable exige une provision."
+
+msgid "Unknown unit."
+msgstr "Unité inconnue."
+
+msgid "Unknown jurisdiction."
+msgstr "Juridiction inconnue."
+
+msgid "Choose an active matter type."
+msgstr "Choisissez un type de dossier actif."
+
+msgid "Choose a member of the entity."
+msgstr "Choisissez un membre de l'entité."
+
+msgid "Unknown role."
+msgstr "Rôle inconnu."
+
+msgid "The legal team has not set up advice requests yet."
+msgstr "Le service juridique n'a pas encore paramétré les demandes d'avis."
+
+msgid "The date is in the past."
+msgstr "La date est passée."
+
+msgid "This person does not handle legal matters."
+msgstr "Cette personne ne traite pas de dossiers juridiques."
+
+msgid "This field cannot be changed."
+msgstr "Ce champ ne peut pas être modifié."
+
+msgid "Choose members of the entity."
+msgstr "Choisissez des membres de l'entité."
+
+msgid "Choose a contact of the entity."
+msgstr "Choisissez un contact de l'entité."
+
+msgid "This party is already listed with this role."
+msgstr "Cette partie figure déjà avec ce rôle."
+
+msgid "Choose the outcome."
+msgstr "Choisissez l'issue."
+
+msgid "Write the advice before closing."
+msgstr "Rédigez l'avis avant de clore."
+
+msgid "A hearing is still scheduled: hold, postpone or cancel it first."
+msgstr ""
+"Une audience est encore prévue : tenez-la, renvoyez-la ou annulez-la "
+"d'abord."
+
+msgid "Enter an amount."
+msgstr "Saisissez un montant."
+
+#, python-format
+msgid "New legal advice request %(n)s"
+msgstr "Nouvelle demande d'avis juridique %(n)s"
+
+msgid "Deadlines are still open: complete or drop them first."
+msgstr ""
+"Des échéances sont encore ouvertes : soldez-les ou abandonnez-les d'abord."
+
+#, python-format
+msgid "Your legal request %(n)s has an answer"
+msgstr "Votre demande juridique %(n)s a reçu une réponse"
+
+#, python-format
+msgid "Legal matter %(n)s assigned to you"
+msgstr "Le dossier juridique %(n)s vous est confié"
+
+#, python-format
+msgid "Hearing scheduled on %(d)s."
+msgstr "Audience prévue le %(d)s."
+
+msgid "Write what happened."
+msgstr "Indiquez ce qui s'est passé."
+
+#, python-format
+msgid "Hearing held: %(r)s"
+msgstr "Audience tenue : %(r)s"
+
+#, python-format
+msgid "Hearing postponed to %(d)s."
+msgstr "Audience renvoyée au %(d)s."
+
+#, python-format
+msgid "Hearing cancelled: %(r)s"
+msgstr "Audience annulée : %(r)s"
+
+#, python-format
+msgid "Deadline “%(t)s” on %(d)s."
+msgstr "Échéance « %(t)s » le %(d)s."
+
+#, python-format
+msgid "Deadline “%(t)s” met."
+msgstr "Échéance « %(t)s » respectée."
+
+#, python-format
+msgid "Deadline “%(t)s” dropped: %(r)s"
+msgstr "Échéance « %(t)s » abandonnée : %(r)s"
+
+#, python-format
+msgid "Deadline overdue in %(n)s: %(t)s"
+msgstr "Échéance dépassée dans %(n)s : %(t)s"
+
+msgid "Unknown kind."
+msgstr "Type inconnu."
+
+msgid "This hearing has not taken place yet."
+msgstr "Cette audience n'a pas encore eu lieu."
+
+msgid "The new date must be after the current one."
+msgstr "La nouvelle date doit suivre la date actuelle."
+
+msgid "Give the due date."
+msgstr "Indiquez la date d'échéance."
+
+msgid "Enter a positive amount."
+msgstr "Saisissez un montant positif."
+
+#, python-format
+msgid "Deadline in %(k)s day(s) for %(n)s: %(t)s"
+msgstr "Échéance dans %(k)s jour(s) pour %(n)s : %(t)s"
+
+msgid "Unknown deadline rule."
+msgstr "Délai de procédure inconnu."
+
+msgid "Give the date the time limit runs from."
+msgstr "Indiquez la date à partir de laquelle le délai court."
+
+#, python-format
+msgid "Hearing on %(d)s for %(n)s"
+msgstr "Audience le %(d)s pour %(n)s"
+
+#, python-format
+msgid "Review the risk of %(n)s"
+msgstr "Revoir le risque de %(n)s"
+
+msgid "Give a code."
+msgstr "Indiquez un code."
+
+msgid "Give a prefix."
+msgstr "Indiquez un préfixe."
+
+msgid "Give a label."
+msgstr "Indiquez un libellé."
+
+msgid "Up to 6 letters or digits."
+msgstr "6 lettres ou chiffres au plus."
+
+msgid "Unknown nature."
+msgstr "Nature inconnue."
+
+msgid "Between 0 and 730 days."
+msgstr "Entre 0 et 730 jours."
+
+msgid "The nature of a type already used cannot change."
+msgstr "La nature d'un type déjà utilisé ne peut plus changer."
+
+msgid "Out of range."
+msgstr "Valeur hors limites."
+
+msgid "Enter a whole number."
+msgstr "Saisissez un nombre entier."
+
+msgid "At least one matter type"
+msgstr "Au moins un type de dossier"
+
+msgid "Create a matter type (or install the defaults)."
+msgstr "Créez un type de dossier (ou installez les valeurs par défaut)."
+
+msgid "Numbering format is valid"
+msgstr "Format de numérotation valide"
+
+msgid "The numbering format must contain {SEQ}."
+msgstr "Le format de numérotation doit contenir {SEQ}."
+
+msgid "Advice requests have a type"
+msgstr "Les demandes d'avis ont un type"
+
+msgid "The type of advice requests must exist and be of nature advice."
+msgstr "Le type des demandes d'avis doit exister et être de nature conseil."
+
+msgid "Someone heads the legal team"
+msgstr "Un responsable du service juridique est désigné"
+
+msgid "Grant legal.manage to at least one person."
+msgstr "Accordez legal.manage à au moins une personne."

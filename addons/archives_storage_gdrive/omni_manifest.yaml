@@ -1,0 +1,14 @@
+# Storage provider add-on of module 14 Archives: Google Drive (shared drive).
+name: archives_storage_gdrive
+label: Google Drive (shared drive)
+kind: addon
+parent: archives
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [archives]
+extension_points:
+  provides: [storage_providers.gdrive]
+python_requirements: [google-auth]
+own_tables: []        # settings live in archives.StorageConfig (credentials encrypted)

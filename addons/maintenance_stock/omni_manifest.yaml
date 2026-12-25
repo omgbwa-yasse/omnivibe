@@ -1,0 +1,22 @@
+# Add-on « Pièces détachées en stock » de la Maintenance : chaque pièce de rechange est reliée à un article du Stock
+# (même code par défaut) ; à la fin d'un ordre de travail, les pièces consommées sortent du stock (mouvement
+# « consommation », au coût moyen). Une sortie impossible (article non relié, stock insuffisant) est tracée et reprise.
+name: maintenance_stock
+label: Spare parts from stock
+kind: addon
+parent: maintenance
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [maintenance, stock, products]
+settings:
+  - { key: match_by_code, code: P01, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: maintenance.admin, section: addons, label: Relier automatiquement pièce et article de même code }
+events:
+  consumes: [maintenance.work_order_completed]
+extension_points:
+  uses_services: [stock.move]
+  adds_endpoints: ["GET /api/v1/maintenance_stock/parts", "POST /api/v1/maintenance_stock/parts/<id>/link",
+                   "POST /api/v1/maintenance_stock/retry"]
+own_tables: [omni_maintenance_stock_partlink, omni_maintenance_stock_issue]

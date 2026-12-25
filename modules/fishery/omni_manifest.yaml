@@ -1,0 +1,102 @@
+# Manifeste du module 84 Pêche et aquaculture (codes espèces FAO ASFIS, journal de pêche, repos biologique).
+name: fishery
+number: 84
+label: Pêche et aquaculture
+kind: module
+category: agriculture
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, stock, sales]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: density.alert_rate, code: P01, type: decimal, default: "90", min: 10, max: 100, scope: [organisation, entity], editable_by: fishery.admin, section: aquaculture, label: Alerte de densité (% de la capacité du bassin)}
+  - {key: feed.max_rate, code: P02, type: decimal, default: "5", min: 0.5, max: 20, scope: [organisation, entity], editable_by: fishery.admin, section: aquaculture, label: Ration journalière maximale (% de la biomasse)}
+  - {key: water.min_oxygen, code: P03, type: decimal, default: "4", min: 0, max: 15, scope: [organisation, entity], editable_by: fishery.admin, section: aquaculture, label: Oxygène dissous minimal (mg/L)}
+  - {key: water.max_ammonia, code: P04, type: decimal, default: "0.05", min: 0, max: 5, scope: [organisation, entity], editable_by: fishery.admin, section: aquaculture, label: Ammoniac non ionisé maximal (mg/L)}
+  - {key: logbook.required, code: P06, type: boolean, default: true, scope: [organisation, entity], editable_by: fishery.admin, section: capture, label: Journal de pêche obligatoire avant débarquement}
+reports: {R01: stocking_report, R02: landings}
+default_positions: [farm_manager, skipper, fisheries_officer, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    FishSpecies:
+      actions:
+        view_fishspecies: Consulter (Espèces)
+        add_fishspecies: Créer (Espèces)
+        change_fishspecies: Modifier, archiver (Espèces)
+    Unit:
+      actions:
+        view_unit: Consulter (Bassins et cages)
+        add_unit: Créer (Bassins et cages)
+        change_unit: Modifier, archiver (Bassins et cages)
+    Stocking:
+      actions:
+        view_stocking: Consulter (Lots en élevage)
+        add_stocking: Créer (Lots en élevage)
+        change_stocking: Modifier, archiver (Lots en élevage)
+    FeedLog:
+      actions:
+        view_feedlog: Consulter (Nourrissage)
+        add_feedlog: Créer (Nourrissage)
+        change_feedlog: Modifier, archiver (Nourrissage)
+    Sampling:
+      actions:
+        view_sampling: Consulter (Pêches de contrôle)
+        add_sampling: Créer (Pêches de contrôle)
+        change_sampling: Modifier, archiver (Pêches de contrôle)
+    WaterReading:
+      actions:
+        view_waterreading: Consulter (Qualité de l'eau)
+        add_waterreading: Créer (Qualité de l'eau)
+        change_waterreading: Modifier, archiver (Qualité de l'eau)
+    Vessel:
+      actions:
+        view_vessel: Consulter (Navires)
+        add_vessel: Créer (Navires)
+        change_vessel: Modifier, archiver (Navires)
+    Licence:
+      actions:
+        view_licence: Consulter (Licences)
+        add_licence: Créer (Licences)
+        change_licence: Modifier, archiver (Licences)
+    ClosedSeason:
+      actions:
+        view_closedseason: Consulter (Repos biologique)
+        add_closedseason: Créer (Repos biologique)
+        change_closedseason: Modifier, archiver (Repos biologique)
+    Quota:
+      actions:
+        view_quota: Consulter (Quotas)
+        add_quota: Créer (Quotas)
+        change_quota: Modifier, archiver (Quotas)
+    Trip:
+      actions:
+        view_trip: Consulter (Marées)
+        add_trip: Créer (Marées)
+        change_trip: Modifier, archiver (Marées)
+    Catch:
+      actions:
+        view_catch: Consulter (Journal de pêche)
+        add_catch: Créer (Journal de pêche)
+        change_catch: Modifier, archiver (Journal de pêche)
+        sell_catch: Action « sell_catch »
+    FirstSale:
+      actions:
+        view_firstsale: Consulter (Premières ventes)
+        add_firstsale: Créer (Premières ventes)
+        change_firstsale: Modifier, archiver (Premières ventes)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - fishery.stocking.harvested
+  - fishery.trip.landed
+  - fishery.unit.density_alert
+  - fishery.water.alert
+  consumes: []

@@ -1,0 +1,20 @@
+# Add-on « Échéances dans l'agenda » des Tâches : chaque tâche ouverte qui a une échéance et une personne assignée
+# apparaît, toute la journée, dans l'agenda personnel de cette personne. Le changement de date ou d'assigné déplace
+# l'événement ; une tâche terminée ou annulée le retire.
+name: tasks_calendar
+label: Task due dates in the calendar
+kind: addon
+parent: tasks
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [tasks, calendar]
+settings:
+  - { key: prefix, code: P01, type: text, default: "Échéance : ", scope: [organisation, entity],
+      editable_by: tasks.change_task, section: addons, label: Préfixe du titre dans l'agenda }
+events:
+  consumes: [task.created, task.assigned, task.updated, task.started, task.completed, task.cancelled, task.reopened]
+extension_points:
+  adds_endpoints: ["POST /api/v1/tasks_calendar/sync"]
+own_tables: [omni_tasks_calendar_mirror]

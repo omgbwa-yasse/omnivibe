@@ -1,0 +1,11 @@
+# Pack paie Cameroun : add-on obligatoire du module 32 pour une entité au Cameroun. Données : data.py.
+name: payroll_cm
+label: Cameroon payroll pack
+kind: addon
+parent: payroll
+status: mandatory
+edition: community
+version: 0.1.0
+requires:
+  modules: [payroll]
+  packs: [pack_cm]

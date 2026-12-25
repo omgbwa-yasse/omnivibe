@@ -1,0 +1,148 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Person"
+msgstr "Personne"
+
+msgid "Organization"
+msgstr "Organisation"
+
+msgid "Active"
+msgstr "Actif"
+
+msgid "Archived"
+msgstr "Archivée"
+
+msgid "Merged"
+msgstr "Fusionnée"
+
+msgid "type"
+msgstr "type"
+
+msgid "name"
+msgstr "nom"
+
+msgid "organization"
+msgstr "organisation"
+
+msgid "job title"
+msgstr "fonction"
+
+msgid "email"
+msgstr "courriel"
+
+msgid "phone"
+msgstr "téléphone"
+
+msgid "address"
+msgstr "adresse"
+
+msgid "city"
+msgstr "ville"
+
+msgid "country"
+msgstr "pays"
+
+msgid "tags"
+msgstr "étiquettes"
+
+msgid "notes"
+msgstr "notes"
+
+msgid "archived at"
+msgstr "archivé le"
+
+msgid "merged into"
+msgstr "fusionnée dans"
+
+msgid "contact"
+msgstr "contact"
+
+msgid "contacts"
+msgstr "contacts"
+
+msgid "Tags must be a list of words."
+msgstr "Les étiquettes doivent être une liste de mots."
+
+msgid "Only a person can belong to an organization."
+msgstr "Seule une personne peut être rattachée à une organisation."
+
+msgid "Choose an active organization of this entity."
+msgstr "Choisissez une organisation active de cette entité."
+
+msgid "Unknown field."
+msgstr "Champ inconnu."
+
+msgid "This field cannot be changed."
+msgstr "Ce champ ne peut pas être modifié."
+
+msgid "Archive or detach the people of this organization first."
+msgstr "Archivez ou détachez d'abord les personnes de cette organisation."
+
+msgid "Choose two different contacts."
+msgstr "Choisissez deux fiches différentes."
+
+msgid "Both contacts must belong to the same entity."
+msgstr "Les deux fiches doivent appartenir à la même entité."
+
+msgid "A person and an organization cannot be merged."
+msgstr "Une personne et une organisation ne peuvent pas être fusionnées."
+
+msgid "Organization “%(name)s” not found: import it first."
+msgstr "Organisation « %(name)s » introuvable : importez-la d'abord."
+
+msgid "Contacts"
+msgstr "Contacts"
+
+msgid ""
+"Import organizations first, then people (the “Organization” column links a "
+"person to it)."
+msgstr ""
+"Importez d'abord les organisations, puis les personnes (la colonne « "
+"Organisation » rattache une personne)."
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Person or organization; person by default."
+msgstr "Personne ou organisation ; personne par défaut."
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "First name"
+msgstr "Prénom"
+
+msgid "Job title"
+msgstr "Fonction"
+
+msgid "Email"
+msgstr "Courriel"
+
+msgid "Phone"
+msgstr "Téléphone"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "City"
+msgstr "Ville"
+
+msgid "Country (ISO code)"
+msgstr "Pays (code ISO)"
+
+msgid "Tags"
+msgstr "Étiquettes"
+
+msgid "Separated by commas."
+msgstr "Séparées par des virgules."
+
+msgid "Notes"
+msgstr "Notes"
+
+msgid "A similar contact already exists: %(names)s."
+msgstr "Un contact proche existe déjà : %(names)s."

@@ -1,0 +1,9 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Attachments need the archives to be configured first."
+msgstr "Les pièces jointes exigent que l'archivage soit configuré."

@@ -1,0 +1,19 @@
+# Add-on « E-mail → courrier arrivé » du module 138 : un e-mail reçu est enregistré comme courrier arrivé dans
+# 116 Correspondances (canal e-mail), son expéditeur devenant le correspondant.
+name: webmail_mail_registry
+label: E-mail to mail registry
+kind: addon
+parent: webmail
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [webmail, correspondence, contacts]
+  configured: []
+settings:
+  - {key: registry.auto_shared, code: P41, type: boolean, default: false, scope: [organisation, entity], editable_by: webmail.admin, section: addons, label: Enregistrer automatiquement en courrier arrivé les e-mails reçus dans les boîtes partagées}
+extension_points:
+  uses_services: [correspondence.register_mail, contacts.create_contact, webmail.need_read]
+  consumes_events: [webmail.message.received]
+  adds_endpoints: ["POST /api/v1/webmail_mail_registry/<id>/register"]
+own_tables: [omni_webmail_mail_registry_registeredemail]

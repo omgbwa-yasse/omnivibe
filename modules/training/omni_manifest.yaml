@@ -1,0 +1,96 @@
+# Manifeste du module 129 Formation et compétences (lu par le registre, module 3). docs/01 à 07.
+name: training
+number: 129
+label: Training
+kind: module
+category: hr
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [hr]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [training_elearning, training_reviews, training_fund]
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: numbering.session_pattern, code: P01, type: template, default: "SES-{YYYY}-{SEQ:4}", scope: [entity],
+      editable_by: training.admin, section: numbering, label: Format du numéro de session }
+  - { key: numbering.certificate_pattern, code: P02, type: template, default: "ATT-{YYYY}-{SEQ:5}",
+      scope: [entity], editable_by: training.admin, section: numbering, lock_after_use: true,
+      label: Format du numéro d'attestation }
+  - { key: session.attendance_threshold, code: P03, type: integer, default: 80, min: 0, max: 100,
+      scope: [organisation, entity], editable_by: training.admin, section: sessions,
+      label: Seuil de présence par défaut (%) }
+  - { key: skills.auto_update, code: P04, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: training.admin, section: skills, label: Mettre à jour les compétences sans validation du manager }
+  - { key: requests.manager_approval, code: P05, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: training.admin, section: requests, label: Validation du manager pour les demandes }
+  - { key: enrollment.self_service, code: P06, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: training.admin, section: sessions, label: Auto-inscription des salariés }
+  - { key: enrollment.waitlist, code: P07, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: training.admin, section: sessions, label: Liste d'attente }
+  - { key: evaluation.anonymous, code: P08, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: training.admin, section: evaluations, label: Évaluations à chaud anonymes dans les rapports }
+  - { key: evaluation.follow_up_days, code: P09, type: integer, default: 90, min: 0, max: 365,
+      scope: [organisation, entity], editable_by: training.admin, section: evaluations,
+      label: Délai de l'évaluation à froid (jours, 0 = désactivée) }
+  - { key: evaluation.reminder_days, code: P10, type: integer, default: 3, min: 0, max: 30,
+      scope: [organisation, entity], editable_by: training.admin, section: evaluations,
+      label: Relance de l'évaluation à chaud (jours) }
+  - { key: catalog.visible_to_employees, code: P11, type: boolean, default: true, scope: [entity],
+      editable_by: training.admin, section: general, label: Catalogue visible des salariés }
+  - { key: retention.years_after_exit, code: P12, type: integer, default: 5, min: 1, max: 50,
+      scope: [organisation, entity], editable_by: training.admin, section: general,
+      label: Conservation des preuves après sortie (années) }
+  - { key: qualifications.notice_days, code: P13, type: integer, default: 60, min: 1, max: 365,
+      scope: [organisation, entity], editable_by: training.admin, section: qualifications,
+      label: Préavis par défaut des alertes d'échéance (jours) }
+  - { key: session.reminder_days, code: P14, type: integer, default: 2, min: 0, max: 30,
+      scope: [organisation, entity], editable_by: training.admin, section: sessions,
+      label: Rappel aux inscrits avant la session (jours) }
+  - { key: session.slot_hours, code: P15, type: decimal, default: "3.5", min: 1, max: 12, scope: [entity],
+      editable_by: training.admin, section: sessions, label: Heures par demi-journée }
+  - { key: session.min_participants_notice_days, code: P16, type: integer, default: 7, min: 0, max: 60,
+      scope: [organisation, entity], editable_by: training.admin, section: sessions,
+      label: Alerte si minimum de participants non atteint à J- }
+  - { key: templates.reviewed, code: P17, type: boolean, default: false, scope: [entity],
+      editable_by: training.admin, section: printing, label: Convocation et attestation relues (C05) }
+sequences:
+  - { name: session, setting: numbering.session_pattern, reset: yearly, gapless: false }
+  - { name: certificate, setting: numbering.certificate_pattern, reset: yearly, gapless: true }
+reference_data: [SkillScale, SkillFamily, Skill, CourseCategory, Provider, QualificationType, EvaluationForm]
+templates: [training_convocation, training_certificate, training_attendance_sheet]
+configuration_checks: [C01, C02, C03, C04, C05, C06, C07]
+scheduled_tasks:
+  - { name: daily, command: training_daily, schedule: "0 6 * * *" }
+default_positions: [training_officer, training_admin]
+permissions:
+  objects:
+    Training:
+      actions:
+        view: Voir ses formations et celles de son périmètre
+        request: Demander une formation
+        assess: Évaluer les compétences et valider les besoins de son équipe
+        manage: Gérer catalogue, plan, sessions, inscriptions, habilitations
+        attend: Émarger (formateur)
+        report: Rapports
+      sensitive_fields: [score, answers]
+    Reference:
+      actions:
+        manage_reference: Gérer compétences, échelles, types d'habilitation, questionnaires
+        admin: Paramètres du module
+  separation_of_duties: []
+notifications: [N01, N02, N03, N04, N05, N06, N07]
+events:
+  emits: [training.session_closed, training.qualification_granted, training.qualification_expired,
+          training.qualification_revoked, training.need_decided, training.alert]
+  consumes: [hr.exit_confirmed]
+mcp_tools:
+  - { name: my_trainings, access: read }
+  - { name: qualifications_due, access: read }
+migrations: true

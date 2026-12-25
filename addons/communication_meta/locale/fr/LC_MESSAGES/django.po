@@ -1,0 +1,151 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+
+msgid "Unknown kind of account."
+msgstr "Type de compte inconnu."
+
+msgid "Unknown provider."
+msgstr "Fournisseur inconnu."
+
+msgid "Name the account."
+msgstr "Donnez un nom au compte."
+
+msgid "Digits only."
+msgstr "Chiffres uniquement."
+
+msgid "Give the phone number id and the WhatsApp Business account id."
+msgstr "Indiquez l'identifiant du numéro et celui du compte WhatsApp Business."
+
+msgid "Give the page id."
+msgstr "Indiquez l'identifiant de la page."
+
+msgid "Unknown channel."
+msgstr "Canal inconnu."
+
+msgid "The channel must be of kind %s."
+msgstr "Le canal doit être de type %s."
+
+msgid "This channel already has a connected account."
+msgstr "Ce canal a déjà un compte connecté."
+
+msgid "Give the access token."
+msgstr "Indiquez le jeton d'accès."
+
+msgid "Give the app secret (to check Meta's signature)."
+msgstr "Indiquez le secret de l'application (il sert à vérifier la signature de Meta)."
+
+msgid "Templates exist only for WhatsApp."
+msgstr "Les modèles n'existent que pour WhatsApp."
+
+msgid "More than %(h)s hours since the customer's last message: WhatsApp only accepts an approved template."
+msgstr "Plus de %(h)s h depuis le dernier message du client : WhatsApp n'accepte qu'un modèle approuvé."
+
+msgid "More than 7 days since the customer's last message: Meta no longer accepts an answer."
+msgstr "Plus de 7 jours depuis le dernier message du client : Meta n'accepte plus de réponse."
+
+msgid "Meta did not return a message id."
+msgstr "Meta n'a pas renvoyé d'identifiant de message."
+
+msgid "No WhatsApp account is connected to this channel."
+msgstr "Aucun compte WhatsApp n'est connecté à ce canal."
+
+msgid "Unknown template."
+msgstr "Modèle inconnu."
+
+msgid "This template is not approved by Meta (%s)."
+msgstr "Ce modèle n'est pas approuvé par Meta (%s)."
+
+msgid "This template has %d variable(s) to fill in."
+msgstr "Ce modèle a %d variable(s) à remplir."
+
+msgid "The simulator only works with a demonstration account."
+msgstr "Le simulateur ne fonctionne qu'avec un compte de démonstration."
+
+msgid "Connected Meta account"
+msgstr "Compte Meta connecté"
+
+msgid "Connect a WhatsApp number or a Facebook page."
+msgstr "Connectez un numéro WhatsApp ou une page Facebook."
+
+msgid "Connection tested"
+msgstr "Connexion testée"
+
+msgid "Test the connection of every active account."
+msgstr "Testez la connexion de chaque compte actif."
+
+msgid "Webhook declared at Meta"
+msgstr "Webhook déclaré chez Meta"
+
+msgid "Declare the webhook address and its verify token in the Meta app."
+msgstr "Déclarez l'adresse du webhook et son jeton de vérification dans l'application Meta."
+
+msgid "WhatsApp Business"
+msgstr "WhatsApp Business"
+
+msgid "Facebook page and Instagram"
+msgstr "Page Facebook et Instagram"
+
+msgid "Demonstration (sends nothing)"
+msgstr "Démonstration (n'envoie rien)"
+
+msgid "Meta Graph API"
+msgstr "API Graph de Meta"
+
+msgid "Meta account"
+msgstr "compte Meta"
+
+msgid "phone number id"
+msgstr "identifiant du numéro"
+
+msgid "WhatsApp Business account id"
+msgstr "identifiant du compte WhatsApp Business"
+
+msgid "number"
+msgstr "numéro"
+
+msgid "page id"
+msgstr "identifiant de la page"
+
+msgid "Instagram account id"
+msgstr "identifiant du compte Instagram"
+
+msgid "Instagram channel"
+msgstr "canal Instagram"
+
+msgid "webhook verified at"
+msgstr "webhook vérifié le"
+
+msgid "last event"
+msgstr "dernier événement"
+
+msgid "tested at"
+msgstr "testé le"
+
+msgid "connection works"
+msgstr "connexion en état de marche"
+
+msgid "templates synced at"
+msgstr "modèles synchronisés le"
+
+msgid "sent"
+msgstr "envoyé"
+
+msgid "delivered"
+msgstr "remis"
+
+msgid "read"
+msgstr "lu"
+
+msgid "failed"
+msgstr "échec"
+
+msgid "variables"
+msgstr "variables"
+
+msgid "category"
+msgstr "catégorie"
+
+msgid "language"
+msgstr "langue"

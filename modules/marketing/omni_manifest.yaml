@@ -1,0 +1,116 @@
+# Manifeste du module 24 Marketing (v0.1.0 : docs/01 à 07).
+name: marketing
+number: 24
+label: Marketing
+kind: module
+category: commerce
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, crm]
+  configured: []
+  addons: []
+  packs: []
+optional_modules: [notifications_sms_whatsapp, ai_gateway, communication]   # SMS / WhatsApp, IA, publication
+addons:
+  optional: [marketing_social_publish, marketing_landing_pages]
+settings:
+  - {key: approval.required, code: P01, type: boolean, default: true, scope: [organisation, entity], editable_by: marketing.admin, section: approval, label: Une campagne est validée avant d'être envoyée}
+  - {key: approval.four_eyes, code: P02, type: boolean, default: true, scope: [organisation, entity], editable_by: marketing.admin, section: approval, label: Le valideur n'est pas l'auteur (campagnes et contenus)}
+  - {key: audience.require_consent, code: P03, type: boolean, default: true, scope: [organisation, entity], editable_by: marketing.admin, section: audience, label: N'écrire qu'aux personnes abonnées (ou pistes consentantes)}
+  - {key: audience.max_per_week, code: P04, type: integer, default: 3, min: 0, max: 50, scope: [organisation, entity], editable_by: marketing.admin, section: audience, label: Messages au plus par personne et par 7 jours (0 = sans limite)}
+  - {key: audience.max_recipients, code: P05, type: integer, default: 0, min: 0, max: 1000000, scope: [organisation, entity], editable_by: marketing.admin, section: audience, label: Destinataires au plus par campagne (0 = sans limite ; quota du forfait)}
+  - {key: ab.metric, code: P06, type: choice, default: opens, choices: [opens, clicks], scope: [organisation, entity], editable_by: marketing.admin, section: ab, label: Critère du gagnant d'un test A/B}
+  - {key: leads.on_click, code: P07, type: boolean, default: true, scope: [organisation, entity], editable_by: marketing.admin, section: crm, label: Créer une piste CRM au premier clic d'une personne}
+  - {key: sms.max_length, code: P08, type: integer, default: 320, min: 70, max: 1600, scope: [organisation, entity], editable_by: marketing.admin, section: channels, label: Longueur maximale d'un SMS ou d'un message WhatsApp}
+  - {key: tracking.opens, code: P09, type: boolean, default: true, scope: [organisation, entity], editable_by: marketing.admin, section: tracking, label: Mesurer les ouvertures (pixel)}
+  - {key: tracking.links, code: P10, type: boolean, default: true, scope: [organisation, entity], editable_by: marketing.admin, section: tracking, label: Mesurer les clics (liens réécrits)}
+  - {key: approval.content_required, code: P11, type: boolean, default: false, scope: [organisation, entity], editable_by: marketing.admin, section: approval, label: Une publication du calendrier est validée avant publication}
+  - {key: numbering.campaign_pattern, code: P12, type: template, default: "CA-{YYYY}-{SEQ:4}", scope: [entity], editable_by: marketing.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro des campagnes}
+reference_data: [MailingList, Segment, MessageTemplate]
+sequences:
+  - {name: campaign, setting: numbering.campaign_pattern, reset: yearly, gapless: true}
+configuration_checks: [C01, C02, C03]
+reports: {R01: campaign_stats, R02: channel_performance, R03: roi, R04: content_calendar}
+notifications: [N01, N02, N03]
+scheduled_tasks:
+  - {name: marketing_send, command: marketing_send, schedule: "*/5 * * * *"}
+interfaces:
+  subscribe: "services.subscribe(list_code, entity_id, email, phone, name, source)"
+public_endpoints: ["marketing/t/o/<token>.gif", "marketing/t/c/<token>/<link>", "marketing/u/<token>"]
+default_positions: [marketing_officer, marketing_manager, community_manager, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Campaign:
+      actions:
+        view_campaign: Consulter (Campagnes)
+        add_campaign: Créer (Campagnes)
+        change_campaign: Modifier, archiver (Campagnes)
+        approve_campaign: Transition « approve »
+        send_campaign: Transition « schedule »
+    CampaignRecipient:
+      actions:
+        view_campaignrecipient: Consulter (Destinataires)
+        add_campaignrecipient: Créer (Destinataires)
+        change_campaignrecipient: Modifier, archiver (Destinataires)
+    TrackedLink:
+      actions:
+        view_trackedlink: Consulter (Liens suivis)
+        add_trackedlink: Créer (Liens suivis)
+        change_trackedlink: Modifier, archiver (Liens suivis)
+    CampaignCost:
+      actions:
+        view_campaigncost: Consulter (Coûts des campagnes)
+        add_campaigncost: Créer (Coûts des campagnes)
+        change_campaigncost: Modifier, archiver (Coûts des campagnes)
+    MailingList:
+      actions:
+        view_mailinglist: Consulter (Listes de diffusion)
+        add_mailinglist: Créer (Listes de diffusion)
+        change_mailinglist: Modifier, archiver (Listes de diffusion)
+    Subscription:
+      actions:
+        view_subscription: Consulter (Abonnés)
+        add_subscription: Créer (Abonnés)
+        change_subscription: Modifier, archiver (Abonnés)
+    Segment:
+      actions:
+        view_segment: Consulter (Segments)
+        add_segment: Créer (Segments)
+        change_segment: Modifier, archiver (Segments)
+    Suppression:
+      actions:
+        view_suppression: Consulter (Liste d'exclusion)
+        add_suppression: Créer (Liste d'exclusion)
+        change_suppression: Modifier, archiver (Liste d'exclusion)
+    ContentItem:
+      actions:
+        view_contentitem: Consulter (Publications)
+        add_contentitem: Créer (Publications)
+        change_contentitem: Modifier, archiver (Publications)
+        approve_contentitem: Transition « approve »
+        publish_contentitem: Transition « publish »
+    MessageTemplate:
+      actions:
+        view_messagetemplate: Consulter (Modèles de message)
+        add_messagetemplate: Créer (Modèles de message)
+        change_messagetemplate: Modifier, archiver (Modèles de message)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - marketing.campaign.approved
+  - marketing.campaign.rejected
+  - marketing.campaign.scheduled
+  - marketing.campaign.sent
+  - marketing.campaign.submitted
+  - marketing.content.approved
+  - marketing.content.published
+  - marketing.content.submitted
+  - marketing.lead.generated
+  - marketing.recipient.unsubscribed
+  consumes: []

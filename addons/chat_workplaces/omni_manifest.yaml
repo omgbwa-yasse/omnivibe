@@ -1,0 +1,17 @@
+# Add-on « Workplaces dans la messagerie » : une section de la messagerie interne (15) montre les
+# conversations des espaces de travail (137) dont on est membre, et permet d'y répondre sans aller dans l'espace.
+# Les règles restent celles des espaces : qui peut lire, qui peut écrire, mentions, journal.
+name: chat_workplaces
+label: Workplaces in chat
+kind: addon
+parent: chat
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [chat, workplaces]
+settings: []
+extension_points:
+  uses_services: [workplaces.can_post, workplaces.message_rules, workplaces.member_workplaces]
+  adds_endpoints: ["GET /api/v1/chat_workplaces/conversations", "GET|POST /api/v1/chat_workplaces/conversations/<id>/messages"]
+own_tables: []

@@ -1,0 +1,18 @@
+# Add-on « Application agent de collecte » : l'agent part sur le terrain avec la liste de ses membres, leurs
+# comptes d'épargne et leurs prêts à échéance. Il note les dépôts et les remboursements sans réseau et remet un
+# reçu numéroté ; au retour du réseau, chaque opération est envoyée une seule fois et le serveur applique les
+# règles de la Microfinance (droits, journée de caisse ouverte, contrôles anti-blanchiment, ordre d'imputation).
+name: microfinance_agent_app
+label: Field collection agent app
+kind: addon
+parent: microfinance
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [microfinance, offline]
+settings: []
+extension_points:
+  uses_services: [offline.APPS, microfinance.post_savings, microfinance.repay]
+  adds_pages: ["/collection"]
+own_tables: []

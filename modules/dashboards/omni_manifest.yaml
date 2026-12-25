@@ -1,0 +1,52 @@
+# Manifeste du module 37 Tableaux de bord (lu par le registre, module 3).
+name: dashboards
+number: 37
+label: Dashboards
+kind: module
+category: operations
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [dashboards_export, dashboards_studio]
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: widgets.max_per_dashboard, code: P01, type: integer, default: 24, min: 1, max: 60, scope: [entity],
+      editable_by: dashboards.admin, section: general, label: Nombre maximal de widgets par tableau }
+  - { key: snapshots.enabled, code: P02, type: boolean, default: true, scope: [entity],
+      editable_by: dashboards.admin, section: history, label: Enregistrer un instantané quotidien des indicateurs }
+  - { key: snapshots.retention_days, code: P03, type: integer, default: 730, min: 30, max: 3650, scope: [entity],
+      editable_by: dashboards.admin, section: history, label: Conservation des instantanés (jours) }
+  - { key: alerts.enabled, code: P04, type: boolean, default: true, scope: [entity],
+      editable_by: dashboards.admin, section: alerts, label: Évaluer les alertes de seuil chaque jour }
+reference_data: []
+sequences: []
+configuration_checks: [C01, C02]
+default_positions: [employee, manager, module_admin]
+permissions:
+  objects:
+    Dashboard:
+      actions:
+        use: Créer et consulter ses tableaux, voir les tableaux partagés (A01–A05, A11, A12)
+        share: Partager un tableau à son unité ou à l'entité (A06)
+        manage_shared: Modifier ou archiver tout tableau partagé de l'entité
+        alerts: Définir des alertes de seuil (A07)
+        admin: Administrer le module
+      sensitive_fields: []
+  separation_of_duties: []
+notifications: [N01]
+scheduled_tasks:
+  - { name: daily, command: dashboards_daily, schedule: "30 2 * * *" }   # A08, A09, A10
+events:
+  emits: [dashboards.dashboard_created, dashboards.dashboard_shared, dashboards.alert_triggered]
+  consumes: []
+mcp_tools:
+  - { name: read_indicator, access: read }
+migrations: true

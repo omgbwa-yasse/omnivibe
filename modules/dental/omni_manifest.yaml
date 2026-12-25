@@ -1,0 +1,54 @@
+# Manifeste du module 51 Cabinet dentaire.
+name: dental
+number: 51
+label: Cabinet dentaire
+kind: module
+category: health
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.plan_pattern, code: P01, type: template, default: "DEV-{YYYY}-{SEQ:5}", scope: [entity], editable_by: dental.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des plans de traitement}
+  - {key: recall.months, code: P02, type: integer, default: 6, min: 0, max: 36, scope: [organisation, entity], editable_by: dental.admin, section: general, label: Contrôle proposé après un traitement (mois)}
+  - {key: invoice.tax_rate, code: P03, type: decimal, default: "0", min: 0, max: 100, scope: [organisation, entity], editable_by: dental.admin, section: general, label: Taux de taxe des soins (%)}
+configuration_checks: []
+reports: {R01: recalls, R02: chart}
+default_positions: [dentist, assistant, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    DentalPatient:
+      actions:
+        view_dentalpatient: Consulter (Patients)
+        add_dentalpatient: Créer (Patients)
+        change_dentalpatient: Modifier, archiver (Patients)
+    ToothRecord:
+      actions:
+        view_toothrecord: Consulter (Schéma dentaire)
+        add_toothrecord: Créer (Schéma dentaire)
+        change_toothrecord: Modifier, archiver (Schéma dentaire)
+    TreatmentPlan:
+      actions:
+        view_treatmentplan: Consulter (Plans de traitement (devis))
+        add_treatmentplan: Créer (Plans de traitement (devis))
+        change_treatmentplan: Modifier, archiver (Plans de traitement (devis))
+        treat_treatmentplan: Transition « finish »
+    TreatmentItem:
+      actions:
+        view_treatmentitem: Consulter (Soins)
+        add_treatmentitem: Créer (Soins)
+        change_treatmentitem: Modifier, archiver (Soins)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - dental.plan.accepted
+  - dental.plan.done
+  consumes: []

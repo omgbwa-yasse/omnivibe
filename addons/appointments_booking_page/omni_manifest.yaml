@@ -1,0 +1,16 @@
+# Liaison Rendez-vous → Espace client et Paiement mobile : page publique de réservation. Le client choisit le
+# service, le prestataire, le jour et un créneau libre ; le créneau est tenu 30 minutes le temps du paiement,
+# puis le rendez-vous est confirmé (tout de suite si le service est gratuit).
+name: appointments_booking_page
+label: Online booking page
+kind: addon
+parent: appointments
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [appointments, portal, payments_mobile_money]
+extension_points:
+  uses_services: [portal.shop.OFFERS, appointments.book, appointments.free_slots, appointments.confirm]
+  adds_pages: ["/booking/<entité>/rendez-vous"]
+own_tables: []

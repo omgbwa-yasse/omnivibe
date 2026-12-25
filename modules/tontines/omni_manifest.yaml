@@ -1,0 +1,161 @@
+# Manifeste du module 99 Tontines (associations rotatives d'épargne et de crédit).
+# La caisse est tenue dans le module ; le lien avec 27 Trésorerie et 115 Adhésions est facultatif.
+name: tontines
+number: 99
+label: Tontines
+kind: module
+category: finance
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: members.min, code: P01, type: integer, default: 3, min: 2, max: 200, scope: [organisation, entity], editable_by: tontines.admin, section: general, label: Nombre minimal de membres}
+  - {key: auction.min_kept_rate, code: P02, type: decimal, default: "50", min: 0, max: 100, scope: [organisation, entity], editable_by: tontines.admin, section: general, label: Part minimale du lot gardée par le gagnant d'une enchère (%)}
+  - {key: session.close_with_missing, code: P03, type: boolean, default: false, scope: [organisation, entity], editable_by: tontines.admin, section: general, label: Clôturer une séance malgré des cotisations manquantes}
+  - {key: loan.max_rate, code: P04, type: decimal, default: "30", min: 0, max: 100, scope: [organisation, entity], editable_by: tontines.admin, section: loans, label: Prêt maximal par membre (% de la caisse)}
+  - {key: loan.interest_rate, code: P05, type: decimal, default: "10", min: 0, max: 100, scope: [organisation, entity], editable_by: tontines.admin, section: loans, label: Intérêt des prêts de la caisse (% par mois)}
+  - {key: officers.required, code: P06, type: boolean, default: true, scope: [organisation, entity], editable_by: tontines.admin, section: general, label: Président et trésorier exigés pour démarrer}
+  - {key: session.quorum, code: P07, type: decimal, default: "50", min: 0, max: 100, scope: [organisation, entity], editable_by: tontines.admin, section: general, label: Quorum d'une séance (% des membres présents ou représentés)}
+  - {key: payout.block_debtors, code: P08, type: boolean, default: true, scope: [organisation, entity], editable_by: tontines.admin, section: general, label: Un membre endetté passe après les autres}
+  - {key: payout.deduct_debts, code: P09, type: boolean, default: true, scope: [organisation, entity], editable_by: tontines.admin, section: general, label: Retenir les dettes sur le lot du bénéficiaire}
+  - {key: loan.max_months, code: P10, type: integer, default: 3, min: 1, max: 24, scope: [organisation, entity], editable_by: tontines.admin, section: loans, label: Durée maximale d'un prêt (mois)}
+  - {key: loan.guarantor_from, code: P11, type: decimal, default: "50000", min: 0, scope: [organisation, entity], editable_by: tontines.admin, section: loans, label: Avaliste exigé à partir de}
+  - {key: loan.default_days, code: P12, type: integer, default: 30, min: 0, max: 365, scope: [organisation, entity], editable_by: tontines.admin, section: loans, label: Prêt en défaut après (jours de retard)}
+  - {key: aid.min_seniority_months, code: P13, type: integer, default: 3, min: 0, max: 60, scope: [organisation, entity], editable_by: tontines.admin, section: loans, label: Ancienneté minimale pour une aide (mois)}
+  - {key: closing.distribute_fund, code: P14, type: boolean, default: true, scope: [organisation, entity], editable_by: tontines.admin, section: general, label: Partager la caisse à la clôture (au prorata des mains)}
+reports: {R01: statement, R02: cash_book, R03: calendar, R04: debts_report, R05: attendance_report}
+scheduled_tasks:
+  - {name: daily_processing, command: tontines_daily, schedule: "30 1 * * *"}
+default_positions: [president, treasurer, censor, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Tontine:
+      actions:
+        view_tontine: Consulter (Tontines)
+        add_tontine: Créer (Tontines)
+        change_tontine: Modifier, archiver (Tontines)
+        close_session: Transition « suspend »
+        view_reports: Action « view_reports »
+    TontineMember:
+      actions:
+        view_tontinemember: Consulter (Membres)
+        add_tontinemember: Créer (Membres)
+        change_tontinemember: Modifier, archiver (Membres)
+        close_session: Transition « exclude »
+    Officer:
+      actions:
+        view_officer: Consulter (Bureau)
+        add_officer: Créer (Bureau)
+        change_officer: Modifier, archiver (Bureau)
+    Session:
+      actions:
+        view_session: Consulter (Séances)
+        add_session: Créer (Séances)
+        change_session: Modifier, archiver (Séances)
+        collect_session: Transition « open »
+        close_session: Transition « close »
+    Attendance:
+      actions:
+        view_attendance: Consulter (Présences)
+        add_attendance: Créer (Présences)
+        change_attendance: Modifier, archiver (Présences)
+    Contribution:
+      actions:
+        view_contribution: Consulter (Cotisations)
+        add_contribution: Créer (Cotisations)
+        change_contribution: Modifier, archiver (Cotisations)
+    Penalty:
+      actions:
+        view_penalty: Consulter (Amendes)
+        add_penalty: Créer (Amendes)
+        change_penalty: Modifier, archiver (Amendes)
+    Debt:
+      actions:
+        view_debt: Consulter (Dettes)
+        add_debt: Créer (Dettes)
+        change_debt: Modifier, archiver (Dettes)
+        close_session: Transition « to_guarantor »
+    Bid:
+      actions:
+        view_bid: Consulter (Enchères)
+        add_bid: Créer (Enchères)
+        change_bid: Modifier, archiver (Enchères)
+    Payout:
+      actions:
+        view_payout: Consulter (Versements du lot)
+        add_payout: Créer (Versements du lot)
+        change_payout: Modifier, archiver (Versements du lot)
+        pay_pot: Transition « pay »
+    HandTransfer:
+      actions:
+        view_handtransfer: Consulter (Cessions de main)
+        add_handtransfer: Créer (Cessions de main)
+        change_handtransfer: Modifier, archiver (Cessions de main)
+        close_session: Transition « approve »
+    RankSwap:
+      actions:
+        view_rankswap: Consulter (Échanges de rang)
+        add_rankswap: Créer (Échanges de rang)
+        change_rankswap: Modifier, archiver (Échanges de rang)
+        close_session: Transition « approve »
+    FundMovement:
+      actions:
+        view_fundmovement: Consulter (Caisse)
+        add_fundmovement: Créer (Caisse)
+        change_fundmovement: Modifier, archiver (Caisse)
+    Loan:
+      actions:
+        view_loan: Consulter (Prêts de la caisse)
+        add_loan: Créer (Prêts de la caisse)
+        change_loan: Modifier, archiver (Prêts de la caisse)
+        lend_tontine: Transition « approve »
+    LoanRepayment:
+      actions:
+        view_loanrepayment: Consulter (Remboursements)
+        add_loanrepayment: Créer (Remboursements)
+        change_loanrepayment: Modifier, archiver (Remboursements)
+    AidRequest:
+      actions:
+        view_aidrequest: Consulter (Aides)
+        add_aidrequest: Créer (Aides)
+        change_aidrequest: Modifier, archiver (Aides)
+        lend_tontine: Transition « approve »
+    ClosureLine:
+      actions:
+        view_closureline: Consulter (Clôture du cycle)
+        add_closureline: Créer (Clôture du cycle)
+        change_closureline: Modifier, archiver (Clôture du cycle)
+    PenaltyType:
+      actions:
+        view_penaltytype: Consulter (Types d'amende)
+        add_penaltytype: Créer (Types d'amende)
+        change_penaltytype: Modifier, archiver (Types d'amende)
+    AidType:
+      actions:
+        view_aidtype: Consulter (Types d'aide)
+        add_aidtype: Créer (Types d'aide)
+        change_aidtype: Modifier, archiver (Types d'aide)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - tontines.aid.paid
+  - tontines.hand.transferred
+  - tontines.loan.defaulted
+  - tontines.loan.disbursed
+  - tontines.member.excluded
+  - tontines.pot.paid
+  - tontines.session.beneficiary
+  - tontines.session.closed
+  - tontines.session.reminder
+  - tontines.tontine.closed
+  - tontines.tontine.started
+  consumes: []

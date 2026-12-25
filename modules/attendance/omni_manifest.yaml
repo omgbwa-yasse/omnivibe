@@ -1,0 +1,141 @@
+# Manifeste du module 33 Présences et congés (lu par le registre, module 3). docs/01 à 07.
+name: attendance
+number: 33
+label: Attendance and leave
+kind: module
+category: hr
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [hr]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [attendance_devices, attendance_geofence]
+  conditional:
+    - { addon: attendance_workflow, becomes_mandatory_when: { approval_levels_gte: 3 }, grace_period_days: 30 }
+incompatible_with: []
+settings:
+  - { key: numbering.request_pattern, code: P01, type: template, default: "CG-{YYYY}-{SEQ:5}", requires_tokens: [SEQ],
+      scope: [organisation, entity], editable_by: attendance.admin, section: numbering, lock_after_use: true,
+      label: Format du numéro de demande d'absence }
+  - { key: work.legal_weekly_hours, code: P03, type: decimal, default: "40", min: 1, max: 80,
+      scope: [organisation, entity], editable_by: attendance.admin, section: general,
+      label: Durée légale hebdomadaire (heures), help: "Proposée par le pack pays ; un horaire plus long est signalé." }
+  - { key: punch.late_tolerance, code: P05, type: integer, default: 10, min: 0, max: 120,
+      scope: [organisation, entity], editable_by: attendance.admin, section: general,
+      label: Tolérance de retard et de départ anticipé (minutes) }
+  - { key: punch.duplicate_minutes, code: P06, type: integer, default: 2, min: 0, max: 30,
+      scope: [organisation, entity], editable_by: attendance.admin, section: general,
+      label: Pointages en double ignorés en deçà de (minutes) }
+  - { key: punch.exempt_types, code: P07, type: text, default: "", max: 200,
+      scope: [organisation, entity], editable_by: attendance.admin, section: general,
+      label: Types d'employés dispensés de pointage (codes séparés par des virgules),
+      help: "Pour eux, le temps réalisé est le temps prévu sauf absence." }
+  - { key: compute.rounding_minutes, code: P08, type: integer, default: 1, min: 1, max: 30,
+      scope: [organisation, entity], editable_by: attendance.admin, section: general,
+      label: Arrondi du temps réalisé (minutes) }
+  - { key: overtime.threshold_minutes, code: P09, type: integer, default: 15, min: 0, max: 120,
+      scope: [organisation, entity], editable_by: attendance.admin, section: overtime,
+      label: Heures sup. comptées au-delà de (minutes par jour) }
+  - { key: night.range, code: P10, type: text, default: "21:00-05:00", max: 11,
+      scope: [organisation, entity], editable_by: attendance.admin, section: overtime, label: Plage de nuit (HH:MM-HH:MM) }
+  - { key: accrual.min_days_per_month, code: P11, type: integer, default: 24, min: 1, max: 31,
+      scope: [organisation, entity], editable_by: attendance.admin, section: balances,
+      label: Jours de service effectif pour valider un mois (base 30 jours) }
+  - { key: balance.reference_start_month, code: P12, type: integer, default: 1, min: 1, max: 12,
+      scope: [organisation, entity], editable_by: attendance.admin, section: balances,
+      label: Premier mois de la période de référence des soldes }
+  - { key: balance.adjust_second_approval_days, code: P13, type: decimal, default: "5", min: 0, max: 365,
+      scope: [organisation, entity], editable_by: attendance.admin, section: balances,
+      label: Ajustement de solde soumis à une seconde personne au-delà de (jours) }
+  - { key: balance.carry_max_days, code: P14, type: decimal, default: "30", min: 0, max: 365,
+      scope: [organisation, entity], editable_by: attendance.admin, section: balances,
+      label: Report maximal en fin de période (jours) }
+  - { key: balance.carry_expiry_months, code: P15, type: integer, default: 0, min: 0, max: 36,
+      scope: [organisation, entity], editable_by: attendance.admin, section: balances,
+      label: Expiration des jours reportés après (mois, 0 = jamais) }
+  - { key: balance.negative_max_days, code: P16, type: decimal, default: "0", min: 0, max: 30,
+      scope: [organisation, entity], editable_by: attendance.admin, section: balances,
+      label: Solde négatif autorisé jusqu'à (jours) }
+  - { key: privacy.keep_years, code: P17, type: integer, default: 5, min: 1, max: 30,
+      scope: [organisation, entity], editable_by: attendance.admin, section: privacy,
+      label: Conservation des pointages et justificatifs (années) }
+  - { key: leave.notice_blocking, code: P18, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: attendance.admin, section: leave, label: Délai de prévenance bloquant (sinon avertissement) }
+  - { key: leave.hr_second_level, code: P19, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: attendance.admin, section: leave, label: Approbation RH en second niveau pour tous les types }
+  - { key: overtime.bank_enabled, code: P20, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: attendance.admin, section: overtime, label: Banque d'heures (récupération des heures sup.) }
+  - { key: reminders.approval_days, code: P21, type: integer, default: 2, min: 1, max: 30,
+      scope: [organisation, entity], editable_by: attendance.admin, section: notifications,
+      label: Relancer l'approbateur après (jours) }
+  - { key: leave.notify_team, code: P22, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: attendance.admin, section: notifications, label: Informer l'équipe des absences approuvées }
+  - { key: attachment.max_size_mb, code: P23, type: integer, default: 10, min: 1, max: 50,
+      scope: [organisation, entity], editable_by: attendance.admin, section: leave,
+      label: Taille maximale d'un justificatif (Mo) }
+  - { key: overtime.weekly_cap_hours, code: P24, type: integer, default: 20, min: 0, max: 60,
+      scope: [organisation, entity], editable_by: attendance.admin, section: overtime,
+      label: Plafond hebdomadaire d'heures sup. (avertissement) }
+  - { key: overtime.bank_cap_hours, code: P25, type: integer, default: 40, min: 0, max: 400,
+      scope: [organisation, entity], editable_by: attendance.admin, section: overtime,
+      label: Plafond de la banque d'heures (heures) }
+  - { key: timesheet.employee_validation, code: P26, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: attendance.admin, section: periods, label: Validation de la feuille de temps par l'employé }
+  - { key: team.absence_alert_percent, code: P27, type: integer, default: 30, min: 1, max: 100,
+      scope: [organisation, entity], editable_by: attendance.admin, section: leave,
+      label: Signaler un conflit quand l'unité est absente à plus de (%) }
+  - { key: period.close_reminder_days, code: P28, type: integer, default: 3, min: 1, max: 15,
+      scope: [organisation, entity], editable_by: attendance.admin, section: periods,
+      label: Rappeler la clôture (jours avant la fin de la période) }
+sequences:
+  - { name: leave_request, setting: numbering.request_pattern, reset: yearly, gapless: false }
+reference_data: [WorkSchedule, Holiday, AbsenceType, AccrualRule, OvertimeRule]
+templates: []
+configuration_checks: [C01, C02, C03, C04, C05]
+scheduled_tasks:
+  - { name: daily, command: attendance_daily, schedule: "30 1 * * *" }
+  - { name: monthly, command: attendance_monthly, schedule: "0 2 1 * *" }
+default_positions: [line_manager, hr_officer, hr_manager, attendance_admin]
+permissions:
+  objects:
+    Punch:
+      actions:
+        view: Voir le temps et les absences de son périmètre
+        manage_punches: Saisir ou importer des pointages pour d'autres
+        correct: Corriger journées et anomalies
+    LeaveRequest:
+      actions:
+        approve: Approuver les demandes (niveau responsable)
+        approve_hr: Approuver les demandes (niveau RH)
+        request_for_others: Poser une absence pour un employé, absences collectives
+        view_confidential: Voir motifs et justificatifs confidentiels
+      sensitive_fields: [reason, attachment]
+    LeaveBalance:
+      actions:
+        adjust_balance: Ajuster un solde, importer les soldes initiaux
+    AttendancePeriod:
+      actions:
+        close_period: Valider les feuilles et clôturer une période
+        reopen_period: Rouvrir une période clôturée
+    Reference:
+      actions:
+        manage_reference: Gérer horaires, fériés, types, règles
+        report: Rapports de présence
+        import_data: Importer pointages et soldes
+        admin: Configurer le module
+  separation_of_duties:
+    - { code: SoD1, rule: "Un employé ne corrige pas ses propres pointages" }
+    - { code: SoD2, rule: "Nul n'approuve sa propre demande" }
+    - { code: SoD3, rule: "L'auteur d'un gros ajustement de solde ne l'approuve pas" }
+events:
+  emits: [attendance.punched, attendance.leave_requested, attendance.leave_approved, attendance.leave_rejected,
+          attendance.leave_cancelled, attendance.balance_changed, attendance.holiday_changed,
+          attendance.period_closed, attendance.period_reopened, attendance.final_balance, attendance.alert]
+  consumes: [hr.employee_hired, hr.contract_suspended, hr.contract_resumed, hr.exit_confirmed]
+mcp_tools: []
+migrations: true

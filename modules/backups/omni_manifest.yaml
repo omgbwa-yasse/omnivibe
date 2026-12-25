@@ -1,0 +1,41 @@
+# Manifeste du module 141 Sauvegardes par application (noyau). Moteur : omni/backup.py.
+name: backups
+number: 141
+label: Backups per app
+kind: core
+category: core
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [api]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: part_size_mb, code: P01, type: integer, default: 400, min: 10, max: 4000, scope: [organisation, entity],
+      editable_by: backups.admin, section: general, label: Taille de chaque archive de fichiers (Mo),
+      help: "Les fichiers liés sont découpés en archives de cette taille au plus." }
+  - { key: retention_days, code: P02, type: integer, default: 30, min: 1, max: 3650, scope: [organisation, entity],
+      editable_by: backups.admin, section: general, label: Conservation des sauvegardes (jours),
+      help: "La dernière sauvegarde de chaque application est toujours gardée." }
+configuration_checks: []
+permissions:
+  objects:
+    backup:
+      actions:
+        admin: Régler les sauvegardes
+  separation_of_duties: []
+# Each app also gets two rights, <app>.backup and <app>.restore (modules/users/services.py, catalog).
+scheduled_tasks:
+  - { name: purge_backups, command: purge_backups, schedule: "40 3 * * *" }
+events:
+  emits: []
+  consumes: []
+mcp_tools: []
+migrations: true

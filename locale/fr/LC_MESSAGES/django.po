@@ -1,0 +1,174 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "You do not have the right to do this."
+msgstr "Vous n'avez pas le droit d'effectuer cette action."
+
+msgid "This action is not possible in the current state of the record."
+msgstr ""
+"Cette action n'est pas possible dans l'état actuel de l'enregistrement."
+
+msgid "Please correct the highlighted fields."
+msgstr "Corrigez les champs signalés."
+
+msgid "Invalid username or password."
+msgstr "Identifiant ou mot de passe incorrect."
+
+msgid "Whole entity"
+msgstr "Toute l'entité"
+
+msgid "Own unit"
+msgstr "Sa propre unité"
+
+msgid "Required for user grants; position grants use the position's entity."
+msgstr ""
+"Obligatoire pour un droit donné à une personne ; un droit de poste utilise "
+"l'entité du poste."
+
+msgid "This is not an Omni configuration export."
+msgstr "Ce fichier n'est pas un export de configuration Omni."
+
+msgid "Unknown parameter."
+msgstr "Paramètre inconnu."
+
+msgid "Unknown parameter (module not installed?)."
+msgstr "Paramètre inconnu (module non installé ?)."
+
+msgid "Invalid YAML: %(e)s"
+msgstr "YAML invalide : %(e)s"
+
+msgid "Organisation"
+msgstr "Organisation"
+
+msgid "Entity"
+msgstr "Entité"
+
+msgid "Unit"
+msgstr "Unité"
+
+msgid "User"
+msgstr "Utilisateur"
+
+msgid "This value is in use: archive it instead of deleting it."
+msgstr "Cette valeur est utilisée : archivez-la au lieu de la supprimer."
+
+msgid "Enter a numbering format."
+msgstr "Saisissez un format de numérotation."
+
+msgid "Unbalanced braces in the format."
+msgstr "Accolades mal fermées dans le format."
+
+msgid "The format must contain {SEQ} exactly once."
+msgstr "Le format doit contenir {SEQ} une seule fois."
+
+msgid "Unknown token(s): %(t)s."
+msgstr "Jeton(s) inconnu(s) : %(t)s."
+
+msgid "The numbers would be longer than %(n)s characters."
+msgstr "Les numéros dépasseraient %(n)s caractères."
+
+msgid "The format must contain {%(t)s}."
+msgstr "Le format doit contenir {%(t)s}."
+
+msgid "Choose one of the proposed values."
+msgstr "Choisissez une des valeurs proposées."
+
+msgid "Choose among the proposed values."
+msgstr "Choisissez parmi les valeurs proposées."
+
+msgid "Enter a text per language."
+msgstr "Saisissez un texte par langue."
+
+msgid "At most %(v)s characters."
+msgstr "%(v)s caractères au maximum."
+
+msgid "Enter a whole number."
+msgstr "Saisissez un nombre entier."
+
+msgid "Enter a number."
+msgstr "Saisissez un nombre."
+
+msgid "The minimum is %(v)s."
+msgstr "Le minimum est %(v)s."
+
+msgid "The maximum is %(v)s."
+msgstr "Le maximum est %(v)s."
+
+msgid "Enter a valid date."
+msgstr "Saisissez une date valide."
+
+msgid "Enter a valid time."
+msgstr "Saisissez une heure valide."
+
+msgid "This parameter cannot be set at this level."
+msgstr "Ce paramètre ne peut pas être réglé à ce niveau."
+
+msgid "This parameter is locked: it has already been used."
+msgstr "Ce paramètre est verrouillé : il a déjà été utilisé."
+
+msgid "Two-factor authentication is already active."
+msgstr "La double authentification est déjà active."
+
+msgid "Start the setup first."
+msgstr "Commencez d'abord la configuration."
+
+msgid "Invalid code. Check the time of your phone."
+msgstr "Code invalide. Vérifiez l'heure de votre téléphone."
+
+msgid "Too many wrong codes. Try again in 5 minutes."
+msgstr "Trop de codes erronés. Réessayez dans 5 minutes."
+
+msgid "Wrong password."
+msgstr "Mot de passe incorrect."
+
+msgid "Invalid code."
+msgstr "Code invalide."
+
+msgid "Two-factor authentication is not active."
+msgstr "La double authentification n'est pas active."
+
+msgid "The sign-in has expired. Enter your password again."
+msgstr "La connexion a expiré. Saisissez de nouveau votre mot de passe."
+
+msgid "Correct the fields below."
+msgstr "Corrigez les champs signalés."
+
+msgid "two-factor authentication"
+msgstr "double authentification"
+
+msgid "Unknown module: %(names)s"
+msgstr "Module inconnu : %(names)s"
+
+msgid "Optional"
+msgstr "Facultative"
+
+msgid "Required for administrators"
+msgstr "Obligatoire pour les administrateurs"
+
+msgid "Required for everyone"
+msgstr "Obligatoire pour tous"
+
+msgid ""
+"Two-factor authentication is required by your organisation: set it up first."
+msgstr ""
+"Votre organisation exige la double authentification : activez-la d'abord."
+
+msgid "Unknown policy."
+msgstr "Règle inconnue."
+
+msgid "Only installation administrators can change the policy."
+msgstr ""
+"Seuls les administrateurs de l'installation peuvent modifier la règle."
+
+msgid "%(name)s is required by %(users)s"
+msgstr "%(name)s est requis par %(users)s"
+
+msgid "Interim"
+msgstr "Intérim"
+
+msgid "Regular"
+msgstr "Titulaire"

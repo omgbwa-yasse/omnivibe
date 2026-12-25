@@ -1,0 +1,59 @@
+# Manifeste du module 4 Localisation (noyau) : langue, formats, calendrier, fuseau, mesures.
+name: localization
+number: 4
+label: Localization
+kind: core
+category: core
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules:
+  - organizations
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: language, code: P01, type: choice, default: fr, choices: [fr, en], scope: [organisation, entity, user],
+      editable_by: localization.admin, section: general, label: Langue de l'interface,
+      help: "Langue par défaut ; chacun peut aussi la choisir dans son menu Compte." }
+  - { key: region, code: P02, type: text, default: "", max: 2, scope: [organisation, entity],
+      editable_by: localization.admin, section: general, label: Pays des formats (code ISO),
+      help: "Formats de date, de nombre et de monnaie. Vide = pays de l'entité." }
+  - { key: calendar, code: P03, type: choice, default: gregory,
+      choices: [gregory, islamic-umalqura, islamic-civil, persian, ethiopic, hebrew, buddhist, indian, japanese],
+      scope: [organisation, entity, user], editable_by: localization.admin, section: general,
+      label: Calendrier d'affichage des dates, help: "Les dates restent enregistrées en calendrier grégorien." }
+  - { key: numbering, code: P04, type: choice, default: latn, choices: [latn, arab, arabext, deva, beng, thai],
+      scope: [organisation, entity, user], editable_by: localization.admin, section: general,
+      label: Chiffres, help: "latn = 0123456789 ; arab = ٠١٢٣٤٥٦٧٨٩." }
+  - { key: hour_cycle, code: P05, type: choice, default: h23, choices: [h23, h12], scope: [organisation, entity, user],
+      editable_by: localization.admin, section: general, label: Format horaire, help: "h23 = 14:30 ; h12 = 2:30 PM." }
+  - { key: week_start, code: P06, type: choice, default: monday, choices: [monday, sunday, saturday],
+      scope: [organisation, entity, user], editable_by: localization.admin, section: general,
+      label: Premier jour de la semaine }
+  - { key: timezone, code: P07, type: text, default: "", max: 64, scope: [organisation, entity],
+      editable_by: localization.admin, section: general, label: Fuseau horaire,
+      help: "Fuseau IANA, par exemple Africa/Douala ; vide = fuseau du serveur. Repris par les modules qui n'en fixent pas." }
+  - { key: measurement, code: P08, type: choice, default: metric, choices: [metric, imperial],
+      scope: [organisation, entity], editable_by: localization.admin, section: general, label: Système de mesure }
+reference_data: []
+templates: []
+configuration_checks: [C01, C02]
+permissions:
+  objects:
+    Locale:
+      actions:
+        admin: Régler la localisation de l'organisation et des entités
+      sensitive_fields: []
+  separation_of_duties: []
+events:
+  emits: []
+  consumes: []
+mcp_tools: []
+migrations: false

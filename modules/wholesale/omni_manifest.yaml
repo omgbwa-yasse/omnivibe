@@ -1,0 +1,33 @@
+# Manifeste du module 90 Grossiste / distribution (lu par le registre, module 3). docs/01-cadrage.md.
+name: wholesale
+number: 90
+label: Wholesale and distribution
+kind: module
+category: commerce
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [sales, purchases, stock]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+permissions:
+  objects: {}
+  actions:
+    wholesale.operate: Exécuter les opérations métier du module (transitions, encaissements, clôtures)
+    wholesale.view: Consulter les données du module
+    wholesale.manage: Créer et modifier les fiches et référentiels du module
+  separation_of_duties: []
+events:
+  emits:
+    - wholesale.tour_started
+    - wholesale.tour_closed
+    - wholesale.return_processed
+  consumes: []
+migrations: true

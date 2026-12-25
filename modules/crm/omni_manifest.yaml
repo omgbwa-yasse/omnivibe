@@ -1,0 +1,189 @@
+# Manifeste du module 142 CRM (v0.1.0 : docs/01 à 07).
+name: crm
+number: 142
+label: CRM
+kind: module
+category: commerce
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales]
+  configured: []
+  addons: []
+  packs: []
+optional_modules: [ai_gateway, marketing, communication]   # IA (140), campagnes (24), boîte unifiée (73)
+addons:
+  optional: [crm_enrichment, crm_calendar_sync]
+settings:
+  - {key: numbering.lead_pattern, code: P01, type: template, default: "PI-{YYYY}-{SEQ:5}", scope: [entity], editable_by: crm.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro des pistes}
+  - {key: numbering.opportunity_pattern, code: P02, type: template, default: "OP-{YYYY}-{SEQ:5}", scope: [entity], editable_by: crm.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro des opportunités}
+  - {key: assignment.auto, code: P03, type: boolean, default: true, scope: [organisation, entity], editable_by: crm.admin, section: assignment, label: Attribuer automatiquement les nouvelles pistes}
+  - {key: scoring.hot_threshold, code: P04, type: integer, default: 60, min: 1, max: 100, scope: [organisation, entity], editable_by: crm.admin, section: scoring, label: Note à partir de laquelle une piste est chaude}
+  - {key: scoring.warm_threshold, code: P05, type: integer, default: 30, min: 0, max: 100, scope: [organisation, entity], editable_by: crm.admin, section: scoring, label: Note à partir de laquelle une piste est tiède}
+  - {key: assignment.default_team, code: P06, type: text, default: "", scope: [entity], editable_by: crm.admin, section: assignment, label: Code de l'équipe qui reçoit les pistes sans territoire}
+  - {key: opportunity.stalled_days, code: P07, type: integer, default: 14, min: 0, max: 365, scope: [organisation, entity], editable_by: crm.admin, section: pipeline, label: Une affaire est bloquée après N jours dans la même étape (0 = jamais)}
+  - {key: opportunity.lost_reason_required, code: P08, type: boolean, default: true, scope: [organisation, entity], editable_by: crm.admin, section: pipeline, label: Motif de perte obligatoire}
+  - {key: opportunity.quote_on_win, code: P09, type: boolean, default: false, scope: [organisation, entity], editable_by: crm.admin, section: pipeline, label: Créer le devis (module 17) quand l'opportunité est gagnée}
+  - {key: opportunity.default_close_days, code: P10, type: integer, default: 30, min: 1, max: 730, scope: [organisation, entity], editable_by: crm.admin, section: pipeline, label: Date de clôture proposée (jours après la création)}
+  - {key: accounts.link_by_domain, code: P11, type: boolean, default: true, scope: [organisation, entity], editable_by: crm.admin, section: accounts, label: Rattacher pistes et contacts au compte par le domaine de l'email}
+  - {key: accounts.public_domains, code: P12, type: text, default: "gmail.com,yahoo.com,yahoo.fr,hotmail.com,hotmail.fr,outlook.com,outlook.fr,live.com,icloud.com,aol.com,proton.me,protonmail.com,orange.fr,free.fr", scope: [organisation], editable_by: crm.admin, section: accounts, label: Domaines de messagerie publics (jamais rattachés à un compte)}
+  - {key: leads.convert_unqualified, code: P13, type: boolean, default: true, scope: [organisation, entity], editable_by: crm.admin, section: leads, label: Autoriser la conversion d'une piste non qualifiée}
+  - {key: capture.max_per_ip_hour, code: P14, type: integer, default: 20, min: 0, max: 1000, scope: [organisation, entity], editable_by: crm.admin, section: capture, label: Envois de formulaire acceptés par adresse IP et par heure (0 = sans limite)}
+  - {key: quote.default_tax_rate, code: P15, type: decimal, default: "19.25", min: 0, max: 100, scope: [organisation, entity], editable_by: crm.admin, section: pipeline, label: Taux de taxe du devis créé sans lignes (%)}
+reference_data: [Pipeline, Stage, LeadSource, LostReason, ActivityType, ScoringRule, Sequence, Territory, SalesTeam]
+sequences:
+  - {name: lead, setting: numbering.lead_pattern, reset: yearly, gapless: true}
+  - {name: opportunity, setting: numbering.opportunity_pattern, reset: yearly, gapless: true}
+configuration_checks: [C01, C02, C03, C04]
+reports: {R01: funnel, R02: forecast, R03: win_rate, R04: lost_reasons, R05: targets, R06: activities}
+notifications: [N01, N02, N03, N04, N05]
+scheduled_tasks:
+  - {name: crm_daily, command: crm_daily, schedule: "0 6 * * *"}
+interfaces:
+  create_lead: "services.create_lead(entity_id, title, actor, source_code, **fields)"
+  submit_form: "services.submit_form(token, data, origin, ip)"
+public_endpoints: ["crm/capture/<token>"]
+default_positions: [salesperson, sales_manager, marketing_officer, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Lead:
+      actions:
+        view_lead: Consulter (Pistes)
+        add_lead: Créer (Pistes)
+        change_lead: Modifier, archiver (Pistes)
+        convert_lead: Transition « convert »
+        merge_lead: Action « merge_lead »
+        assign_lead: Action « assign_lead »
+    DuplicateCandidate:
+      actions:
+        view_duplicatecandidate: Consulter (Doublons à vérifier)
+        add_duplicatecandidate: Créer (Doublons à vérifier)
+        change_duplicatecandidate: Modifier, archiver (Doublons à vérifier)
+    FormSubmission:
+      actions:
+        view_formsubmission: Consulter (Envois des formulaires)
+        add_formsubmission: Créer (Envois des formulaires)
+        change_formsubmission: Modifier, archiver (Envois des formulaires)
+    Opportunity:
+      actions:
+        view_opportunity: Consulter (Opportunités)
+        add_opportunity: Créer (Opportunités)
+        change_opportunity: Modifier, archiver (Opportunités)
+        close_opportunity: Transition « win »
+        reopen_opportunity: Transition « reopen »
+        quote_opportunity: Action « quote_opportunity »
+    OpportunityLine:
+      actions:
+        view_opportunityline: Consulter (Produits de l'opportunité)
+        add_opportunityline: Créer (Produits de l'opportunité)
+        change_opportunityline: Modifier, archiver (Produits de l'opportunité)
+    StageChange:
+      actions:
+        view_stagechange: Consulter (Historique des étapes)
+        add_stagechange: Créer (Historique des étapes)
+        change_stagechange: Modifier, archiver (Historique des étapes)
+    SalesTarget:
+      actions:
+        view_salestarget: Consulter (Objectifs commerciaux)
+        add_salestarget: Créer (Objectifs commerciaux)
+        change_salestarget: Modifier, archiver (Objectifs commerciaux)
+    Activity:
+      actions:
+        view_activity: Consulter (Activités)
+        add_activity: Créer (Activités)
+        change_activity: Modifier, archiver (Activités)
+    Sequence:
+      actions:
+        view_sequence: Consulter (Séquences de relance)
+        add_sequence: Créer (Séquences de relance)
+        change_sequence: Modifier, archiver (Séquences de relance)
+    SequenceStep:
+      actions:
+        view_sequencestep: Consulter (Étapes des séquences)
+        add_sequencestep: Créer (Étapes des séquences)
+        change_sequencestep: Modifier, archiver (Étapes des séquences)
+    Enrollment:
+      actions:
+        view_enrollment: Consulter (Inscriptions aux séquences)
+        add_enrollment: Créer (Inscriptions aux séquences)
+        change_enrollment: Modifier, archiver (Inscriptions aux séquences)
+    SalesTeam:
+      actions:
+        view_salesteam: Consulter (Équipes commerciales)
+        add_salesteam: Créer (Équipes commerciales)
+        change_salesteam: Modifier, archiver (Équipes commerciales)
+    TeamMember:
+      actions:
+        view_teammember: Consulter (Membres des équipes)
+        add_teammember: Créer (Membres des équipes)
+        change_teammember: Modifier, archiver (Membres des équipes)
+    Territory:
+      actions:
+        view_territory: Consulter (Territoires)
+        add_territory: Créer (Territoires)
+        change_territory: Modifier, archiver (Territoires)
+    AccountDomain:
+      actions:
+        view_accountdomain: Consulter (Domaines des comptes)
+        add_accountdomain: Créer (Domaines des comptes)
+        change_accountdomain: Modifier, archiver (Domaines des comptes)
+    Pipeline:
+      actions:
+        view_pipeline: Consulter (Pipelines)
+        add_pipeline: Créer (Pipelines)
+        change_pipeline: Modifier, archiver (Pipelines)
+    Stage:
+      actions:
+        view_stage: Consulter (Étapes)
+        add_stage: Créer (Étapes)
+        change_stage: Modifier, archiver (Étapes)
+    LeadSource:
+      actions:
+        view_leadsource: Consulter (Origines des pistes)
+        add_leadsource: Créer (Origines des pistes)
+        change_leadsource: Modifier, archiver (Origines des pistes)
+    LostReason:
+      actions:
+        view_lostreason: Consulter (Motifs de perte)
+        add_lostreason: Créer (Motifs de perte)
+        change_lostreason: Modifier, archiver (Motifs de perte)
+    ActivityType:
+      actions:
+        view_activitytype: Consulter (Types d'activité)
+        add_activitytype: Créer (Types d'activité)
+        change_activitytype: Modifier, archiver (Types d'activité)
+    ScoringRule:
+      actions:
+        view_scoringrule: Consulter (Règles de notation)
+        add_scoringrule: Créer (Règles de notation)
+        change_scoringrule: Modifier, archiver (Règles de notation)
+    CaptureForm:
+      actions:
+        view_captureform: Consulter (Formulaires de capture)
+        add_captureform: Créer (Formulaires de capture)
+        change_captureform: Modifier, archiver (Formulaires de capture)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - crm.activity.done
+  - crm.activity.overdue
+  - crm.lead.assigned
+  - crm.lead.converted
+  - crm.lead.created
+  - crm.lead.disqualified
+  - crm.lead.merged
+  - crm.lead.qualified
+  - crm.opportunity.created
+  - crm.opportunity.lost
+  - crm.opportunity.quoted
+  - crm.opportunity.reopened
+  - crm.opportunity.stage_changed
+  - crm.opportunity.stalled
+  - crm.opportunity.won
+  - crm.sequence.finished
+  consumes: []

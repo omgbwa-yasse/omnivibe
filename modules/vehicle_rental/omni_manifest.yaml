@@ -1,0 +1,185 @@
+# Manifeste du module 63 Location de véhicules (v0.2.0 : docs/01b à 07).
+name: vehicle_rental
+number: 63
+label: Location de véhicules
+kind: module
+category: transport
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales, contracts]
+  configured: []
+  addons: []
+  packs: []
+optional_modules: [garage]             # immobilisations envoyées à l'atelier (RG18) ; sans lui, suivi manuel
+addons:
+  optional: [rental_online, rental_gps]
+settings:
+  - {key: numbering.reservation_pattern, code: P01, type: template, default: "RES-{YYYY}-{SEQ:5}", scope: [entity], editable_by: vehicle_rental.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro des réservations}
+  - {key: numbering.agreement_pattern, code: P02, type: template, default: "LOC-{YYYY}-{SEQ:5}", scope: [entity], editable_by: vehicle_rental.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro des contrats de location}
+  - {key: fuel.price_per_eighth, code: P03, type: decimal, default: "6000", min: 0, scope: [organisation, entity], editable_by: vehicle_rental.admin, section: return, label: Prix facturé par huitième de réservoir manquant}
+  - {key: return.grace_hours, code: P04, type: integer, default: 2, min: 0, max: 12, scope: [organisation, entity], editable_by: vehicle_rental.admin, section: return, label: Tolérance de retard avant un jour supplémentaire (heures)}
+  - {key: invoice.tax_rate, code: P05, type: decimal, default: "19.25", min: 0, max: 100, scope: [organisation, entity], editable_by: vehicle_rental.admin, section: general, label: Taux de taxe (%)}
+  - {key: driver.min_licence_years, code: P06, type: integer, default: 2, min: 0, max: 20, scope: [organisation, entity], editable_by: vehicle_rental.admin, section: drivers, label: Ancienneté minimale du permis (années ; la catégorie peut l'augmenter)}
+  - {key: documents.block_expired, code: P07, type: boolean, default: true, scope: [organisation, entity], editable_by: vehicle_rental.admin, section: fleet, label: Refuser le départ si l'assurance ou le contrôle technique expire avant le retour}
+  - {key: deposit.release_days, code: P08, type: integer, default: 7, min: 0, max: 90, scope: [organisation, entity], editable_by: vehicle_rental.admin, section: deposits, label: Délai avant restitution automatique de la caution (jours ; 0 = manuelle)}
+  - {key: deposit.default_method, code: P09, type: choice, default: card, choices: [card, cash, mobile, transfer], scope: [organisation, entity], editable_by: vehicle_rental.admin, section: deposits, label: Mode de caution par défaut}
+  - {key: fines.admin_fee, code: P10, type: decimal, default: "5000", min: 0, scope: [organisation, entity], editable_by: vehicle_rental.admin, section: fines, label: Frais de gestion d'une contravention refacturée}
+  - {key: damages.charge_beyond_excess, code: P11, type: boolean, default: false, scope: [organisation, entity], editable_by: vehicle_rental.admin, section: return, label: Facturer les dommages au-delà de la franchise}
+  - {key: extension.max_days, code: P12, type: integer, default: 30, min: 0, max: 365, scope: [organisation, entity], editable_by: vehicle_rental.admin, section: general, label: Durée maximale d'un contrat prolongé (jours ; 0 = sans limite)}
+  - {key: service.interval_km, code: P13, type: integer, default: 10000, min: 0, max: 100000, scope: [organisation, entity], editable_by: vehicle_rental.admin, section: fleet, label: Intervalle d'entretien (km)}
+  - {key: service.block_when_due, code: P14, type: boolean, default: false, scope: [organisation, entity], editable_by: vehicle_rental.admin, section: fleet, label: Refuser le départ d'un véhicule dont l'entretien est dû}
+  - {key: reservation.hold_hours, code: P15, type: integer, default: 24, min: 0, max: 720, scope: [organisation, entity], editable_by: vehicle_rental.admin, section: general, label: Délai de confirmation d'une réservation avant annulation (heures ; 0 = jamais)}
+  - {key: garage.auto_order, code: P16, type: boolean, default: true, scope: [organisation, entity], editable_by: vehicle_rental.admin, section: fleet, label: Ouvrir un ordre de réparation au garage (49) à chaque immobilisation}
+  - {key: overdue.alert_hours, code: P17, type: integer, default: 1, min: 0, max: 48, scope: [organisation, entity], editable_by: vehicle_rental.admin, section: return, label: Retard avant l'alerte de retour (heures)}
+reference_data: [Branch, BranchRoute, Category, Season, DurationBand, Extra, DamageType]
+configuration_checks: [C01, C02, C03, C04]
+reports: {R01: utilisation, R02: revenue, R03: damage_recovery, R04: availability}
+notifications: [N01, N02, N03, N04, N05, N06]
+scheduled_tasks:
+  - {name: vehicle_rental_daily, command: vehicle_rental_daily, schedule: "0 6 * * *"}
+default_positions: [rental_agent, fleet_manager, branch_manager, convoy_driver, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Reservation:
+      actions:
+        view_reservation: Consulter (Réservations)
+        add_reservation: Créer (Réservations)
+        change_reservation: Modifier, archiver (Réservations)
+        manage_reservation: Transition « confirm »
+        manage_agreement: Transition « convert »
+    Agreement:
+      actions:
+        view_agreement: Consulter (Contrats de location)
+        add_agreement: Créer (Contrats de location)
+        change_agreement: Modifier, archiver (Contrats de location)
+        manage_agreement: Transition « open »
+    Inspection:
+      actions:
+        view_inspection: Consulter (États des lieux)
+        add_inspection: Créer (États des lieux)
+        change_inspection: Modifier, archiver (États des lieux)
+    RentalExtra:
+      actions:
+        view_rentalextra: Consulter (Options vendues)
+        add_rentalextra: Créer (Options vendues)
+        change_rentalextra: Modifier, archiver (Options vendues)
+    AdditionalDriver:
+      actions:
+        view_additionaldriver: Consulter (Conducteurs additionnels)
+        add_additionaldriver: Créer (Conducteurs additionnels)
+        change_additionaldriver: Modifier, archiver (Conducteurs additionnels)
+    Extension:
+      actions:
+        view_extension: Consulter (Prolongations)
+        add_extension: Créer (Prolongations)
+        change_extension: Modifier, archiver (Prolongations)
+    Driver:
+      actions:
+        view_driver: Consulter (Conducteurs)
+        add_driver: Créer (Conducteurs)
+        change_driver: Modifier, archiver (Conducteurs)
+        refuse_driver: Action « refuse_driver »
+    FleetVehicle:
+      actions:
+        view_fleetvehicle: Consulter (Flotte)
+        add_fleetvehicle: Créer (Flotte)
+        change_fleetvehicle: Modifier, archiver (Flotte)
+        manage_fleetvehicle: Transition « maintenance »
+    VehicleDocument:
+      actions:
+        view_vehicledocument: Consulter (Documents des véhicules)
+        add_vehicledocument: Créer (Documents des véhicules)
+        change_vehicledocument: Modifier, archiver (Documents des véhicules)
+    Transfer:
+      actions:
+        view_transfer: Consulter (Transferts entre agences)
+        add_transfer: Créer (Transferts entre agences)
+        change_transfer: Modifier, archiver (Transferts entre agences)
+        manage_transfer: Transition « depart »
+    Downtime:
+      actions:
+        view_downtime: Consulter (Immobilisations)
+        add_downtime: Créer (Immobilisations)
+        change_downtime: Modifier, archiver (Immobilisations)
+    Deposit:
+      actions:
+        view_deposit: Consulter (Cautions)
+        add_deposit: Créer (Cautions)
+        change_deposit: Modifier, archiver (Cautions)
+        manage_deposit: Action « manage_deposit »
+    Damage:
+      actions:
+        view_damage: Consulter (Dommages)
+        add_damage: Créer (Dommages)
+        change_damage: Modifier, archiver (Dommages)
+        manage_damage: Action « manage_damage »
+    TrafficFine:
+      actions:
+        view_trafficfine: Consulter (Contraventions)
+        add_trafficfine: Créer (Contraventions)
+        change_trafficfine: Modifier, archiver (Contraventions)
+        manage_trafficfine: Transition « recharge »
+    Incident:
+      actions:
+        view_incident: Consulter (Sinistres)
+        add_incident: Créer (Sinistres)
+        change_incident: Modifier, archiver (Sinistres)
+        manage_incident: Transition « to_insurer »
+    Category:
+      actions:
+        view_category: Consulter (Catégories et tarifs)
+        add_category: Créer (Catégories et tarifs)
+        change_category: Modifier, archiver (Catégories et tarifs)
+    Branch:
+      actions:
+        view_branch: Consulter (Agences)
+        add_branch: Créer (Agences)
+        change_branch: Modifier, archiver (Agences)
+    BranchRoute:
+      actions:
+        view_branchroute: Consulter (Allers simples autorisés)
+        add_branchroute: Créer (Allers simples autorisés)
+        change_branchroute: Modifier, archiver (Allers simples autorisés)
+    Season:
+      actions:
+        view_season: Consulter (Saisons)
+        add_season: Créer (Saisons)
+        change_season: Modifier, archiver (Saisons)
+    DurationBand:
+      actions:
+        view_durationband: Consulter (Dégressivité par durée)
+        add_durationband: Créer (Dégressivité par durée)
+        change_durationband: Modifier, archiver (Dégressivité par durée)
+    Extra:
+      actions:
+        view_extra: Consulter (Options et assurances)
+        add_extra: Créer (Options et assurances)
+        change_extra: Modifier, archiver (Options et assurances)
+    DamageType:
+      actions:
+        view_damagetype: Consulter (Barème des dommages)
+        add_damagetype: Créer (Barème des dommages)
+        change_damagetype: Modifier, archiver (Barème des dommages)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - vehicle_rental.agreement.opened
+  - vehicle_rental.agreement.overdue
+  - vehicle_rental.agreement.returned
+  - vehicle_rental.damage.charged
+  - vehicle_rental.deposit.released
+  - vehicle_rental.fine.recharged
+  - vehicle_rental.incident.declared
+  - vehicle_rental.reservation.confirmed
+  - vehicle_rental.service.due
+  - vehicle_rental.transfer.arrived
+  - vehicle_rental.vehicle.available
+  - vehicle_rental.vehicle.maintenance
+  - vehicle_rental.vehicle.unavailable
+  consumes: [garage.order.delivered]

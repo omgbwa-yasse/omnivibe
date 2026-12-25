@@ -1,0 +1,21 @@
+# Add-on « Dangers et maintenance » : un danger du document unique peut être rattaché à un équipement de
+# maintenance ; un ordre de travail correctif est alors créé pour le traiter. Un incident déclaré sur un danger
+# rattaché à un équipement crée aussi un ordre de travail urgent (P01).
+name: ohs_maintenance
+label: Hazards to maintenance work orders
+kind: addon
+parent: ohs
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [ohs, maintenance]
+settings:
+  - { key: order_on_incident, code: P01, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: ohs.manage, section: addons, label: Créer un ordre de travail urgent pour un incident }
+events:
+  consumes: [ohs.incident_reported]
+extension_points:
+  uses_services: [maintenance.create_work_order]
+  adds_endpoints: ["GET /api/v1/ohs_maintenance/hazards", "POST /api/v1/ohs_maintenance/hazards/<id>/work-order"]
+own_tables: [omni_ohs_maintenance_hazardequipment]

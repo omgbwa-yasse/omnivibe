@@ -1,0 +1,87 @@
+# Manifeste du module 125 Protection des données personnelles (lu par le registre, module 3).
+name: privacy
+number: 125
+label: Personal data protection
+kind: module
+category: governance
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [privacy_portal, privacy_consents, privacy_documents, privacy_vendors]
+  conditional: []
+integrates_with: [contacts]
+incompatible_with: []
+settings:
+  - { key: numbering.request_pattern, code: P01, type: template, default: "DDP-{YYYY}-{SEQ:4}", scope: [entity],
+      editable_by: privacy.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering,
+      label: Format du numéro de demande }
+  - { key: numbering.breach_pattern, code: P02, type: template, default: "VIO-{YYYY}-{SEQ:3}", scope: [entity],
+      editable_by: privacy.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering,
+      label: Format du numéro de violation }
+  - { key: requests.response_days, code: P03, type: integer, default: 30, min: 1, max: 90, scope: [entity],
+      editable_by: privacy.admin, section: deadlines, label: Délai de réponse à une demande (jours) }
+  - { key: requests.extension_days, code: P04, type: integer, default: 60, min: 0, max: 90, scope: [entity],
+      editable_by: privacy.admin, section: deadlines, label: Prolongation maximale (jours) }
+  - { key: breaches.notify_hours, code: P05, type: integer, default: 72, min: 1, max: 720, scope: [entity],
+      editable_by: privacy.admin, section: deadlines, label: Délai de notification d'une violation (heures) }
+  - { key: registry.review_months, code: P06, type: integer, default: 12, min: 1, max: 60, scope: [entity],
+      editable_by: privacy.admin, section: general, label: Périodicité de revue d'un traitement (mois) }
+  - { key: requests.reminder_days, code: P07, type: text, default: "7,2", scope: [entity], editable_by: privacy.admin,
+      section: reminders, label: Rappels avant l'échéance d'une demande (jours, séparés par des virgules) }
+  - { key: authority.name, code: P08, type: text, default: "", scope: [entity], editable_by: privacy.admin,
+      section: general, label: Autorité de contrôle, help: Fournie par le pack pays. }
+  - { key: requests.retention_months, code: P09, type: integer, default: 36, min: 6, max: 120, scope: [entity],
+      editable_by: privacy.admin, section: general, label: Conservation de l'identité des demandeurs (mois) }
+  - { key: numbering.processing_pattern, code: P10, type: template, default: "TRT-{SEQ:4}", scope: [entity],
+      editable_by: privacy.admin, requires_tokens: [SEQ], section: numbering,
+      label: Format du numéro de traitement, help: Numérotation continue, jamais remise à zéro. }
+reference_data: [DataCategory]
+sequences:
+  - { name: privacy_request, setting: numbering.request_pattern, reset: yearly, gapless: true }
+  - { name: privacy_breach, setting: numbering.breach_pattern, reset: yearly, gapless: true }
+  - { name: privacy_processing, setting: numbering.processing_pattern, reset: never, gapless: true }
+configuration_checks: [C01, C02, C03, C04]
+default_positions: [dpo, privacy_correspondent, management, employee]
+permissions:
+  objects:
+    Privacy:
+      actions:
+        declare: Signaler une violation de données
+        view: Lire le registre des traitements
+        handle: Traiter les demandes confiées
+        manage: Délégué à la protection des données (tout le module)
+        report: Consulter les rapports R01–R03
+        admin: Administrer le module
+      sensitive_fields: [SubjectRequest.requester_name, SubjectRequest.requester_contact, SubjectRequest.description,
+                         Breach.description, Breach.consequences]
+  separation_of_duties:
+    - Une analyse d'impact n'est pas validée par son auteur (RG12)
+notifications: [N01, N02, N03, N04, N05, N06, N07]
+scheduled_tasks:
+  - { name: daily, command: privacy_daily, schedule: "0 * * * *" }
+events:
+  emits:
+    - privacy.request_received
+    - privacy.request_assigned
+    - privacy.request_answered
+    - privacy.request_due_soon
+    - privacy.request_overdue
+    - privacy.breach_declared
+    - privacy.breach_deadline
+    - privacy.breach_closed
+    - privacy.processing_activated
+    - privacy.dpia_submitted
+    - privacy.review_due
+  consumes: []
+extension_points:
+  - { name: personal_data_finders, interface: modules.privacy.discovery.register }
+mcp_tools:
+  - { name: privacy_registry, access: read }
+migrations: true

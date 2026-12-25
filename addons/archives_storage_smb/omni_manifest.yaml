@@ -1,0 +1,14 @@
+# Storage provider add-on: NAS or Windows share over SMB/CIFS (Synology, QNAP, TrueNAS, Windows Server…).
+name: archives_storage_smb
+label: NAS / network share (SMB)
+kind: addon
+parent: archives
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [archives]
+extension_points:
+  provides: [storage_providers.smb]
+python_requirements: [smbprotocol]
+own_tables: []        # settings live in the storage spaces (credentials encrypted)

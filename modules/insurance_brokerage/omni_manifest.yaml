@@ -1,0 +1,173 @@
+# Manifeste du module 67 Courtage en assurance (zone CIMA).
+name: insurance_brokerage
+number: 67
+label: Courtage en assurance
+kind: module
+category: finance
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.policy_pattern, code: P01, type: template, default: "POL-{YYYY}-{SEQ:5}", scope: [entity], editable_by: insurance_brokerage.admin, requires_tokens: [SEQ], section: numbering, label: Référence courtier des polices}
+  - {key: numbering.quote_pattern, code: P02, type: template, default: "COT-{YYYY}-{SEQ:5}", scope: [entity], editable_by: insurance_brokerage.admin, requires_tokens: [SEQ], section: numbering, label: Numéro des demandes de cotation}
+  - {key: agreement.required, code: P03, type: boolean, default: true, scope: [organisation, entity], editable_by: insurance_brokerage.admin, section: general, label: Convention de courtage obligatoire pour placer un risque}
+  - {key: premium.credit_days, code: P04, type: integer, default: 0, min: 0, max: 90, scope: [organisation, entity], editable_by: insurance_brokerage.admin, section: general, label: Crédit de prime accordé (jours ; 0 = pas de garantie avant paiement, art. 13 CIMA)}
+  - {key: renewal.notice_days, code: P05, type: integer, default: 45, min: 5, max: 180, scope: [organisation, entity], editable_by: insurance_brokerage.admin, section: notifications, label: Préavis de renouvellement (jours)}
+  - {key: claim.declaration_days, code: P06, type: integer, default: 5, min: 1, max: 60, scope: [organisation, entity], editable_by: insurance_brokerage.admin, section: general, label: Délai de déclaration des sinistres (jours, art. 12 CIMA)}
+  - {key: policy.default_months, code: P07, type: integer, default: 12, min: 1, max: 60, scope: [organisation, entity], editable_by: insurance_brokerage.admin, section: general, label: Durée par défaut d'une police (mois)}
+  - {key: commission.default_rate, code: P08, type: decimal, default: "10", min: 0, max: 50, scope: [organisation, entity], editable_by: insurance_brokerage.admin, section: general, label: Commission par défaut sans convention (%)}
+  - {key: numbering.remittance_pattern, code: P09, type: template, default: "BRD-{YYYY}-{SEQ:4}", scope: [entity], editable_by: insurance_brokerage.admin, requires_tokens: [SEQ], section: numbering, label: Numéro des bordereaux de reversement}
+  - {key: numbering.claim_pattern, code: P10, type: template, default: "SIN-{YYYY}-{SEQ:5}", scope: [entity], editable_by: insurance_brokerage.admin, requires_tokens: [SEQ], section: numbering, label: Numéro des sinistres}
+  - {key: mandate.required, code: P11, type: boolean, default: true, scope: [organisation, entity], editable_by: insurance_brokerage.admin, section: general, label: Mandat de courtage signé exigé pour placer un risque}
+  - {key: premium.max_installments, code: P12, type: integer, default: 4, min: 1, max: 12, scope: [organisation, entity], editable_by: insurance_brokerage.admin, section: general, label: Nombre maximal d'échéances de prime}
+  - {key: cancel.no_refund_after_claim, code: P13, type: boolean, default: true, scope: [organisation, entity], editable_by: insurance_brokerage.admin, section: general, label: Pas de ristourne de prime après un sinistre indemnisé}
+  - {key: claim.payout_days, code: P14, type: integer, default: 8, min: 1, max: 60, scope: [organisation, entity], editable_by: insurance_brokerage.admin, section: general, label: Délai de reversement des indemnités au client (jours)}
+  - {key: complaint.ack_days, code: P15, type: integer, default: 10, min: 1, max: 60, scope: [organisation, entity], editable_by: insurance_brokerage.admin, section: general, label: Accusé de réception d'une réclamation (jours)}
+  - {key: complaint.answer_days, code: P16, type: integer, default: 60, min: 5, max: 180, scope: [organisation, entity], editable_by: insurance_brokerage.admin, section: general, label: Réponse à une réclamation (jours)}
+reports: {R01: due_renewals, R02: premiums_held, R03: loss_ratio, R04: unpaid_installments, R05: introducer_statement, R06: indemnities_held, R07: complaints, R08: production}
+scheduled_tasks:
+  - {name: policy_due_dates, command: insurance_brokerage_daily, schedule: "30 1 * * *"}
+default_positions: [account_manager, claims_officer, accountant, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Policy:
+      actions:
+        view_policy: Consulter (Polices)
+        add_policy: Créer (Polices)
+        change_policy: Modifier, archiver (Polices)
+        issue_policy: Transition « issue »
+        cancel_policy: Transition « cancel »
+        collect_policy: Action « collect_policy »
+        view_reports: Action « view_reports »
+    PolicyCover:
+      actions:
+        view_policycover: Consulter (Garanties)
+        add_policycover: Créer (Garanties)
+        change_policycover: Modifier, archiver (Garanties)
+    InsuredItem:
+      actions:
+        view_insureditem: Consulter (Objets assurés)
+        add_insureditem: Créer (Objets assurés)
+        change_insureditem: Modifier, archiver (Objets assurés)
+    Endorsement:
+      actions:
+        view_endorsement: Consulter (Avenants)
+        add_endorsement: Créer (Avenants)
+        change_endorsement: Modifier, archiver (Avenants)
+    Certificate:
+      actions:
+        view_certificate: Consulter (Attestations)
+        add_certificate: Créer (Attestations)
+        change_certificate: Modifier, archiver (Attestations)
+        issue_policy: Transition « cancel »
+    PremiumInstallment:
+      actions:
+        view_premiuminstallment: Consulter (Échéancier de prime)
+        add_premiuminstallment: Créer (Échéancier de prime)
+        change_premiuminstallment: Modifier, archiver (Échéancier de prime)
+    PremiumPayment:
+      actions:
+        view_premiumpayment: Consulter (Encaissements)
+        add_premiumpayment: Créer (Encaissements)
+        change_premiumpayment: Modifier, archiver (Encaissements)
+    Remittance:
+      actions:
+        view_remittance: Consulter (Bordereaux)
+        add_remittance: Créer (Bordereaux)
+        change_remittance: Modifier, archiver (Bordereaux)
+        send_remittance: Transition « send »
+    IntroducerCommission:
+      actions:
+        view_introducercommission: Consulter (Commissions des apporteurs)
+        add_introducercommission: Créer (Commissions des apporteurs)
+        change_introducercommission: Modifier, archiver (Commissions des apporteurs)
+        send_remittance: Action « send_remittance »
+    Quote:
+      actions:
+        view_quote: Consulter (Demandes de cotation)
+        add_quote: Créer (Demandes de cotation)
+        change_quote: Modifier, archiver (Demandes de cotation)
+    Offer:
+      actions:
+        view_offer: Consulter (Offres)
+        add_offer: Créer (Offres)
+        change_offer: Modifier, archiver (Offres)
+    Mandate:
+      actions:
+        view_mandate: Consulter (Mandats de courtage)
+        add_mandate: Créer (Mandats de courtage)
+        change_mandate: Modifier, archiver (Mandats de courtage)
+        change_policy: Transition « revoke »
+    Complaint:
+      actions:
+        view_complaint: Consulter (Réclamations)
+        add_complaint: Créer (Réclamations)
+        change_complaint: Modifier, archiver (Réclamations)
+        handle_complaint: Transition « acknowledge »
+    Claim:
+      actions:
+        view_claim: Consulter (Sinistres)
+        add_claim: Créer (Sinistres)
+        change_claim: Modifier, archiver (Sinistres)
+    ClaimDocument:
+      actions:
+        view_claimdocument: Consulter (Pièces des sinistres)
+        add_claimdocument: Créer (Pièces des sinistres)
+        change_claimdocument: Modifier, archiver (Pièces des sinistres)
+    ClaimPayment:
+      actions:
+        view_claimpayment: Consulter (Indemnités)
+        add_claimpayment: Créer (Indemnités)
+        change_claimpayment: Modifier, archiver (Indemnités)
+    Insurer:
+      actions:
+        view_insurer: Consulter (Compagnies)
+        add_insurer: Créer (Compagnies)
+        change_insurer: Modifier, archiver (Compagnies)
+    CommissionRate:
+      actions:
+        view_commissionrate: Consulter (Conventions)
+        add_commissionrate: Créer (Conventions)
+        change_commissionrate: Modifier, archiver (Conventions)
+    Introducer:
+      actions:
+        view_introducer: Consulter (Apporteurs)
+        add_introducer: Créer (Apporteurs)
+        change_introducer: Modifier, archiver (Apporteurs)
+    Branch:
+      actions:
+        view_branch: Consulter (Branches)
+        add_branch: Créer (Branches)
+        change_branch: Modifier, archiver (Branches)
+    CoverageType:
+      actions:
+        view_coveragetype: Consulter (Garanties types)
+        add_coveragetype: Créer (Garanties types)
+        change_coveragetype: Modifier, archiver (Garanties types)
+    ClaimDocumentType:
+      actions:
+        view_claimdocumenttype: Consulter (Pièces types)
+        add_claimdocumenttype: Créer (Pièces types)
+        change_claimdocumenttype: Modifier, archiver (Pièces types)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - insurance_brokerage.claim.sent
+  - insurance_brokerage.claim.settled
+  - insurance_brokerage.complaint.answered
+  - insurance_brokerage.policy.activated
+  - insurance_brokerage.policy.cancelled
+  - insurance_brokerage.policy.expired
+  - insurance_brokerage.policy.issued
+  - insurance_brokerage.policy.suspended
+  - insurance_brokerage.remittance.sent
+  consumes: []

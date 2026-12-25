@@ -1,0 +1,30 @@
+# Manifeste du module 123 Import et migration (noyau). Registre : omni/imports.py ;
+# chaque module déclare ce qui peut être importé chez lui et crée les lignes par ses propres services.
+name: data_import
+number: 123
+label: Import and migration
+kind: core
+category: core
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [api]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [import_sage, import_quickbooks, import_ , import_erp_ultima]
+  conditional: []
+incompatible_with: []
+settings: []
+configuration_checks: []
+permissions:
+  objects: {}            # chaque type d'import exige le droit de création du module concerné
+  separation_of_duties: []
+events:
+  emits: []
+  consumes: []
+mcp_tools: []
+migrations: true

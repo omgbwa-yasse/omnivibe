@@ -1,0 +1,37 @@
+# Manifeste du module 12 Tâches (lu par le registre, module 3).
+name: tasks
+number: 12
+label: Tasks
+kind: module
+category: collaboration
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [tasks_recurrence, tasks_time_tracking, tasks_kanban_dnd]
+  conditional: []
+incompatible_with: []
+permissions:
+  objects:
+    Task:
+      actions:
+        view_task: Consulter les tâches (périmètre entité ou unité) ; ses propres tâches restent visibles
+        add_task: Créer une tâche ou une sous-tâche (A01, A02)
+        assign_task: Affecter à autrui, réaffecter (A03)
+        change_task: Modifier et faire avancer n'importe quelle tâche visible (A04 à A08)
+      sensitive_fields: []
+  separation_of_duties: []
+events:
+  emits: [task.created, task.assigned, task.updated, task.started, task.completed, task.cancelled, task.reopened]
+  consumes: []
+mcp_tools:
+  - { name: my_tasks, access: read }
+  - { name: create_task, access: write }
+  - { name: complete_task, access: write }
+migrations: true

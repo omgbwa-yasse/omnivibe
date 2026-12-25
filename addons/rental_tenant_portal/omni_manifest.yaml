@@ -1,0 +1,17 @@
+# Liaison Gestion locative → Espace client : le locataire voit son bail et ses appels de loyer, paie son loyer
+# par paiement mobile (l'appel est soldé et la quittance numérotée), et signale un incident.
+name: rental_tenant_portal
+label: Tenant portal
+kind: addon
+parent: property_rental
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [property_rental, portal, payments]
+settings:
+  - { key: incidents, code: P01, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: property_rental.manage, section: addons, label: Le locataire peut signaler un incident en ligne }
+extension_points:
+  uses_services: [portal.SECTIONS, portal.billing.PAYABLES, portal.forms.FORMS, property_rental.pay_rent]
+own_tables: []

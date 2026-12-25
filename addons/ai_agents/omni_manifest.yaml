@@ -1,0 +1,22 @@
+# Add-on « Agents programmés » de l'assistant IA (module 8) : une consigne confiée à l'IA, exécutée à intervalle
+# régulier avec les droits de son propriétaire ; le compte rendu arrive en conversation et en notification.
+# Les actions d'écriture restent soumises à la confirmation du propriétaire (RG02 du module 8).
+name: ai_agents
+label: Scheduled AI agents
+kind: addon
+parent: ai_assistant
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [ai_assistant, notifications]
+settings:
+  - { key: max_agents, code: P01, type: integer, default: 10, min: 1, max: 100, scope: [organisation, entity],
+      editable_by: ai_assistant.admin, section: addons, label: Nombre maximal d'agents par personne }
+scheduled_tasks:
+  - { name: run_due_agents, command: ai_agents_run, schedule: "*/5 * * * *" }
+extension_points:
+  uses_services: [ai_assistant.start_conversation, ai_assistant.send_message]
+  adds_endpoints: ["GET|POST /api/v1/ai_agents/agents", "PATCH|DELETE /api/v1/ai_agents/agents/<id>",
+                   "POST /api/v1/ai_agents/agents/<id>/run"]
+own_tables: [omni_ai_agents_agent, omni_ai_agents_run]

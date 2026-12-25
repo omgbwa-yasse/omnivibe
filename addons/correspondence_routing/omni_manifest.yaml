@@ -1,0 +1,24 @@
+name: correspondence_routing
+label: Routing workflow
+kind: addon
+parent: correspondence
+status: conditional
+edition: community
+version: 0.1.0
+requires:
+  modules:
+  - workflows
+  configured:
+  - workflows
+becomes_mandatory_when:
+  min_units: 2
+grace_period_days: 30
+description: >-
+  Associe un type de courrier (ex. « Recrutement ») à un circuit du module Workflows : étapes de bureau en
+  bureau avec un délai d'exécution par étape. Le circuit démarre à l'enregistrement du courrier et se suit
+  jusqu'à son aboutissement ; les relances et retards par bureau sont signalés sur le courrier et à ses abonnés.
+extension_points:
+  consumes_events: [workflows.step.activated, workflows.step.reminder, workflows.step.overdue,
+                    workflows.instance.approved, workflows.instance.rejected]
+  uses_services: [workflows.instance submit]
+own_tables: [MailCircuit, MailCircuitRun]

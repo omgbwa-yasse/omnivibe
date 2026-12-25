@@ -1,0 +1,27 @@
+# Add-on « Paiement mobile » du module Paiements : MTN MoMo, Orange Money et Wave. Un lien de paiement est
+# envoyé au client ; il saisit son numéro, valide sur son téléphone, et le paiement se confirme tout seul.
+# Les clés des opérateurs sont des variables d'environnement, jamais dans la base ni dans le code.
+name: payments_mobile_money
+label: Mobile money payments
+kind: addon
+parent: payments
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [payments]
+settings:
+  - { key: provider, code: P01, type: choice, default: demo, choices: [demo, mtn_momo, orange_money, wave],
+      scope: [organisation, entity], editable_by: payments.admin, section: addons, label: Fournisseur de paiement mobile,
+      help: "« demo » simule l'opérateur (aucun argent ne circule). Les autres demandent leurs clés dans l'environnement du serveur." }
+  - { key: sandbox, code: P02, type: boolean, default: true, scope: [organisation, entity], editable_by: payments.admin,
+      section: addons, label: Utiliser le bac à sable de l'opérateur }
+  - { key: link_validity_hours, code: P03, type: integer, default: 48, min: 1, max: 720, scope: [organisation, entity],
+      editable_by: payments.admin, section: addons, label: Validité d'un lien de paiement (heures) }
+extension_points:
+  uses_services: [payments.confirm_payment, payments.payment_flow]
+  adds_endpoints: ["POST /api/v1/payments_mobile_money/links", "GET|POST /api/v1/pay/<token>…", "POST /api/v1/payments_mobile_money/callback/<operator>"]
+environment: [OMNI_MTN_MOMO_USER, OMNI_MTN_MOMO_KEY, OMNI_MTN_MOMO_SUBSCRIPTION, OMNI_ORANGE_MONEY_CLIENT_ID, OMNI_ORANGE_MONEY_CLIENT_SECRET, OMNI_ORANGE_MONEY_MERCHANT_KEY, OMNI_WAVE_API_KEY, OMNI_PUBLIC_API_URL, OMNI_PUBLIC_WEB_URL]
+scheduled_tasks:
+  - { name: mobile_money_refresh, command: mobile_money_refresh, schedule: "*/2 * * * *" }
+own_tables: [omni_payments_mobile_money_mobilemoneyrequest]

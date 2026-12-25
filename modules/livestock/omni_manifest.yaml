@@ -1,0 +1,81 @@
+# Manifeste du module 83 Élevage. Le suivi vétérinaire avancé et la qualité (38) relèvent d'autres modules.
+name: livestock
+number: 83
+label: Élevage
+kind: module
+category: agriculture
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, stock, sales]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: withdrawal.default_meat_days, code: P01, type: integer, default: 28, min: 0, max: 365, scope: [organisation, entity], editable_by: livestock.admin, section: health, label: Délai d'attente viande par défaut d'un traitement curatif (jours)}
+  - {key: breeding.min_age_months, code: P02, type: integer, default: 6, min: 1, max: 48, scope: [organisation, entity], editable_by: livestock.admin, section: breeding, label: Âge minimal de mise à la reproduction (mois)}
+  - {key: stock.consume_feed, code: P03, type: boolean, default: true, scope: [organisation, entity], editable_by: livestock.admin, section: stock, label: Sortir l'aliment du stock}
+  - {key: mortality.alert_rate, code: P04, type: decimal, default: "1", min: 0, max: 100, scope: [organisation, entity], editable_by: livestock.admin, section: health, label: Alerte si mortalité du jour ≥ (% de la bande)}
+reports: {R01: batch_performance, R02: daily_gain, R03: calvings_due}
+default_positions: [farm_manager, stockman, veterinarian, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Species:
+      actions:
+        view_species: Consulter (Espèces)
+        add_species: Créer (Espèces)
+        change_species: Modifier, archiver (Espèces)
+    Animal:
+      actions:
+        view_animal: Consulter (Animaux)
+        add_animal: Créer (Animaux)
+        change_animal: Modifier, archiver (Animaux)
+        add_sale: Action « add_sale »
+    Batch:
+      actions:
+        view_batch: Consulter (Bandes)
+        add_batch: Créer (Bandes)
+        change_batch: Modifier, archiver (Bandes)
+        add_feeding: Action « add_feeding »
+        add_sale: Action « add_sale »
+    Weighing:
+      actions:
+        view_weighing: Consulter (Pesées)
+        add_weighing: Créer (Pesées)
+        change_weighing: Modifier, archiver (Pesées)
+    Treatment:
+      actions:
+        view_treatment: Consulter (Registre sanitaire)
+        add_treatment: Créer (Registre sanitaire)
+        change_treatment: Modifier, archiver (Registre sanitaire)
+    Breeding:
+      actions:
+        view_breeding: Consulter (Reproduction)
+        add_breeding: Créer (Reproduction)
+        change_breeding: Modifier, archiver (Reproduction)
+    Feeding:
+      actions:
+        view_feeding: Consulter (Alimentation)
+        add_feeding: Créer (Alimentation)
+        change_feeding: Modifier, archiver (Alimentation)
+    Mortality:
+      actions:
+        view_mortality: Consulter (Mortalités)
+        add_mortality: Créer (Mortalités)
+        change_mortality: Modifier, archiver (Mortalités)
+    Sale:
+      actions:
+        view_sale: Consulter (Ventes)
+        add_sale: Créer (Ventes)
+        change_sale: Modifier, archiver (Ventes)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - livestock.animal.dead
+  - livestock.batch.mortality_alert
+  consumes: []

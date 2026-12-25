@@ -1,0 +1,147 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Incoming"
+msgstr "Entrant"
+
+msgid "Outgoing"
+msgstr "Sortant"
+
+msgid "Post"
+msgstr "Courrier postal"
+
+msgid "Email"
+msgstr "Courriel"
+
+msgid "Hand delivered"
+msgstr "Remis en main propre"
+
+msgid "Courier"
+msgstr "Coursier"
+
+msgid "Normal"
+msgstr "Normale"
+
+msgid "Urgent"
+msgstr "Urgent"
+
+msgid "Registered"
+msgstr "Enregistré"
+
+msgid "Assigned"
+msgstr "Imputé"
+
+msgid "In progress"
+msgstr "En cours"
+
+msgid "Answered"
+msgstr "Répondu"
+
+msgid "Closed"
+msgstr "Clôturé"
+
+msgid "Dismissed"
+msgstr "Classé sans suite"
+
+msgid "number"
+msgstr "numéro"
+
+msgid "direction"
+msgstr "sens"
+
+msgid "date"
+msgstr "date"
+
+msgid "correspondent"
+msgstr "correspondant"
+
+msgid "subject"
+msgstr "objet"
+
+msgid "their reference"
+msgstr "leur référence"
+
+msgid "channel"
+msgstr "canal"
+
+msgid "priority"
+msgstr "priorité"
+
+msgid "confidential"
+msgstr "confidentiel"
+
+msgid "status"
+msgstr "statut"
+
+msgid "assigned unit"
+msgstr "unité d'imputation"
+
+msgid "answer due by"
+msgstr "réponse attendue le"
+
+msgid "in reply to"
+msgstr "en réponse à"
+
+msgid "summary"
+msgstr "résumé"
+
+msgid "dismissal reason"
+msgstr "motif du classement"
+
+msgid "closed at"
+msgstr "clôturé le"
+
+msgid "mail"
+msgstr "courrier"
+
+msgid "mails"
+msgstr "courriers"
+
+msgid "The contact does not belong to this entity."
+msgstr "Ce contact n'appartient pas à cette entité."
+
+msgid "The unit does not belong to this entity."
+msgstr "Cette unité n'appartient pas à cette entité."
+
+msgid "Choose a unit of this entity."
+msgstr "Choisissez une unité de cette entité."
+
+msgid "Only incoming mail is assigned to a unit."
+msgstr "Seul le courrier entrant s'impute à une unité."
+
+msgid "The mail is already assigned to this unit."
+msgstr "Le courrier est déjà imputé à cette unité."
+
+msgid "Give the reason for filing without action."
+msgstr "Indiquez le motif du classement sans suite."
+
+msgid "This field cannot be changed."
+msgstr "Ce champ ne peut pas être modifié."
+
+msgid "Confidential mail"
+msgstr "Courrier confidentiel"
+
+msgid "This contact is archived."
+msgstr "Ce contact est archivé."
+
+msgid "At least one unit can receive mail"
+msgstr "Au moins une unité peut recevoir du courrier"
+
+msgid "Create at least one unit to which mail can be assigned."
+msgstr "Créez au moins une unité destinataire du courrier."
+
+msgid "Numbering formats are valid"
+msgstr "Formats de numérotation valides"
+
+msgid "The numbering formats must contain {SEQ}."
+msgstr "Les formats de numérotation doivent contenir {SEQ}."
+
+msgid "Acknowledgement of receipt"
+msgstr "Accusé de réception"
+
+msgid "Only an incoming mail has an acknowledgement of receipt."
+msgstr "Seul un courrier entrant a un accusé de réception."

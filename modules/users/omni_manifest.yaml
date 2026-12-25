@@ -1,0 +1,42 @@
+# Manifeste du module 2 Utilisateurs et accès (noyau). Plan : docs/NOYAU-ANALYSE.md.
+# Comptes (django.contrib.auth), droits (omni.core.models.Grant), 2FA (omni.core.two_factor).
+name: users
+number: 2
+label: Users and access
+kind: core
+category: core
+version: 1.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [organizations]
+  configured: []
+  addons: []
+  packs: []
+addons: { mandatory: [], optional: [], conditional: [] }
+incompatible_with: []
+settings:
+  - { key: password.min_length, code: P01, type: integer, default: 10, min: 8, max: 128,
+      scope: [organisation, entity], editable_by: users.manage_accounts, section: general,
+      label: Longueur minimale des mots de passe }
+reference_data: []
+templates: []
+configuration_checks: [C01]
+permissions:
+  objects:
+    User:
+      actions:
+        view_users: Consulter les comptes des membres de l'entité et leurs droits effectifs (F01, F04)
+        manage_accounts: Créer, désactiver, réactiver un compte, réinitialiser un mot de passe (F01)
+    Grant:
+      actions:
+        manage_grants: Donner ou retirer un droit à un poste ou à une personne (F03)
+      sensitive_fields: []
+  separation_of_duties:
+    - "RG03 : on ne donne que des droits que l'on détient soi-même dans l'entité"
+    - "RG04 : nul ne modifie son propre compte ni ses propres droits par ce module"
+events:
+  emits: [user.created, user.deactivated, user.reactivated, user.password_reset, grant.added, grant.removed]
+  consumes: []
+mcp_tools: []
+migrations: false

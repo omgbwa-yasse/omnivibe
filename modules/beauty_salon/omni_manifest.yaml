@@ -1,0 +1,32 @@
+# Manifeste du module 57 Salon de beauté / spa (lu par le registre, module 3). docs/01-cadrage.md.
+name: beauty_salon
+number: 57
+label: Beauty salon and spa
+kind: module
+category: services
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [appointments, sales, pos]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+permissions:
+  objects: {}
+  actions:
+    beauty_salon.operate: Exécuter les opérations métier du module (transitions, encaissements, clôtures)
+    beauty_salon.view: Consulter les données du module
+    beauty_salon.manage: Créer et modifier les fiches et référentiels du module
+  separation_of_duties: []
+events:
+  emits:
+    - beauty.visit_completed
+    - beauty.package_sold
+  consumes: []
+migrations: true

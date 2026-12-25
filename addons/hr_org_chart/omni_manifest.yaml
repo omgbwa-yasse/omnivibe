@@ -1,0 +1,21 @@
+# Add-on « Organigramme visuel » : l'organigramme de l'entité dessiné en arbre à partir des unités, des postes et
+# de leurs titulaires (intérims et postes vacants signalés, effectifs par branche, recherche d'une personne).
+# Lecture seule, ouverte à tout le personnel de l'entité si P01 ; la structure se modifie toujours dans Organisations.
+name: hr_org_chart
+label: Visual organisation chart
+kind: addon
+parent: hr
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [hr]
+settings:
+  - { key: open_to_staff, code: P01, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: organizations.manage_structure, section: addons, label: Visible par tout le personnel de l'entité }
+  - { key: head_keywords, code: P02, type: text, default: "Directeur,Directrice,Chef,Responsable,Secrétaire général,Maire",
+      scope: [organisation, entity], editable_by: organizations.manage_structure, section: addons,
+      label: "Mots qui désignent le poste de tête d'une unité (séparés par des virgules)" }
+extension_points:
+  adds_endpoints: ["GET /api/v1/hr_org_chart/chart"]
+own_tables: []

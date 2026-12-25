@@ -1,0 +1,26 @@
+# Add-on « Listes de sanctions » du pack LBC/FT : les listes consolidées de l'ONU, de l'Union européenne et de
+# l'OFAC (États-Unis) sont téléchargées chaque nuit depuis leurs éditeurs officiels et remplacent les listes de
+# surveillance du pack. Le filtrage des transferts, du change et des changements de bénéficiaire du module 98
+# les applique aussitôt.
+name: aml_sanctions_feed
+label: Sanctions lists feed
+kind: addon
+parent: compliance_aml
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [compliance_aml, connectors]
+settings:
+  - { key: provider, code: P01, type: choice, default: demo, choices: [demo, official], scope: [organisation, entity],
+      editable_by: money_transfer.admin, section: addons, label: Source des listes,
+      help: "« demo » charge une courte liste fictive. « official » télécharge les listes des éditeurs." }
+  - { key: lists, code: P02, type: text, default: "un,eu,ofac", scope: [organisation, entity],
+      editable_by: money_transfer.admin, section: addons, label: Listes à charger (un, eu, ofac) }
+extension_points:
+  uses_services: [compliance_aml.Watchlist, connectors.register]
+  adds_endpoints: ["GET /api/v1/aml_sanctions_feed/lists", "POST /api/v1/aml_sanctions_feed/update", "GET /api/v1/aml_sanctions_feed/screen"]
+environment: [OMNI_EU_FSF_TOKEN]
+scheduled_tasks:
+  - { name: sanctions_update, command: sanctions_update, schedule: "15 2 * * *" }
+own_tables: [omni_aml_sanctions_feed_listupdate]

@@ -1,0 +1,25 @@
+# Add-on « Bulletins par email » de la Paie : à la clôture (ou sur bouton), chaque salarié reçoit son bulletin en PDF
+# protégé par un mot de passe connu de lui seul (date de naissance ou matricule). Chaque envoi est tracé.
+name: payroll_payslip_email
+label: Payslips by email
+kind: addon
+parent: payroll
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [payroll, hr]
+settings:
+  - { key: password, code: P01, type: choice, default: birth_date, choices: [birth_date, number],
+      scope: [organisation, entity], editable_by: payroll.admin, section: addons,
+      label: "Mot de passe du PDF : date de naissance JJMMAAAA (birth_date) ou matricule (number)" }
+  - { key: auto, code: P02, type: boolean, default: false, scope: [organisation, entity], editable_by: payroll.admin,
+      section: addons, label: Envoyer automatiquement à la clôture }
+  - { key: address, code: P03, type: choice, default: work, choices: [work, personal], scope: [organisation, entity],
+      editable_by: payroll.admin, section: addons, label: "Adresse utilisée en priorité : professionnelle ou personnelle" }
+events:
+  consumes: [payroll.closed]
+extension_points:
+  uses_services: [payroll.payslip_pdf]
+  adds_endpoints: ["GET /api/v1/payroll_payslip_email/periods/<id>", "POST /api/v1/payroll_payslip_email/periods/<id>/send"]
+own_tables: [omni_payroll_payslip_email_sending]

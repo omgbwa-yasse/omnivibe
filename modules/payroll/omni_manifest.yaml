@@ -1,0 +1,88 @@
+# Manifeste du module 32 Paie (lu par le registre, module 3). docs/01 à 07.
+name: payroll
+number: 32
+label: Payroll
+kind: module
+category: hr
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [hr, attendance]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: [payroll_cm]
+  optional: [payroll_accounting_link, payroll_bank_transfer, payroll_loans, payroll_portal]
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: currency, code: P01, type: text, default: "", max: 3, scope: [entity], editable_by: payroll.admin,
+      section: general, lock_after_use: true, label: Devise de paie (vide = devise de l'entité) }
+  - { key: numbering.payslip_pattern, code: P02, type: template, default: "BP-{ENTITY}-{YYYY}-{SEQ:6}",
+      scope: [entity], editable_by: payroll.admin, section: numbering, lock_after_use: true,
+      label: Format du numéro de bulletin }
+  - { key: payment.day, code: P03, type: integer, default: 28, min: 1, max: 31, scope: [organisation, entity],
+      editable_by: payroll.admin, section: general, label: Jour de paiement }
+  - { key: proration.method, code: P04, type: choice, default: calendar, choices: [calendar, thirty],
+      scope: [entity], editable_by: payroll.admin, section: computation, label: Méthode de prorata }
+  - { key: checks.net_gap_percent, code: P05, type: decimal, default: "20", min: 0, max: 100,
+      scope: [organisation, entity], editable_by: payroll.admin, section: checks,
+      label: Seuil d'écart de net avec le mois précédent (%) }
+  - { key: import.mapping, code: P06, type: json, default: {}, scope: [entity], editable_by: payroll.admin,
+      section: integrations, label: Correspondances présences et planning vers rubriques (vide = pack) }
+  - { key: import.require_closed_attendance, code: P07, type: boolean, default: true, scope: [entity],
+      editable_by: payroll.admin, section: computation, label: Exiger la clôture des présences avant calcul }
+  - { key: profile.default, code: P08, type: text, default: STANDARD, max: 30, scope: [entity],
+      editable_by: payroll.admin, section: general, label: Profil de paie par défaut (code) }
+  - { key: declarations.reminder_days, code: P09, type: integer, default: 5, min: 0, max: 30,
+      scope: [organisation, entity], editable_by: payroll.admin, section: notifications,
+      label: Rappel d'échéance de déclaration (jours) }
+  - { key: compute.async_threshold, code: P10, type: integer, default: 50, min: 1, max: 5000,
+      scope: [organisation], editable_by: payroll.admin, section: operations,
+      label: Calcul en tâche de fond au-delà de (bulletins) }
+  - { key: distribution.auto, code: P11, type: boolean, default: false, scope: [entity],
+      editable_by: payroll.admin, section: notifications, label: Diffuser les bulletins à la clôture }
+  - { key: privacy.keep_years, code: P12, type: integer, default: 10, min: 5, max: 50,
+      scope: [organisation, entity], editable_by: payroll.admin, section: privacy,
+      label: Conservation des bulletins et livres (années) }
+  - { key: checks.block_unverified, code: P13, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: payroll.admin, section: checks, label: Bloquer si une valeur à vérifier est utilisée }
+  - { key: rounding.default, code: P14, type: choice, default: unit, choices: [unit, ten, hundred, none],
+      scope: [entity], editable_by: payroll.admin, section: computation, lock_after_use: true,
+      label: Arrondi par défaut }
+  - { key: payslip.reviewed, code: P15, type: boolean, default: false, scope: [entity],
+      editable_by: payroll.admin, section: general, label: Présentation du bulletin relue (C08) }
+sequences:
+  - { name: payslip, setting: numbering.payslip_pattern, reset: yearly, gapless: true }
+reference_data: [PayItem, Base, Constant, Scale, PayProfile, SalaryGrid, Agency, DeclarationType]
+templates: [payslip]
+configuration_checks: [C01, C02, C03, C04, C05, C06, C07, C08]
+scheduled_tasks:
+  - { name: daily, command: payroll_daily, schedule: "0 7 * * *" }
+default_positions: [payroll_clerk, payroll_manager, cfo, payroll_admin]
+permissions:
+  objects:
+    Payslip:
+      actions:
+        view: Voir les bulletins de son périmètre
+        prepare: Saisir les variables et calculer
+        validate: Valider une période calculée
+        close: Clôturer et diffuser
+        recall: Saisir des rappels
+        report: Rapports et déclarations
+      sensitive_fields: [gross, net, deductions, employer_charges, lines]
+    Reference:
+      actions:
+        manage_reference: Gérer rubriques, constantes, barèmes, profils, grilles
+        admin: Paramètres du module
+  separation_of_duties:
+    - { code: SoD1, rule: "Celui qui a lancé le dernier calcul ne valide pas la période" }
+notifications: [N01, N02, N03, N04, N05, N06]
+events:
+  emits: [payroll.calculated, payroll.validated, payroll.closed, payroll.alert]
+  consumes: [hr.exit_confirmed]
+mcp_tools:
+  - { name: my_payslips, access: read }
+migrations: true

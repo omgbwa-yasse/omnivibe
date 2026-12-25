@@ -1,0 +1,37 @@
+# Manifeste du module 76 Contrats (lu par le registre, module 3). docs/01-cadrage.md.
+name: contracts
+number: 76
+label: Contracts
+kind: module
+category: commercial
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: numbering.contract_pattern, code: P01, type: template, default: "CT-{ENTITY}-{YYYY}-{SEQ:4}", scope: [entity], section: numbering }
+  - { key: alerts.days_before_end, code: P02, type: integer, default: 30, scope: [entity], section: general }
+permissions:
+  objects: {}
+  actions:
+    contracts.operate: Exécuter les opérations métier du module (transitions, encaissements, clôtures)
+    contracts.view: Consulter les données du module
+    contracts.manage: Créer et modifier les fiches et référentiels du module
+  separation_of_duties: []
+events:
+  emits:
+    - contract.signed
+    - contract.renewed
+    - contract.terminated
+    - contract.expiring
+  consumes: []
+migrations: true

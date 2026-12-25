@@ -1,0 +1,18 @@
+# Add-on « Application chauffeur hors ligne » : la tournée du jour reste sur le téléphone du chauffeur.
+# Départ, livraisons (nom du destinataire et signature), échecs (motif), retour et positions sont notés sans
+# réseau et envoyés dans l'ordre au retour du réseau, une seule fois chacun. Le serveur refait les contrôles
+# du module Flotte (chauffeur du jour, statuts, signature obligatoire).
+name: fleet_driver_app
+label: Offline driver app
+kind: addon
+parent: fleet
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [fleet, offline]
+settings: []
+extension_points:
+  uses_services: [offline.APPS, fleet.start_round, fleet.deliver, fleet.fail, fleet.complete_round, fleet.report_positions]
+  adds_pages: ["/driver"]
+own_tables: []

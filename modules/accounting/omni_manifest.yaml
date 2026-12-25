@@ -1,0 +1,92 @@
+# Manifeste du module 25 Comptabilité multi-référentiels : partie double, tout pays (données des packs).
+name: accounting
+number: 25
+label: Multi-GAAP accounting
+kind: module
+category: finance
+version: 1.0.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [localization]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [accounting_consolidation, accounting_ifrs_ledger, accounting_einvoice_archive]
+  conditional: []
+incompatible_with: []
+settings:
+  - key: posting.require_other_validator
+    code: P01
+    type: boolean
+    default: false
+    scope: [organisation, entity]
+    editable_by: accounting.admin
+    section: general
+    label: L'auteur d'une écriture ne peut pas la valider lui-même
+  - key: numbering.pattern
+    code: P02
+    type: template
+    default: "{TYPE}-{YYYY}-{SEQ:5}"
+    scope: [organisation, entity]
+    editable_by: accounting.admin
+    lock_after_use: true
+    section: numbering
+    label: Format du numéro d'écriture (par journal, remis à zéro chaque année)
+    help: "Jetons : {TYPE} (code du journal), {ENTITY}, {YYYY}, {YY}, {MM}, {SEQ:n}."
+  - key: fiscal_year.start_month
+    code: P03
+    type: integer
+    default: 1
+    min: 1
+    max: 12
+    scope: [organisation, entity]
+    editable_by: accounting.admin
+    section: general
+    label: Mois de début de l'exercice
+  - key: statements.regime
+    code: P04
+    type: choice
+    default: normal
+    choices: [normal, smt]
+    scope: [organisation, entity]
+    editable_by: accounting.admin
+    section: general
+    label: Système d'états financiers (normal ou minimal de trésorerie)
+  - { key: closing.result_profit, code: P05, type: text, default: "", max: 20, scope: [organisation, entity],
+      editable_by: accounting.admin, section: closing, label: "Compte de résultat : bénéfice (vide = pack pays)" }
+  - { key: closing.result_loss, code: P06, type: text, default: "", max: 20, scope: [organisation, entity],
+      editable_by: accounting.admin, section: closing, label: "Compte de résultat : perte (vide = pack pays)" }
+  - { key: fx.gain_account, code: P07, type: text, default: "", max: 20, scope: [organisation, entity],
+      editable_by: accounting.admin, section: closing, label: "Compte de gains de change (vide = pack pays)" }
+  - { key: fx.loss_account, code: P08, type: text, default: "", max: 20, scope: [organisation, entity],
+      editable_by: accounting.admin, section: closing, label: "Compte de pertes de change (vide = pack pays)" }
+  - { key: suspense_account, code: P09, type: text, default: "", max: 20, scope: [organisation, entity],
+      editable_by: accounting.admin, section: general, label: "Compte d'attente (vide = pack pays)" }
+sequences:
+  - { name: entries, setting: numbering.pattern, reset: yearly, gapless: true }
+reference_data: [Journal]
+configuration_checks: [C01, C02, C03, C04]
+permissions:
+  objects:
+    JournalEntry:
+      actions:
+        view_accounting: Consulter les comptes, écritures et états
+        enter_entries: Saisir et modifier des écritures en brouillon
+        post_entries: Valider, extourner et lettrer des écritures
+        close_periods: Clôturer les périodes et l'exercice
+        admin: Plan de comptes, journaux, exercices, cours de change, réouverture
+      sensitive_fields: []
+  separation_of_duties:
+    - { code: SoD1, rule: "Si P01 est activé, l'auteur d'une écriture ne la valide pas" }
+events:
+  emits: [journal_entry.posted, journal_entry.reversed, period.closed, period.reopened, fiscal_year.closed,
+          accounting.defaults_installed]
+  consumes: []
+scheduled_tasks: []
+mcp_tools:
+  - { name: trial_balance, access: read }
+  - { name: post_entry, access: write }
+migrations: true

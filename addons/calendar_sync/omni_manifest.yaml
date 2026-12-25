@@ -1,0 +1,25 @@
+# Add-on « Synchronisation des agendas » du module 10 Calendrier : chaque utilisateur relie son agenda Google ou
+# Outlook ; les événements de son agenda personnel Omni et de l'agenda externe se recopient dans les deux sens.
+# Une adresse ICS privée permet aussi de s'abonner à l'agenda Omni depuis n'importe quel téléphone.
+name: calendar_sync
+label: Calendar sync (Google, Outlook)
+kind: addon
+parent: calendar
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [calendar, connectors]
+settings:
+  - { key: provider, code: P01, type: choice, default: demo, choices: [demo, google, microsoft], scope: [organisation, entity],
+      editable_by: calendar.manage_calendar, section: addons, label: Agenda externe proposé aux utilisateurs,
+      help: "« demo » simule un agenda externe. « google » et « microsoft » demandent une application OAuth enregistrée chez l'éditeur." }
+  - { key: window_days, code: P02, type: integer, default: 365, min: 30, max: 1095, scope: [organisation, entity],
+      editable_by: calendar.manage_calendar, section: addons, label: Période synchronisée vers l'avenir (jours) }
+extension_points:
+  uses_services: [calendar.create_event, calendar.update_event, calendar.cancel_event, calendar.ics, connectors.register]
+  adds_endpoints: ["GET|POST /api/v1/calendar_sync/…", "GET /api/v1/calendar_sync/oauth/<provider>/callback", "GET /api/v1/calendar_sync/feed/<token>.ics"]
+environment: [OMNI_GOOGLE_CLIENT_ID, OMNI_GOOGLE_CLIENT_SECRET, OMNI_MICROSOFT_CLIENT_ID, OMNI_MICROSOFT_CLIENT_SECRET, OMNI_PUBLIC_API_URL, OMNI_PUBLIC_WEB_URL]
+scheduled_tasks:
+  - { name: calendar_sync, command: calendar_sync, schedule: "*/10 * * * *" }
+own_tables: [omni_calendar_sync_calendarlink, omni_calendar_sync_eventlink, omni_calendar_sync_demoexternalevent]

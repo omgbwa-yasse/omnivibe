@@ -1,0 +1,85 @@
+# Manifeste du module 78 Planning d'équipes (lu par le registre, module 3). docs/01 à 07.
+name: shifts
+number: 78
+label: Shift planning
+kind: module
+category: hr
+version: 0.1.1
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [hr]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [shifts_auto, shifts_marketplace]
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: roster.default_days, code: P01, type: integer, default: 7, min: 1, max: 93,
+      scope: [organisation, entity], editable_by: shifts.admin, section: general,
+      label: Durée proposée d'un nouveau planning (jours) }
+  - { key: roster.publish_notice_days, code: P02, type: integer, default: 7, min: 0, max: 60,
+      scope: [organisation, entity], editable_by: shifts.admin, section: notifications,
+      label: Rappeler un planning non publié (jours avant son début) }
+  - { key: swaps.enabled, code: P03, type: boolean, default: true,
+      scope: [organisation, entity], editable_by: shifts.admin, section: general,
+      label: Échanges de quarts entre employés }
+  - { key: work.legal_weekly_hours, code: P04, type: decimal, default: "40", min: 1, max: 80,
+      scope: [organisation, entity], editable_by: shifts.admin, section: rules,
+      label: Durée légale hebdomadaire (heures) }
+  - { key: rest.daily_hours, code: P05, type: integer, default: 11, min: 0, max: 24,
+      scope: [organisation, entity], editable_by: shifts.admin, section: rules,
+      label: Repos minimal entre deux quarts (heures) }
+  - { key: rest.weekly_hours, code: P06, type: integer, default: 24, min: 0, max: 72,
+      scope: [organisation, entity], editable_by: shifts.admin, section: rules,
+      label: Repos hebdomadaire minimal consécutif (heures) }
+  - { key: max.daily_hours, code: P07, type: integer, default: 10, min: 1, max: 24,
+      scope: [organisation, entity], editable_by: shifts.admin, section: rules,
+      label: Durée maximale de travail par jour (heures) }
+  - { key: max.weekly_hours, code: P08, type: integer, default: 48, min: 1, max: 84,
+      scope: [organisation, entity], editable_by: shifts.admin, section: rules,
+      label: Durée maximale de travail par semaine (heures) }
+  - { key: night.range, code: P09, type: text, default: "22:00-06:00", max: 11,
+      scope: [organisation, entity], editable_by: shifts.admin, section: rules,
+      label: Plage de nuit (HH:MM-HH:MM) }
+  - { key: rules.blocking, code: P10, type: boolean, default: true,
+      scope: [organisation, entity], editable_by: shifts.admin, section: rules,
+      label: Repos et durées maximales bloquants (sinon avertissements) }
+  - { key: roster.max_days, code: P11, type: integer, default: 93, min: 7, max: 366,
+      scope: [organisation, entity], editable_by: shifts.admin, section: general,
+      label: Durée maximale d'un planning (jours) }
+  - { key: privacy.keep_years, code: P12, type: integer, default: 5, min: 1, max: 30,
+      scope: [organisation, entity], editable_by: shifts.admin, section: privacy,
+      label: Conservation des quarts (années) }
+sequences: []
+reference_data: [ShiftType, WorkPost, Team, RotationCycle, Requirement]
+templates: []
+configuration_checks: [C01, C02, C03]
+scheduled_tasks:
+  - { name: daily, command: shifts_daily, schedule: "0 6 * * *" }
+default_positions: [team_leader, planner, hr_manager, shifts_admin]
+permissions:
+  objects:
+    Shift:
+      actions:
+        view: Voir les plannings de son périmètre
+        plan: Créer et modifier les plannings
+        publish: Publier un planning
+        approve: Approuver les échanges de quarts
+        lock: Verrouiller un planning
+    Reference:
+      actions:
+        manage_reference: Gérer modèles de quarts, postes, équipes, cycles, besoins
+        report: Rapports de planning
+        admin: Configurer le module, rouvrir un planning verrouillé
+  separation_of_duties:
+    - { code: SoD1, rule: "Nul n'approuve un échange qui le concerne" }
+events:
+  emits: [shifts.published, shifts.changed, shifts.locked, shifts.swapped, shifts.alert]
+  consumes: [hr.contract_suspended, hr.exit_confirmed]
+mcp_tools:
+  - { name: list_my_shifts, access: read }
+migrations: true

@@ -1,0 +1,26 @@
+# Add-on « Écritures de paie » de la Comptabilité (25) : à la clôture d'un mois de paie, une écriture est passée au
+# journal des salaires à partir des comptes portés par chaque rubrique (pack paie) : charges de personnel au débit,
+# retenues et cotisations aux comptes des organismes, net à payer au compte du personnel. Une seule écriture par
+# mois (reprise sans doublon) ; une rubrique sans compte bloque l'écriture et apparaît à l'écran.
+name: accounting_payroll
+label: Payroll entries
+kind: addon
+parent: accounting
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [accounting, payroll]
+settings:
+  - { key: journal, code: P01, type: text, default: OD, scope: [organisation, entity], editable_by: accounting.admin,
+      section: addons, label: Journal des écritures de paie }
+  - { key: net_account, code: P02, type: text, default: "422", scope: [organisation, entity],
+      editable_by: accounting.admin, section: addons, label: Compte du net à payer (personnel) }
+  - { key: auto_post, code: P03, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: accounting.admin, section: addons, label: Passer l'écriture à la clôture du mois }
+events:
+  consumes: [payroll.closed]
+extension_points:
+  uses_services: [accounting.post_entry, payroll.reports.journal]
+  adds_endpoints: ["GET /api/v1/accounting_payroll/periods", "POST /api/v1/accounting_payroll/periods/<id>/post"]
+own_tables: [omni_accounting_payroll_posting]

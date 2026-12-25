@@ -1,0 +1,24 @@
+# Add-on « Recherche plein texte » de l'Archivage (14) : le texte de la version courante de chaque document est
+# extrait au classement et à chaque nouvelle version (texte, CSV, HTML, DOCX, ODT, XLSX, PPTX, PDF texte), puis
+# cherché avec les droits de l'archivage. Les scans sans couche texte demandent une reconnaissance (OCR) : hors de
+# cet add-on. Aucune bibliothèque externe.
+name: archives_fulltext
+label: Archives full-text search
+kind: addon
+parent: archives
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [archives]
+settings:
+  - { key: max_mb, code: P01, type: integer, default: 20, scope: [organisation, entity],
+      editable_by: archives.manage_plan, section: addons, label: Taille maximale d'un fichier lu (Mo) }
+events:
+  consumes: [document.filed, document.versioned, document.destroyed]
+extension_points:
+  uses_services: [archives.selectors.visible_documents, archives.storage.for_version]
+  adds_endpoints: ["GET /api/v1/archives_fulltext/search", "GET /api/v1/archives_fulltext/stats",
+                   "POST /api/v1/archives_fulltext/reindex"]
+  global_search: archives_fulltext
+own_tables: [omni_archives_fulltext_documenttext]

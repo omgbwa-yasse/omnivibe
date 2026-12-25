@@ -1,0 +1,168 @@
+# Manifeste du module 65 Transit / logistique.
+name: freight_forwarding
+number: 65
+label: Transit / logistique
+kind: module
+category: transport
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales]
+  configured: []
+  addons: []
+  packs: []
+standards: [Incoterms 2020 (ICC), ISO 6346, Système harmonisé (OMD), CMR, connaissement maritime, LTA IATA]
+settings:
+  - {key: numbering.shipment_pattern, code: P01, type: template, default: "TR-{YYYY}-{SEQ:5}", scope: [entity], editable_by: freight_forwarding.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des dossiers}
+  - {key: demurrage.daily_rate_20, code: P02, type: decimal, default: "15000", min: 0, scope: [organisation, entity], editable_by: freight_forwarding.admin, section: general, label: Surestaries par jour sans tarif de compagnie (conteneur 20')}
+  - {key: demurrage.daily_rate_40, code: P03, type: decimal, default: "30000", min: 0, scope: [organisation, entity], editable_by: freight_forwarding.admin, section: general, label: Surestaries par jour sans tarif de compagnie (conteneur 40')}
+  - {key: service.tax_rate, code: P04, type: decimal, default: "19.25", min: 0, max: 100, scope: [organisation, entity], editable_by: freight_forwarding.admin, section: general, label: Taux de taxe sur les prestations (%)}
+  - {key: numbering.quotation_pattern, code: P05, type: template, default: "COT-{YYYY}-{SEQ:5}", scope: [entity], editable_by: freight_forwarding.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des cotations}
+  - {key: quote.validity_days, code: P06, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity], editable_by: freight_forwarding.admin, section: deadlines, label: Validité des cotations (jours)}
+  - {key: advance.required, code: P07, type: boolean, default: false, scope: [organisation, entity], editable_by: freight_forwarding.admin, section: general, label: Droits payés seulement si la provision du client les couvre}
+  - {key: demurrage.alert_days, code: P08, type: integer, default: 2, min: 0, max: 30, scope: [organisation, entity], editable_by: freight_forwarding.admin, section: notifications, label: Alerte avant la fin de la franchise (jours)}
+  - {key: claim.notice_days, code: P09, type: integer, default: 3, min: 1, max: 60, scope: [organisation, entity], editable_by: freight_forwarding.admin, section: deadlines, label: Délai de réserve au transporteur après livraison (jours)}
+  - {key: weight.air_factor, code: P10, type: decimal, default: "167", min: 1, scope: [organisation], editable_by: freight_forwarding.admin, section: general, label: Poids volumétrique aérien (kg par m³)}
+  - {key: weight.road_factor, code: P11, type: decimal, default: "333", min: 1, scope: [organisation], editable_by: freight_forwarding.admin, section: general, label: Poids volumétrique routier (kg par m³)}
+reports: {R01: tracking, R02: margin, R03: files_by_status, R04: free_time_exposure}
+reference_data: [Incoterm, DocumentType, CustomsRegime, Place, Carrier, FreeTimeRule, Terminal, HsCode]
+configuration_checks: [C01, C02, C03]
+notifications: [N01]
+scheduled_tasks:
+  - {name: daily, command: freight_forwarding_daily, schedule: "0 6 * * *"}
+default_positions: [declarant, operations_officer, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Shipment:
+      actions:
+        view_shipment: Consulter (Dossiers de transit)
+        add_shipment: Créer (Dossiers de transit)
+        change_shipment: Modifier, archiver (Dossiers de transit)
+        release_shipment: Transition « release »
+        invoice_shipment: Transition « close »
+    Quotation:
+      actions:
+        view_quotation: Consulter (Cotations)
+        add_quotation: Créer (Cotations)
+        change_quotation: Modifier, archiver (Cotations)
+    QuotationLine:
+      actions:
+        view_quotationline: Consulter (Lignes de cotation)
+        add_quotationline: Créer (Lignes de cotation)
+        change_quotationline: Modifier, archiver (Lignes de cotation)
+    ShipmentDocument:
+      actions:
+        view_shipmentdocument: Consulter (Documents du dossier)
+        add_shipmentdocument: Créer (Documents du dossier)
+        change_shipmentdocument: Modifier, archiver (Documents du dossier)
+    Package:
+      actions:
+        view_package: Consulter (Colisage)
+        add_package: Créer (Colisage)
+        change_package: Modifier, archiver (Colisage)
+    Container:
+      actions:
+        view_container: Consulter (Conteneurs)
+        add_container: Créer (Conteneurs)
+        change_container: Modifier, archiver (Conteneurs)
+    Haulage:
+      actions:
+        view_haulage: Consulter (Transports de livraison)
+        add_haulage: Créer (Transports de livraison)
+        change_haulage: Modifier, archiver (Transports de livraison)
+    TrackingEvent:
+      actions:
+        view_trackingevent: Consulter (Suivi)
+        add_trackingevent: Créer (Suivi)
+        change_trackingevent: Modifier, archiver (Suivi)
+    CargoClaim:
+      actions:
+        view_cargoclaim: Consulter (Litiges marchandises)
+        add_cargoclaim: Créer (Litiges marchandises)
+        change_cargoclaim: Modifier, archiver (Litiges marchandises)
+        manage_claim: Transition « file »
+    Declaration:
+      actions:
+        view_declaration: Consulter (Déclarations en douane)
+        add_declaration: Créer (Déclarations en douane)
+        change_declaration: Modifier, archiver (Déclarations en douane)
+        pay_declaration: Transition « pay »
+    DeclarationLine:
+      actions:
+        view_declarationline: Consulter (Articles (codes SH))
+        add_declarationline: Créer (Articles (codes SH))
+        change_declarationline: Modifier, archiver (Articles (codes SH))
+    Charge:
+      actions:
+        view_charge: Consulter (Débours et prestations)
+        add_charge: Créer (Débours et prestations)
+        change_charge: Modifier, archiver (Débours et prestations)
+    Advance:
+      actions:
+        view_advance: Consulter (Provisions du client)
+        add_advance: Créer (Provisions du client)
+        change_advance: Modifier, archiver (Provisions du client)
+    Subcontract:
+      actions:
+        view_subcontract: Consulter (Sous-traitance)
+        add_subcontract: Créer (Sous-traitance)
+        change_subcontract: Modifier, archiver (Sous-traitance)
+    Incoterm:
+      actions:
+        view_incoterm: Consulter (Incoterms 2020)
+        add_incoterm: Créer (Incoterms 2020)
+        change_incoterm: Modifier, archiver (Incoterms 2020)
+    DocumentType:
+      actions:
+        view_documenttype: Consulter (Types de documents)
+        add_documenttype: Créer (Types de documents)
+        change_documenttype: Modifier, archiver (Types de documents)
+    CustomsRegime:
+      actions:
+        view_customsregime: Consulter (Régimes douaniers)
+        add_customsregime: Créer (Régimes douaniers)
+        change_customsregime: Modifier, archiver (Régimes douaniers)
+    Place:
+      actions:
+        view_place: Consulter (Ports et lieux)
+        add_place: Créer (Ports et lieux)
+        change_place: Modifier, archiver (Ports et lieux)
+    Carrier:
+      actions:
+        view_carrier: Consulter (Compagnies et transporteurs)
+        add_carrier: Créer (Compagnies et transporteurs)
+        change_carrier: Modifier, archiver (Compagnies et transporteurs)
+    FreeTimeRule:
+      actions:
+        view_freetimerule: Consulter (Franchises et surestaries)
+        add_freetimerule: Créer (Franchises et surestaries)
+        change_freetimerule: Modifier, archiver (Franchises et surestaries)
+    Terminal:
+      actions:
+        view_terminal: Consulter (Terminaux et magasinage)
+        add_terminal: Créer (Terminaux et magasinage)
+        change_terminal: Modifier, archiver (Terminaux et magasinage)
+    HsCode:
+      actions:
+        view_hscode: Consulter (Tarif (codes SH))
+        add_hscode: Créer (Tarif (codes SH))
+        change_hscode: Modifier, archiver (Tarif (codes SH))
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - freight_forwarding.claim.filed
+  - freight_forwarding.container.free_time_ending
+  - freight_forwarding.duties.paid
+  - freight_forwarding.haulage.delivered
+  - freight_forwarding.quotation.accepted
+  - freight_forwarding.quotation.sent
+  - freight_forwarding.shipment.closed
+  - freight_forwarding.shipment.declared
+  - freight_forwarding.shipment.delivered
+  - freight_forwarding.shipment.released
+  consumes: []

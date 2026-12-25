@@ -1,0 +1,130 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "OpenAI-compatible (OpenAI, Mistral, Ollama, vLLM, LM Studio…)"
+msgstr "Compatible OpenAI (OpenAI, Mistral, Ollama, vLLM, LM Studio…)"
+
+msgid "Generic HTTP"
+msgstr "HTTP générique"
+
+msgid "entity"
+msgstr "entité"
+
+msgid "name"
+msgstr "nom"
+
+msgid "driver"
+msgstr "protocole"
+
+msgid "base URL"
+msgstr "adresse"
+
+msgid "local (data stays on our servers)"
+msgstr "local (les données restent sur nos serveurs)"
+
+msgid "active"
+msgstr "actif"
+
+msgid "AI provider"
+msgstr "fournisseur d'IA"
+
+msgid "model identifier"
+msgstr "identifiant du modèle"
+
+msgid "label"
+msgstr "libellé"
+
+msgid "price per million input tokens"
+msgstr "prix par million de jetons en entrée"
+
+msgid "price per million output tokens"
+msgstr "prix par million de jetons en sortie"
+
+msgid "AI model"
+msgstr "modèle d'IA"
+
+msgid "usage profile"
+msgstr "profil d'usage"
+
+msgid "User"
+msgstr "Utilisateur"
+
+msgid "Assistant"
+msgstr "Assistant"
+
+msgid "Tool"
+msgstr "Outil"
+
+msgid "Waiting for confirmation"
+msgstr "En attente de confirmation"
+
+msgid "Executed"
+msgstr "Exécuté"
+
+msgid "Refused"
+msgstr "Refusé"
+
+msgid "Failed"
+msgstr "Échec"
+
+msgid "Unknown driver."
+msgstr "Protocole inconnu."
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "Choose a model of this entity."
+msgstr "Choisissez un modèle de cette entité."
+
+msgid "Your monthly AI quota is used up."
+msgstr "Votre quota mensuel d'IA est épuisé."
+
+msgid "The monthly AI budget of the entity is used up."
+msgstr "Le budget mensuel d'IA de l'entité est épuisé."
+
+msgid ""
+"No allowed AI model: an administrator must configure one (external providers"
+" need P01)."
+msgstr ""
+"Aucun modèle d'IA autorisé : un administrateur doit en configurer un (les "
+"fournisseurs externes demandent P01)."
+
+msgid "The AI service did not answer: %(error)s"
+msgstr "Le service d'IA n'a pas répondu : %(error)s"
+
+msgid "Unknown AI profile."
+msgstr "Profil d'IA inconnu."
+
+msgid "I stopped after too many steps. Rephrase or split the question."
+msgstr ""
+"Je me suis arrêté après trop d'étapes. Reformulez ou découpez la question."
+
+msgid "Write a message."
+msgstr "Écrivez un message."
+
+msgid "Confirm or refuse the pending action first."
+msgstr "Confirmez ou refusez d'abord l'action en attente."
+
+msgid "This action has already been decided."
+msgstr "Cette action a déjà été décidée."
+
+msgid "A reason is required for a sensitive action."
+msgstr "Un motif est obligatoire pour une action sensible."
+
+msgid "At least one working AI provider"
+msgstr "Au moins un fournisseur d'IA opérationnel"
+
+msgid "Add an AI provider and test the connection."
+msgstr "Ajoutez un fournisseur d'IA et testez la connexion."
+
+msgid "Chat profile has a model"
+msgstr "Le profil Conversation a un modèle"
+
+msgid "Choose the model of the chat profile."
+msgstr "Choisissez le modèle du profil Conversation."

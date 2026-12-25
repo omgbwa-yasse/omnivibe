@@ -1,0 +1,65 @@
+# Manifeste du module 13 Projets (lu par le registre, module 3). docs/01 à 04.
+name: projects
+number: 13
+label: Projects
+kind: module
+category: collaboration
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [tasks]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [projects_gantt, projects_timesheets, projects_client_portal]
+  conditional: []
+incompatible_with: []
+settings:
+  - key: numbering.pattern
+    code: P01
+    type: template
+    default: "PRJ-{YYYY}-{SEQ:4}"
+    scope: [entity]
+    editable_by: projects.admin
+    lock_after_use: true
+    requires_tokens: [SEQ]
+    section: numbering
+    label: Format du code projet
+    help: "Jetons : {ENTITY}, {YYYY}, {YY}, {MM}, {SEQ:n}. Remise à zéro chaque année."
+  - key: budget.warn_overrun
+    code: P02
+    type: boolean
+    default: true
+    scope: [organisation, entity]
+    editable_by: projects.admin
+    section: budget
+    label: Signaler un dépassement de budget
+    help: "Émet project.budget_overrun ; ne bloque jamais la saisie."
+sequences:
+  - { name: project, setting: numbering.pattern, reset: yearly, gapless: true }
+configuration_checks: []
+permissions:
+  objects:
+    Project:
+      actions:
+        view_project: Consulter les projets, l'avancement et les jalons
+        add_project: Créer un projet (A01)
+        change_project: Modifier un projet, ses jalons et ses membres (A02, A03, A05, A07, A11, A12)
+        close_project: Clôturer ou annuler un projet (A13, A14)
+        view_budget: Voir le budget et les dépenses
+        change_budget: Définir le budget et saisir une dépense (A02, A09)
+        admin: Administrer le module (paramètres, numérotation)
+      sensitive_fields: [budget_amount]
+  separation_of_duties: []
+events:
+  emits: [project.created, project.budget_updated, project.activated, project.budget_overrun, project.on_hold,
+          project.resumed, project.closed, project.cancelled, project.milestone_reached, project.milestone_missed]
+  consumes: [task.completed, task.cancelled]
+mcp_tools:
+  - { name: list_projects, access: read }
+  - { name: get_project, access: read }
+  - { name: project_progress, access: read }
+migrations: true

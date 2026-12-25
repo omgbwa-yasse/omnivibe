@@ -1,0 +1,23 @@
+# Add-on « Engagement budgétaire des achats » des Budgets (29) : la confirmation d'un bon de commande engage le
+# crédit des lignes de budget concernées (marchandises → P01, services → P02), dans la même transaction. En mode
+# de contrôle « bloquer » des Budgets, un dépassement refuse la confirmation ; en mode « avertir », l'engagement
+# est marqué en dépassement. La réception complète consomme l'engagement, l'annulation le libère.
+name: budgets_purchases
+label: Purchase orders commit the budget
+kind: addon
+parent: budgets
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [budgets, purchases]
+settings:
+  - { key: goods_account, code: P01, type: text, default: "601", scope: [organisation, entity],
+      editable_by: budgets.admin, section: addons, label: Compte budgétaire des achats de marchandises }
+  - { key: services_account, code: P02, type: text, default: "605", scope: [organisation, entity],
+      editable_by: budgets.admin, section: addons, label: Compte budgétaire des achats de services et fournitures }
+extension_points:
+  uses_services: [budgets.commit, budgets.consume, budgets.release, budgets.line_for]
+  signals: [pre_save PurchaseOrder]
+  adds_endpoints: ["GET /api/v1/budgets_purchases/commitments", "GET /api/v1/budgets_purchases/orders/<id>/check"]
+own_tables: []

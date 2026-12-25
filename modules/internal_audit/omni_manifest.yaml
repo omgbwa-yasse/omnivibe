@@ -1,0 +1,74 @@
+# Manifeste du module 118 Audit interne (lu par le registre, module 3).
+name: internal_audit
+number: 118
+label: Internal audit
+kind: module
+category: governance
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [audit_documents, audit_risk_register, audit_committee, audit_time]
+  conditional: []
+integrates_with: [quality]
+incompatible_with: []
+settings:
+  - { key: numbering.audit_pattern, code: P01, type: template, default: "{TYPE}-{YYYY}-{SEQ:3}", scope: [entity],
+      editable_by: internal_audit.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering,
+      label: Format du numéro de mission, help: "{TYPE} = préfixe du type d'audit." }
+  - { key: independence.block_own_unit, code: P02, type: boolean, default: true, scope: [entity],
+      editable_by: internal_audit.admin, section: general, label: Interdire d'auditer sa propre unité }
+  - { key: report.require_responses, code: P03, type: boolean, default: true, scope: [entity],
+      editable_by: internal_audit.admin, section: general, label: Réponses obligatoires avant le rapport définitif }
+  - { key: actions.reminder_days, code: P04, type: text, default: "14,3", scope: [entity],
+      editable_by: internal_audit.admin, section: reminders,
+      label: Rappels avant l'échéance d'une action (jours, séparés par des virgules) }
+  - { key: response.days, code: P05, type: integer, default: 15, min: 1, max: 90, scope: [entity],
+      editable_by: internal_audit.admin, section: reminders, label: Délai de réponse de l'audité (jours) }
+  - { key: followup.verification_required, code: P06, type: boolean, default: true, scope: [entity],
+      editable_by: internal_audit.admin, section: general, label: Vérification des actions par l'auditeur }
+  - { key: planning.cycle_months, code: P07, type: integer, default: 36, min: 1, max: 120, scope: [entity],
+      editable_by: internal_audit.admin, section: general, label: Cycle d'audit par défaut d'un domaine (mois) }
+reference_data: [AuditType, AuditableArea]
+sequences:
+  - { name: audit, setting: numbering.audit_pattern, reset: yearly, gapless: true }
+configuration_checks: [C01, C02, C03, C04]
+default_positions: [auditor, chief_audit_executive, audit_committee]
+permissions:
+  objects:
+    Audit:
+      actions:
+        view: Lire les rapports émis (entité ou unité)
+        audit: Réaliser les missions dont on est membre (programme, constats, vérification)
+        manage: Plan, missions, équipe, émission, clôture, référentiels
+        report: Consulter les rapports R01–R04
+        admin: Administrer le module
+      sensitive_fields: [ChecklistItem.notes, ChecklistItem.result]
+  separation_of_duties:
+    - L'audité ne fait pas partie de l'équipe (RG03)
+    - Un auditeur n'audite pas sa propre unité (RG02, P02)
+notifications: [N01, N02, N03, N04, N05, N06, N07]
+scheduled_tasks:
+  - { name: daily, command: internal_audit_daily, schedule: "0 7 * * *" }
+events:
+  emits:
+    - internal_audit.audit_planned
+    - internal_audit.audit_started
+    - internal_audit.report_drafted
+    - internal_audit.report_issued
+    - internal_audit.audit_closed
+    - internal_audit.audit_cancelled
+    - internal_audit.action_implemented
+    - internal_audit.action_reminder
+    - internal_audit.action_overdue
+    - internal_audit.response_overdue
+  consumes: []
+mcp_tools:
+  - { name: internal_audit_my_actions, access: read }
+migrations: true

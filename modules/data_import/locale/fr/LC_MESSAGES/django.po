@@ -1,0 +1,66 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "This Excel file cannot be read."
+msgstr "Ce fichier Excel ne peut pas être lu."
+
+msgid "The file is larger than 5 MB."
+msgstr "Le fichier dépasse 5 Mo."
+
+msgid "This file is not a text CSV file."
+msgstr "Ce fichier n'est pas un fichier CSV texte."
+
+msgid "Choose a CSV or Excel (.xlsx) file."
+msgstr "Choisissez un fichier CSV ou Excel (.xlsx)."
+
+msgid "The file needs a header line and at least one data line."
+msgstr ""
+"Le fichier doit avoir une ligne d'en-tête et au moins une ligne de données."
+
+msgid "%(max)s lines at most per import."
+msgstr "%(max)s lignes au plus par import."
+
+msgid "This import has already been done."
+msgstr "Cet import a déjà été effectué."
+
+msgid "Choose a column for: %(fields)s"
+msgstr "Choisissez une colonne pour : %(fields)s"
+
+msgid "Analysed"
+msgstr "Analysé"
+
+msgid "Imported"
+msgstr "Importé"
+
+msgid "entity"
+msgstr "entité"
+
+msgid "import type"
+msgstr "type d'import"
+
+msgid "file"
+msgstr "fichier"
+
+msgid "status"
+msgstr "statut"
+
+msgid "import"
+msgstr "import"
+
+msgid "imports"
+msgstr "imports"
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "Unknown value “%(value)s”."
+msgstr "Valeur inconnue « %(value)s »."
+
+msgid "Invalid date “%(value)s” (expected DD/MM/YYYY)."
+msgstr "Date invalide « %(value)s » (attendu : JJ/MM/AAAA)."

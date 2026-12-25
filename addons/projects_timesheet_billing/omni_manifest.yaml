@@ -1,0 +1,26 @@
+# Add-on « Temps passés facturés » des Projets (13) : les membres d'un projet saisissent leurs temps (date, heures,
+# tâche, note, facturable ou non) ; le chef de projet fixe le client et le taux horaire (par défaut P01, ou propre à
+# un membre) ; « Facturer » crée une facture du module Ventes avec les temps facturables non encore facturés,
+# regroupés par personne. Un temps facturé n'est plus modifiable.
+name: projects_timesheet_billing
+label: Project timesheet billing
+kind: addon
+parent: projects
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [projects, sales]
+settings:
+  - { key: default_rate, code: P01, type: integer, default: 15000, scope: [organisation, entity],
+      editable_by: projects.admin, section: addons, label: Taux horaire par défaut (XAF) }
+  - { key: max_hours, code: P02, type: integer, default: 12, scope: [organisation, entity],
+      editable_by: projects.admin, section: addons, label: Heures maximales par personne et par jour }
+  - { key: tax_rate, code: P03, type: text, default: "19.25", scope: [organisation, entity],
+      editable_by: projects.admin, section: addons, label: Taux de taxe des factures (%) }
+extension_points:
+  uses_services: [sales.create_invoice]
+  adds_endpoints: ["GET /api/v1/projects_timesheet_billing/projects/<id>", "POST /api/v1/projects_timesheet_billing/projects/<id>/entries",
+                   "POST /api/v1/projects_timesheet_billing/projects/<id>/settings", "POST /api/v1/projects_timesheet_billing/projects/<id>/invoice",
+                   "POST /api/v1/projects_timesheet_billing/entries/<id>/delete"]
+own_tables: [omni_projects_timesheet_billing_billing, omni_projects_timesheet_billing_rate, omni_projects_timesheet_billing_timeentry]

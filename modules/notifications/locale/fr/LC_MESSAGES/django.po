@@ -1,0 +1,62 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Mail %(number)s assigned to your unit"
+msgstr "Courrier %(number)s imputé à votre unité"
+
+msgid "A task has been assigned to you"
+msgstr "Une tâche vous a été affectée"
+
+msgid "You are invited to an event"
+msgstr "Vous êtes invité à un événement"
+
+msgid "A participant answered your invitation"
+msgstr "Un participant a répondu à votre invitation"
+
+msgid "The time of an event has changed"
+msgstr "L'horaire d'un événement a changé"
+
+msgid "You have been removed from an event"
+msgstr "Vous avez été retiré d'un événement"
+
+msgid "An event has been cancelled"
+msgstr "Un événement a été annulé"
+
+msgid "Email server configured"
+msgstr "Serveur de courriel configuré"
+
+msgid "Email notifications are enabled but no SMTP server is configured: they are only written to the server log."
+msgstr "Les notifications par courriel sont activées mais aucun serveur SMTP n'est configuré : elles sont seulement écrites dans le journal du serveur."
+
+msgid "notification"
+msgstr "notification"
+
+msgid "notifications"
+msgstr "notifications"
+
+msgid "recipient"
+msgstr "destinataire"
+
+msgid "kind"
+msgstr "type"
+
+msgid "event"
+msgstr "événement"
+
+msgid "title"
+msgstr "titre"
+
+msgid "link"
+msgstr "lien"
+
+msgid "read at"
+msgstr "lu le"
+
+msgid "entity"
+msgstr "entité"

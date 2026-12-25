@@ -1,0 +1,50 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Enter an https:// address."
+msgstr "Saisissez une adresse https://."
+
+msgid "The address cannot contain a user name or password."
+msgstr "L'adresse ne peut pas contenir d'identifiant ni de mot de passe."
+
+msgid "Unknown event: %(names)s"
+msgstr "Événement inconnu : %(names)s"
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "entity"
+msgstr "entité"
+
+msgid "name"
+msgstr "nom"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "events"
+msgstr "événements"
+
+msgid "active"
+msgstr "actif"
+
+msgid "webhook"
+msgstr "webhook"
+
+msgid "webhooks"
+msgstr "webhooks"
+
+msgid "Pending"
+msgstr "En attente"
+
+msgid "Delivered"
+msgstr "Livré"
+
+msgid "Failed"
+msgstr "Échec"

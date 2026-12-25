@@ -1,0 +1,17 @@
+# Add-on « Risques et problèmes » des Projets (PMO, benchmark   ) : registre par projet, score
+# probabilité × impact, responsable, plan de traitement, échéance ; alimente la santé du portefeuille.
+name: projects_raid
+label: Project risks and issues
+kind: addon
+parent: projects
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [projects]
+settings:
+  - { key: critical_score, code: P01, type: integer, default: 15, min: 1, max: 25, scope: [organisation, entity],
+      editable_by: projects.admin, section: addons, label: Score à partir duquel un risque est critique (sur 25) }
+extension_points:
+  adds_endpoints: ["GET|POST /api/v1/projects_raid/projects/<id>/items", "PATCH|DELETE /api/v1/projects_raid/items/<id>"]
+own_tables: [omni_projects_raid_item]

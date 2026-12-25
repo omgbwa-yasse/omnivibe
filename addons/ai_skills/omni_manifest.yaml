@@ -1,0 +1,21 @@
+# Add-on « Compétences de rédaction » de l'assistant IA (module 8) : l'assistant charge à la demande des savoir-faire
+# de rédaction administrative (lettres, notes, comptes rendus, TDR, guides, qualité, style naturel) et produit de
+# vrais fichiers Word et Excel téléchargeables. Pas de compétence de programmation.
+name: ai_skills
+label: AI writing skills
+kind: addon
+parent: ai_assistant
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [ai_assistant]
+settings:
+  - { key: file_days, code: P01, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity],
+      editable_by: ai_assistant.admin, section: addons, label: Durée de conservation des fichiers produits (jours) }
+scheduled_tasks:
+  - { name: purge_generated_files, command: ai_skills_purge, schedule: "30 3 * * *" }
+extension_points:
+  adds_ai_tools: [skills_list, skill_load, skill_file, document_word, document_excel]
+  adds_endpoints: ["GET /api/v1/ai_skills/skills", "GET /api/v1/ai_skills/files/<id>"]
+own_tables: [omni_ai_skills_generatedfile]

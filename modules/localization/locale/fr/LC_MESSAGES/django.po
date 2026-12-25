@@ -1,0 +1,21 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Valid time zone"
+msgstr "Fuseau horaire valide"
+
+msgid "Enter an IANA time zone (for example Africa/Douala) or leave it blank."
+msgstr "Saisissez un fuseau IANA (par exemple Africa/Douala) ou laissez vide."
+
+msgid "Valid format country"
+msgstr "Pays des formats valide"
+
+msgid "The format country must be a 2-letter ISO code (for example CM)."
+msgstr ""
+"Le pays des formats doit être un code ISO à 2 lettres (par exemple CM)."

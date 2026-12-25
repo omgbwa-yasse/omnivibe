@@ -1,0 +1,173 @@
+# Manifeste du module 92 Entrepôt pour tiers (WMS).
+name: warehousing
+number: 92
+label: Entrepôt pour tiers (WMS)
+kind: module
+category: transport
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [sales, stock]
+  configured: []
+  addons: []
+  packs: []
+standards: [GS1 GTIN, GS1 SSCC, FEFO / FIFO]
+settings:
+  - {key: numbering.receipt_pattern, code: P01, type: template, default: "REC-{YYYY}-{SEQ:5}", scope: [entity], editable_by: warehousing.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des réceptions}
+  - {key: numbering.order_pattern, code: P02, type: template, default: "EXP-{YYYY}-{SEQ:5}", scope: [entity], editable_by: warehousing.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des commandes de préparation}
+  - {key: numbering.wave_pattern, code: P03, type: template, default: "VAG-{YYYY}-{SEQ:5}", scope: [entity], editable_by: warehousing.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des vagues}
+  - {key: numbering.count_pattern, code: P04, type: template, default: "INV-{YYYY}-{SEQ:4}", scope: [entity], editable_by: warehousing.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des inventaires}
+  - {key: receipt.min_shelf_life_days, code: P05, type: integer, default: 0, min: 0, max: 3650, scope: [organisation, entity], editable_by: warehousing.admin, section: general, label: Durée de vie restante minimale à la réception (jours)}
+  - {key: receipt.tolerance_pct, code: P06, type: decimal, default: "0", min: 0, max: 100, scope: [organisation, entity], editable_by: warehousing.admin, section: general, label: Tolérance d'écart à la réception (%)}
+  - {key: gs1.company_prefix, code: P07, type: text, default: "", scope: [organisation], editable_by: warehousing.admin, section: integrations, label: Préfixe entreprise GS1 (SSCC)}
+  - {key: count.cycle_days, code: P08, type: integer, default: 90, min: 1, max: 730, scope: [organisation, entity], editable_by: warehousing.admin, section: deadlines, label: Fréquence de comptage d'un emplacement (jours)}
+  - {key: count.tolerance_pct, code: P09, type: decimal, default: "2", min: 0, max: 100, scope: [organisation, entity], editable_by: warehousing.admin, section: general, label: Écart d'inventaire toléré sans motif (%)}
+  - {key: ship.require_parcels, code: P10, type: boolean, default: false, scope: [organisation, entity], editable_by: warehousing.admin, section: general, label: Expédition seulement avec des colis étiquetés}
+  - {key: expiry.alert_days, code: P11, type: integer, default: 30, min: 0, max: 365, scope: [organisation, entity], editable_by: warehousing.admin, section: notifications, label: Alerte de péremption (jours)}
+reports: {R01: inventory, R03: occupancy, R04: count_accuracy, R05: orders_by_status, R06: pick_list}
+reference_data: [Zone, LocationType, DiscrepancyReason]
+configuration_checks: [C01, C02, C03]
+notifications: [N01]
+scheduled_tasks:
+  - {name: daily, command: warehousing_daily, schedule: "0 5 * * *"}
+default_positions: [warehouse_operator, warehouse_manager, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Receipt:
+      actions:
+        view_receipt: Consulter (Réceptions (avis d'arrivée))
+        add_receipt: Créer (Réceptions (avis d'arrivée))
+        change_receipt: Modifier, archiver (Réceptions (avis d'arrivée))
+        receive_receipt: Transition « arrive »
+    ReceiptLine:
+      actions:
+        view_receiptline: Consulter (Lignes de réception)
+        add_receiptline: Créer (Lignes de réception)
+        change_receiptline: Modifier, archiver (Lignes de réception)
+    Discrepancy:
+      actions:
+        view_discrepancy: Consulter (Écarts de réception)
+        add_discrepancy: Créer (Écarts de réception)
+        change_discrepancy: Modifier, archiver (Écarts de réception)
+        receive_receipt: Transition « notify »
+    PutawayTask:
+      actions:
+        view_putawaytask: Consulter (Rangements)
+        add_putawaytask: Créer (Rangements)
+        change_putawaytask: Modifier, archiver (Rangements)
+        move_stockunit: Transition « done »
+    StockUnit:
+      actions:
+        view_stockunit: Consulter (Stock par emplacement)
+        add_stockunit: Créer (Stock par emplacement)
+        change_stockunit: Modifier, archiver (Stock par emplacement)
+        move_stockunit: Action « move_stockunit »
+    Movement:
+      actions:
+        view_movement: Consulter (Mouvements)
+        add_movement: Créer (Mouvements)
+        change_movement: Modifier, archiver (Mouvements)
+    CycleCount:
+      actions:
+        view_cyclecount: Consulter (Inventaires tournants)
+        add_cyclecount: Créer (Inventaires tournants)
+        change_cyclecount: Modifier, archiver (Inventaires tournants)
+        count_stock: Transition « start »
+        validate_count: Transition « validate »
+    CountLine:
+      actions:
+        view_countline: Consulter (Lignes d'inventaire)
+        add_countline: Créer (Lignes d'inventaire)
+        change_countline: Modifier, archiver (Lignes d'inventaire)
+    Item:
+      actions:
+        view_item: Consulter (Articles clients)
+        add_item: Créer (Articles clients)
+        change_item: Modifier, archiver (Articles clients)
+    Wave:
+      actions:
+        view_wave: Consulter (Vagues de préparation)
+        add_wave: Créer (Vagues de préparation)
+        change_wave: Modifier, archiver (Vagues de préparation)
+        pick_order: Transition « release »
+    Order:
+      actions:
+        view_order: Consulter (Commandes de préparation)
+        add_order: Créer (Commandes de préparation)
+        change_order: Modifier, archiver (Commandes de préparation)
+        pick_order: Transition « allocate »
+    OrderLine:
+      actions:
+        view_orderline: Consulter (Lignes de commande)
+        add_orderline: Créer (Lignes de commande)
+        change_orderline: Modifier, archiver (Lignes de commande)
+    PickTask:
+      actions:
+        view_picktask: Consulter (Prélèvements)
+        add_picktask: Créer (Prélèvements)
+        change_picktask: Modifier, archiver (Prélèvements)
+        pick_order: Action « pick_order »
+    Parcel:
+      actions:
+        view_parcel: Consulter (Colis expédiés (SSCC))
+        add_parcel: Créer (Colis expédiés (SSCC))
+        change_parcel: Modifier, archiver (Colis expédiés (SSCC))
+    StorageAgreement:
+      actions:
+        view_storageagreement: Consulter (Contrats de stockage)
+        add_storageagreement: Créer (Contrats de stockage)
+        change_storageagreement: Modifier, archiver (Contrats de stockage)
+        manage_storageagreement: Transition « activate »
+        bill_storageagreement: Action « bill_storageagreement »
+    TariffLine:
+      actions:
+        view_tariffline: Consulter (Grilles tarifaires)
+        add_tariffline: Créer (Grilles tarifaires)
+        change_tariffline: Modifier, archiver (Grilles tarifaires)
+    ValueAddedService:
+      actions:
+        view_valueaddedservice: Consulter (Prestations annexes)
+        add_valueaddedservice: Créer (Prestations annexes)
+        change_valueaddedservice: Modifier, archiver (Prestations annexes)
+    BillingStatement:
+      actions:
+        view_billingstatement: Consulter (Relevés de facturation)
+        add_billingstatement: Créer (Relevés de facturation)
+        change_billingstatement: Modifier, archiver (Relevés de facturation)
+    Location:
+      actions:
+        view_location: Consulter (Emplacements)
+        add_location: Créer (Emplacements)
+        change_location: Modifier, archiver (Emplacements)
+    Zone:
+      actions:
+        view_zone: Consulter (Zones)
+        add_zone: Créer (Zones)
+        change_zone: Modifier, archiver (Zones)
+    LocationType:
+      actions:
+        view_locationtype: Consulter (Types d'emplacement)
+        add_locationtype: Créer (Types d'emplacement)
+        change_locationtype: Modifier, archiver (Types d'emplacement)
+    DiscrepancyReason:
+      actions:
+        view_discrepancyreason: Consulter (Motifs d'écart)
+        add_discrepancyreason: Créer (Motifs d'écart)
+        change_discrepancyreason: Modifier, archiver (Motifs d'écart)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - warehousing.count.validated
+  - warehousing.discrepancy.notified
+  - warehousing.order.picked
+  - warehousing.order.shipped
+  - warehousing.receipt.arrived
+  - warehousing.receipt.received
+  - warehousing.stock.expiring
+  - warehousing.wave.released
+  consumes: []

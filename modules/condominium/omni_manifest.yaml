@@ -1,0 +1,107 @@
+# Manifeste du module 100 Syndic de copropriété.
+name: condominium
+number: 100
+label: Syndic de copropriété
+kind: module
+category: real_estate
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales, accounting]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: assembly.notice_days, code: P01, type: integer, default: 21, min: 0, max: 90, scope: [organisation, entity], editable_by: condominium.admin, section: deadlines, label: Délai minimal de convocation de l'assemblée (jours)}
+  - {key: call.invoice, code: P02, type: boolean, default: true, scope: [organisation, entity], editable_by: condominium.admin, section: general, label: Émettre une facture par copropriétaire pour chaque appel de fonds}
+  - {key: accounting.journal, code: P03, type: text, default: "", scope: [organisation, entity], editable_by: condominium.admin, section: general, label: "Journal comptable des dépenses (vide : journal des achats du pack pays)"}
+  - {key: numbering.call_pattern, code: P04, type: template, default: "APF-{YYYY}-{SEQ:4}", scope: [entity], editable_by: condominium.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des appels de fonds}
+configuration_checks: [C01]
+reports: {R01: owner_balances, R02: regularisation}
+default_positions: [property_manager, accountant, council_member, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Condominium:
+      actions:
+        view_condominium: Consulter (Copropriétés)
+        add_condominium: Créer (Copropriétés)
+        change_condominium: Modifier, archiver (Copropriétés)
+    Lot:
+      actions:
+        view_lot: Consulter (Lots)
+        add_lot: Créer (Lots)
+        change_lot: Modifier, archiver (Lots)
+    AllocationKey:
+      actions:
+        view_allocationkey: Consulter (Clés de répartition)
+        add_allocationkey: Créer (Clés de répartition)
+        change_allocationkey: Modifier, archiver (Clés de répartition)
+    KeyShare:
+      actions:
+        view_keyshare: Consulter (Tantièmes par clé)
+        add_keyshare: Créer (Tantièmes par clé)
+        change_keyshare: Modifier, archiver (Tantièmes par clé)
+    Budget:
+      actions:
+        view_budget: Consulter (Budgets prévisionnels)
+        add_budget: Créer (Budgets prévisionnels)
+        change_budget: Modifier, archiver (Budgets prévisionnels)
+        vote_budget: Transition « vote »
+    BudgetLine:
+      actions:
+        view_budgetline: Consulter (Lignes de budget)
+        add_budgetline: Créer (Lignes de budget)
+        change_budgetline: Modifier, archiver (Lignes de budget)
+    FundCall:
+      actions:
+        view_fundcall: Consulter (Appels de fonds)
+        add_fundcall: Créer (Appels de fonds)
+        change_fundcall: Modifier, archiver (Appels de fonds)
+        issue_fundcall: Transition « issue »
+    CallShare:
+      actions:
+        view_callshare: Consulter (Quotes-parts appelées)
+        add_callshare: Créer (Quotes-parts appelées)
+        change_callshare: Modifier, archiver (Quotes-parts appelées)
+    Expense:
+      actions:
+        view_expense: Consulter (Dépenses)
+        add_expense: Créer (Dépenses)
+        change_expense: Modifier, archiver (Dépenses)
+    Assembly:
+      actions:
+        view_assembly: Consulter (Assemblées générales)
+        add_assembly: Créer (Assemblées générales)
+        change_assembly: Modifier, archiver (Assemblées générales)
+        manage_assembly: Transition « convene »
+    Resolution:
+      actions:
+        view_resolution: Consulter (Résolutions)
+        add_resolution: Créer (Résolutions)
+        change_resolution: Modifier, archiver (Résolutions)
+        record_vote: Action « record_vote »
+    Vote:
+      actions:
+        view_vote: Consulter (Votes)
+        add_vote: Créer (Votes)
+        change_vote: Modifier, archiver (Votes)
+    Works:
+      actions:
+        view_works: Consulter (Travaux)
+        add_works: Créer (Travaux)
+        change_works: Modifier, archiver (Travaux)
+        manage_works: Transition « approve »
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - condominium.assembly.closed
+  - condominium.assembly.convened
+  - condominium.budget.voted
+  - condominium.call.issued
+  - condominium.works.approved
+  consumes: []

@@ -1,0 +1,37 @@
+# Add-on « Connecteur WhatsApp Business et Meta » du module 73 Communication : les messages WhatsApp, Messenger et
+# Instagram arrivent dans la boîte de réception par le webhook de Meta (vérifié, signé) et les réponses repartent par
+# l'API Graph. Règle des 24 heures et modèles approuvés, accusés de remise et de lecture, pièces reçues.
+# Les jetons sont chiffrés en base, compte par compte (omni/core/secrets.py), jamais renvoyés par l'API.
+name: communication_meta
+label: WhatsApp Business and Meta connector
+kind: addon
+parent: communication
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [communication]
+settings:
+  - { key: whatsapp.window_hours, code: P01, type: integer, default: 24, min: 1, max: 24, scope: [organisation, entity],
+      editable_by: communication.admin, section: addons, label: Fenêtre de réponse libre après le dernier message du client (heures),
+      help: "Au-delà, WhatsApp n'accepte qu'un modèle approuvé ; Messenger et Instagram acceptent une réponse d'agent pendant 7 jours." }
+  - { key: whatsapp.read_receipts, code: P02, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: communication.admin, section: addons, label: Indiquer au client que son message WhatsApp a été lu quand on lui répond }
+  - { key: media.mode, code: P03, type: choice, default: copy, choices: [copy, link], scope: [organisation, entity],
+      editable_by: communication.admin, section: addons, label: Pièces reçues,
+      help: "« copy » range une copie dans Omni ; « link » garde le lien de Meta, qui expire au bout de quelques jours." }
+configuration_checks: [C01, C02, C03]
+extension_points:
+  uses_services: [communication.receive, communication.reply, communication.SEND_GUARDS, communication.SENDERS]
+  adds_endpoints:
+    - "GET|POST /api/v1/communication_meta/webhook/<key>"
+    - "GET|POST /api/v1/communication_meta/accounts"
+    - "PATCH /api/v1/communication_meta/accounts/<id>"
+    - "POST /api/v1/communication_meta/accounts/<id>/test|sync|simulate"
+    - "GET /api/v1/communication_meta/conversations/<id>"
+    - "POST /api/v1/communication_meta/conversations/<id>/template"
+events:
+  emits: [communication_meta.message.status]
+  consumes: []
+environment: [OMNI_PUBLIC_API_URL, OMNI_SECRETS_KEY]
+own_tables: [omni_communication_meta_metaaccount, omni_communication_meta_metatemplate, omni_communication_meta_metamessage]

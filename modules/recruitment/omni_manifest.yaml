@@ -1,0 +1,97 @@
+# Manifeste du module 34 Recrutement (lu par le registre, module 3). docs/01 à 07.
+name: recruitment
+number: 34
+label: Recruitment
+kind: module
+category: hr
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [hr]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [recruitment_careers, recruitment_ai, recruitment_boards]
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: numbering.requisition_pattern, code: P01a, type: template, default: "DR-{YYYY}-{SEQ:4}",
+      scope: [entity], editable_by: recruitment.admin, section: numbering, label: Format du numéro de demande }
+  - { key: numbering.opening_pattern, code: P01b, type: template, default: "OF-{YYYY}-{SEQ:4}",
+      scope: [entity], editable_by: recruitment.admin, section: numbering, label: Format du numéro d'offre }
+  - { key: requisition.direction_threshold, code: P02, type: decimal, default: "0", min: 0,
+      scope: [organisation, entity], editable_by: recruitment.admin, section: requisitions,
+      label: Salaire indicatif au-delà duquel la direction approuve (0 = toujours) }
+  - { key: opening.without_requisition, code: P03, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: recruitment.admin, section: openings, label: Offre sans demande autorisée }
+  - { key: retention.months, code: P04, type: integer, default: 24, min: 6, max: 120,
+      scope: [organisation, entity], editable_by: recruitment.admin, section: privacy,
+      label: Conservation des candidats inactifs (mois) }
+  - { key: evaluation.blind, code: P05, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: recruitment.admin, section: evaluations, label: Avis du jury masqués avant sa propre évaluation }
+  - { key: documents.extensions, code: P06a, type: text, default: "pdf,doc,docx,jpg,png", scope: [entity],
+      editable_by: recruitment.admin, section: documents, label: Extensions autorisées des pièces }
+  - { key: documents.max_mb, code: P06b, type: integer, default: 5, min: 1, max: 50, scope: [entity],
+      editable_by: recruitment.admin, section: documents, label: Taille max d'une pièce (Mo) }
+  - { key: internal.inform_manager, code: P07, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: recruitment.admin, section: internal,
+      label: Informer le manager d'un candidat interne à l'étape entretien }
+  - { key: applications.after_deadline, code: P08, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: recruitment.admin, section: applications,
+      label: Le chargé peut saisir une candidature après la date limite }
+  - { key: applications.stale_days, code: P09, type: integer, default: 10, min: 0, max: 90,
+      scope: [organisation, entity], editable_by: recruitment.admin, section: applications,
+      label: Alerte candidature sans mouvement (jours, 0 = aucune) }
+  - { key: closing.message_required, code: P10, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: recruitment.admin, section: messages, label: Message obligatoire à la clôture }
+  - { key: export.include_evaluations, code: P11, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: recruitment.admin, section: privacy, label: Inclure les évaluations dans l'export candidat }
+  - { key: internal.notify_employees, code: P12, type: boolean, default: false, scope: [entity],
+      editable_by: recruitment.admin, section: internal, label: Notifier les salariés des offres internes }
+  - { key: offer.response_days, code: P13, type: integer, default: 7, min: 1, max: 60,
+      scope: [organisation, entity], editable_by: recruitment.admin, section: offers,
+      label: Délai de réponse par défaut d'une proposition (jours) }
+  - { key: templates.reviewed, code: P14, type: boolean, default: false, scope: [entity],
+      editable_by: recruitment.admin, section: messages, label: Modèles de messages et lettre d'offre relus (C05) }
+sequences:
+  - { name: recruitment_requisition, setting: numbering.requisition_pattern, reset: yearly, gapless: false }
+  - { name: recruitment_opening, setting: numbering.opening_pattern, reset: yearly, gapless: false }
+reference_data: [RequisitionReason, Source, RejectionReason, PipelineTemplate, Scorecard, MessageTemplate,
+                 TalentPool]
+templates: [recruitment_offer_letter, ACK, REJECT_SCREEN, REJECT_INTERVIEW, INVITE, OFFER]
+configuration_checks: [C01, C02, C03, C04, C05, C06]
+scheduled_tasks:
+  - { name: daily, command: recruitment_daily, schedule: "0 6 * * *" }
+default_positions: [recruiter, recruitment_director, recruitment_admin]
+permissions:
+  objects:
+    Recruitment:
+      actions:
+        view: Voir toutes les offres et candidatures de l'entité
+        request: Demander un recrutement (son unité)
+        manage: Gérer offres, candidats, pipeline, entretiens, propositions
+        evaluate: Évaluer les candidats des offres de son unité
+        approve_requisition: Valider ou approuver les demandes
+        approve_offer: Approuver une proposition au-delà du salaire indicatif
+        hire: Convertir un candidat en salarié
+        report: Rapports
+      sensitive_fields: [salary, overall, comment]
+    Reference:
+      actions:
+        manage_reference: Gérer motifs, sources, pipelines, grilles, modèles, viviers
+        admin: Paramètres du module
+  separation_of_duties:
+    - { code: RG02, rule: "Le valideur RH d'une demande ne l'approuve pas en direction" }
+    - { code: SoD1, rule: "Le rédacteur d'une proposition ne l'approuve pas (D3)" }
+notifications: [N01, N02, N03, N04, N05, N06, N07]
+events:
+  emits: [recruitment.requisition_decided, recruitment.opening_published, recruitment.application_moved,
+          recruitment.hired, recruitment.alert]
+  consumes: []
+mcp_tools:
+  - { name: open_openings, access: read }
+  - { name: pipeline_of_opening, access: read }
+migrations: true

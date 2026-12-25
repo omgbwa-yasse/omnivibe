@@ -1,0 +1,19 @@
+# Add-on « Demandes de projet » (PMO, benchmark   ) : tout agent soumet une idée de projet ; le PMO la note
+# (valeur, urgence, alignement, risque), l'approuve ou la refuse ; l'approbation crée le projet en brouillon.
+name: projects_intake
+label: Project requests
+kind: addon
+parent: projects
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [projects]
+settings:
+  - { key: min_score, code: P01, type: integer, default: 0, min: 0, max: 20, scope: [organisation, entity],
+      editable_by: projects.admin, section: addons, label: Score minimal pour pouvoir approuver une demande (sur 20) }
+extension_points:
+  uses_services: [projects.create_project]
+  adds_endpoints: ["GET|POST /api/v1/projects_intake/requests", "PATCH /api/v1/projects_intake/requests/<id>",
+                   "POST /api/v1/projects_intake/requests/<id>/<approve|reject>"]
+own_tables: [omni_projects_intake_request]

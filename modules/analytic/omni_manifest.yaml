@@ -1,0 +1,55 @@
+# Manifeste du module 119 Comptabilité analytique : axes, sections, règles de ventilation, lignes analytiques.
+name: analytic
+number: 119
+label: Analytic accounting
+kind: module
+category: finance
+version: 1.0.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [accounting]
+  configured: [accounting]
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [analytic_allocation_keys]
+  conditional: []
+incompatible_with: []
+public_interface: [distribute, section_totals]
+settings:
+  - key: distribution.only_income_expense
+    code: P01
+    type: boolean
+    default: true
+    scope: [organisation, entity]
+    editable_by: analytic.admin
+    section: general
+    label: Ne ventiler que les comptes de charges et de produits
+  - key: distribution.unmatched_section
+    code: P02
+    type: text
+    default: ""
+    scope: [entity]
+    editable_by: analytic.admin
+    section: general
+    label: Section d'attente (code) pour les lignes sans règle, par axe obligatoire (vide = laisser à ventiler)
+reference_data: [Axis]
+configuration_checks: [C01, C02]
+default_positions: [controller, accountant, module_admin]
+permissions:
+  objects:
+    AnalyticLine:
+      actions:
+        view_analytic: Consulter les axes, sections, lignes et rapports analytiques
+        allocate: Ventiler ou reventiler une ligne d'écriture
+        admin: Axes, sections, règles de ventilation, paramètres
+      sensitive_fields: []
+  separation_of_duties: []
+events:
+  emits: [analytic.entry_distributed, analytic.line_reallocated]
+  consumes: [journal_entry.posted, journal_entry.reversed]
+mcp_tools:
+  - { name: analytic_report, access: read }
+migrations: true

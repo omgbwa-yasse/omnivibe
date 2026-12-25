@@ -1,0 +1,22 @@
+# Add-on « Automates » du module 40 Laboratoire : les résultats des automates (HL7 v2 ou ASTM) arrivent dans les
+# demandes d'analyses, par HTTP, par MLLP ou par fichier ; le fournisseur de démonstration simule un passage.
+name: laboratory_analyzers
+label: Laboratory analyzers
+kind: addon
+parent: laboratory
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [laboratory, connectors]
+settings:
+  - { key: provider, code: P01, type: choice, default: demo, choices: [demo, live], scope: [organisation, entity],
+      editable_by: laboratory.change_labtest, section: addons, label: Automates,
+      help: "« demo » permet de simuler un passage sur l'automate. « live » : seuls les vrais automates écrivent." }
+  - { key: overwrite, code: P02, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: laboratory.change_labtest, section: addons, label: Un nouveau passage remplace un résultat déjà saisi }
+extension_points:
+  uses_services: [laboratory.validate_result, connectors.register]
+  adds_endpoints: ["GET|POST /api/v1/laboratory_analyzers/…", "POST /api/v1/laboratory_analyzers/inbox/<id>"]
+scheduled_tasks: []
+own_tables: [omni_laboratory_analyzers_analyzer, omni_laboratory_analyzers_analyzermessage]

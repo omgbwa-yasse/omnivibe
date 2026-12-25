@@ -1,0 +1,112 @@
+# Manifeste du module 138 Messagerie électronique (v0.1.0 : comptes IMAP/SMTP au mot de passe chiffré, boîtes
+# partagées et délégués, dossiers, conversations, pièces jointes, étiquettes, règles de tri, doublons, file
+# d'envoi avec reprises ; inspiré de Shelve). docs/01 à 07.
+name: webmail
+number: 138
+label: Webmail
+kind: module
+category: collaboration
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  optional: [webmail_mail_registry]
+settings:
+  - {key: numbering.pattern, code: P01, type: template, default: "BAL-{SEQ:3}", scope: [entity], editable_by: webmail.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Format du code d'un compte}
+  - {key: sync_batch, code: P02, type: integer, default: 200, min: 10, max: 5000, scope: [organisation, entity], editable_by: webmail.admin, section: sync, label: Messages importés au plus par dossier et par passage}
+  - {key: max_attachment_mb, code: P03, type: integer, default: 25, min: 1, max: 200, scope: [organisation, entity], editable_by: webmail.admin, section: general, label: Taille maximale des pièces jointes (Mo)}
+  - {key: send_retries, code: P04, type: integer, default: 3, min: 1, max: 10, scope: [organisation, entity], editable_by: webmail.admin, section: sending, label: Tentatives d'envoi avant échec}
+  - {key: allow_unencrypted, code: P05, type: boolean, default: false, scope: [organisation, entity], editable_by: webmail.admin, section: security, label: Connexions non chiffrées autorisées}
+  - {key: allowed_domains, code: P06, type: text, default: "", scope: [organisation, entity], editable_by: webmail.admin, section: security, label: Serveurs autorisés (domaines séparés par des virgules ; vide = tous)}
+  - {key: trash_days, code: P07, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity], editable_by: webmail.admin, section: general, label: Durée de la corbeille avant purge (jours)}
+  - {key: sync_minutes, code: P08, type: integer, default: 5, min: 1, max: 1440, scope: [organisation, entity], editable_by: webmail.admin, section: sync, label: Fréquence de synchronisation (minutes)}
+  - {key: max_recipients, code: P09, type: integer, default: 100, min: 1, max: 1000, scope: [organisation, entity], editable_by: webmail.admin, section: sending, label: Destinataires au plus par message}
+reference_data: [EmailTag]
+sequences:
+  - {name: account, setting: numbering.pattern, reset: never, gapless: true}
+configuration_checks: [C01]
+reports: {R01: dashboard, R02: sync-runs}
+notifications: [N01, N02, N03]
+scheduled_tasks:
+  - {name: webmail_sync, command: webmail_sync, schedule: "*/5 * * * *"}
+  - {name: webmail_daily, command: "webmail_sync --daily", schedule: "30 3 * * *"}
+default_positions: [mail_user, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    EmailMessage:
+      actions:
+        view_emailmessage: Consulter (E-mails)
+        add_emailmessage: Créer (E-mails)
+        change_emailmessage: Modifier, archiver (E-mails)
+    Thread:
+      actions:
+        view_thread: Consulter (Conversations)
+        add_thread: Créer (Conversations)
+        change_thread: Modifier, archiver (Conversations)
+    Attachment:
+      actions:
+        view_attachment: Consulter (Pièces jointes)
+        add_attachment: Créer (Pièces jointes)
+        change_attachment: Modifier, archiver (Pièces jointes)
+    MessageTag:
+      actions:
+        view_messagetag: Consulter (Étiquettes posées)
+        add_messagetag: Créer (Étiquettes posées)
+        change_messagetag: Modifier, archiver (Étiquettes posées)
+    Duplicate:
+      actions:
+        view_duplicate: Consulter (Doublons)
+        add_duplicate: Créer (Doublons)
+        change_duplicate: Modifier, archiver (Doublons)
+    EmailAccount:
+      actions:
+        view_emailaccount: Consulter (Comptes de messagerie)
+        add_emailaccount: Créer (Comptes de messagerie)
+        change_emailaccount: Modifier, archiver (Comptes de messagerie)
+        view_all: Action « view_all »
+        manage_account: Action « manage_account »
+    Delegate:
+      actions:
+        view_delegate: Consulter (Délégués)
+        add_delegate: Créer (Délégués)
+        change_delegate: Modifier, archiver (Délégués)
+    MailFolder:
+      actions:
+        view_mailfolder: Consulter (Dossiers)
+        add_mailfolder: Créer (Dossiers)
+        change_mailfolder: Modifier, archiver (Dossiers)
+    SyncRun:
+      actions:
+        view_syncrun: Consulter (Synchronisations)
+        add_syncrun: Créer (Synchronisations)
+        change_syncrun: Modifier, archiver (Synchronisations)
+    SortRule:
+      actions:
+        view_sortrule: Consulter (Règles de tri)
+        add_sortrule: Créer (Règles de tri)
+        change_sortrule: Modifier, archiver (Règles de tri)
+    EmailTag:
+      actions:
+        view_emailtag: Consulter (Étiquettes)
+        add_emailtag: Créer (Étiquettes)
+        change_emailtag: Modifier, archiver (Étiquettes)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - webmail.account.failed
+  - webmail.account.paused
+  - webmail.account.resumed
+  - webmail.duplicate.found
+  - webmail.message.failed
+  - webmail.message.received
+  - webmail.message.sent
+  consumes: []

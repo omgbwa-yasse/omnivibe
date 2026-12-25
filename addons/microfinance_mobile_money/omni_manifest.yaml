@@ -1,0 +1,27 @@
+# Add-on « Remboursement par paiement mobile » de la Microfinance (66) : un lien MTN MoMo / Orange Money / Wave pour
+# l'échéance due ; dès que l'opérateur confirme, le remboursement est passé sur le prêt (canal « mobile »).
+name: microfinance_mobile_money
+label: Microfinance repayments by mobile money
+kind: addon
+parent: microfinance
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [microfinance, payments, payments_mobile_money]
+settings:
+  - { key: days_before, code: P01, type: integer, default: 3, min: 0, max: 30, scope: [organisation, entity],
+      editable_by: microfinance.change_loan, section: addons, label: Envoyer le lien combien de jours avant l'échéance }
+  - { key: auto_links, code: P02, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: microfinance.change_loan, section: addons, label: Envoyer les liens automatiquement chaque matin }
+  - { key: send_sms, code: P03, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: microfinance.change_loan, section: addons, label: Envoyer le lien par SMS (add-on SMS et WhatsApp) }
+consumes_events: [payments.payment.confirmed]
+extension_points:
+  uses_services: [microfinance.repay, microfinance.amount_due, payments.request_payment,
+                  payments_mobile_money.link_for_customer, notifications_sms_whatsapp.send]
+  adds_endpoints: ["GET /api/v1/microfinance_mobile_money/requests", "POST /api/v1/microfinance_mobile_money/loans/<id>/link",
+                   "POST /api/v1/microfinance_mobile_money/requests/<id>/retry"]
+scheduled_tasks:
+  - { name: microfinance_mm_links, command: microfinance_mm_links, schedule: "0 7 * * *" }
+own_tables: [omni_microfinance_mobile_money_repaymentrequest]

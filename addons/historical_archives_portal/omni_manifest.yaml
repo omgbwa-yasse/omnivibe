@@ -1,0 +1,77 @@
+# Add-on "Portail des archives historiques" of module 136 (docs/01-cadrage.md): public catalogue, online reader
+# accounts and online requests. Closed by default (P40).
+name: historical_archives_portal
+label: Historical archives portal
+kind: addon
+parent: historical_archives
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [historical_archives]
+  configured: []
+settings:
+  - {key: portal.enabled, code: P40, type: boolean, default: false, scope: [entity], editable_by: historical_archives.admin, section: addons, label: Portail public ouvert}
+  - {key: portal.allow_download, code: P41, type: boolean, default: true, scope: [organisation, entity], editable_by: historical_archives.admin, section: addons, label: Téléchargement des fichiers communicables autorisé (sinon consultation seule)}
+  - {key: portal.title, code: P42, type: text, default: "", scope: [entity], editable_by: historical_archives.admin, section: addons, label: Titre du portail (vide = nom de l'entité)}
+  - {key: portal.intro, code: P43, type: text, default: "Consultez les fonds d'archives et préparez votre venue en salle de lecture.", scope: [entity], editable_by: historical_archives.admin, section: addons, label: Texte d'accueil}
+  - {key: portal.hours, code: P44, type: text, default: "Du lundi au vendredi, 8 h – 15 h 30", scope: [entity], editable_by: historical_archives.admin, section: addons, label: Horaires de la salle de lecture}
+  - {key: portal.rate_limit, code: P45, type: integer, default: 120, min: 10, max: 10000, scope: [organisation, entity], editable_by: historical_archives.admin, section: addons, label: Requêtes autorisées par minute et par adresse IP}
+  - {key: portal.token_days, code: P46, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity], editable_by: historical_archives.admin, section: addons, label: Durée d'une session lecteur (jours)}
+  - {key: portal.password_min, code: P47, type: integer, default: 10, min: 8, max: 64, scope: [organisation, entity], editable_by: historical_archives.admin, section: addons, label: Longueur minimale du mot de passe lecteur}
+  - {key: portal.booking_days, code: P48, type: integer, default: 60, min: 1, max: 365, scope: [organisation, entity], editable_by: historical_archives.admin, section: addons, label: Visite réservable au plus N jours à l'avance}
+  - {key: portal.max_open_requests, code: P49, type: integer, default: 10, min: 1, max: 100, scope: [organisation, entity], editable_by: historical_archives.admin, section: addons, label: Demandes en attente par lecteur}
+extension_points:
+  uses_services: [historical_archives.validate_reader, historical_archives.validate_request, historical_archives.validate_reproduction, historical_archives.is_open, historical_archives.storage.read]
+  adds_endpoints: ["GET /api/v1/portal/{entity}/home|facets|search|units/{id}|pages/{slug}|files/{id}", "POST /api/v1/portal/{entity}/register|login|logout|me/requests"]
+own_tables: [PortalAccount, PortalRequest, PortalPage, NewsItem, FeaturedUnit, SearchLog]
+notifications: [N40 account.registered → agents de salle, N41 request.submitted → agents de salle, N42 request.accepted/refused → lecteur (email), N43 account.activated → lecteur]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    PortalAccount:
+      actions:
+        view_portalaccount: Consulter (Comptes lecteurs en ligne)
+        add_portalaccount: Créer (Comptes lecteurs en ligne)
+        change_portalaccount: Modifier, archiver (Comptes lecteurs en ligne)
+        validate_portalaccount: Transition « validate »
+    PortalRequest:
+      actions:
+        view_portalrequest: Consulter (Demandes en ligne)
+        add_portalrequest: Créer (Demandes en ligne)
+        change_portalrequest: Modifier, archiver (Demandes en ligne)
+        handle_portalrequest: Transition « accept »
+    PortalPage:
+      actions:
+        view_portalpage: Consulter (Pages)
+        add_portalpage: Créer (Pages)
+        change_portalpage: Modifier, archiver (Pages)
+    NewsItem:
+      actions:
+        view_newsitem: Consulter (Actualités)
+        add_newsitem: Créer (Actualités)
+        change_newsitem: Modifier, archiver (Actualités)
+    FeaturedUnit:
+      actions:
+        view_featuredunit: Consulter (Fonds mis en avant)
+        add_featuredunit: Créer (Fonds mis en avant)
+        change_featuredunit: Modifier, archiver (Fonds mis en avant)
+    SearchLog:
+      actions:
+        view_searchlog: Consulter (Journal des recherches)
+        add_searchlog: Créer (Journal des recherches)
+        change_searchlog: Modifier, archiver (Journal des recherches)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - historical_archives_portal.account.activated
+  - historical_archives_portal.account.registered
+  - historical_archives_portal.account.rejected
+  - historical_archives_portal.account.validated
+  - historical_archives_portal.request.accepted
+  - historical_archives_portal.request.refused
+  - historical_archives_portal.request.submitted
+  consumes: []

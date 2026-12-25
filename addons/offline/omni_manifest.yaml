@@ -1,0 +1,21 @@
+# Add-on « Mode hors ligne » : la brique commune des applications de terrain. Le téléphone garde une copie des
+# données utiles (instantané) et note les opérations faites sans réseau ; au retour du réseau elles sont
+# envoyées dans l'ordre. Chaque opération porte un numéro unique tiré sur le téléphone : le serveur ne
+# l'applique qu'une fois, même si elle arrive deux fois. Les règles métier restent celles du serveur.
+name: offline
+label: Offline mode
+kind: addon
+parent: users
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: []
+settings:
+  - { key: max_age_hours, code: P01, type: integer, default: 72, min: 1, max: 720, scope: [organisation, entity],
+      section: addons, label: Âge maximal d'une opération hors ligne (heures),
+      help: "Une opération plus ancienne est refusée à la synchronisation." }
+extension_points:
+  provides: "offline.APPS : chaque application de terrain y déclare son instantané et ses opérations"
+  adds_endpoints: ["GET /api/v1/offline/<app>/snapshot", "POST /api/v1/offline/<app>/sync", "GET /api/v1/offline/<app>/journal"]
+own_tables: [omni_offline_offlineoperation]

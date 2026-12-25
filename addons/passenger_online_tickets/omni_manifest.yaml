@@ -1,0 +1,19 @@
+# Liaison Transport de voyageurs → Espace client et Paiement mobile : vente de billets en ligne. Le voyageur
+# choisit un départ et son trajet (montée, descente) ; la place est tenue le temps du paiement, puis le billet
+# est émis au canal « en ligne » et son numéro envoyé par courriel ou SMS.
+name: passenger_online_tickets
+label: Online bus tickets
+kind: addon
+parent: passenger_transport
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [passenger_transport, portal, payments_mobile_money]
+settings:
+  - { key: days_ahead, code: P01, type: integer, default: 14, min: 1, max: 90, scope: [organisation, entity],
+      editable_by: passenger_transport.admin, section: addons, label: Départs proposés en ligne (jours à l'avance) }
+extension_points:
+  uses_services: [portal.shop.OFFERS, passenger_transport.hold_seat, passenger_transport.sell_ticket]
+  adds_pages: ["/booking/<entité>/voyages"]
+own_tables: []

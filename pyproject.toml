@@ -1,0 +1,60 @@
+[project]
+name = "omni"
+version = "0.1.0"
+description = "ERP modulaire open source : noyau commun, modules, add-ons et packs pays"
+license = { text = "LGPL-3.0-or-later" }
+requires-python = ">=3.11"
+dependencies = [
+    "Django>=5.2,<6",
+    "djangorestframework>=3.16",
+    "drf-spectacular>=0.28",
+    "PyYAML>=6",
+    "psycopg[binary]>=3.1",
+    "openpyxl>=3.1",
+    "python-pptx>=1.0",
+]
+
+[project.optional-dependencies]
+# Production : planificateur et cache partagé (activés quand REDIS_URL est renseigné)
+prod = [
+    "celery>=5.4",
+    "redis>=5",
+]
+dev = [
+    "pytest>=8",
+    "pytest-django>=4.9",
+    "pytest-cov>=5",
+    "factory_boy>=3.3",
+    "playwright>=1.50",
+    "polib>=1.2",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "django-stubs>=5",
+]
+
+[project.scripts]
+omni = "omni.cli:main"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "omni.settings"
+testpaths = ["tests", "modules", "addons"]
+addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["**/migrations/**", ".venv", "frontend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["omni", "modules"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["mypy_django_plugin.main"]
+ignore_missing_imports = true
+exclude = ["migrations/", "tests/", '[.]venv/', "frontend/"]
+
+[tool.django-stubs]
+django_settings_module = "omni.settings"

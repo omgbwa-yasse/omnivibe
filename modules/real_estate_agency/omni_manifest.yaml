@@ -1,0 +1,81 @@
+# Manifeste du module 61 Agence immobilière.
+name: real_estate_agency
+number: 61
+label: Agence immobilière
+kind: module
+category: real_estate
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, contracts, sales]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.mandate_pattern, code: P01, type: template, default: "MAN-{YYYY}-{SEQ:4}", scope: [entity], editable_by: real_estate_agency.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des mandats (registre des mandats)}
+  - {key: numbering.deal_pattern, code: P02, type: template, default: "VTE-{YYYY}-{SEQ:4}", scope: [entity], editable_by: real_estate_agency.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des ventes conclues}
+  - {key: commission.max_rate, code: P03, type: decimal, default: "10", min: 0, max: 100, scope: [organisation, entity], editable_by: real_estate_agency.admin, section: general, label: Commission maximale (% du prix)}
+  - {key: mandate.contract_required, code: P04, type: boolean, default: false, scope: [organisation, entity], editable_by: real_estate_agency.admin, section: general, label: Contrat de mandat signé (module 76) obligatoire avant activation}
+  - {key: commission.agent_share, code: P05, type: decimal, default: "30", min: 0, max: 100, scope: [organisation, entity], editable_by: real_estate_agency.admin, section: general, label: Part de commission reversée à l'agent (%)}
+  - {key: commission.tax_rate, code: P06, type: decimal, default: "19.25", min: 0, max: 100, scope: [organisation, entity], editable_by: real_estate_agency.admin, section: general, label: Taux de taxe sur la commission (%)}
+configuration_checks: [C01]
+reports: {R01: pipeline}
+scheduled_tasks:
+  - {name: expire_mandates, command: real_estate_agency_expire, schedule: "30 0 * * *"}
+default_positions: [agent, agency_manager, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Mandate:
+      actions:
+        view_mandate: Consulter (Mandats)
+        add_mandate: Créer (Mandats)
+        change_mandate: Modifier, archiver (Mandats)
+        activate_mandate: Transition « activate »
+    Listing:
+      actions:
+        view_listing: Consulter (Biens proposés)
+        add_listing: Créer (Biens proposés)
+        change_listing: Modifier, archiver (Biens proposés)
+    Lead:
+      actions:
+        view_lead: Consulter (Prospects)
+        add_lead: Créer (Prospects)
+        change_lead: Modifier, archiver (Prospects)
+    Visit:
+      actions:
+        view_visit: Consulter (Visites)
+        add_visit: Créer (Visites)
+        change_visit: Modifier, archiver (Visites)
+    Offer:
+      actions:
+        view_offer: Consulter (Offres)
+        add_offer: Créer (Offres)
+        change_offer: Modifier, archiver (Offres)
+        decide_offer: Transition « accept »
+    Deal:
+      actions:
+        view_deal: Consulter (Ventes conclues)
+        add_deal: Créer (Ventes conclues)
+        change_deal: Modifier, archiver (Ventes conclues)
+        close_deal: Transition « close »
+    AgentCommission:
+      actions:
+        view_agentcommission: Consulter (Commissions des agents)
+        add_agentcommission: Créer (Commissions des agents)
+        change_agentcommission: Modifier, archiver (Commissions des agents)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - real_estate_agency.deal.cancelled
+  - real_estate_agency.deal.closed
+  - real_estate_agency.mandate.activated
+  - real_estate_agency.mandate.cancelled
+  - real_estate_agency.mandate.expired
+  - real_estate_agency.offer.accepted
+  - real_estate_agency.visit.done
+  consumes: []

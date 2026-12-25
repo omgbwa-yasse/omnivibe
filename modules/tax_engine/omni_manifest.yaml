@@ -1,0 +1,53 @@
+# Manifeste du module 26 Moteur fiscal : calcule les taxes de tout document, pour tout pays (données des packs).
+name: tax_engine
+number: 26
+label: Global tax engine
+kind: module
+category: finance
+version: 1.0.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [localization]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [tax_withholding, tax_einvoicing]
+  conditional: []
+incompatible_with: []
+settings:
+  - key: rounding.method
+    code: P01
+    type: choice
+    default: line
+    choices: [line, document]
+    scope: [organisation, entity]
+    editable_by: tax_engine.manage_tax
+    section: general
+    label: Arrondi des taxes (par ligne ou sur le total du document)
+  - key: prices_include_tax
+    code: P02
+    type: boolean
+    default: false
+    scope: [organisation, entity]
+    editable_by: tax_engine.manage_tax
+    section: general
+    label: Les prix saisis sont toutes taxes comprises par défaut
+reference_data: [Jurisdiction, TaxRegime]
+configuration_checks: [C01, C02]
+permissions:
+  objects:
+    Tax:
+      actions:
+        view_tax: Consulter les taxes, simuler un calcul
+        manage_tax: Créer et modifier les taxes, taux, groupes et substitutions
+      sensitive_fields: []
+  separation_of_duties: []
+events:
+  emits: [tax.created, tax.updated, tax.rate_added, tax.archived, tax.defaults_installed]
+  consumes: []
+mcp_tools:
+  - { name: compute_taxes, access: read }
+migrations: true

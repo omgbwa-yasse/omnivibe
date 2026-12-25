@@ -1,0 +1,80 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "A unit cannot be placed under itself or one of its sub-units."
+msgstr ""
+"Une unité ne peut pas être placée sous elle-même ni sous l'une de ses sous-"
+"unités."
+
+msgid "An interim lasts at most %(days)s days."
+msgstr "Un intérim dure au plus %(days)s jours."
+
+msgid "An interim needs an end date."
+msgstr "Un intérim doit avoir une date de fin."
+
+msgid "Archive or move its sub-units first."
+msgstr "Archivez ou déplacez d'abord ses sous-unités."
+
+msgid "Assign at least one person to a position."
+msgstr "Affectez au moins une personne à un poste."
+
+msgid "At least one active unit"
+msgstr "Au moins une unité active"
+
+msgid "At least one position is held"
+msgstr "Au moins un poste occupé"
+
+msgid "Create at least one unit in the organisation chart."
+msgstr "Créez au moins une unité dans l'organigramme."
+
+msgid "Invalid date."
+msgstr "Date invalide."
+
+msgid "Positions of this unit are still held: end the assignments first."
+msgstr ""
+"Des postes de cette unité sont encore occupés : mettez d'abord fin aux "
+"affectations."
+
+msgid "Restore the parent unit first."
+msgstr "Restaurez d'abord l'unité parente."
+
+msgid "The end date is before the start date."
+msgstr "La date de fin précède la date de début."
+
+msgid "The parent unit belongs to another entity."
+msgstr "L'unité parente appartient à une autre entité."
+
+msgid "The parent unit is archived."
+msgstr "L'unité parente est archivée."
+
+msgid "The position is archived."
+msgstr "Le poste est archivé."
+
+msgid "The unit is archived."
+msgstr "L'unité est archivée."
+
+msgid "This account is deactivated."
+msgstr "Ce compte est désactivé."
+
+msgid "This assignment has already ended."
+msgstr "Cette affectation est déjà terminée."
+
+msgid "This person already holds this position over this period."
+msgstr "Cette personne occupe déjà ce poste sur cette période."
+
+msgid "This position is held: end the assignments first."
+msgstr "Ce poste est occupé : mettez d'abord fin aux affectations."
+
+msgid "Unknown field: %(names)s"
+msgstr "Champ inconnu : %(names)s"
+
+msgid "Unknown kind."
+msgstr "Type inconnu."
+
+msgid "Unknown unit."
+msgstr "Unité inconnue."

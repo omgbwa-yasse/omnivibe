@@ -1,0 +1,21 @@
+# Add-on « Rendez-vous de consultation » de l'Hôpital (39) : les rendez-vous pris dans le module Rendez-vous
+# (agenda, créneaux, rappels SMS) deviennent l'accueil du jour ; à l'arrivée du patient, un clic ouvre la
+# consultation sur son dossier (praticien et motif repris) ; la clôture de la consultation termine le rendez-vous.
+name: hospital_appointments
+label: Hospital consultations from appointments
+kind: addon
+parent: hospital
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [hospital, appointments]
+settings:
+  - { key: services, code: P01, type: text, default: "", scope: [organisation, entity], editable_by: hospital.admin,
+      section: addons, label: "Services de rendez-vous médicaux (noms séparés par des virgules ; vide : tous)" }
+events:
+  consumes: [hospital.encounter.closed]
+extension_points:
+  uses_models: [omni_appointments.Appointment, omni_hospital.Encounter]
+  adds_endpoints: ["GET /api/v1/hospital_appointments/day", "POST /api/v1/hospital_appointments/appointments/<id>/check_in"]
+own_tables: [omni_hospital_appointments_visit]

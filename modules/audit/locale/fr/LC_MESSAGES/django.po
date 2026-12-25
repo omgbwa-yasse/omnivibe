@@ -1,0 +1,25 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Invalid date."
+msgstr "Date invalide."
+
+msgid "Second factor requested"
+msgstr "Second facteur demandé"
+
+msgid "Signed in"
+msgstr "Connecté"
+
+msgid "Wrong second factor"
+msgstr "Second facteur erroné"
+
+msgid "Wrong username or password"
+msgstr "Identifiant ou mot de passe erroné"
+
+msgid "sign-in"
+msgstr "connexion"

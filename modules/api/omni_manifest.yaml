@@ -1,0 +1,40 @@
+# Manifeste du module 7 API et intégrations (noyau) : API REST (omni/urls.py), webhooks sortants.
+name: api
+number: 7
+label: API and integrations
+kind: core
+category: core
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules:
+  - users
+  - audit
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+settings: []
+configuration_checks: []
+environment:
+  - { name: OMNI_WEBHOOKS_ALLOW_PRIVATE, help: "1 = autoriser les adresses internes (réseau local, localhost). Désactivé par défaut (SSRF)." }
+  - { name: OMNI_WEBHOOKS_ALLOW_HTTP, help: "1 = autoriser http:// en plus de https:// (développement)." }
+permissions:
+  objects:
+    Webhook:
+      actions:
+        manage_webhooks: Créer, modifier et suivre les webhooks de l'entité
+      sensitive_fields: [secret]
+  separation_of_duties: []
+scheduled_tasks:
+  - { name: webhooks_retry, command: webhooks_retry, schedule: "*/5 * * * *" }
+events:
+  emits: []
+  consumes: ["*"]
+mcp_tools: []
+migrations: true

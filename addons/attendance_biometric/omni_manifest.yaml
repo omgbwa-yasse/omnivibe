@@ -1,0 +1,25 @@
+# Add-on « Pointeuses » du module 33 Temps et congés : les pointeuses à badge, à empreinte ou à reconnaissance
+# faciale (ZKTeco par ADMS, Hikvision par ISAPI, ou fichier exporté) alimentent les pointages.
+name: attendance_biometric
+label: Attendance terminals
+kind: addon
+parent: attendance
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [attendance, connectors]
+settings:
+  - { key: provider, code: P01, type: choice, default: demo, choices: [demo, live], scope: [organisation, entity],
+      editable_by: attendance.admin, section: addons, label: Pointeuses,
+      help: "« demo » permet de simuler un passage de badge depuis l'écran." }
+  - { key: direction, code: P02, type: choice, default: auto, choices: [auto, device], scope: [organisation, entity],
+      editable_by: attendance.admin, section: addons, label: Sens du pointage,
+      help: "« auto » : entrée puis sortie en alternance, comme sur le web. « device » : la touche choisie sur la pointeuse." }
+extension_points:
+  uses_services: [attendance.punch, connectors.register]
+  adds_endpoints: ["GET|POST /api/v1/attendance_biometric/…", "GET|POST /api/v1/attendance_biometric/iclock/…",
+                   "POST /api/v1/attendance_biometric/hikvision/<token>"]
+scheduled_tasks: []
+own_tables: [omni_attendance_biometric_device, omni_attendance_biometric_badgelink,
+             omni_attendance_biometric_devicelog]

@@ -1,0 +1,21 @@
+# Add-on « Tâches récurrentes » des Tâches : une règle (quotidienne, hebdomadaire, mensuelle, tous les N) crée la tâche
+# à chaque échéance, assignée au même agent ou service. Commande quotidienne ou bouton « Générer ».
+name: tasks_recurring
+label: Recurring tasks
+kind: addon
+parent: tasks
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [tasks]
+settings:
+  - { key: lead_days, code: P01, type: integer, default: 0, scope: [organisation, entity], editable_by: tasks.change_task,
+      section: addons, label: Créer la tâche N jours avant son échéance }
+  - { key: skip_if_open, code: P02, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: tasks.change_task, section: addons, label: Ne pas recréer tant que la précédente est ouverte }
+extension_points:
+  uses_services: [tasks.create_task]
+  adds_endpoints: ["GET|POST /api/v1/tasks_recurring/rules", "POST /api/v1/tasks_recurring/rules/<id>/toggle",
+                   "POST /api/v1/tasks_recurring/run"]
+own_tables: [omni_tasks_recurring_rule]

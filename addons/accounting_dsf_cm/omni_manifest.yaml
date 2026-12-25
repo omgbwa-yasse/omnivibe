@@ -1,0 +1,25 @@
+# Add-on « États financiers SYSCOHADA et DSF » de la Comptabilité (25), pack Cameroun : pour un exercice, assemble
+# la liasse (fiche d'identification, bilan et compte de résultat N et N-1), passe les contrôles de cohérence,
+# fige la liasse (instantané non modifiable) puis suit son dépôt à la DGI (numéro, date). Les mises en page
+# viennent du pack pays (STATEMENTS) : l'add-on ne les recopie pas.
+name: accounting_dsf_cm
+label: SYSCOHADA statements and DSF
+kind: addon
+parent: accounting
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [accounting]
+  packs: [cm]
+settings:
+  - { key: tolerance, code: P01, type: integer, default: 1, scope: [organisation, entity],
+      editable_by: accounting.admin, section: addons, label: Écart toléré dans les contrôles (unités monétaires) }
+  - { key: require_closed_year, code: P02, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: accounting.admin, section: addons, label: Figer seulement un exercice clôturé }
+extension_points:
+  uses_services: [accounting.reports.statement, accounting.reports.trial_balance]
+  adds_endpoints: ["GET /api/v1/accounting_dsf_cm/years", "GET /api/v1/accounting_dsf_cm/years/<id>",
+                   "POST /api/v1/accounting_dsf_cm/years/<id>/identity", "POST /api/v1/accounting_dsf_cm/years/<id>/freeze",
+                   "POST /api/v1/accounting_dsf_cm/years/<id>/file", "GET /api/v1/accounting_dsf_cm/years/<id>/export"]
+own_tables: [omni_accounting_dsf_cm_package]

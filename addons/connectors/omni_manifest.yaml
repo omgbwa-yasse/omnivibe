@@ -1,0 +1,22 @@
+# Add-on « Connecteurs » : la brique commune des liaisons vers des services extérieurs (horodatage, listes de
+# sanctions, Booking, douane, agendas, banques, cartes, webhooks). Chaque connecteur déclare ses fournisseurs,
+# dont un fournisseur de démonstration. Les clés restent dans l'environnement du serveur : la base ne garde que
+# le fournisseur choisi. Chaque appel est noté dans un journal, sans les secrets.
+name: connectors
+label: External connectors
+kind: addon
+parent: users
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: []
+settings:
+  - { key: log_days, code: P01, type: integer, default: 90, min: 7, max: 3650, scope: [organisation, entity],
+      section: addons, label: Durée de conservation du journal des appels (jours) }
+extension_points:
+  provides: "connectors.register(Connector(...)) ; connectors.call(...) note chaque appel"
+  adds_endpoints: ["GET /api/v1/connectors", "POST /api/v1/connectors/<name>/test", "GET /api/v1/connectors/<name>/log"]
+scheduled_tasks:
+  - { name: connectors_purge, command: connectors_purge, schedule: "30 3 * * *" }
+own_tables: [omni_connectors_connectorcall]

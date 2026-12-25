@@ -1,0 +1,16 @@
+# Add-on "Digital documents" of module 116 (catalogue § 9): scanned mail and attachments,
+# filed in the archives. Requires 14 Archives *configured* (filing plan, retention rules, storage).
+name: correspondence_documents
+label: Digital documents
+kind: addon
+parent: correspondence
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [archives]
+  configured: [archives]
+extension_points:
+  adds_endpoints: ["GET/POST /api/v1/correspondence/mails/{id}/documents"]
+  uses_services: [archives.file_document, archives.selectors.is_configured]
+own_tables: []        # documents carry source_type=correspondence.mail

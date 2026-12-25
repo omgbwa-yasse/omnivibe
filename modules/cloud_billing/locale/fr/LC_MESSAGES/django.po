@@ -1,0 +1,169 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "name"
+msgstr "nom"
+
+msgid "price on quote"
+msgstr "prix sur devis"
+
+msgid "User of the plan"
+msgstr "Utilisateur de l'offre"
+
+msgid "Module or add-on"
+msgstr "Module ou add-on"
+
+msgid "Usage"
+msgstr "Usage"
+
+msgid "per month"
+msgstr "par mois"
+
+msgid "per year"
+msgstr "par an"
+
+msgid "per unit"
+msgstr "à l'unité"
+
+msgid "Trial"
+msgstr "Essai"
+
+msgid "Active"
+msgstr "Actif"
+
+msgid "Payment late"
+msgstr "Paiement en retard"
+
+msgid "Suspended (read only)"
+msgstr "Suspendu (lecture seule)"
+
+msgid "To pay"
+msgstr "À payer"
+
+msgid "Paid"
+msgstr "Payée"
+
+msgid "Cancelled by credit note"
+msgstr "Annulée par avoir"
+
+msgid "Pending"
+msgstr "En attente"
+
+msgid "Succeeded"
+msgstr "Réussi"
+
+msgid "Failed"
+msgstr "Échec"
+
+msgid "Refunded"
+msgstr "Remboursé"
+
+msgid ""
+"Your subscription is suspended: Omni is read only until the overdue invoice "
+"is paid."
+msgstr ""
+"Votre abonnement est suspendu : Omni est en lecture seule jusqu'au paiement "
+"de la facture en retard."
+
+msgid "2-letter country code."
+msgstr "Code pays à 2 lettres."
+
+msgid "3-letter currency code."
+msgstr "Code devise à 3 lettres."
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "The currency cannot change after the first invoice."
+msgstr "La devise ne peut plus changer après la première facture."
+
+msgid "Unknown offer."
+msgstr "Offre inconnue."
+
+msgid "This offer is on quote: contact us."
+msgstr "Cette offre est sur devis : contactez-nous."
+
+msgid "The organisation already has a subscription: change its offer."
+msgstr "L'organisation a déjà un abonnement : modifiez son offre."
+
+msgid "At least one user."
+msgstr "Au moins un utilisateur."
+
+msgid "Invalid or expired coupon."
+msgstr "Code promo invalide ou expiré."
+
+msgid "Pro rata adjustment (%(days)s days)"
+msgstr "Ajustement au prorata (%(days)s jours)"
+
+msgid "Unknown module."
+msgstr "Module inconnu."
+
+msgid "No price for this offer in the currency of the account."
+msgstr "Aucun prix pour cette offre dans la devise du compte."
+
+msgid "This period is already invoiced."
+msgstr "Cette période est déjà facturée."
+
+msgid "A reason is required."
+msgstr "Un motif est obligatoire."
+
+msgid "The credit cannot exceed the invoice."
+msgstr "L'avoir ne peut pas dépasser la facture."
+
+msgid "Create the operator entity first (invoice letterhead)."
+msgstr "Créez d'abord l'entité de l'opérateur (en-tête des factures)."
+
+msgid "Missing: %(fields)s"
+msgstr "Manquant : %(fields)s"
+
+msgid "This invoice is not to be paid."
+msgstr "Cette facture n'est pas à payer."
+
+msgid "This payment method is not available for your account."
+msgstr "Ce moyen de paiement n'est pas disponible pour votre compte."
+
+msgid "Enter the transfer reference."
+msgstr "Saisissez la référence du virement."
+
+msgid "Only a succeeded payment can be refunded."
+msgstr "Seul un paiement réussi peut être remboursé."
+
+msgid "The refund cannot exceed the payment."
+msgstr "Le remboursement ne peut pas dépasser le paiement."
+
+msgid "Invoice %(number)s is overdue"
+msgstr "La facture %(number)s est en retard"
+
+msgid ""
+"Invoice %(number)s (%(total)s %(currency)s) is %(days)s days overdue. Pay it"
+" from Omni → Billing to avoid the suspension of your account."
+msgstr ""
+"La facture %(number)s (%(total)s %(currency)s) a %(days)s jours de retard. "
+"Réglez-la depuis Omni → Abonnement pour éviter la suspension de votre "
+"compte."
+
+msgid "At least one active payment provider"
+msgstr "Au moins un prestataire de paiement actif"
+
+msgid ""
+"Configure and activate a payment provider (Stripe, Flutterwave, CinetPay, "
+"PayPal, transfer)."
+msgstr ""
+"Configurez et activez un prestataire de paiement (Stripe, Flutterwave, "
+"CinetPay, PayPal, virement)."
+
+msgid "Offers have prices"
+msgstr "Les offres ont des prix"
+
+msgid "Each active offer not on quote needs at least one price."
+msgstr "Chaque offre active hors devis doit avoir au moins un prix."
+
+msgctxt "subscription status"
+msgid "Cancelled"
+msgstr "Résilié"

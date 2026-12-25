@@ -1,0 +1,458 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: fleet\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Deliveries made"
+msgstr "Livraisons effectuées"
+
+msgid "Delivery success rate"
+msgstr "Taux de livraisons réussies"
+
+msgid "Fleet cost per km"
+msgstr "Coût de la flotte au km"
+
+msgid "Fuel cost"
+msgstr "Coût du carburant"
+
+msgid "Kilometres driven on rounds"
+msgstr "Kilomètres parcourus en tournée"
+
+msgid "Vehicles with expired documents"
+msgstr "Véhicules aux documents expirés"
+
+msgid "vehicle type"
+msgstr "type de véhicule"
+
+msgid "vehicle document type"
+msgstr "type de document du véhicule"
+
+msgid "delivery zone"
+msgstr "zone de livraison"
+
+msgid "Diesel"
+msgstr "Diesel"
+
+msgid "Petrol"
+msgstr "Essence"
+
+msgid "Electric"
+msgstr "Électrique"
+
+msgid "Hybrid"
+msgstr "Hybride"
+
+msgid "Gas"
+msgstr "Gaz"
+
+msgid "Other"
+msgstr "Autre"
+
+msgid "Available"
+msgstr "Disponible"
+
+msgid "Unavailable"
+msgstr "Indisponible"
+
+msgid "Retired"
+msgstr "Retiré"
+
+msgid "Litres per 100 km"
+msgstr "Litres aux 100 km"
+
+msgid "Manual"
+msgstr "Manuel"
+
+msgid "Fuel"
+msgstr "Carburant"
+
+msgid "Round start"
+msgstr "Départ de tournée"
+
+msgid "Round end"
+msgstr "Retour de tournée"
+
+msgid "Service"
+msgstr "Service"
+
+msgid "Toll"
+msgstr "Péage"
+
+msgid "Parking"
+msgstr "Stationnement"
+
+msgid "Repair"
+msgstr "Réparation"
+
+msgid "Wash"
+msgstr "Lavage"
+
+msgid "Fine"
+msgstr "Amende"
+
+msgid "Accident"
+msgstr "Accident"
+
+msgid "Breakdown"
+msgstr "Panne"
+
+msgid "Theft"
+msgstr "Vol"
+
+msgid "Traffic fine"
+msgstr "Contravention"
+
+msgid "Minor"
+msgstr "Mineur"
+
+msgid "Major"
+msgstr "Majeur"
+
+msgid "Severe"
+msgstr "Grave"
+
+msgid "Unknown"
+msgstr "Inconnue"
+
+msgid "Our driver"
+msgstr "Notre chauffeur"
+
+msgid "Third party"
+msgstr "Tiers"
+
+msgid "Open"
+msgstr "Ouvert"
+
+msgid "Closed"
+msgstr "Clôturé"
+
+msgid "Planned"
+msgstr "Planifiée"
+
+msgid "In progress"
+msgstr "En cours"
+
+msgid "Completed"
+msgstr "Terminée"
+
+msgid "Cancelled"
+msgstr "Annulé"
+
+msgid "Pending"
+msgstr "En attente"
+
+msgid "Out for delivery"
+msgstr "En cours de livraison"
+
+msgid "Delivered"
+msgstr "Livré"
+
+msgid "Failed"
+msgstr "Échec"
+
+msgid "Recipient absent"
+msgstr "Destinataire absent"
+
+msgid "Address not found"
+msgstr "Adresse introuvable"
+
+msgid "Refused"
+msgstr "Refusé"
+
+msgid "Damaged goods"
+msgstr "Marchandise endommagée"
+
+msgid "Give the reason."
+msgstr "Indiquez le motif."
+
+msgid "Write the note."
+msgstr "Rédigez la note."
+
+#, python-format
+msgid "Delivery created for %(d)s."
+msgstr "Livraison créée pour le %(d)s."
+
+#, python-format
+msgid "Cancelled: %(r)s"
+msgstr "Annulé : %(r)s"
+
+msgid "The maximum number of attempts is reached."
+msgstr "Le nombre maximal de tentatives est atteint."
+
+#, python-format
+msgid "Rescheduled for %(d)s."
+msgstr "Reprogrammée au %(d)s."
+
+msgid "Give the name of the person who receives."
+msgstr "Indiquez le nom de la personne qui réceptionne."
+
+#, python-format
+msgid "Delivered to %(n)s."
+msgstr "Livrée à %(n)s."
+
+#, python-format
+msgid "Not delivered: %(r)s."
+msgstr "Non livrée : %(r)s."
+
+msgid "Remove the delivery from its round before changing its date."
+msgstr "Retirez la livraison de sa tournée avant d'en changer la date."
+
+msgid "Choose the delivery date."
+msgstr "Choisissez la date de livraison."
+
+msgid "Invalid signature image (PNG, 200 KB max)."
+msgstr "Image de signature invalide (PNG, 200 Ko max)."
+
+msgid "The recipient's signature is required."
+msgstr "La signature du destinataire est obligatoire."
+
+msgid "Choose the reason."
+msgstr "Choisissez le motif."
+
+msgid "Explain what happened."
+msgstr "Expliquez ce qui s'est passé."
+
+msgid "Unknown contact."
+msgstr "Contact inconnu."
+
+#, python-format
+msgid "Delivery %(n)s failed: %(r)s"
+msgstr "Échec de la livraison %(n)s : %(r)s"
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "Choose an active zone."
+msgstr "Choisissez une zone active."
+
+#, python-format
+msgid "Driving licence of %(n)s: expiry on %(d)s"
+msgstr "Permis de conduire de %(n)s : expiration le %(d)s"
+
+#, python-format
+msgid "%(p)s: %(l)s is due"
+msgstr "%(p)s : %(l)s à prévoir"
+
+#, python-format
+msgid "%(p)s: %(t)s expired on %(d)s"
+msgstr "%(p)s : %(t)s expiré le %(d)s"
+
+#, python-format
+msgid "%(p)s: %(t)s expires in %(k)s day(s)"
+msgstr "%(p)s : %(t)s expire dans %(k)s jour(s)"
+
+#, python-format
+msgid "Removed from round %(n)s."
+msgstr "Retirée de la tournée %(n)s."
+
+msgid "Add at least one delivery before leaving."
+msgstr "Ajoutez au moins une livraison avant le départ."
+
+msgid "Out for delivery."
+msgstr "Partie en livraison."
+
+msgid "Record every delivery as delivered or failed before returning."
+msgstr ""
+"Indiquez pour chaque livraison si elle est livrée ou en échec avant le "
+"retour."
+
+#, python-format
+msgid "Load %(w)s kg exceeds the capacity of %(c)s kg."
+msgstr "La charge de %(w)s kg dépasse la capacité de %(c)s kg."
+
+#, python-format
+msgid "Volume %(v)s m³ exceeds the capacity of %(c)s m³."
+msgstr "Le volume de %(v)s m³ dépasse la capacité de %(c)s m³."
+
+#, python-format
+msgid "Added to round %(n)s."
+msgstr "Ajoutée à la tournée %(n)s."
+
+#, python-format
+msgid "Round %(n)s cancelled."
+msgstr "Tournée %(n)s annulée."
+
+msgid "This vehicle is not available."
+msgstr "Ce véhicule n'est pas disponible."
+
+msgid "This driver is not active."
+msgstr "Ce chauffeur n'est pas actif."
+
+msgid "The driver's licence is expired or not valid for this vehicle."
+msgstr "Le permis du chauffeur est expiré ou ne convient pas à ce véhicule."
+
+msgid "This vehicle already has a round on that day."
+msgstr "Ce véhicule a déjà une tournée ce jour-là."
+
+msgid "This driver already has a round on that day."
+msgstr "Ce chauffeur a déjà une tournée ce jour-là."
+
+msgid "Choose a vehicle."
+msgstr "Choisissez un véhicule."
+
+msgid "Choose a driver."
+msgstr "Choisissez un chauffeur."
+
+msgid "Choose the date of the round."
+msgstr "Choisissez la date de la tournée."
+
+msgid "The date is in the past."
+msgstr "La date est passée."
+
+msgid "Choose deliveries of the entity."
+msgstr "Choisissez des livraisons de l'entité."
+
+msgid "This delivery is not in the round."
+msgstr "Cette livraison ne fait pas partie de la tournée."
+
+msgid "Give every delivery of the round, once."
+msgstr "Indiquez chaque livraison de la tournée, une seule fois."
+
+msgid "Enter the odometer."
+msgstr "Saisissez le kilométrage."
+
+msgid "The return odometer cannot be lower than the departure one."
+msgstr ""
+"Le kilométrage au retour ne peut pas être inférieur à celui du départ."
+
+#, python-format
+msgid "Documents missing or expired: %(d)s."
+msgstr "Documents manquants ou expirés : %(d)s."
+
+#, python-format
+msgid "Round %(n)s on %(d)s with %(p)s"
+msgstr "Tournée %(n)s le %(d)s avec %(p)s"
+
+#, python-format
+msgid "Delivery %(n)s is not pending."
+msgstr "La livraison %(n)s n'est pas en attente."
+
+#, python-format
+msgid "Delivery %(n)s is planned for another day."
+msgstr "La livraison %(n)s est prévue un autre jour."
+
+msgid "Describe what happened."
+msgstr "Décrivez ce qui s'est passé."
+
+msgid "Choose the kind of expense."
+msgstr "Choisissez le type de dépense."
+
+msgid "Choose the kind of incident."
+msgstr "Choisissez le type de sinistre."
+
+msgid "Choose the severity."
+msgstr "Choisissez la gravité."
+
+msgid "Choose who is liable."
+msgstr "Indiquez le responsable."
+
+#, python-format
+msgid "The odometer cannot be lower than %(n)s km."
+msgstr "Le kilométrage ne peut pas être inférieur à %(n)s km."
+
+#, python-format
+msgid "%(p)s: %(k)s reported"
+msgstr "%(p)s : %(k)s déclaré(e)"
+
+#, python-format
+msgid "%(p)s: consumption %(c)s L/100 km (reference %(r)s)"
+msgstr "%(p)s : consommation de %(c)s L/100 km (référence %(r)s)"
+
+msgid "Give a code."
+msgstr "Indiquez un code."
+
+msgid "This vehicle has a planned or ongoing round."
+msgstr "Ce véhicule a une tournée prévue ou en cours."
+
+msgid "Give a label."
+msgstr "Indiquez un libellé."
+
+msgid "Say why the vehicle is unavailable."
+msgstr "Indiquez pourquoi le véhicule est indisponible."
+
+msgid "Enter a positive number."
+msgstr "Saisissez un nombre positif."
+
+msgid "Unknown list."
+msgstr "Liste inconnue."
+
+msgid "Use lowercase letters, digits, - and _."
+msgstr "Utilisez des minuscules, des chiffres, - et _."
+
+msgid "Choose a member of the entity."
+msgstr "Choisissez un membre de l'entité."
+
+msgid "Licence categories look like B, C, CE, D."
+msgstr "Les catégories de permis s'écrivent B, C, CE, D."
+
+msgid "Choose an active document type."
+msgstr "Choisissez un type de document actif."
+
+msgid "The expiry date is before the issue date."
+msgstr "La date d'expiration précède la date de délivrance."
+
+msgid "Give an interval in km, in months, or both."
+msgstr "Indiquez une périodicité en km, en mois, ou les deux."
+
+msgid "Enter a whole number."
+msgstr "Saisissez un nombre entier."
+
+#, python-format
+msgid "Enter a number of at least %(n)s."
+msgstr "Saisissez un nombre au moins égal à %(n)s."
+
+msgid "Enter an amount."
+msgstr "Saisissez un montant."
+
+msgid "Enter a number."
+msgstr "Saisissez un nombre."
+
+msgid "Give the registration plate."
+msgstr "Indiquez l'immatriculation."
+
+msgid "This registration plate is already used."
+msgstr "Cette immatriculation est déjà utilisée."
+
+msgid "A VIN has 17 letters or digits, without I, O or Q."
+msgstr "Un numéro VIN compte 17 lettres ou chiffres, sans I, O ni Q."
+
+msgid "Choose the energy."
+msgstr "Choisissez l'énergie."
+
+msgid "Choose an active vehicle type."
+msgstr "Choisissez un type de véhicule actif."
+
+msgid "Choose a unit of the entity."
+msgstr "Choisissez une unité de l'entité."
+
+msgid "Choose a driver of the entity."
+msgstr "Choisissez un chauffeur de l'entité."
+
+msgid "Numbering formats are valid"
+msgstr "Formats de numérotation valides"
+
+msgid "The numbering formats must contain {SEQ}."
+msgstr "Les formats de numérotation doivent contenir {SEQ}."
+
+msgid "Vehicle types are defined"
+msgstr "Les types de véhicules sont définis"
+
+msgid "Install the default vehicle types."
+msgstr "Installez les types de véhicules par défaut."
+
+msgid "A vehicle is available"
+msgstr "Un véhicule est disponible"
+
+msgid "Add your vehicles."
+msgstr "Ajoutez vos véhicules."
+
+msgid "A driver is active"
+msgstr "Un chauffeur est actif"
+
+msgid "Register your drivers and their licences."
+msgstr "Enregistrez vos chauffeurs et leurs permis."

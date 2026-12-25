@@ -1,0 +1,19 @@
+# Add-on « Signature des réponses » : un courrier sortant (une réponse) est signé électroniquement par le
+# signataire désigné avant l'envoi ; le PDF signé et son certificat sont classés dans l'archivage (module 14)
+# avec le courrier quand l'archivage est configuré.
+name: correspondence_sign
+label: Electronic signature of replies
+kind: addon
+parent: correspondence
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [correspondence, documents_sign, documents]
+settings:
+  - { key: archive_signed, code: P01, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: correspondence.admin, section: addons, label: Classer la réponse signée dans l'archivage }
+extension_points:
+  uses_services: [documents_sign.create, archives.file_document]
+  adds_endpoints: ["GET|POST /api/v1/correspondence_sign/mails/<id>"]
+own_tables: []

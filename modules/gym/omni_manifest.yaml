@@ -1,0 +1,36 @@
+# Manifeste du module 58 Salle de sport (lu par le registre, module 3). docs/01-cadrage.md.
+name: gym
+number: 58
+label: Gym
+kind: module
+category: services
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [subscriptions, memberships]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: access.tag, code: P01, type: text, default: "gym", scope: [entity], section: general }
+  - { key: access.antipassback_minutes, code: P02, type: integer, default: 0, scope: [entity], section: general }
+permissions:
+  objects: {}
+  actions:
+    gym.operate: Exécuter les opérations métier du module (transitions, encaissements, clôtures)
+    gym.view: Consulter les données du module
+    gym.manage: Créer et modifier les fiches et référentiels du module
+  separation_of_duties: []
+events:
+  emits:
+    - gym.access_granted
+    - gym.access_denied
+    - gym.class_booked
+  consumes: []
+migrations: true

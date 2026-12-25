@@ -1,0 +1,33 @@
+# Manifeste du module 75 Abonnements (lu par le registre, module 3). docs/01-cadrage.md.
+name: subscriptions
+number: 75
+label: Subscriptions
+kind: module
+category: commercial
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+permissions:
+  objects: {}
+  actions:
+    subscriptions.operate: Exécuter les opérations métier du module (transitions, encaissements, clôtures)
+    subscriptions.view: Consulter les données du module
+    subscriptions.manage: Créer et modifier les fiches et référentiels du module
+  separation_of_duties: []
+events:
+  emits:
+    - subscription.started
+    - subscription.renewed
+    - subscription.cancelled
+  consumes: []
+migrations: true

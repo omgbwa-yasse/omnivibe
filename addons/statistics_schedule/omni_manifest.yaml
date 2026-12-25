@@ -1,0 +1,22 @@
+# Add-on « Envoi programmé des statistiques » : une statistique de l'application Statistiques (ressource,
+# regroupement, mesure, filtres) est envoyée par e-mail en CSV ou Excel, chaque jour, semaine ou mois, aux
+# destinataires choisis. Elle est calculée avec les droits de la personne qui l'a programmée.
+name: statistics_schedule
+label: Scheduled statistics by email
+kind: addon
+parent: notifications
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [notifications]
+settings:
+  - { key: max_schedules, code: P01, type: integer, default: 20, min: 1, max: 200, scope: [organisation, entity],
+      editable_by: core.admin, section: addons, label: Envois programmés par personne }
+scheduled_tasks:
+  - { name: statistics_schedule_run, command: statistics_schedule_run, schedule: "0 * * * *" }
+extension_points:
+  uses_services: [omni.statistics.compute]
+  adds_endpoints: ["GET|POST /api/v1/statistics_schedule/schedules", "PATCH|DELETE /api/v1/statistics_schedule/schedules/<id>",
+                   "POST /api/v1/statistics_schedule/schedules/<id>/send"]
+own_tables: [omni_statistics_schedule_schedule]

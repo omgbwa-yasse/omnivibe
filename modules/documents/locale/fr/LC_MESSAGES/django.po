@@ -1,0 +1,71 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Letterhead and mandatory mentions"
+msgstr "En-tête et mentions obligatoires"
+
+msgid "Enter the entity letterhead and its mandatory mentions (legal form, registration numbers)."
+msgstr "Saisissez l'en-tête de l'entité et ses mentions obligatoires (forme juridique, numéros d'immatriculation)."
+
+msgid "The template cannot be empty."
+msgstr "Le modèle ne peut pas être vide."
+
+msgid "Only {{ field }} placeholders are allowed."
+msgstr "Seuls les champs {{ champ }} sont autorisés."
+
+msgid "Four header lines at most."
+msgstr "Quatre lignes d'en-tête au plus."
+
+msgid "Three lines of mentions at most."
+msgstr "Trois lignes de mentions au plus."
+
+msgid "Unknown fields: %(fields)s"
+msgstr "Champs inconnus : %(fields)s"
+
+msgid "entity"
+msgstr "entité"
+
+msgid "name printed in the header"
+msgstr "nom imprimé dans l'en-tête"
+
+msgid "header lines"
+msgstr "lignes d'en-tête"
+
+msgid "Address, phone, website: one per line."
+msgstr "Adresse, téléphone, site : une par ligne."
+
+msgid "mandatory mentions"
+msgstr "mentions obligatoires"
+
+msgid "Legal form, registration numbers, tax id…: printed at the foot of each page."
+msgstr "Forme juridique, immatriculations, numéro fiscal… : imprimés au pied de chaque page."
+
+msgid "letterhead"
+msgstr "en-tête"
+
+msgid "letterheads"
+msgstr "en-têtes"
+
+msgid "code"
+msgstr "code"
+
+msgid "subject"
+msgstr "objet"
+
+msgid "body"
+msgstr "texte"
+
+msgid "active"
+msgstr "actif"
+
+msgid "document template"
+msgstr "modèle de document"
+
+msgid "document templates"
+msgstr "modèles de documents"

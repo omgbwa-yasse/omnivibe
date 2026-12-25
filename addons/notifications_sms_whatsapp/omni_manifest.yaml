@@ -1,0 +1,30 @@
+# Add-on « SMS et WhatsApp » du module Notifications : chaque notification peut aussi partir par SMS ou WhatsApp,
+# au choix de chaque utilisateur. D'autres modules s'en servent pour écrire à un client (services.send).
+# Les clés des fournisseurs sont des variables d'environnement, jamais dans la base ni dans le code.
+name: notifications_sms_whatsapp
+label: SMS and WhatsApp notifications
+kind: addon
+parent: notifications
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [notifications]
+settings:
+  - { key: provider, code: P01, type: choice, default: demo, choices: [demo, twilio, africastalking, whatsapp_cloud],
+      scope: [organisation, entity], editable_by: notifications.admin, section: addons, label: Fournisseur SMS / WhatsApp,
+      help: "« demo » n'envoie rien : les messages sont seulement écrits dans le journal. Les autres demandent leurs clés dans l'environnement du serveur." }
+  - { key: channel, code: P02, type: choice, default: none, choices: [none, sms, whatsapp],
+      scope: [organisation, entity, user], editable_by: notifications.admin, section: notifications,
+      label: Recevoir aussi les notifications par }
+  - { key: phone, code: P03, type: text, default: "", max: 20, scope: [user], editable_by: notifications.admin,
+      section: notifications, label: Mon numéro de téléphone (SMS / WhatsApp), help: "Avec l'indicatif, par exemple +237 6 99 00 00 00." }
+  - { key: country_code, code: P04, type: text, default: "237", max: 4, scope: [organisation, entity],
+      editable_by: notifications.admin, section: addons, label: Indicatif ajouté aux numéros saisis sans indicatif }
+extension_points:
+  uses_services: [notifications.deliver]
+  adds_endpoints: ["GET /api/v1/notifications_sms_whatsapp/messages", "POST /api/v1/notifications_sms_whatsapp/test"]
+environment: [OMNI_TWILIO_SID, OMNI_TWILIO_TOKEN, OMNI_TWILIO_FROM, OMNI_TWILIO_WHATSAPP_FROM, OMNI_AT_USERNAME, OMNI_AT_API_KEY, OMNI_AT_SENDER, OMNI_WHATSAPP_TOKEN, OMNI_WHATSAPP_PHONE_ID]
+scheduled_tasks:
+  - { name: sms_retry, command: sms_retry, schedule: "*/10 * * * *" }
+own_tables: [omni_notifications_sms_whatsapp_outboundmessage]

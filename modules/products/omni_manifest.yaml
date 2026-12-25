@@ -1,0 +1,62 @@
+# Manifeste du module 120 Produits et services (noyau) : catalogue central partagé par tous les modules.
+name: products
+number: 120
+label: Products and services
+kind: core
+category: core
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [products_variants, products_pricelists, products_images]
+  conditional: []
+incompatible_with: []
+settings:
+  - key: numbering.pattern
+    code: P01
+    type: template
+    default: "P-{SEQ:5}"
+    scope: [organisation, entity]
+    editable_by: products.admin
+    section: numbering
+    label: Format du code article attribué automatiquement
+    help: "Utilisé quand le code est laissé vide. Jetons : {ENTITY}, {SEQ:n}. Jamais remis à zéro."
+  - key: default_unit
+    code: P02
+    type: text
+    default: "u"
+    max: 20
+    scope: [organisation, entity]
+    editable_by: products.admin
+    section: general
+    label: Unité de mesure proposée par défaut (code)
+sequences:
+  - { name: code, setting: numbering.pattern, reset: never, gapless: true }
+reference_data: [UnitOfMeasure, ProductCategory]
+templates: []
+configuration_checks: [C01, C02]
+permissions:
+  objects:
+    Product:
+      actions:
+        view_product: Consulter le catalogue
+        add_product: Créer un article ou un service
+        change_product: Modifier un article, ses prix
+        archive_product: Archiver, réactiver
+        view_purchase_price: Voir le prix d'achat
+        admin: Unités de mesure, catégories, paramètres
+      sensitive_fields: [purchase_price]
+  separation_of_duties: []
+events:
+  emits: [product.created, product.updated, product.price_changed, product.archived, product.restored]
+  consumes: []
+mcp_tools:
+  - { name: search_products, access: read }
+  - { name: get_product, access: read }
+migrations: true

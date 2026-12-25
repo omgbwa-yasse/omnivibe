@@ -1,0 +1,84 @@
+# Manifeste du module 134 Helpdesk interne et parc informatique (lu par le registre, module 3).
+name: helpdesk
+number: 134
+label: Helpdesk
+kind: module
+category: operations
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [tasks]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [helpdesk_kb, helpdesk_discovery, helpdesk_email]
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: numbering.ticket_pattern, code: P01, type: template, default: "HD-{YYYY}-{SEQ:5}", scope: [entity],
+      editable_by: helpdesk.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering,
+      label: Format du numéro de ticket, help: "Jetons : {ENTITY}, {YYYY}, {YY}, {MM}, {SEQ:n}. Remise à zéro annuelle." }
+  - { key: numbering.asset_pattern, code: P02, type: template, default: "{TYPE}-{SEQ:5}", scope: [entity],
+      editable_by: helpdesk.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering,
+      label: Format de l'étiquette d'inventaire, help: "{TYPE} = préfixe du type d'équipement." }
+  - { key: ticket.auto_close_days, code: P03, type: integer, default: 7, min: 0, max: 90, scope: [entity],
+      editable_by: helpdesk.admin, section: tickets, label: Clôture automatique après résolution (jours),
+      help: "0 = jamais." }
+  - { key: ticket.reopen_days, code: P04, type: integer, default: 14, min: 0, max: 365, scope: [entity],
+      editable_by: helpdesk.admin, section: tickets, label: Réouverture possible après clôture (jours) }
+  - { key: sla.default_resolution_hours, code: P05, type: integer, default: 72, min: 1, max: 2000, scope: [entity],
+      editable_by: helpdesk.admin, section: sla, label: Délai de résolution par défaut (heures) }
+  - { key: license.expiry_alert_days, code: P06, type: integer, default: 30, min: 0, max: 365, scope: [entity],
+      editable_by: helpdesk.admin, section: licenses, label: Alerte avant échéance d'une licence (jours) }
+  - { key: ticket.create_task, code: P07, type: boolean, default: false, scope: [entity],
+      editable_by: helpdesk.admin, section: tickets, label: Créer une tâche (module 12) à l'affectation }
+  - { key: ticket.satisfaction, code: P08, type: boolean, default: true, scope: [entity],
+      editable_by: helpdesk.admin, section: tickets, label: Demander une note de satisfaction à la clôture }
+reference_data: [TicketCategory, AssetType]
+sequences:
+  - { name: ticket, setting: numbering.ticket_pattern, reset: yearly, gapless: true }
+  - { name: asset, setting: numbering.asset_pattern, reset: never, gapless: true }
+configuration_checks: [C01, C02, C03, C04]
+default_positions: [employee, agent, support_manager, asset_manager, module_admin]
+permissions:
+  objects:
+    Ticket:
+      actions:
+        submit: Ouvrir un ticket et suivre les siens (A01)
+        view: Voir les tickets de son équipe (périmètre entité ou unité)
+        handle: Traiter, commenter en interne, mettre en attente, résoudre (A03–A06)
+        assign: Affecter, annuler (A02, A10)
+        manage_assets: Gérer le parc (A11–A13)
+        manage_licenses: Gérer les logiciels, licences et clés (A14, A15)
+        report: Consulter les rapports R01–R05
+        admin: Administrer le module
+      sensitive_fields: [License.license_key]
+  separation_of_duties: []
+notifications: [N01, N02, N03, N04, N05]
+scheduled_tasks:
+  - { name: daily, command: helpdesk_daily, schedule: "0 2 * * *" }   # A09, A16
+events:
+  emits:
+    - helpdesk.ticket_created
+    - helpdesk.ticket_assigned
+    - helpdesk.ticket_started
+    - helpdesk.ticket_waiting
+    - helpdesk.ticket_resolved
+    - helpdesk.ticket_closed
+    - helpdesk.ticket_reopened
+    - helpdesk.ticket_cancelled
+    - helpdesk.comment_added
+    - helpdesk.asset_created
+    - helpdesk.asset_assigned
+    - helpdesk.asset_returned
+    - helpdesk.asset_status_changed
+    - helpdesk.license_seat_changed
+    - helpdesk.license_expiring
+  consumes: []
+mcp_tools:
+  - { name: my_tickets, access: read }
+  - { name: open_ticket, access: write }
+migrations: true

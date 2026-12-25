@@ -1,0 +1,20 @@
+# Add-on « Versement des documents d'espace » du module 137 : la version courante d'un document d'espace est
+# classée dans une rubrique du plan de classement de 14 Archivage, avec son fichier et son empreinte.
+# Requiert 14 Archivage *configuré*.
+name: workplaces_archives
+label: Filing of workspace documents
+kind: addon
+parent: workplaces
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [workplaces, archives]
+  configured: [archives]
+settings:
+  - {key: archives.auto_node, code: P40, type: integer, default: 0, min: 0, scope: [organisation, entity], editable_by: workplaces.admin, section: addons, label: Rubrique de 14 où verser les documents d'un espace archivé (0 = pas de versement automatique)}
+extension_points:
+  uses_services: [archives.file_document, workplaces.rank, workplaces.log]
+  consumes_events: [workplaces.workplace.archived]
+  adds_endpoints: ["GET /api/v1/workplaces_archives/<id>/candidates", "POST /api/v1/workplaces_archives/<id>/file"]
+own_tables: [omni_workplaces_archives_fileddocument]

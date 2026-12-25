@@ -1,0 +1,98 @@
+# Manifeste du module 35 Maintenance (lu par le registre, module 3). Spécification : docs/.
+name: maintenance
+number: 35
+label: Maintenance
+kind: module
+category: operations
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [tasks]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [maintenance_stock_link, maintenance_iot, maintenance_contractors]
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: numbering.work_order_pattern, code: P01, type: template, default: "OT-{YYYY}-{SEQ:5}", scope: [entity],
+      editable_by: maintenance.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering,
+      label: Format du numéro d'ordre de travail, help: "Jetons : {ENTITY}, {YYYY}, {YY}, {MM}, {SEQ:n}. Remise à zéro annuelle." }
+  - { key: numbering.request_pattern, code: P02, type: template, default: "DI-{YYYY}-{SEQ:5}", scope: [entity],
+      editable_by: maintenance.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering,
+      label: Format du numéro de demande d'intervention, help: "Mêmes jetons que P01." }
+  - { key: numbering.equipment_pattern, code: P03, type: template, default: "{TYPE}-{SEQ:5}", scope: [entity],
+      editable_by: maintenance.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering,
+      label: Format du code équipement, help: "{TYPE} = préfixe du type d'équipement. Jamais remis à zéro." }
+  - { key: labor.hourly_rate, code: P04, type: decimal, default: "0", min: 0, scope: [organisation, entity],
+      editable_by: maintenance.admin, section: costs, label: Coût horaire de main-d'œuvre par défaut,
+      help: "Utilisé pour un pointage sans taux propre au technicien." }
+  - { key: work_order.validation_required, code: P05, type: boolean, default: true, scope: [entity],
+      editable_by: maintenance.admin, section: work_orders, label: Validation des ordres terminés,
+      help: "Non : un ordre terminé est directement validé." }
+  - { key: work_order.require_failure_codes, code: P06, type: boolean, default: true, scope: [entity],
+      editable_by: maintenance.admin, section: work_orders, label: Mode, cause et remède obligatoires en correctif }
+  - { key: preventive.lead_days, code: P07, type: integer, default: 7, min: 0, max: 90, scope: [entity],
+      editable_by: maintenance.admin, section: preventive, label: Avance de génération du préventif (jours) }
+  - { key: work_order.create_tasks, code: P08, type: boolean, default: false, scope: [entity],
+      editable_by: maintenance.admin, section: work_orders, label: Créer une tâche par opération (module 12) }
+  - { key: request.equipment_optional, code: P09, type: boolean, default: true, scope: [entity],
+      editable_by: maintenance.admin, section: requests, label: Demande possible sans équipement }
+  - { key: meter.strictly_increasing, code: P10, type: boolean, default: true, scope: [entity],
+      editable_by: maintenance.admin, section: requests, label: Refuser un relevé inférieur au précédent }
+reference_data: [EquipmentType, FailureMode, FailureCause, Remedy]
+sequences:
+  - { name: work_order, setting: numbering.work_order_pattern, reset: yearly, gapless: true }
+  - { name: request, setting: numbering.request_pattern, reset: yearly, gapless: true }
+  - { name: equipment, setting: numbering.equipment_pattern, reset: never, gapless: true }
+templates: [maintenance_work_order]
+configuration_checks: [C01, C02, C03, C04]
+default_positions: [employee, technician, team_leader, maintenance_manager, module_admin]
+permissions:
+  objects:
+    Equipment:
+      actions:
+        view: Consulter équipements, demandes, ordres et plans (périmètre entité ou unité du site)
+        request: Signaler une panne (A01)
+        manage_assets: Sites, zones, équipements, compteurs, pièces, gammes et plans (A15, A16)
+        triage_request: Accepter ou refuser une demande (A02, A03)
+        plan_work: Créer, planifier, annuler un ordre de travail (A04, A17, A18)
+        execute_work: Exécuter un ordre (A05–A09, A14)
+        validate_work: Valider ou rouvrir un ordre terminé (A10, A11)
+        report: Consulter les rapports R01–R06
+        admin: Administrer le module (paramètres, listes de valeurs)
+      sensitive_fields: []
+  separation_of_duties:
+    - { actions: [execute_work, validate_work], rule: RG15, scope: same_work_order }
+notifications: [N01, N02, N03, N04, N05, N06]
+scheduled_tasks:
+  - { name: generate_preventive, command: maintenance_generate_preventive, schedule: "0 6 * * *" }   # A12
+  - { name: daily_reminders, command: maintenance_daily, schedule: "0 7 * * *" }   # N04, N05
+events:
+  emits:
+    - maintenance.equipment_created
+    - maintenance.equipment_status_changed
+    - maintenance.equipment_moved
+    - maintenance.meter_read
+    - maintenance.request_created
+    - maintenance.request_rejected
+    - maintenance.work_order_created
+    - maintenance.work_order_planned
+    - maintenance.work_order_started
+    - maintenance.work_order_held
+    - maintenance.work_order_completed
+    - maintenance.work_order_validated
+    - maintenance.work_order_reopened
+    - maintenance.work_order_cancelled
+    - maintenance.preventive_generated
+    - maintenance.work_order_overdue
+    - maintenance.warranty_expiring
+  consumes: []
+mcp_tools:
+  - { name: list_open_work_orders, access: read }
+  - { name: get_equipment, access: read }
+  - { name: report_failure, access: write }
+migrations: true

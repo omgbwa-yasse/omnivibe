@@ -1,0 +1,88 @@
+# Manifeste du module 10 Calendrier (lu par le registre, module 3). docs/02 à 06.
+name: calendar
+number: 10
+label: Calendar
+kind: module
+category: collaboration
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [calendar_recurrence, calendar_sync, calendar_rooms, calendar_video]
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: event.default_duration, code: P01, type: duration, default: 60, min: 5, max: 1440,
+      scope: [organisation, entity, user], editable_by: calendar.admin, section: general,
+      label: Durée par défaut d'un événement (minutes) }
+  - { key: reminders.default, code: P02, type: multichoice, default: ["15"],
+      choices: ["0", "5", "10", "15", "30", "60", "120", "1440", "2880"],
+      scope: [organisation, entity, user], editable_by: calendar.admin, section: notifications,
+      label: Rappels proposés (minutes avant le début), help: "5 au plus." }
+  - { key: display.week_start, code: P03, type: choice, default: monday, choices: [monday, sunday, saturday],
+      scope: [organisation, entity, user], editable_by: calendar.admin, section: general,
+      label: Premier jour de la semaine }
+  - { key: display.workday_start, code: P04, type: time, default: "07:30", scope: [organisation, entity],
+      editable_by: calendar.admin, section: general, label: Début des heures ouvrées }
+  - { key: display.workday_end, code: P05, type: time, default: "15:30", scope: [organisation, entity],
+      editable_by: calendar.admin, section: general, label: Fin des heures ouvrées }
+  - { key: display.default_view, code: P06, type: choice, default: week, choices: [day, week, month, list],
+      scope: [organisation, entity, user], editable_by: calendar.admin, section: general, label: Vue par défaut }
+  - { key: event.default_visibility, code: P07, type: choice, default: public, choices: [public, private],
+      scope: [organisation, entity, user], editable_by: calendar.admin, section: general,
+      label: Visibilité par défaut d'un nouvel événement }
+  - { key: conflicts.policy, code: P08, type: choice, default: warn, choices: [warn, block],
+      scope: [organisation, entity], editable_by: calendar.admin, section: general,
+      label: Chevauchements, help: "warn = signaler, block = refuser l'enregistrement." }
+  - { key: event.max_participants, code: P09, type: integer, default: 200, min: 1, max: 1000,
+      scope: [organisation, entity], editable_by: calendar.admin, section: general,
+      label: Participants au plus par événement }
+  - { key: event.max_duration_days, code: P10, type: integer, default: 31, min: 1, max: 366,
+      scope: [organisation, entity], editable_by: calendar.admin, section: general,
+      label: Durée maximale d'un événement (jours) }
+  - { key: timezone, code: P11, type: text, default: "", max: 64, scope: [organisation, entity],
+      editable_by: calendar.admin, section: general, label: Fuseau horaire de l'entité,
+      help: "Fuseau IANA, par exemple Africa/Douala ; vide = fuseau du serveur." }
+  - { key: export.ics_enabled, code: P12, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: calendar.admin, section: integrations, label: Export iCalendar autorisé }
+  - { key: privacy.external_retention_days, code: P13, type: integer, default: 365, min: 30, max: 3650,
+      scope: [organisation, entity], editable_by: calendar.admin, section: general,
+      label: Conservation des coordonnées des participants externes (jours après l'événement) }
+reference_data: [EventCategory]
+templates: [calendar_invitation, calendar_answer, calendar_rescheduled, calendar_removed, calendar_cancelled,
+            calendar_reminder]
+configuration_checks: [C01, C02, C03, C04]
+permissions:
+  objects:
+    Event:
+      actions:
+        view_event: Voir son agenda et les calendriers partagés
+        add_event: Créer un événement (A01–A04)
+        change_event: Modifier les événements des autres (A08)
+        cancel_event: Annuler les événements des autres (A09)
+        view_private: Voir le détail des événements privés des autres
+        manage_calendar: Gérer les calendriers d'unité et d'entité (A14, A15)
+        report: Rapports R01, R02
+        admin: Administrer le module (paramètres, catégories)
+      sensitive_fields: [title, description, location, participants]   # masqués si privé (RG13)
+  separation_of_duties: []
+notifications: [N01, N02, N03, N04, N05, N06]
+scheduled_tasks:
+  - { name: anonymise_external_participants, command: calendar_anonymise, schedule: "30 2 * * *" }   # RG15
+events:
+  emits: [calendar.calendar_created, calendar.event_created, calendar.event_updated, calendar.event_cancelled,
+          calendar.invitation_answered, calendar.participant_removed]
+  consumes: []
+mcp_tools:
+  - { name: list_my_events, access: read }
+  - { name: find_free_slots, access: read }
+  - { name: list_calendars, access: read }
+  - { name: create_event, access: write }
+  - { name: answer_invitation, access: write }
+migrations: true

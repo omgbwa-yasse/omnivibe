@@ -1,0 +1,53 @@
+# Manifeste du module 52 Clinique vétérinaire.
+name: veterinary
+number: 52
+label: Clinique vétérinaire
+kind: module
+category: health
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, products, stock, sales]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.visit_pattern, code: P01, type: template, default: "VET-{YYYY}-{SEQ:5}", scope: [entity], editable_by: veterinary.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des consultations}
+  - {key: consultation.fee, code: P02, type: decimal, default: "10000", min: 0, scope: [organisation, entity], editable_by: veterinary.admin, section: general, label: Prix de la consultation quand aucun soin n'est saisi}
+  - {key: invoice.tax_rate, code: P03, type: decimal, default: "19.25", min: 0, max: 100, scope: [organisation, entity], editable_by: veterinary.admin, section: general, label: Taux de taxe des factures (%)}
+configuration_checks: []
+reports: {R01: boosters_due, R02: history}
+default_positions: [veterinarian, assistant, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Animal:
+      actions:
+        view_animal: Consulter (Animaux)
+        add_animal: Créer (Animaux)
+        change_animal: Modifier, archiver (Animaux)
+    Visit:
+      actions:
+        view_visit: Consulter (Consultations)
+        add_visit: Créer (Consultations)
+        change_visit: Modifier, archiver (Consultations)
+        treat_visit: Transition « close »
+    VisitLine:
+      actions:
+        view_visitline: Consulter (Soins et médicaments)
+        add_visitline: Créer (Soins et médicaments)
+        change_visitline: Modifier, archiver (Soins et médicaments)
+    Vaccination:
+      actions:
+        view_vaccination: Consulter (Vaccinations)
+        add_vaccination: Créer (Vaccinations)
+        change_vaccination: Modifier, archiver (Vaccinations)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - veterinary.visit.closed
+  consumes: []

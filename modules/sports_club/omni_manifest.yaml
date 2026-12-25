@@ -1,0 +1,37 @@
+# Manifeste du module 110 Club sportif / fédération (lu par le registre, module 3). docs/01-cadrage.md.
+name: sports_club
+number: 110
+label: Sports club and federation
+kind: module
+category: services
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [calendar, memberships]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: numbering.licence_pattern, code: P01, type: template, default: "LIC-{ENTITY}-{YYYY}-{SEQ:5}", scope: [entity], section: numbering }
+  - { key: standings.points_win, code: P02, type: integer, default: 3, scope: [organisation], section: general }
+  - { key: standings.points_draw, code: P03, type: integer, default: 1, scope: [organisation], section: general }
+permissions:
+  objects: {}
+  actions:
+    sports_club.operate: Exécuter les opérations métier du module (transitions, encaissements, clôtures)
+    sports_club.view: Consulter les données du module
+    sports_club.manage: Créer et modifier les fiches et référentiels du module
+  separation_of_duties: []
+events:
+  emits:
+    - club.licence_issued
+    - club.match_scheduled
+    - club.match_played
+  consumes: []
+migrations: true

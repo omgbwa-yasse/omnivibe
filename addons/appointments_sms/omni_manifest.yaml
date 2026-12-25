@@ -1,0 +1,29 @@
+# Add-on « Rappels SMS et WhatsApp » des Rendez-vous : confirmation à la réservation, rappel la veille (délai
+# réglable), avis d'annulation, au numéro du contact. Moins de rendez-vous manqués.
+name: appointments_sms
+label: Appointment SMS and WhatsApp reminders
+kind: addon
+parent: appointments
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [appointments, notifications_sms_whatsapp]
+settings:
+  - { key: channel, code: P01, type: choice, default: sms, choices: [sms, whatsapp], scope: [organisation, entity],
+      editable_by: appointments.manage, section: addons, label: Canal des messages }
+  - { key: hours_before, code: P02, type: integer, default: 24, min: 1, max: 168, scope: [organisation, entity],
+      editable_by: appointments.manage, section: addons, label: Rappel envoyé combien d'heures avant }
+  - { key: send_confirmation, code: P03, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: appointments.manage, section: addons, label: Confirmer chaque réservation par message }
+  - { key: reminder_text, code: P04, type: text, max: 300, scope: [organisation, entity],
+      default: "Rappel : {service} le {date} à {time} avec {provider}. Pour annuler, appelez-nous.",
+      editable_by: appointments.manage, section: addons, label: Texte du rappel,
+      help: "Variables : {name}, {service}, {date}, {time}, {provider}." }
+consumes_events: [appointment.booked, appointment.cancelled]
+extension_points:
+  uses_services: [notifications_sms_whatsapp.send]
+  adds_endpoints: ["GET /api/v1/appointments_sms/messages"]
+scheduled_tasks:
+  - { name: appointments_sms_reminders, command: appointments_sms_reminders, schedule: "*/15 * * * *" }
+own_tables: [omni_appointments_sms_appointmentmessage]

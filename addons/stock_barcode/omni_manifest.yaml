@@ -1,0 +1,23 @@
+# Add-on « Codes-barres » du Stock : codes EAN-13 internes pour les articles qui n'en ont pas, scan par la caméra du
+# téléphone (ou une douchette) pour une entrée, une sortie ou un comptage, et planches d'étiquettes à imprimer.
+name: stock_barcode
+label: Stock barcodes and phone scanning
+kind: addon
+parent: stock
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [stock, products]
+settings:
+  - { key: prefix, code: P01, type: text, default: "200", max: 3, scope: [organisation, entity],
+      editable_by: stock.manage, section: addons, label: Préfixe des codes internes (3 chiffres, 200 à 299),
+      help: "Les préfixes 200–299 sont réservés à l'usage interne par GS1 : ils ne heurtent aucun code du commerce." }
+  - { key: default_kind, code: P02, type: choice, default: issue, choices: [receipt, issue, count],
+      scope: [organisation, entity, user], editable_by: stock.manage, section: addons,
+      label: Opération proposée après un scan }
+extension_points:
+  uses_services: [stock.move, stock.adjust, stock.available, stock.default_warehouse]
+  adds_endpoints: ["GET /api/v1/stock_barcode/lookup", "POST /api/v1/stock_barcode/scan",
+                   "POST /api/v1/stock_barcode/assign", "GET /api/v1/stock_barcode/labels"]
+own_tables: []

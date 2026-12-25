@@ -1,0 +1,34 @@
+# Add-on « Signature électronique » du moteur de documents : un PDF (déposé ou produit par un modèle) est
+# signé en ligne par une ou plusieurs personnes, sans compte Omni. Chaque signataire confirme par un code reçu
+# par courriel ou SMS ; l'empreinte du document, l'heure, l'adresse IP et le tracé de la signature forment une
+# preuve chaînée, rendue sous forme de certificat PDF et de dossier de preuve.
+name: documents_sign
+label: Electronic signature
+kind: addon
+parent: documents
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [documents]
+settings:
+  - { key: validity_days, code: P01, type: integer, default: 15, min: 1, max: 180, scope: [organisation, entity],
+      editable_by: documents.admin, section: addons, label: Délai pour signer (jours) }
+  - { key: require_code, code: P02, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: documents.admin, section: addons, label: Exiger un code reçu par courriel ou SMS pour signer }
+permissions:
+  objects:
+    SignatureRequest:
+      actions:
+        view_signaturerequest: Consulter les demandes de signature
+        add_signaturerequest: Envoyer un document à signer
+        cancel_signaturerequest: Annuler une demande, relancer les signataires
+      sensitive_fields: []
+  separation_of_duties: []
+extension_points:
+  uses_services: [documents.render_pdf, notifications_sms_whatsapp.send]
+  adds_endpoints: ["GET|POST /api/v1/documents_sign/requests…", "GET|POST /api/v1/sign/<token>…"]
+  provides: "documents_sign.services.create / create_from_template pour les autres modules"
+scheduled_tasks:
+  - { name: signatures_expire, command: signatures_expire, schedule: "15 * * * *" }
+own_tables: [omni_documents_sign_signaturerequest, omni_documents_sign_signer]

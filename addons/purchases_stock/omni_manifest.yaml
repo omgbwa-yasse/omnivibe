@@ -1,0 +1,26 @@
+# Add-on « Réassort » de 18 Achats : à partir des règles de réapprovisionnement du Stock, propose les quantités à
+# commander par fournisseur (prix fournisseur le plus bas), sans recommander ce qui est déjà en commande, et crée
+# les bons de commande en brouillon. La réception en stock elle-même est déjà faite par le module Achats.
+name: purchases_stock
+label: Restocking
+kind: addon
+parent: purchases
+status: recommended
+edition: community
+version: 0.1.0
+requires:
+  modules: [purchases, stock]
+settings:
+  - { key: auto_draft, code: P01, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: purchases.manage, section: addons,
+      label: Préparer tout seul un bon de commande en brouillon quand un article passe sous son minimum }
+  - { key: supplier_choice, code: P02, type: choice, default: price, choices: [price, lead_time],
+      scope: [organisation, entity], editable_by: purchases.manage, section: addons,
+      label: Fournisseur proposé, help: "« price » : le prix le plus bas ; « lead_time » : le délai le plus court." }
+consumes_events: [stock.below_minimum]
+extension_points:
+  uses_services: [stock.reorder_suggestions, purchases.create_order]
+  adds_endpoints: ["GET /api/v1/purchases_stock/proposal", "POST /api/v1/purchases_stock/orders"]
+scheduled_tasks:
+  - { name: purchases_restock, command: purchases_restock, schedule: "0 6 * * *" }
+own_tables: []

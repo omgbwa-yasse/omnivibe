@@ -1,0 +1,26 @@
+# Add-on « Relances SMS et WhatsApp » du Recouvrement (126) : une relance au canal SMS part vraiment par SMS ou
+# WhatsApp au numéro du client (Contacts), avec un lien de paiement mobile money quand l'add-on Paiement mobile est là.
+name: collections_sms
+label: Collections SMS and WhatsApp reminders
+kind: addon
+parent: collections
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [collections, notifications_sms_whatsapp]
+settings:
+  - { key: channel, code: P01, type: choice, default: sms, choices: [sms, whatsapp], scope: [organisation, entity],
+      editable_by: collections.manage, section: addons, label: Envoyer les relances « SMS » par }
+  - { key: payment_link, code: P02, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: collections.manage, section: addons, label: Ajouter un lien de paiement mobile money,
+      help: "Demande l'add-on Paiement mobile ; le lien porte sur le montant échu de la relance." }
+  - { key: max_length, code: P03, type: integer, default: 320, min: 70, max: 480, scope: [organisation, entity],
+      editable_by: collections.manage, section: addons, label: Longueur maximale du message (caractères) }
+consumes_events: [collections.reminder_sent]
+extension_points:
+  uses_services: [notifications_sms_whatsapp.send, payments.request_payment, payments_mobile_money.create_link]
+  adds_endpoints: ["GET /api/v1/collections_sms/messages", "POST /api/v1/collections_sms/messages/<id>/retry"]
+scheduled_tasks:
+  - { name: collections_sms_retry, command: collections_sms_retry, schedule: "*/30 * * * *" }
+own_tables: [omni_collections_sms_smsreminder]

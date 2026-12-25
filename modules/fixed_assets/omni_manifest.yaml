@@ -1,0 +1,85 @@
+# Manifeste du module 30 Immobilisations : registre, plan d'amortissement, dotations, cessions, inventaire.
+name: fixed_assets
+number: 30
+label: Immobilisations
+kind: module
+category: finance
+version: 1.0.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [accounting]
+  configured: [accounting]
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [fixed_assets_inventory_scan]
+  conditional: []
+incompatible_with: []
+public_interface: [book_value, register]
+settings:
+  - key: depreciation.day_basis
+    code: P01
+    type: choice
+    choices: ["360", "365"]
+    default: "360"
+    scope: [organisation, entity]
+    editable_by: fixed_assets.admin
+    section: general
+    label: Base de calcul du prorata temporis (jours par an)
+  - key: declining.coefficients
+    code: P02
+    type: text
+    default: "1.5,2,2.5"
+    scope: [organisation, entity]
+    editable_by: fixed_assets.admin
+    section: general
+    label: Coefficients du dégressif pour 3–4 ans, 5–6 ans et plus de 6 ans
+  - key: journal.code
+    code: P03
+    type: text
+    default: OD
+    scope: [entity]
+    editable_by: fixed_assets.admin
+    section: accounting
+    label: Journal des dotations, cessions et réévaluations
+  - key: revaluation.account
+    code: P04
+    type: text
+    default: "106"
+    scope: [entity]
+    editable_by: fixed_assets.admin
+    section: accounting
+    label: Compte des écarts de réévaluation
+  - key: numbering.prefix
+    code: P05
+    type: text
+    default: IMM
+    scope: [entity]
+    editable_by: fixed_assets.admin
+    section: numbering
+    label: Préfixe du numéro d'inventaire des biens
+reference_data: [Category]
+sequences:
+  - { name: asset, setting: numbering.prefix, reset: yearly, gapless: false }
+configuration_checks: [C01, C02]
+default_positions: [asset_manager, accountant, module_admin]
+permissions:
+  objects:
+    Asset:
+      actions:
+        view_assets: Consulter le registre, les plans d'amortissement et les inventaires
+        manage: Créer, modifier et mettre en service un bien
+        post_depreciation: Passer les dotations aux amortissements en comptabilité
+        dispose: Céder, mettre au rebut ou réévaluer un bien
+        inventory: Mener un inventaire physique
+        admin: Catégories et paramètres
+      sensitive_fields: []
+  separation_of_duties: []
+events:
+  emits: [asset.in_service, asset.depreciation_posted, asset.disposed, asset.revalued, asset_inventory.closed]
+  consumes: []
+mcp_tools:
+  - { name: asset_register, access: read }
+migrations: true

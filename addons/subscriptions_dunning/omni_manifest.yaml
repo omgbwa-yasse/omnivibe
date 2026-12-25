@@ -1,0 +1,28 @@
+# Add-on « Relances d'abonnements impayés » des Abonnements (75) : la facture d'une période reste impayée → relances
+# automatiques aux jours P01 après la facture (e-mail, ou SMS avec l'add-on SMS et WhatsApp), puis suspension de
+# l'abonnement au jour P02 ; le paiement de la facture réactive l'abonnement suspendu pour impayé. Chaque relance
+# et chaque suspension est tracée.
+name: subscriptions_dunning
+label: Subscription dunning
+kind: addon
+parent: subscriptions
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [subscriptions, sales]
+settings:
+  - { key: reminder_days, code: P01, type: text, default: "3,10", scope: [organisation, entity],
+      editable_by: subscriptions.manage, section: addons, label: "Relancer N jours après la facture (liste)" }
+  - { key: suspend_days, code: P02, type: integer, default: 15, scope: [organisation, entity],
+      editable_by: subscriptions.manage, section: addons, label: Suspendre N jours après la facture (0 = jamais) }
+  - { key: channel, code: P03, type: choice, default: email, choices: [email, sms], scope: [organisation, entity],
+      editable_by: subscriptions.manage, section: addons, label: Canal des relances }
+  - { key: text, code: P04, type: text, scope: [organisation, entity], editable_by: subscriptions.manage,
+      section: addons, default: "Bonjour {name}, votre facture {invoice} de {amount} ({plan}) reste impayée. Merci de la régler pour garder votre abonnement. {entity}",
+      label: "Texte de la relance ({name}, {invoice}, {amount}, {plan}, {entity})" }
+events:
+  consumes: [invoice.paid]
+extension_points:
+  adds_endpoints: ["GET /api/v1/subscriptions_dunning/unpaid", "POST /api/v1/subscriptions_dunning/run"]
+own_tables: [omni_subscriptions_dunning_step]

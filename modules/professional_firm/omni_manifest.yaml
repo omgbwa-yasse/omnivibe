@@ -1,0 +1,162 @@
+# Manifeste du module 68 Cabinet juridique ou comptable.
+# Le lien avec 13 Projets est facultatif (champ project_ref) : un cabinet sans module Projets fonctionne.
+name: professional_firm
+number: 68
+label: Cabinet juridique / comptable
+kind: module
+category: finance
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.matter_pattern, code: P01, type: template, default: "DOS-{YYYY}-{SEQ:4}", scope: [entity], editable_by: professional_firm.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Numéro des dossiers}
+  - {key: conflict.organisation_wide, code: P02, type: boolean, default: true, scope: [organisation], editable_by: professional_firm.admin, section: general, label: Recherche de conflits sur toutes les entités du cabinet}
+  - {key: engagement.required, code: P03, type: boolean, default: true, scope: [organisation, entity], editable_by: professional_firm.admin, section: general, label: Lettre de mission signée obligatoire avant ouverture}
+  - {key: time.increment_minutes, code: P04, type: integer, default: 6, min: 1, max: 60, scope: [organisation, entity], editable_by: professional_firm.admin, section: time, label: Arrondi du temps facturable (minutes)}
+  - {key: rate.default_hourly, code: P05, type: decimal, default: "50000", min: 0, scope: [organisation, entity], editable_by: professional_firm.admin, section: time, label: Taux horaire par défaut}
+  - {key: time.lock_days, code: P06, type: integer, default: 31, min: 0, max: 366, scope: [organisation, entity], editable_by: professional_firm.admin, section: time, label: Saisie de temps possible jusqu'à (jours en arrière)}
+  - {key: success_fee.max_rate, code: P07, type: decimal, default: "20", min: 0, max: 100, scope: [organisation], editable_by: professional_firm.admin, section: billing, label: Honoraire de résultat maximal (% — règle du barreau)}
+  - {key: vat.rate, code: P08, type: decimal, default: "19.25", min: 0, max: 50, scope: [organisation, entity], editable_by: professional_firm.admin, section: billing, label: TVA sur honoraires (%)}
+  - {key: trust.auto_apply, code: P09, type: boolean, default: true, scope: [organisation, entity], editable_by: professional_firm.admin, section: billing, label: Imputer automatiquement la provision sur la note}
+  - {key: numbering.bill_pattern, code: P10, type: template, default: "NH-{YYYY}-{SEQ:5}", scope: [entity], editable_by: professional_firm.admin, requires_tokens: [SEQ], section: numbering, label: Numéro des notes d'honoraires}
+  - {key: team.restrict_time, code: P11, type: boolean, default: false, scope: [organisation, entity], editable_by: professional_firm.admin, section: time, label: Seule l'équipe du dossier saisit du temps}
+  - {key: kyc.required, code: P12, type: boolean, default: true, scope: [organisation, entity], editable_by: professional_firm.admin, section: general, label: Identification du client exigée avant ouverture (LBC/FT)}
+  - {key: time.four_eyes, code: P13, type: boolean, default: false, scope: [organisation, entity], editable_by: professional_firm.admin, section: time, label: Validation du temps par une autre personne}
+  - {key: budget.block, code: P14, type: boolean, default: false, scope: [organisation, entity], editable_by: professional_firm.admin, section: time, label: Bloquer le temps au-delà du budget de la phase}
+  - {key: kyc.validity_months, code: P15, type: integer, default: 24, min: 1, max: 120, scope: [organisation, entity], editable_by: professional_firm.admin, section: general, label: Validité de l'identification (mois ; moitié pour un risque élevé)}
+  - {key: disbursement.receipt_from, code: P16, type: decimal, default: "10000", min: 0, scope: [organisation, entity], editable_by: professional_firm.admin, section: billing, label: Justificatif de débours exigé à partir de}
+reports: {R01: wip, R02: realisation, R03: deadlines_due, R04: receivables, R05: trust_ledger, R06: profitability, R07: kyc_due}
+scheduled_tasks:
+  - {name: daily_processing, command: professional_firm_daily, schedule: "0 6 * * *"}
+default_positions: [partner, associate, assistant, accountant, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Matter:
+      actions:
+        view_matter: Consulter (Dossiers)
+        add_matter: Créer (Dossiers)
+        change_matter: Modifier, archiver (Dossiers)
+        open_matter: Transition « open »
+        close_matter: Transition « close »
+        trust_deposit: Action « trust_deposit »
+        trust_withdraw: Action « trust_withdraw »
+        waive_conflict: Action « waive_conflict »
+        approve_kyc: Action « approve_kyc »
+        view_reports: Action « view_reports »
+    MatterParty:
+      actions:
+        view_matterparty: Consulter (Parties)
+        add_matterparty: Créer (Parties)
+        change_matterparty: Modifier, archiver (Parties)
+    MatterTeam:
+      actions:
+        view_matterteam: Consulter (Équipe)
+        add_matterteam: Créer (Équipe)
+        change_matterteam: Modifier, archiver (Équipe)
+    Phase:
+      actions:
+        view_phase: Consulter (Phases)
+        add_phase: Créer (Phases)
+        change_phase: Modifier, archiver (Phases)
+    EngagementLetter:
+      actions:
+        view_engagementletter: Consulter (Lettres de mission)
+        add_engagementletter: Créer (Lettres de mission)
+        change_engagementletter: Modifier, archiver (Lettres de mission)
+    ConflictCheck:
+      actions:
+        view_conflictcheck: Consulter (Contrôles de conflit)
+        add_conflictcheck: Créer (Contrôles de conflit)
+        change_conflictcheck: Modifier, archiver (Contrôles de conflit)
+    MatterDocument:
+      actions:
+        view_matterdocument: Consulter (Pièces du dossier)
+        add_matterdocument: Créer (Pièces du dossier)
+        change_matterdocument: Modifier, archiver (Pièces du dossier)
+    Deadline:
+      actions:
+        view_deadline: Consulter (Délais)
+        add_deadline: Créer (Délais)
+        change_deadline: Modifier, archiver (Délais)
+    ClientCheck:
+      actions:
+        view_clientcheck: Consulter (Identification des clients)
+        add_clientcheck: Créer (Identification des clients)
+        change_clientcheck: Modifier, archiver (Identification des clients)
+    TimeEntry:
+      actions:
+        view_timeentry: Consulter (Temps passés)
+        add_timeentry: Créer (Temps passés)
+        change_timeentry: Modifier, archiver (Temps passés)
+        approve_timeentry: Transition « approve »
+    Disbursement:
+      actions:
+        view_disbursement: Consulter (Débours)
+        add_disbursement: Créer (Débours)
+        change_disbursement: Modifier, archiver (Débours)
+    TrustTransaction:
+      actions:
+        view_trusttransaction: Consulter (Fonds clients)
+        add_trusttransaction: Créer (Fonds clients)
+        change_trusttransaction: Modifier, archiver (Fonds clients)
+    Bill:
+      actions:
+        view_bill: Consulter (Notes d'honoraires)
+        add_bill: Créer (Notes d'honoraires)
+        change_bill: Modifier, archiver (Notes d'honoraires)
+        issue_bill: Transition « issue »
+    BillLine:
+      actions:
+        view_billline: Consulter (Lignes de pré-facture)
+        add_billline: Créer (Lignes de pré-facture)
+        change_billline: Modifier, archiver (Lignes de pré-facture)
+    BillPayment:
+      actions:
+        view_billpayment: Consulter (Encaissements)
+        add_billpayment: Créer (Encaissements)
+        change_billpayment: Modifier, archiver (Encaissements)
+    PracticeArea:
+      actions:
+        view_practicearea: Consulter (Domaines)
+        add_practicearea: Créer (Domaines)
+        change_practicearea: Modifier, archiver (Domaines)
+    ActivityCode:
+      actions:
+        view_activitycode: Consulter (Codes d'activité)
+        add_activitycode: Créer (Codes d'activité)
+        change_activitycode: Modifier, archiver (Codes d'activité)
+    ExpenseType:
+      actions:
+        view_expensetype: Consulter (Types de débours)
+        add_expensetype: Créer (Types de débours)
+        change_expensetype: Modifier, archiver (Types de débours)
+    Court:
+      actions:
+        view_court: Consulter (Juridictions)
+        add_court: Créer (Juridictions)
+        change_court: Modifier, archiver (Juridictions)
+    Rate:
+      actions:
+        view_rate: Consulter (Barème horaire)
+        add_rate: Créer (Barème horaire)
+        change_rate: Modifier, archiver (Barème horaire)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - professional_firm.bill.issued
+  - professional_firm.client.identified
+  - professional_firm.deadline.reminder
+  - professional_firm.engagement.signed
+  - professional_firm.matter.closed
+  - professional_firm.matter.opened
+  - professional_firm.trust.posted
+  consumes: []

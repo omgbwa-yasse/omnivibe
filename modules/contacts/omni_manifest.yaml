@@ -1,0 +1,47 @@
+# Manifeste du module 9 Contacts / CRM (lu par le registre, module 3).
+name: contacts
+number: 9
+label: Contacts / CRM
+kind: module
+category: collaboration
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: [deduplication]            # intégré : détection à la saisie, fusion
+  optional: [contacts_enrichment, business_card_scan]
+  conditional:
+    - addon: contacts_consent
+      becomes_mandatory_when: { country_pack_has: personal_data_law }
+      grace_period_days: 30
+incompatible_with: []
+permissions:
+  objects:
+    Contact:
+      actions:
+        view_contact: Consulter les fiches
+        add_contact: Créer une fiche (A01)
+        change_contact: Modifier une fiche (A03)
+        archive_contact: Archiver, réactiver (A04, A05)
+        merge_contact: Fusionner deux fiches (A06)
+        view_personal_data: Voir courriel, téléphone, adresse et notes des personnes physiques
+      sensitive_fields: [email, phone, address, notes]   # personnes physiques uniquement
+  separation_of_duties: []
+events:
+  emits:
+    - contact.created
+    - contact.updated
+    - contact.archived
+    - contact.restored
+    - contact.merged
+  consumes: []
+mcp_tools:
+  - { name: search_contact, access: read }
+  - { name: get_contact, access: read }
+  - { name: create_contact, access: write }
+migrations: true

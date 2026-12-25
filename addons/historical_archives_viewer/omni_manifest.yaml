@@ -1,0 +1,24 @@
+# Add-on « Visionneuse » du module 136 Archives historiques : consultation page par page des numérisations d'une
+# unité, en interne et sur le portail public, avec images allégées, filigrane et statistiques de consultation.
+name: historical_archives_viewer
+label: Historical archives viewer
+kind: addon
+parent: historical_archives
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [historical_archives]
+settings:
+  - { key: watermark, code: P01, type: text, default: "", scope: [organisation, entity],
+      editable_by: historical_archives.admin, section: addons,
+      label: "Filigrane des images du portail (vide : aucun)" }
+  - { key: max_width, code: P02, type: integer, default: 2400, min: 600, max: 6000, scope: [organisation, entity],
+      editable_by: historical_archives.admin, section: addons, label: Largeur maximale des images servies (pixels) }
+  - { key: quality, code: P03, type: integer, default: 82, min: 40, max: 95, scope: [organisation, entity],
+      editable_by: historical_archives.admin, section: addons, label: Qualité JPEG des images servies }
+extension_points:
+  uses_services: [historical_archives.is_open, historical_archives_portal.is_visible]
+  adds_endpoints: ["GET /api/v1/historical_archives_viewer/…", "GET /api/v1/historical_archives_viewer/public/<entity>/…"]
+scheduled_tasks: []
+own_tables: [omni_historical_archives_viewer_consultation]

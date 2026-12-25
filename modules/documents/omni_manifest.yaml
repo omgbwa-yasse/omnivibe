@@ -1,0 +1,35 @@
+# Manifeste du module 121 Moteur de documents (noyau). docs/02 et 07.
+name: documents
+number: 121
+label: Document engine
+kind: core
+category: core
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [documents_html_pdf, documents_esignature]
+  conditional: []
+incompatible_with: []
+settings: []
+reference_data: []
+templates: []
+configuration_checks: [C01]
+permissions:
+  objects:
+    DocumentTemplate:
+      actions:
+        admin: En-tête de l'entité, mentions obligatoires et modèles de documents
+      sensitive_fields: []
+  separation_of_duties: []
+events:
+  emits: []
+  consumes: []
+mcp_tools: []
+migrations: true

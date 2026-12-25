@@ -1,0 +1,65 @@
+# Manifeste du module 41 Pharmacie.
+name: pharmacy
+number: 41
+label: Pharmacie
+kind: module
+category: health
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, products, stock, sales]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.prescription_pattern, code: P01, type: template, default: "ORD-{YYYY}-{SEQ:6}", scope: [entity], editable_by: pharmacy.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des ordonnances}
+  - {key: numbering.dispensation_pattern, code: P04, type: template, default: "DEL-{YYYY}-{SEQ:6}", scope: [entity], editable_by: pharmacy.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des délivrances}
+  - {key: prescription.validity_days, code: P02, type: integer, default: 90, min: 1, max: 365, scope: [organisation, entity], editable_by: pharmacy.admin, section: general, label: Validité d'une ordonnance (jours)}
+  - {key: expiry.alert_days, code: P03, type: integer, default: 90, min: 0, max: 730, scope: [organisation, entity], editable_by: pharmacy.admin, section: general, label: Alerte avant péremption (jours)}
+  - {key: invoice.tax_rate, code: P05, type: decimal, default: "0", min: 0, max: 100, scope: [organisation, entity], editable_by: pharmacy.admin, section: general, label: Taux de taxe des médicaments (%)}
+configuration_checks: []
+reports: {R01: expiring, R02: remaining}
+default_positions: [pharmacist, assistant, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Medicine:
+      actions:
+        view_medicine: Consulter (Médicaments)
+        add_medicine: Créer (Médicaments)
+        change_medicine: Modifier, archiver (Médicaments)
+    Prescription:
+      actions:
+        view_prescription: Consulter (Ordonnances)
+        add_prescription: Créer (Ordonnances)
+        change_prescription: Modifier, archiver (Ordonnances)
+    PrescriptionLine:
+      actions:
+        view_prescriptionline: Consulter (Lignes d'ordonnance)
+        add_prescriptionline: Créer (Lignes d'ordonnance)
+        change_prescriptionline: Modifier, archiver (Lignes d'ordonnance)
+    Dispensation:
+      actions:
+        view_dispensation: Consulter (Délivrances)
+        add_dispensation: Créer (Délivrances)
+        change_dispensation: Modifier, archiver (Délivrances)
+        dispense_dispensation: Transition « dispense »
+    DispensationLine:
+      actions:
+        view_dispensationline: Consulter (Lignes de délivrance)
+        add_dispensationline: Créer (Lignes de délivrance)
+        change_dispensationline: Modifier, archiver (Lignes de délivrance)
+    ControlledRegister:
+      actions:
+        view_controlledregister: Consulter (Registre des stupéfiants)
+        add_controlledregister: Créer (Registre des stupéfiants)
+        change_controlledregister: Modifier, archiver (Registre des stupéfiants)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - pharmacy.dispensation.done
+  consumes: []

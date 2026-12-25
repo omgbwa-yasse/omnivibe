@@ -1,0 +1,149 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Unknown value “%(value)s”."
+msgstr "Valeur inconnue « %(value)s »."
+
+msgid "Products and services"
+msgstr "Articles et services"
+
+msgid "Blank code: the automatic code is given."
+msgstr "Code vide : le code automatique est attribué."
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Product or service; product by default."
+msgstr "Article ou service ; article par défaut."
+
+msgid "Category"
+msgstr "Catégorie"
+
+msgid "Unit of measure"
+msgstr "Unité de mesure"
+
+msgid "Sale price"
+msgstr "Prix de vente"
+
+msgid "Purchase price"
+msgstr "Prix d'achat"
+
+msgid "Currency"
+msgstr "Devise"
+
+msgid "Barcode"
+msgstr "Code-barres"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "unit of measure"
+msgstr "unité de mesure"
+
+msgid "units of measure"
+msgstr "unités de mesure"
+
+msgid "product category"
+msgstr "catégorie d'article"
+
+msgid "product categories"
+msgstr "catégories d'articles"
+
+msgid "Product"
+msgstr "Article"
+
+msgid "Service"
+msgstr "Service"
+
+msgid "type"
+msgstr "type"
+
+msgid "name"
+msgstr "nom"
+
+msgid "description"
+msgstr "description"
+
+msgid "category"
+msgstr "catégorie"
+
+msgid "sale price"
+msgstr "prix de vente"
+
+msgid "purchase price"
+msgstr "prix d'achat"
+
+msgid "currency"
+msgstr "devise"
+
+msgid "barcode"
+msgstr "code-barres"
+
+msgid "archived at"
+msgstr "archivé le"
+
+msgid "product or service"
+msgstr "article ou service"
+
+msgid "products and services"
+msgstr "articles et services"
+
+msgid "Enter an amount."
+msgstr "Saisissez un montant."
+
+msgid "The amount cannot be negative."
+msgstr "Le montant ne peut pas être négatif."
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "Choose product or service."
+msgstr "Choisissez article ou service."
+
+msgid "Choose an active unit of measure."
+msgstr "Choisissez une unité de mesure active."
+
+msgid "Choose an active category."
+msgstr "Choisissez une catégorie active."
+
+msgid "Enter a 3-letter ISO 4217 currency code."
+msgstr "Saisissez un code devise ISO 4217 à 3 lettres."
+
+msgid "Another product already has this barcode."
+msgstr "Un autre article a déjà ce code-barres."
+
+msgid "This code is already used."
+msgstr "Ce code est déjà utilisé."
+
+msgid "Unknown field."
+msgstr "Champ inconnu."
+
+msgid "Letters, digits, - or _ (40 at most)."
+msgstr "Lettres, chiffres, - ou _ (40 au plus)."
+
+msgid "At least one active unit of measure"
+msgstr "Au moins une unité de mesure active"
+
+msgid "Activate at least one unit of measure."
+msgstr "Activez au moins une unité de mesure."
+
+msgid "Valid code format"
+msgstr "Format de code valide"
+
+msgid "The automatic code format must contain {SEQ}."
+msgstr "Le format du code automatique doit contenir {SEQ}."
+
+msgid "Product name"
+msgstr "Désignation"
+
+msgid "Product code"
+msgstr "Code article"
+
+msgid "product code"
+msgstr "code article"

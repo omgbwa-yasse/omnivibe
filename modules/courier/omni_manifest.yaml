@@ -1,0 +1,156 @@
+# Manifeste du module 93 Coursier / livraison à la demande.
+# 36 Livraisons (tournées planifiées) n'existe pas encore : ce module couvre la course à la demande
+# sans en dépendre ; le lien se fera par événements quand 36 sera livré.
+name: courier
+number: 93
+label: Coursier / livraison à la demande
+kind: module
+category: transport
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, payments]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.order_pattern, code: P01, type: template, default: "CRS-{YYYY}{MM}-{SEQ:6}", scope: [entity], editable_by: courier.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des courses}
+  - {key: price.base, code: P02, type: decimal, default: "500", min: 0, scope: [organisation, entity], editable_by: courier.admin, section: pricing, label: Prise en charge}
+  - {key: price.per_km, code: P03, type: decimal, default: "150", min: 0, scope: [organisation, entity], editable_by: courier.admin, section: pricing, label: Prix par km}
+  - {key: price.road_factor, code: P04, type: decimal, default: "1.3", min: 1, max: 3, scope: [organisation, entity], editable_by: courier.admin, section: pricing, label: Coefficient route / vol d'oiseau}
+  - {key: assignment.radius_km, code: P05, type: decimal, default: "5", min: 0.5, max: 100, scope: [organisation, entity], editable_by: courier.admin, section: dispatch, label: Rayon de recherche d'un livreur (km)}
+  - {key: courier.max_parallel, code: P06, type: integer, default: 2, min: 1, max: 10, scope: [organisation, entity], editable_by: courier.admin, section: dispatch, label: Courses simultanées par livreur}
+  - {key: delivery.code_required, code: P07, type: boolean, default: true, scope: [organisation, entity], editable_by: courier.admin, section: dispatch, label: Code du destinataire obligatoire à la remise}
+  - {key: failed.fee_rate, code: P08, type: decimal, default: "50", min: 0, max: 100, scope: [organisation, entity], editable_by: courier.admin, section: pricing, label: Prix facturé en cas d'échec (% du prix)}
+  - {key: price.minimum, code: P09, type: decimal, default: "1000", min: 0, scope: [organisation, entity], editable_by: courier.admin, section: pricing, label: Prix minimal d'une course}
+  - {key: cod.method, code: P10, type: text, default: "cash", scope: [organisation, entity], editable_by: courier.admin, section: payments, label: Moyen de paiement (module 28) des encaissements à la livraison}
+  - {key: weight.included_kg, code: P11, type: decimal, default: "5", min: 0, scope: [organisation, entity], editable_by: courier.admin, section: pricing, label: Poids compris dans le prix (kg)}
+  - {key: weight.per_kg, code: P12, type: decimal, default: "100", min: 0, scope: [organisation, entity], editable_by: courier.admin, section: pricing, label: Supplément par kg au-delà}
+  - {key: cash.limit, code: P13, type: decimal, default: "100000", min: 0, scope: [organisation, entity], editable_by: courier.admin, section: payments, label: Plafond d'espèces détenues par un livreur (0 = aucun)}
+  - {key: remit.tolerance, code: P14, type: decimal, default: "0", min: 0, scope: [organisation, entity], editable_by: courier.admin, section: payments, label: Écart toléré à la remise des espèces}
+  - {key: pay.per_delivery, code: P15, type: decimal, default: "300", min: 0, scope: [organisation, entity], editable_by: courier.admin, section: payments, label: Rémunération par livraison}
+  - {key: merchant.cod_fee_rate, code: P16, type: decimal, default: "1.5", min: 0, max: 100, scope: [organisation, entity], editable_by: courier.admin, section: payments, label: Frais d'encaissement pour les marchands (%)}
+  - {key: privacy.anonymize_days, code: P17, type: integer, default: 180, min: 1, max: 3650, scope: [organisation, entity], editable_by: courier.admin, section: general, label: Effacement des coordonnées des destinataires après (jours)}
+  - {key: numbering.route_pattern, code: P18, type: template, default: "TRN-{YYYY}{MM}-{SEQ:4}", scope: [entity], editable_by: courier.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des tournées}
+  - {key: documents.licence_required, code: P19, type: boolean, default: true, scope: [organisation, entity], editable_by: courier.admin, section: dispatch, label: Permis exigé pour les livreurs motorisés}
+reports: {R01: cash_to_remit, R02: performance}
+reference_data: [Zone, ZoneFare, ServiceLevel, IncidentType]
+configuration_checks: [C01, C02, C03]
+notifications: [N01, N02]
+scheduled_tasks:
+  - {name: daily, command: courier_daily, schedule: "30 5 * * *"}
+default_positions: [dispatcher, courier, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    CourierOrder:
+      actions:
+        view_courierorder: Consulter (Courses)
+        add_courierorder: Créer (Courses)
+        change_courierorder: Modifier, archiver (Courses)
+        dispatch_order: Transition « assign »
+        deliver_order: Transition « pickup »
+    Stop:
+      actions:
+        view_stop: Consulter (Arrêts)
+        add_stop: Créer (Arrêts)
+        change_stop: Modifier, archiver (Arrêts)
+        deliver_order: Action « deliver_order »
+    Route:
+      actions:
+        view_route: Consulter (Tournées)
+        add_route: Créer (Tournées)
+        change_route: Modifier, archiver (Tournées)
+        dispatch_order: Transition « start »
+    OrderEvent:
+      actions:
+        view_orderevent: Consulter (Historique des courses)
+        add_orderevent: Créer (Historique des courses)
+        change_orderevent: Modifier, archiver (Historique des courses)
+    Incident:
+      actions:
+        view_incident: Consulter (Incidents)
+        add_incident: Créer (Incidents)
+        change_incident: Modifier, archiver (Incidents)
+        deliver_order: Transition « resolve »
+    Rating:
+      actions:
+        view_rating: Consulter (Notes des clients)
+        add_rating: Créer (Notes des clients)
+        change_rating: Modifier, archiver (Notes des clients)
+    Courier:
+      actions:
+        view_courier: Consulter (Livreurs)
+        add_courier: Créer (Livreurs)
+        change_courier: Modifier, archiver (Livreurs)
+        settle_courier: Action « settle_courier »
+    CourierDocument:
+      actions:
+        view_courierdocument: Consulter (Documents des livreurs)
+        add_courierdocument: Créer (Documents des livreurs)
+        change_courierdocument: Modifier, archiver (Documents des livreurs)
+    TrackPoint:
+      actions:
+        view_trackpoint: Consulter (Positions)
+        add_trackpoint: Créer (Positions)
+        change_trackpoint: Modifier, archiver (Positions)
+    CashRemittance:
+      actions:
+        view_cashremittance: Consulter (Remises d'espèces)
+        add_cashremittance: Créer (Remises d'espèces)
+        change_cashremittance: Modifier, archiver (Remises d'espèces)
+        settle_courier: Transition « validate »
+    CourierPayout:
+      actions:
+        view_courierpayout: Consulter (Rémunération des livreurs)
+        add_courierpayout: Créer (Rémunération des livreurs)
+        change_courierpayout: Modifier, archiver (Rémunération des livreurs)
+        settle_courier: Transition « pay »
+    MerchantPayout:
+      actions:
+        view_merchantpayout: Consulter (Reversements aux marchands)
+        add_merchantpayout: Créer (Reversements aux marchands)
+        change_merchantpayout: Modifier, archiver (Reversements aux marchands)
+        settle_courier: Transition « pay »
+    Merchant:
+      actions:
+        view_merchant: Consulter (Marchands)
+        add_merchant: Créer (Marchands)
+        change_merchant: Modifier, archiver (Marchands)
+    Zone:
+      actions:
+        view_zone: Consulter (Zones)
+        add_zone: Créer (Zones)
+        change_zone: Modifier, archiver (Zones)
+    ZoneFare:
+      actions:
+        view_zonefare: Consulter (Tarifs de zone à zone)
+        add_zonefare: Créer (Tarifs de zone à zone)
+        change_zonefare: Modifier, archiver (Tarifs de zone à zone)
+    ServiceLevel:
+      actions:
+        view_servicelevel: Consulter (Niveaux de service)
+        add_servicelevel: Créer (Niveaux de service)
+        change_servicelevel: Modifier, archiver (Niveaux de service)
+    IncidentType:
+      actions:
+        view_incidenttype: Consulter (Types d'incident)
+        add_incidenttype: Créer (Types d'incident)
+        change_incidenttype: Modifier, archiver (Types d'incident)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - courier.cash.over_limit
+  - courier.cash.remitted
+  - courier.courier.paid
+  - courier.merchant.paid
+  - courier.order.assigned
+  - courier.order.delivered
+  - courier.order.failed
+  - courier.order.picked_up
+  - courier.route.started
+  consumes: []

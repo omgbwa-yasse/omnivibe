@@ -1,0 +1,14 @@
+# Storage provider add-on of module 14 Archives: Box.
+name: archives_storage_box
+label: Box
+kind: addon
+parent: archives
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [archives]
+extension_points:
+  provides: [storage_providers.box]
+python_requirements: [requests]
+own_tables: []        # settings live in archives.StorageConfig (credentials encrypted)

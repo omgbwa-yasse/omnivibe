@@ -1,0 +1,36 @@
+# Manifeste du module 19 Stock (lu par le registre, module 3). docs/01-cadrage.md.
+name: stock
+number: 19
+label: Inventory
+kind: module
+category: commercial
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [products]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: moves.allow_negative, code: P01, type: boolean, default: false, scope: [organisation, entity], section: general }
+  - { key: valuation.method, code: P02, type: choice, choices: [average, fifo], default: average, scope: [organisation], section: general }
+permissions:
+  objects: {}
+  actions:
+    stock.operate: Exécuter les opérations métier du module (transitions, encaissements, clôtures)
+    stock.view: Consulter les données du module
+    stock.manage: Créer et modifier les fiches et référentiels du module
+  separation_of_duties: []
+events:
+  emits:
+    - stock.moved
+    - stock.below_minimum
+    - stock.inventory_validated
+  consumes: []
+migrations: true

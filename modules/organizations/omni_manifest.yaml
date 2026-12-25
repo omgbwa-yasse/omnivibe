@@ -1,0 +1,47 @@
+# Manifeste du module 1 Organisations (noyau). Plan : docs/NOYAU-ANALYSE.md.
+# Les modèles (Organisation, Entity, Unit, Position, Assignment) vivent dans omni/core ;
+# ce module porte les services, l'API, les paramètres et les contrôles.
+name: organizations
+number: 1
+label: Organizations
+kind: core
+category: core
+version: 1.0.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons: { mandatory: [], optional: [], conditional: [] }
+incompatible_with: []
+settings:
+  - { key: assignment.max_interim_days, code: P01, type: integer, default: 90, min: 1, max: 730,
+      scope: [organisation, entity], editable_by: organizations.manage_structure, section: general,
+      label: Durée maximale d'un intérim (jours),
+      help: "Un intérim a toujours une date de fin ; il ne peut pas dépasser cette durée (RG05)." }
+reference_data: []
+templates: []
+configuration_checks: [C01, C02]
+permissions:
+  objects:
+    Unit:
+      actions:
+        view_structure: Consulter l'organigramme (unités, postes, affectations)
+        manage_structure: Créer, modifier, déplacer et archiver unités et postes (F01, F02)
+    Assignment:
+      actions:
+        manage_assignments: Affecter une personne à un poste, nommer un intérimaire, mettre fin (F03)
+      sensitive_fields: []
+  separation_of_duties:
+    - "RG07 : nul ne s'affecte lui-même à un poste (sauf administrateur de l'installation)"
+scheduled_tasks:
+  - { name: storage_sync, command: storage_sync, schedule: "*/15 * * * *" }
+events:
+  emits: [org.unit_created, org.unit_updated, org.unit_archived, org.unit_restored, org.position_created,
+          org.position_archived, org.position_restored, org.assignment_started, org.assignment_ended,
+          org.entity_updated]
+  consumes: []
+mcp_tools: []
+migrations: false

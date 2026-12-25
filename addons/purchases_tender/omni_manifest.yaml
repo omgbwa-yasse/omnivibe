@@ -1,0 +1,24 @@
+# Add-on « Appels d'offres » des Achats : un besoin (lignes d'articles) est envoyé à plusieurs fournisseurs ; leurs
+# offres sont saisies ligne à ligne, comparées (prix, délai), et l'offre retenue devient un bon de commande.
+name: purchases_tender
+label: Supplier tenders
+kind: addon
+parent: purchases
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [purchases, contacts]
+settings:
+  - { key: min_bids, code: P01, type: integer, default: 2, scope: [organisation, entity], editable_by: purchases.manage,
+      section: addons, label: Nombre minimal d'offres pour attribuer }
+  - { key: update_prices, code: P02, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: purchases.manage, section: addons, label: Mettre à jour les prix fournisseurs à l'attribution }
+  - { key: email_suppliers, code: P03, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: purchases.manage, section: addons, label: Envoyer l'appel d'offres par email aux fournisseurs }
+extension_points:
+  uses_services: [purchases.create_order]
+  adds_endpoints: ["GET|POST /api/v1/purchases_tender/tenders", "GET /api/v1/purchases_tender/tenders/<id>",
+                   "POST /api/v1/purchases_tender/tenders/<id>/(lines|suppliers|open|bids|award|cancel)"]
+own_tables: [omni_purchases_tender_tender, omni_purchases_tender_line, omni_purchases_tender_bid,
+             omni_purchases_tender_bidline]

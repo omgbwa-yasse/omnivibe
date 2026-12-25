@@ -1,0 +1,78 @@
+# Manifeste du module 39 Hôpital / clinique.
+name: hospital
+number: 39
+label: Hôpital / clinique
+kind: module
+category: health
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.patient_pattern, code: P01, type: template, default: "PAT-{YYYY}-{SEQ:6}", scope: [entity], editable_by: hospital.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro de dossier patient}
+  - {key: numbering.encounter_pattern, code: P02, type: template, default: "CS-{YYYY}-{SEQ:6}", scope: [entity], editable_by: hospital.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro de consultation}
+  - {key: numbering.admission_pattern, code: P03, type: template, default: "HOS-{YYYY}-{SEQ:5}", scope: [entity], editable_by: hospital.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro d'hospitalisation}
+  - {key: stay.day_rate, code: P04, type: decimal, default: "15000", min: 0, scope: [organisation, entity], editable_by: hospital.admin, section: general, label: Prix de la nuitée quand le service n'a pas de tarif}
+  - {key: consultation.fee, code: P05, type: decimal, default: "5000", min: 0, scope: [organisation, entity], editable_by: hospital.admin, section: general, label: Prix de la consultation ajouté à la clôture}
+  - {key: invoice.tax_rate, code: P06, type: decimal, default: "0", min: 0, max: 100, scope: [organisation, entity], editable_by: hospital.admin, section: general, label: Taux de taxe des factures de soins (%)}
+  - {key: beds.cleaning_required, code: P07, type: boolean, default: true, scope: [organisation, entity], editable_by: hospital.admin, section: general, label: Nettoyage du lit obligatoire après une sortie}
+configuration_checks: []
+reports: {R01: patient_record, R02: occupancy}
+default_positions: [receptionist, nurse, physician, billing_officer, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Patient:
+      actions:
+        view_patient: Consulter (Patients)
+        add_patient: Créer (Patients)
+        change_patient: Modifier, archiver (Patients)
+    Ward:
+      actions:
+        view_ward: Consulter (Services d'hospitalisation)
+        add_ward: Créer (Services d'hospitalisation)
+        change_ward: Modifier, archiver (Services d'hospitalisation)
+    Bed:
+      actions:
+        view_bed: Consulter (Lits)
+        add_bed: Créer (Lits)
+        change_bed: Modifier, archiver (Lits)
+    Encounter:
+      actions:
+        view_encounter: Consulter (Consultations)
+        add_encounter: Créer (Consultations)
+        change_encounter: Modifier, archiver (Consultations)
+        treat_encounter: Transition « close »
+        bill_encounter: Transition « bill »
+    Admission:
+      actions:
+        view_admission: Consulter (Hospitalisations)
+        add_admission: Créer (Hospitalisations)
+        change_admission: Modifier, archiver (Hospitalisations)
+        treat_admission: Transition « discharge »
+        bill_admission: Transition « bill »
+    Prescription:
+      actions:
+        view_prescription: Consulter (Prescriptions)
+        add_prescription: Créer (Prescriptions)
+        change_prescription: Modifier, archiver (Prescriptions)
+    MedicalAct:
+      actions:
+        view_medicalact: Consulter (Actes et fournitures)
+        add_medicalact: Créer (Actes et fournitures)
+        change_medicalact: Modifier, archiver (Actes et fournitures)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - hospital.admission.billed
+  - hospital.admission.discharged
+  - hospital.encounter.billed
+  - hospital.encounter.closed
+  consumes: []

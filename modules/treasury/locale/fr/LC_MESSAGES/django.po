@@ -1,0 +1,319 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "A cash count is made on a cash register."
+msgstr "Un arrêté de caisse se fait sur une caisse."
+
+msgid "A reconciled movement cannot be cancelled: unmatch it first."
+msgstr ""
+"Un mouvement rapproché ne peut pas être annulé : annulez d'abord le "
+"rapprochement."
+
+msgid "A transaction of the OFX file cannot be read."
+msgstr "Une transaction du fichier OFX est illisible."
+
+msgid "Activate at least one movement category."
+msgstr "Activez au moins une catégorie de mouvement."
+
+msgid "At least one treasury account"
+msgstr "Au moins un compte de trésorerie"
+
+msgid "Awaiting approval"
+msgstr "En attente d'approbation"
+
+msgid "Bank account"
+msgstr "Compte bancaire"
+
+msgid "Bring the balance to zero before closing the account."
+msgstr "Ramenez le solde à zéro avant de clôturer le compte."
+
+msgid "Cancel the internal transfer instead."
+msgstr "Annulez plutôt le virement interne."
+
+msgid "Cancelled"
+msgstr "Annulé"
+
+#, python-format
+msgid "Cash difference of %(date)s"
+msgstr "Écart de caisse du %(date)s"
+
+msgid "Cash register"
+msgstr "Caisse"
+
+msgid "Choose CSV or OFX."
+msgstr "Choisissez CSV ou OFX."
+
+msgid "Choose an open movement of the same account and amount."
+msgstr ""
+"Choisissez un mouvement non rapproché du même compte et du même montant."
+
+msgid "Choose another account of the same entity."
+msgstr "Choisissez un autre compte de la même entité."
+
+msgid "Count the cash: denominations or total."
+msgstr "Comptez la caisse : coupures ou total."
+
+msgid "Create a bank account, a cash register or a mobile money wallet."
+msgstr "Créez un compte bancaire, une caisse ou un portefeuille Mobile Money."
+
+msgid "Done"
+msgstr "Terminée"
+
+msgid "Empty: every account."
+msgstr "Vide : tous les comptes."
+
+msgid "Enter a 3-letter ISO 4217 currency code."
+msgstr "Saisissez un code devise ISO 4217 à 3 lettres."
+
+msgid "Enter a whole number."
+msgstr "Saisissez un nombre entier."
+
+#, python-format
+msgid "Explain the difference of %(diff)s %(currency)s."
+msgstr "Expliquez l'écart de %(diff)s %(currency)s."
+
+msgid "Give the exchange rate between the two currencies."
+msgstr "Indiquez le cours entre les deux devises."
+
+msgid "Give the reason of the cancellation."
+msgstr "Indiquez le motif de l'annulation."
+
+msgid "Give the reason of the refusal."
+msgstr "Indiquez le motif du refus."
+
+#, python-format
+msgid "Insufficient funds: the balance would be %(balance)s %(currency)s."
+msgstr "Fonds insuffisants : le solde serait de %(balance)s %(currency)s."
+
+msgid "Invalid date."
+msgstr "Date invalide."
+
+#, python-format
+msgid "Line %(n)s cannot be read."
+msgstr "La ligne %(n)s est illisible."
+
+msgid "Manual"
+msgstr "Manuel"
+
+msgid "Mobile money wallet"
+msgstr "Portefeuille Mobile Money"
+
+msgid "Movement categories"
+msgstr "Catégories de mouvement"
+
+msgid "Positive: money in. Negative: money out."
+msgstr "Positif : entrée d'argent. Négatif : sortie."
+
+msgid "Recorded"
+msgstr "Enregistré"
+
+msgid "Rejected"
+msgstr "Refusé"
+
+msgid "The amount cannot be zero."
+msgstr "Le montant ne peut pas être nul."
+
+msgid "The amount must be positive."
+msgstr "Le montant doit être positif."
+
+msgid "The date is before the opening of the account."
+msgstr "La date est antérieure à l'ouverture du compte."
+
+msgid "The file exceeds 5 MB."
+msgstr "Le fichier dépasse 5 Mo."
+
+msgid "The quantity cannot be negative."
+msgstr "La quantité ne peut pas être négative."
+
+msgid "This account is closed."
+msgstr "Ce compte est clôturé."
+
+msgid "This code is already used."
+msgstr "Ce code est déjà utilisé."
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "This is not an OFX file."
+msgstr "Ce n'est pas un fichier OFX."
+
+msgid "This line is already reconciled."
+msgstr "Cette ligne est déjà rapprochée."
+
+#, python-format
+msgid "Transfer %(a)s → %(b)s"
+msgstr "Virement %(a)s → %(b)s"
+
+#, python-format
+msgid "Unknown category: %(code)s."
+msgstr "Catégorie inconnue : %(code)s."
+
+msgid "Unknown kind."
+msgstr "Type inconnu."
+
+msgid "Used by the accounting link add-on."
+msgstr "Utilisé par l'add-on de liaison comptable."
+
+msgid "account number or IBAN"
+msgstr "numéro de compte ou IBAN"
+
+msgid "accounting account"
+msgstr "compte comptable"
+
+msgid "amount"
+msgstr "montant"
+
+msgid "amount received"
+msgstr "montant reçu"
+
+msgid "authorised overdraft"
+msgstr "découvert autorisé"
+
+msgid "bank identifier"
+msgstr "identifiant bancaire"
+
+msgid "bank or operator"
+msgstr "banque ou opérateur"
+
+msgid "bank statement"
+msgstr "relevé bancaire"
+
+msgid "cancellation reason"
+msgstr "motif d'annulation"
+
+msgid "cash count"
+msgstr "arrêté de caisse"
+
+msgid "category"
+msgstr "catégorie"
+
+msgid "closed at"
+msgstr "clôturé le"
+
+msgid "code"
+msgstr "code"
+
+msgid "counted"
+msgstr "compté"
+
+msgid "counterpart account"
+msgstr "compte de contrepartie"
+
+msgid "counterparty"
+msgstr "tiers"
+
+msgid "currency"
+msgstr "devise"
+
+msgid "date"
+msgstr "date"
+
+msgid "denomination"
+msgstr "coupure"
+
+msgid "difference"
+msgstr "écart"
+
+msgid "done"
+msgstr "réalisé"
+
+msgid "end balance"
+msgstr "solde final"
+
+msgid "expected balance"
+msgstr "solde théorique"
+
+msgid "expected date"
+msgstr "date prévue"
+
+msgid "file"
+msgstr "fichier"
+
+msgid "forecast item"
+msgstr "élément de prévision"
+
+msgid "format"
+msgstr "format"
+
+msgid "from"
+msgstr "de"
+
+msgid "internal transfer"
+msgstr "virement interne"
+
+msgid "kind"
+msgstr "type"
+
+msgid "label"
+msgstr "libellé"
+
+msgid "label contains"
+msgstr "le libellé contient"
+
+msgid "matching rule"
+msgstr "règle de rapprochement"
+
+msgid "movement categories"
+msgstr "catégories de mouvement"
+
+msgid "movement category"
+msgstr "catégorie de mouvement"
+
+msgid "name"
+msgstr "nom"
+
+msgid "opening balance"
+msgstr "solde d'ouverture"
+
+msgid "opening date"
+msgstr "date d'ouverture"
+
+msgid "quantity"
+msgstr "quantité"
+
+msgid "reason"
+msgstr "motif"
+
+msgid "reason of the difference"
+msgstr "motif de l'écart"
+
+msgid "reconciled at"
+msgstr "rapproché le"
+
+msgid "reference"
+msgstr "référence"
+
+msgid "source module"
+msgstr "module d'origine"
+
+msgid "source reference"
+msgstr "référence d'origine"
+
+msgid "start balance"
+msgstr "solde initial"
+
+msgid "state"
+msgstr "état"
+
+msgid "statement date"
+msgstr "date du relevé"
+
+msgid "statement line"
+msgstr "ligne de relevé"
+
+msgid "to"
+msgstr "vers"
+
+msgid "treasury account"
+msgstr "compte de trésorerie"
+
+msgid "treasury movement"
+msgstr "mouvement de trésorerie"
+
+msgid "unit in charge"
+msgstr "unité responsable"

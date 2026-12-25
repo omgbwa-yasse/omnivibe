@@ -1,0 +1,26 @@
+# Add-on « Portails immobiliers » du module 69 Agence immobilière : flux des annonces publiées pour les portails
+# (XML au format Trovit ou JSON) et demandes de contact des portails reçues comme pistes.
+name: real_estate_portals
+label: Real estate portals
+kind: addon
+parent: real_estate_agency
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [real_estate_agency, connectors]
+settings:
+  - { key: provider, code: P01, type: choice, default: demo, choices: [demo, live], scope: [organisation, entity],
+      editable_by: real_estate_agency.change_listing, section: addons, label: Portails,
+      help: "« demo » permet de simuler une demande de contact venue d'un portail." }
+  - { key: listing_url, code: P02, type: text, default: "", scope: [organisation, entity],
+      editable_by: real_estate_agency.change_listing, section: addons,
+      label: "Adresse d'une annonce sur votre site ({ref} est remplacé par le numéro du mandat)" }
+  - { key: agency_phone, code: P03, type: text, default: "", scope: [organisation, entity],
+      editable_by: real_estate_agency.change_listing, section: addons, label: Téléphone affiché sur les annonces }
+extension_points:
+  uses_services: [connectors.register]
+  adds_endpoints: ["GET|POST /api/v1/real_estate_portals/…", "GET /api/v1/real_estate_portals/feed/<token>.xml",
+                   "POST /api/v1/real_estate_portals/leads/<token>"]
+scheduled_tasks: []
+own_tables: [omni_real_estate_portals_portal, omni_real_estate_portals_portallead]

@@ -1,0 +1,67 @@
+# Manifeste du module 139 Console IA (v0.1.0 : langage de commande court pour que l'IA — assistant du module 8,
+# clients MCP — ou une personne agisse sur tous les modules avec les droits de l'utilisateur ; aperçu et
+# confirmation des écritures, politiques par module, jetons MCP, journal). docs/01 à 07.
+name: ai_shell
+number: 139
+label: AI console
+kind: module
+category: collaboration
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: output_chars, code: P01, type: integer, default: 4000, min: 500, max: 50000, scope: [organisation, entity], editable_by: ai_shell.admin, section: tokens, label: Taille maximale d'une réponse (caractères lus par l'IA)}
+  - {key: default_rows, code: P02, type: integer, default: 20, min: 1, max: 200, scope: [organisation, entity], editable_by: ai_shell.admin, section: tokens, label: Lignes renvoyées par défaut par ls}
+  - {key: max_rows, code: P08, type: integer, default: 100, min: 1, max: 200, scope: [organisation, entity], editable_by: ai_shell.admin, section: tokens, label: Lignes au plus par ls}
+  - {key: pending_minutes, code: P03, type: integer, default: 10, min: 1, max: 1440, scope: [organisation, entity], editable_by: ai_shell.admin, section: security, label: Délai pour confirmer une écriture (minutes)}
+  - {key: daily_quota, code: P04, type: integer, default: 2000, min: 10, max: 100000, scope: [organisation, entity], editable_by: ai_shell.admin, section: security, label: Commandes au plus par personne et par jour}
+  - {key: default_access, code: P05, type: choice, choices: [none, read, write], default: write, scope: [organisation, entity], editable_by: ai_shell.admin, section: security, label: Accès de l'IA aux modules sans politique propre}
+  - {key: compact_assistant, code: P06, type: boolean, default: true, scope: [organisation, entity], editable_by: ai_shell.admin, section: tokens, label: L'assistant (module 8) ne reçoit que les deux outils de commande}
+  - {key: log_days, code: P07, type: integer, default: 365, min: 7, max: 3650, scope: [organisation, entity], editable_by: ai_shell.admin, section: governance, label: Conservation du journal (jours)}
+  - {key: token_days, code: P09, type: integer, default: 90, min: 1, max: 365, scope: [organisation, entity], editable_by: ai_shell.admin, section: security, label: Durée maximale d'un jeton MCP (jours)}
+  - {key: hidden_fields, code: P10, type: text, default: "*password*,*secret*,*token*,*hash*,iban,pin,*_pin,pin_*,raw", scope: [organisation, entity], editable_by: ai_shell.admin, section: security, label: Champs masqués à l'IA (motifs séparés par des virgules)}
+  - {key: batch_lines, code: P11, type: integer, default: 8, min: 1, max: 30, scope: [organisation, entity], editable_by: ai_shell.admin, section: tokens, label: Commandes au plus par appel de l'IA (une par ligne)}
+reference_data: [ModulePolicy]
+configuration_checks: [C01]
+reports: {R01: dashboard, R02: journal}
+scheduled_tasks:
+  - {name: ai_shell_daily, command: ai_shell_daily, schedule: "45 3 * * *"}
+default_positions: [module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    CommandLog:
+      actions:
+        view_commandlog: Consulter (Journal des commandes)
+        add_commandlog: Créer (Journal des commandes)
+        change_commandlog: Modifier, archiver (Journal des commandes)
+        use_console: Action « use_console »
+        view_all: Action « view_all »
+    PendingCommand:
+      actions:
+        view_pendingcommand: Consulter (Commandes à confirmer)
+        add_pendingcommand: Créer (Commandes à confirmer)
+        change_pendingcommand: Modifier, archiver (Commandes à confirmer)
+    AccessToken:
+      actions:
+        view_accesstoken: Consulter (Jetons d'accès MCP)
+        add_accesstoken: Créer (Jetons d'accès MCP)
+        change_accesstoken: Modifier, archiver (Jetons d'accès MCP)
+        manage_tokens: Action « manage_tokens »
+    ModulePolicy:
+      actions:
+        view_modulepolicy: Consulter (Politiques par module)
+        add_modulepolicy: Créer (Politiques par module)
+        change_modulepolicy: Modifier, archiver (Politiques par module)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits: []
+  consumes: []

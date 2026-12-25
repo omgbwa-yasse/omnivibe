@@ -1,0 +1,20 @@
+# Add-on « Signature électronique dans les circuits » : quand une étape « Signature » d'un circuit s'ouvre, le
+# signataire reçoit une demande de signature électronique (code, certificat, dossier de preuve) portant le
+# résumé de la demande et l'empreinte des pièces ; sa signature signe l'étape, son refus la rejette.
+name: workflows_sign
+label: Electronic signature in workflows
+kind: addon
+parent: workflows
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [workflows, documents_sign, documents]
+settings:
+  - { key: approve_on_signature, code: P01, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: workflows.manage, section: addons, label: Valider l'étape dès que le document est signé }
+events:
+  consumes: [workflows.step.activated]
+extension_points:
+  uses_services: [documents_sign.create, workflows.sign, workflows.refuse_signature, workflows.decide]
+own_tables: []

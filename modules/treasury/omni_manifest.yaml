@@ -1,0 +1,80 @@
+# Manifeste du module 27 Trésorerie : banques, caisses, Mobile Money, rapprochement, arrêtés de caisse, prévisions.
+name: treasury
+number: 27
+label: Treasury
+kind: module
+category: finance
+version: 1.0.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [treasury_accounting_link, treasury_bank_feeds, treasury_forecast]
+  conditional: []
+incompatible_with: []
+settings:
+  - key: cash.allow_negative
+    code: P01
+    type: boolean
+    default: false
+    scope: [organisation, entity]
+    editable_by: treasury.admin
+    section: general
+    label: Autoriser un solde de caisse négatif
+  - key: transfer.approval_threshold
+    code: P02
+    type: decimal
+    default: "0"
+    min: 0
+    max: 1000000000000
+    scope: [organisation, entity]
+    editable_by: treasury.admin
+    section: general
+    label: Montant à partir duquel un virement interne doit être approuvé par une autre personne (0 = jamais)
+  - key: cash_count.reason_threshold
+    code: P03
+    type: decimal
+    default: "0"
+    min: 0
+    max: 1000000000
+    scope: [organisation, entity]
+    editable_by: treasury.admin
+    section: general
+    label: Écart de caisse au-delà duquel un motif est obligatoire
+  - key: reconciliation.date_tolerance_days
+    code: P04
+    type: integer
+    default: 3
+    min: 0
+    max: 30
+    scope: [organisation, entity]
+    editable_by: treasury.admin
+    section: reconciliation
+    label: Écart de dates toléré pour le rapprochement automatique (jours)
+reference_data: [MovementCategory]
+configuration_checks: [C01, C02]
+permissions:
+  objects:
+    CashMovement:
+      actions:
+        view_treasury: Consulter les comptes, soldes et mouvements
+        record_movements: Saisir des mouvements et demander des virements internes
+        approve_transfers: Approuver ou refuser les virements internes
+        reconcile: Importer les relevés et rapprocher
+        count_cash: Faire l'arrêté de caisse
+        admin: Comptes de trésorerie, catégories, règles, paramètres
+      sensitive_fields: [account_number]
+  separation_of_duties:
+    - { code: SoD1, rule: "Celui qui demande un virement interne au-delà du seuil P02 ne l'approuve pas" }
+events:
+  emits: [cash_movement.recorded, cash_movement.cancelled, transfer.done, bank_statement.imported,
+          reconciliation.done, cash_count.closed]
+  consumes: []
+mcp_tools:
+  - { name: treasury_position, access: read }
+migrations: true

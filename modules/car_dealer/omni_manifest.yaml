@@ -1,0 +1,33 @@
+# Manifeste du module 91 Concessionnaire auto (lu par le registre, module 3). docs/01-cadrage.md.
+name: car_dealer
+number: 91
+label: Car dealership
+kind: module
+category: commerce
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales, stock]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+permissions:
+  objects: {}
+  actions:
+    car_dealer.operate: Exécuter les opérations métier du module (transitions, encaissements, clôtures)
+    car_dealer.view: Consulter les données du module
+    car_dealer.manage: Créer et modifier les fiches et référentiels du module
+  separation_of_duties: []
+events:
+  emits:
+    - car.test_drive_booked
+    - car.sold
+    - car.trade_in_accepted
+  consumes: []
+migrations: true

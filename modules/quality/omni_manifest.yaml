@@ -1,0 +1,79 @@
+# Manifeste du module 38 Qualité (lu par le registre, module 3).
+name: quality
+number: 38
+label: Quality
+kind: module
+category: operations
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [quality_documents, quality_suppliers, quality_8d]
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: numbering.nc_pattern, code: P01, type: template, default: "NC-{YYYY}-{SEQ:4}", scope: [entity],
+      editable_by: quality.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering,
+      label: Format du numéro de non-conformité }
+  - { key: numbering.action_pattern, code: P02, type: template, default: "AC-{YYYY}-{SEQ:4}", scope: [entity],
+      editable_by: quality.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering,
+      label: Format du numéro d'action }
+  - { key: analysis.required_from, code: P03, type: choice, default: major, choices: [minor, major, critical],
+      scope: [entity], editable_by: quality.admin, section: nonconformities,
+      label: Analyse des causes obligatoire à partir de la gravité }
+  - { key: action.default_days, code: P04, type: integer, default: 30, min: 1, max: 365, scope: [entity],
+      editable_by: quality.admin, section: actions, label: Échéance par défaut d'une action (jours) }
+  - { key: action.create_task, code: P05, type: boolean, default: false, scope: [entity],
+      editable_by: quality.admin, section: actions, label: Créer une tâche (module 12) pour chaque action }
+  - { key: nc.close_minor_without_action, code: P06, type: boolean, default: true, scope: [entity],
+      editable_by: quality.admin, section: nonconformities,
+      label: Clore une non-conformité mineure par sa seule correction }
+  - { key: action.reminder_every_days, code: P07, type: integer, default: 7, min: 1, max: 60, scope: [entity],
+      editable_by: quality.admin, section: actions, label: Relance des actions en retard tous les (jours) }
+reference_data: [NcCategory]
+sequences:
+  - { name: nc, setting: numbering.nc_pattern, reset: yearly, gapless: true }
+  - { name: action, setting: numbering.action_pattern, reset: yearly, gapless: true }
+configuration_checks: [C01, C02, C03, C04]
+default_positions: [employee, process_owner, quality_manager, verifier, management]
+permissions:
+  objects:
+    NonConformity:
+      actions:
+        declare: Déclarer une non-conformité ou une réclamation (A01)
+        view: Consulter les non-conformités et actions (entité ou unité du processus)
+        handle: Analyser, planifier des actions (A02–A04)
+        manage: Tout gérer, annuler, processus et objectifs (A09, A13)
+        verify: Vérifier l'efficacité des actions (A07) — jamais sur ses propres actions
+        review: Préparer et tenir les revues de direction (A11, A12)
+        report: Consulter les rapports R01–R04
+        admin: Administrer le module
+      sensitive_fields: [NonConformity.customer]
+  separation_of_duties:
+    - { rule: RG04, description: "Le vérificateur d'une action n'en est pas le responsable." }
+notifications: [N01, N02, N03, N04, N05]
+scheduled_tasks:
+  - { name: daily, command: quality_daily, schedule: "0 7 * * *" }   # A10
+events:
+  emits:
+    - quality.nc_declared
+    - quality.nc_analysis_started
+    - quality.nc_to_verify
+    - quality.nc_closed
+    - quality.nc_cancelled
+    - quality.action_assigned
+    - quality.action_done
+    - quality.action_verified
+    - quality.action_overdue
+    - quality.review_held
+  consumes: []
+mcp_tools:
+  - { name: declare_nonconformity, access: write }
+  - { name: my_quality_actions, access: read }
+migrations: true

@@ -1,0 +1,37 @@
+# Manifeste du module 42 École (lu par le registre, module 3). docs/01-cadrage.md.
+name: school
+number: 42
+label: School
+kind: module
+category: education
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, calendar, sales]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: numbering.student_pattern, code: P01, type: template, default: "EL-{ENTITY}-{YYYY}-{SEQ:5}", scope: [entity], section: numbering }
+  - { key: grading.scale, code: P02, type: integer, default: 20, scope: [organisation, entity], section: grading }
+  - { key: grading.pass_mark, code: P03, type: decimal, default: "10", scope: [organisation, entity], section: grading }
+permissions:
+  objects: {}
+  actions:
+    school.operate: Exécuter les opérations métier du module (transitions, encaissements, clôtures)
+    school.view: Consulter les données du module
+    school.manage: Créer et modifier les fiches et référentiels du module
+  separation_of_duties: []
+events:
+  emits:
+    - school.enrolled
+    - school.report_cards_published
+    - school.fees_billed
+  consumes: []
+migrations: true

@@ -1,0 +1,185 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "A rate already starts on or after this date."
+msgstr "Un taux commence déjà à cette date ou après."
+
+msgid "A rate is between 0 and 1000 %."
+msgstr "Un taux est compris entre 0 et 1000 %."
+
+msgid "Accounts set on the taxes"
+msgstr "Comptes renseignés sur les taxes"
+
+msgid "Add at least one line."
+msgstr "Ajoutez au moins une ligne."
+
+msgid "At least one tax in force"
+msgstr "Au moins une taxe en vigueur"
+
+msgid "Choose at least one tax."
+msgstr "Choisissez au moins une taxe."
+
+msgid "Choose sale or purchase."
+msgstr "Choisissez vente ou achat."
+
+msgid "Enter a 3-letter ISO 4217 currency code."
+msgstr "Saisissez un code devise ISO 4217 à 3 lettres."
+
+msgid "Fixed amount per unit"
+msgstr "Montant fixe par unité"
+
+msgid ""
+"Install the taxes of the country pack or create a tax with a rate in force."
+msgstr ""
+"Installez les taxes du pack pays ou créez une taxe avec un taux en vigueur."
+
+msgid "Invalid date."
+msgstr "Date invalide."
+
+#, python-format
+msgid "No rate in force on %(date)s for %(code)s."
+msgstr "Aucun taux en vigueur au %(date)s pour %(code)s."
+
+msgid "Percentage of the base"
+msgstr "Pourcentage de la base"
+
+msgid "Percentage of the previous tax"
+msgstr "Pourcentage de la taxe précédente"
+
+msgid "Purchases"
+msgstr "Achats"
+
+msgid "Sales"
+msgstr "Ventes"
+
+msgid "Sales and purchases"
+msgstr "Ventes et achats"
+
+msgid ""
+"Some taxes with a non-zero rate have no account: they cannot be posted."
+msgstr ""
+"Des taxes à taux non nul n'ont pas de compte : elles ne peuvent pas être "
+"comptabilisées."
+
+msgid "The amount is deducted from the total instead of added."
+msgstr "Le montant est déduit du total au lieu d'y être ajouté."
+
+msgid "The calculation cannot change once a rate exists: create another tax."
+msgstr ""
+"Le calcul ne peut plus changer dès qu'un taux existe : créez une autre taxe."
+
+msgid "The end date is before the start date."
+msgstr "La date de fin précède la date de début."
+
+#, python-format
+msgid "The tax %(code)s does not apply to this operation."
+msgstr "La taxe %(code)s ne s'applique pas à cette opération."
+
+msgid "This code is already used."
+msgstr "Ce code est déjà utilisé."
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "Unknown calculation."
+msgstr "Calcul inconnu."
+
+#, python-format
+msgid "Unknown or archived tax: %(codes)s."
+msgstr "Taxe inconnue ou archivée : %(codes)s."
+
+msgid "Unknown regime."
+msgstr "Régime inconnu."
+
+msgid "Unknown scope."
+msgstr "Périmètre inconnu."
+
+#, python-format
+msgid "Unknown tax group: %(code)s."
+msgstr "Groupe de taxes inconnu : %(code)s."
+
+msgid "Unknown tax."
+msgstr "Taxe inconnue."
+
+msgid "account on purchases"
+msgstr "compte sur achats"
+
+msgid "account on sales"
+msgstr "compte sur ventes"
+
+msgid "archived at"
+msgstr "archivé le"
+
+msgid "calculation"
+msgstr "calcul"
+
+msgid "code"
+msgstr "code"
+
+msgid "country"
+msgstr "pays"
+
+msgid "declaration box"
+msgstr "case de déclaration"
+
+msgid "included in the base of the next taxes"
+msgstr "incluse dans la base des taxes suivantes"
+
+msgid "jurisdiction"
+msgstr "juridiction"
+
+msgid "name"
+msgstr "nom"
+
+msgid "rate or amount"
+msgstr "taux ou montant"
+
+msgid "tax"
+msgstr "taxe"
+
+msgid "tax group"
+msgstr "groupe de taxes"
+
+msgid "tax groups"
+msgstr "groupes de taxes"
+
+msgid "tax jurisdiction"
+msgstr "juridiction fiscale"
+
+msgid "tax jurisdictions"
+msgstr "juridictions fiscales"
+
+msgid "tax rate"
+msgstr "taux de taxe"
+
+msgid "tax regime"
+msgstr "régime fiscal"
+
+msgid "tax regimes"
+msgstr "régimes fiscaux"
+
+msgid "tax substitution"
+msgstr "substitution de taxe"
+
+msgid "taxes"
+msgstr "taxes"
+
+msgid "translations"
+msgstr "traductions"
+
+msgid "used on"
+msgstr "utilisé le"
+
+msgid "valid from"
+msgstr "valable du"
+
+msgid "valid until"
+msgstr "valable jusqu'au"
+
+msgid "withheld at source"
+msgstr "retenue à la source"

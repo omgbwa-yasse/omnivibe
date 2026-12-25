@@ -1,0 +1,70 @@
+# Manifeste du module 28 Paiements (lu par le registre, module 3).
+name: payments
+number: 28
+label: Paiements
+kind: module
+category: finance
+version: 1.0.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [treasury, contacts]
+  # documents (121) is optional: without it the receipt PDF is not offered
+  configured: []
+  addons: []
+  packs: []
+public_interface: [request_payment, confirm_payment, refund_payment, void_payment, allocate, payments_for, receipt_pdf]
+settings:
+  - {key: numbering.payment_pattern, code: P01, type: template, default: "PAY-{YYYY}-{SEQ:6}", scope: [entity], editable_by: payments.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Format du numéro des paiements}
+  - {key: numbering.receipt_pattern, code: P02, type: template, default: "REC-{YYYY}-{SEQ:6}", scope: [entity], editable_by: payments.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Format du numéro des reçus (sans trou)}
+  - {key: cash.max_amount, code: P03, type: decimal, default: 0, min: 0, scope: [organisation, entity], editable_by: payments.admin, section: general, label: Plafond d'un paiement en espèces (0 = aucun ; fixé par le pack pays)}
+  - {key: numbering.batch_pattern, code: P04, type: template, default: "LOT-{YYYY}-{SEQ:4}", scope: [entity], editable_by: payments.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des lots de paiements}
+sequences:
+  - {name: payment, setting: numbering.payment_pattern, reset: yearly, gapless: true}
+  - {name: receipt, setting: numbering.receipt_pattern, reset: yearly, gapless: true}
+  - {name: batch, setting: numbering.batch_pattern, reset: yearly, gapless: false}
+configuration_checks: [C01]
+reference_data: [PaymentMethod]
+default_positions: [cashier, finance_manager, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    PaymentMethod:
+      actions:
+        view_paymentmethod: Consulter (Moyens de paiement)
+        add_paymentmethod: Créer (Moyens de paiement)
+        change_paymentmethod: Modifier, archiver (Moyens de paiement)
+    Payment:
+      actions:
+        view_payment: Consulter (Paiements)
+        add_payment: Créer (Paiements)
+        change_payment: Modifier, archiver (Paiements)
+        confirm_payment: Transition « confirm »
+        cancel_payment: Transition « cancel »
+        void_payment: Transition « void »
+        refund_payment: Action « refund_payment »
+    PaymentAllocation:
+      actions:
+        view_paymentallocation: Consulter (Rattachements)
+        add_paymentallocation: Créer (Rattachements)
+        change_paymentallocation: Modifier, archiver (Rattachements)
+    PaymentBatch:
+      actions:
+        view_paymentbatch: Consulter (Lots de paiements)
+        add_paymentbatch: Créer (Lots de paiements)
+        change_paymentbatch: Modifier, archiver (Lots de paiements)
+        confirm_paymentbatch: Transition « confirm »
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - payments.batch.cancelled
+  - payments.batch.confirmed
+  - payments.payment.cancelled
+  - payments.payment.confirmed
+  - payments.payment.failed
+  - payments.payment.refunded
+  - payments.payment.voided
+  consumes: []

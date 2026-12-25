@@ -1,0 +1,170 @@
+# Manifeste du module 98 Transfert d'argent et change (réglementation des changes CEMAC/UEMOA, LBC/FT).
+name: money_transfer
+number: 98
+label: Transfert d'argent et change
+kind: module
+category: finance
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, payments]
+  configured: []
+  addons: []
+  packs: [compliance_aml]
+settings:
+  - {key: numbering.transfer_pattern, code: P01, type: template, default: "{YY}{SEQ:8}", scope: [entity], editable_by: money_transfer.admin, requires_tokens: [SEQ], section: numbering, label: Format du MTCN}
+  - {key: rate.max_age_hours, code: P02, type: integer, default: 24, min: 1, max: 168, scope: [organisation, entity], editable_by: money_transfer.admin, section: rates, label: Ancienneté maximale d'un cours (heures)}
+  - {key: aml.hold_on_alert, code: P03, type: boolean, default: true, scope: [organisation, entity], editable_by: money_transfer.admin, section: compliance, label: Bloquer en attente tout transfert qui lève une alerte}
+  - {key: payout.max_attempts, code: P04, type: integer, default: 3, min: 1, max: 10, scope: [organisation, entity], editable_by: money_transfer.admin, section: compliance, label: Codes secrets erronés tolérés}
+  - {key: cancel.refund_fee, code: P05, type: boolean, default: false, scope: [organisation, entity], editable_by: money_transfer.admin, section: general, label: Rembourser les frais en cas d'annulation}
+  - {key: cancel.free_minutes, code: P06, type: integer, default: 30, min: 0, max: 1440, scope: [organisation, entity], editable_by: money_transfer.admin, section: general, label: Annulation avec remboursement des frais pendant (minutes)}
+  - {key: fx.declaration_threshold, code: P07, type: decimal, default: "1000000", min: 0, scope: [organisation, entity], editable_by: money_transfer.admin, section: compliance, label: Seuil de vigilance des opérations de change (monnaie locale)}
+  - {key: currency.local, code: P08, type: text, default: "XAF", scope: [organisation], editable_by: money_transfer.admin, section: general, label: Monnaie locale}
+  - {key: numbering.exchange_pattern, code: P09, type: template, default: "CHG-{YYYY}-{SEQ:6}", scope: [entity], editable_by: money_transfer.admin, requires_tokens: [SEQ], section: numbering, label: Numéro des bordereaux de change}
+  - {key: transfer.expiry_days, code: P10, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity], editable_by: money_transfer.admin, section: general, label: Transfert non retiré expiré après (jours)}
+  - {key: kyc.sender_id_from, code: P11, type: decimal, default: "0", min: 0, scope: [organisation, entity], editable_by: money_transfer.admin, section: compliance, label: Pièce d'identité de l'expéditeur exigée à partir de (0 = toujours)}
+  - {key: amend.fee, code: P12, type: decimal, default: "1000", min: 0, scope: [organisation, entity], editable_by: money_transfer.admin, section: general, label: Frais de modification du bénéficiaire}
+  - {key: till.tolerance, code: P13, type: decimal, default: "0", min: 0, scope: [organisation, entity], editable_by: money_transfer.admin, section: compliance, label: Écart de caisse toléré sans explication}
+  - {key: agent.licence_required, code: P14, type: boolean, default: true, scope: [organisation, entity], editable_by: money_transfer.admin, section: compliance, label: Numéro d'agrément obligatoire pour les sous-agents}
+reports: {R01: agent_commissions, R02: positions, R03: volumes, R04: holds, R05: fx_statement, R06: unpaid, R07: agent_activity, R08: large_operations}
+scheduled_tasks:
+  - {name: daily_processing, command: money_transfer_daily, schedule: "15 1 * * *"}
+default_positions: [cashier, exchange_cashier, compliance_officer, network_manager, accountant, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Transfer:
+      actions:
+        view_transfer: Consulter (Transferts)
+        add_transfer: Créer (Transferts)
+        change_transfer: Modifier, archiver (Transferts)
+        send_transfer: Transition « hold »
+        pay_transfer: Transition « pay »
+        cancel_transfer: Transition « cancel »
+        review_transfer: Transition « reject »
+    TransferAmendment:
+      actions:
+        view_transferamendment: Consulter (Modifications du bénéficiaire)
+        add_transferamendment: Créer (Modifications du bénéficiaire)
+        change_transferamendment: Modifier, archiver (Modifications du bénéficiaire)
+        review_transfer: Transition « apply »
+    PayoutAttempt:
+      actions:
+        view_payoutattempt: Consulter (Tentatives de paiement)
+        add_payoutattempt: Créer (Tentatives de paiement)
+        change_payoutattempt: Modifier, archiver (Tentatives de paiement)
+    SavedReceiver:
+      actions:
+        view_savedreceiver: Consulter (Bénéficiaires habituels)
+        add_savedreceiver: Créer (Bénéficiaires habituels)
+        change_savedreceiver: Modifier, archiver (Bénéficiaires habituels)
+    Exchange:
+      actions:
+        view_exchange: Consulter (Opérations de change)
+        add_exchange: Créer (Opérations de change)
+        change_exchange: Modifier, archiver (Opérations de change)
+        cancel_transfer: Transition « cancel »
+    ExchangeRate:
+      actions:
+        view_exchangerate: Consulter (Cours)
+        add_exchangerate: Créer (Cours)
+        change_exchangerate: Modifier, archiver (Cours)
+        publish_rate: Action « publish_rate »
+    Float:
+      actions:
+        view_float: Consulter (Fonds de caisse)
+        add_float: Créer (Fonds de caisse)
+        change_float: Modifier, archiver (Fonds de caisse)
+        view_reports: Action « view_reports »
+    FloatMovement:
+      actions:
+        view_floatmovement: Consulter (Mouvements de caisse)
+        add_floatmovement: Créer (Mouvements de caisse)
+        change_floatmovement: Modifier, archiver (Mouvements de caisse)
+    FloatRequest:
+      actions:
+        view_floatrequest: Consulter (Approvisionnements)
+        add_floatrequest: Créer (Approvisionnements)
+        change_floatrequest: Modifier, archiver (Approvisionnements)
+        manage_network: Transition « approve »
+    TillCount:
+      actions:
+        view_tillcount: Consulter (Arrêtés de caisse)
+        add_tillcount: Créer (Arrêtés de caisse)
+        change_tillcount: Modifier, archiver (Arrêtés de caisse)
+        manage_network: Transition « validate »
+    CommissionStatement:
+      actions:
+        view_commissionstatement: Consulter (Relevés de commissions)
+        add_commissionstatement: Créer (Relevés de commissions)
+        change_commissionstatement: Modifier, archiver (Relevés de commissions)
+        manage_commissions: Transition « approve »
+    CommissionLine:
+      actions:
+        view_commissionline: Consulter (Lignes de commission)
+        add_commissionline: Créer (Lignes de commission)
+        change_commissionline: Modifier, archiver (Lignes de commission)
+    Settlement:
+      actions:
+        view_settlement: Consulter (Règlements correspondants)
+        add_settlement: Créer (Règlements correspondants)
+        change_settlement: Modifier, archiver (Règlements correspondants)
+        manage_commissions: Transition « confirm »
+    Agent:
+      actions:
+        view_agent: Consulter (Points de service)
+        add_agent: Créer (Points de service)
+        change_agent: Modifier, archiver (Points de service)
+        manage_network: Transition « suspend »
+    Correspondent:
+      actions:
+        view_correspondent: Consulter (Correspondants)
+        add_correspondent: Créer (Correspondants)
+        change_correspondent: Modifier, archiver (Correspondants)
+    Corridor:
+      actions:
+        view_corridor: Consulter (Corridors)
+        add_corridor: Créer (Corridors)
+        change_corridor: Modifier, archiver (Corridors)
+    FeeBand:
+      actions:
+        view_feeband: Consulter (Grille de frais)
+        add_feeband: Créer (Grille de frais)
+        change_feeband: Modifier, archiver (Grille de frais)
+    Currency:
+      actions:
+        view_currency: Consulter (Devises)
+        add_currency: Créer (Devises)
+        change_currency: Modifier, archiver (Devises)
+    TransferPurpose:
+      actions:
+        view_transferpurpose: Consulter (Motifs d'envoi)
+        add_transferpurpose: Créer (Motifs d'envoi)
+        change_transferpurpose: Modifier, archiver (Motifs d'envoi)
+    IdDocumentType:
+      actions:
+        view_iddocumenttype: Consulter (Pièces d'identité)
+        add_iddocumenttype: Créer (Pièces d'identité)
+        change_iddocumenttype: Modifier, archiver (Pièces d'identité)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - money_transfer.agent.suspended
+  - money_transfer.commission.paid
+  - money_transfer.float.high
+  - money_transfer.float.low
+  - money_transfer.float.moved
+  - money_transfer.rate.published
+  - money_transfer.settlement.settled
+  - money_transfer.transfer.amended
+  - money_transfer.transfer.available
+  - money_transfer.transfer.blocked
+  - money_transfer.transfer.cancelled
+  - money_transfer.transfer.expired
+  - money_transfer.transfer.held
+  - money_transfer.transfer.paid
+  consumes: []

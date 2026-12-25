@@ -1,0 +1,25 @@
+# Add-on « Ventes → Stock » de 17 Ventes : une facture validée sort du stock les articles stockés ; son annulation
+# les remet en stock. Avant validation, les lignes sans stock suffisant sont signalées. Un avoir est financier :
+# il ne remet rien en stock.
+name: sales_stock
+label: Sales → stock link
+kind: addon
+parent: sales
+status: recommended
+edition: community
+version: 0.1.0
+requires:
+  modules: [sales, stock]
+settings:
+  - { key: issue_on_invoice, code: P01, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: sales.manage, section: addons, label: Une facture validée sort les articles du stock }
+  - { key: warehouse_code, code: P02, type: text, default: "", max: 40, scope: [organisation, entity, unit],
+      editable_by: sales.manage, section: addons, label: Magasin de sortie (code ; vide = magasin principal) }
+consumes_events: [invoice.posted, invoice.cancelled]
+extension_points:
+  uses_services: [stock.move, stock.available, stock.default_warehouse]
+  adds_endpoints: ["GET /api/v1/sales_stock/documents/<id>/availability", "GET /api/v1/sales_stock/issues",
+                   "POST /api/v1/sales_stock/issues/<id>/retry"]
+scheduled_tasks:
+  - { name: sales_stock_retry, command: sales_stock_retry, schedule: "*/30 * * * *" }
+own_tables: [omni_sales_stock_stockissue]

@@ -1,0 +1,32 @@
+# Manifeste du module 56 Quincaillerie / matériaux (lu par le registre, module 3). docs/01-cadrage.md.
+name: hardware_store
+number: 56
+label: Hardware store
+kind: module
+category: commerce
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [sales, stock, pos]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: []
+  conditional: []
+incompatible_with: []
+permissions:
+  objects: {}
+  actions:
+    hardware_store.operate: Exécuter les opérations métier du module (transitions, encaissements, clôtures)
+    hardware_store.view: Consulter les données du module
+    hardware_store.manage: Créer et modifier les fiches et référentiels du module
+  separation_of_duties: []
+events:
+  emits:
+    - hardware.sale_done
+    - hardware.credit_repaid
+  consumes: []
+migrations: true

@@ -1,0 +1,235 @@
+# Manifeste du module 66 Microfinance (EMF / IMF, COBAC et BCEAO).
+# Les règles prudentielles (classement des créances, provisions, TEG, usure, PAR) viennent du pack
+# compliance_finance ; la vigilance clientèle (KYC, listes, seuils espèces) du pack compliance_aml.
+name: microfinance
+number: 66
+label: Microfinance
+kind: module
+category: finance
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts]
+  configured: []
+  addons: []
+  packs: [compliance_finance, compliance_aml]
+settings:
+  - {key: numbering.member_pattern, code: P01, type: template, default: "SOC-{SEQ:6}", scope: [entity], editable_by: microfinance.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Format du numéro de sociétaire}
+  - {key: numbering.account_pattern, code: P02, type: template, default: "EP-{YYYY}-{SEQ:6}", scope: [entity], editable_by: microfinance.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Format du numéro de compte d'épargne}
+  - {key: numbering.loan_pattern, code: P03, type: template, default: "CR-{YYYY}-{SEQ:5}", scope: [entity], editable_by: microfinance.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Format du numéro de crédit}
+  - {key: loan.max_debt_ratio, code: P04, type: decimal, default: "33", min: 5, max: 100, scope: [organisation, entity], editable_by: microfinance.admin, section: credit, label: Échéance maximale (% du revenu mensuel déclaré)}
+  - {key: rounding.decimals, code: P05, type: integer, default: 0, min: 0, max: 3, scope: [organisation], editable_by: microfinance.admin, section: general, label: Décimales des montants (0 pour le FCFA)}
+  - {key: loan.max_active, code: P06, type: integer, default: 1, min: 1, max: 10, scope: [organisation, entity], editable_by: microfinance.admin, section: credit, label: Crédits en cours par sociétaire}
+  - {key: approval.four_eyes, code: P07, type: boolean, default: true, scope: [organisation, entity], editable_by: microfinance.admin, section: credit, label: Le saisisseur d'une demande ne peut pas l'approuver}
+  - {key: repayment.order, code: P08, type: choice, default: "penalty,interest,principal", choices: ["penalty,interest,principal", "interest,principal,penalty", "interest,penalty,principal"], scope: [organisation, entity], editable_by: microfinance.admin, section: credit, label: Ordre d'imputation des remboursements}
+  - {key: repayment.allow_prepayment, code: P09, type: boolean, default: true, scope: [organisation, entity], editable_by: microfinance.admin, section: credit, label: Remboursement anticipé autorisé}
+  - {key: write_off.min_days, code: P10, type: integer, default: 360, min: 90, max: 1800, scope: [organisation, entity], editable_by: microfinance.admin, section: credit, label: Passage en perte possible à partir de (jours de retard)}
+  - {key: shares.min_count, code: P11, type: integer, default: 1, min: 0, max: 1000, scope: [organisation, entity], editable_by: microfinance.admin, section: members, label: Parts sociales minimales pour l'admission}
+  - {key: shares.unit_price, code: P12, type: decimal, default: "5000", min: 0, scope: [organisation], editable_by: microfinance.admin, lock_after_use: true, section: members, label: Valeur nominale d'une part sociale}
+  - {key: savings.dormant_months, code: P13, type: integer, default: 12, min: 0, max: 120, scope: [organisation, entity], editable_by: microfinance.admin, section: savings, label: Compte dormant après (mois sans opération du client ; 0 = jamais)}
+  - {key: analysis.capacity_ratio, code: P14, type: decimal, default: "50", min: 10, max: 100, scope: [organisation, entity], editable_by: microfinance.admin, section: credit, label: Part du surplus mensuel affectable aux échéances (%)}
+  - {key: exposure.max_per_member, code: P15, type: decimal, default: "0", min: 0, scope: [organisation, entity], editable_by: microfinance.admin, section: credit, label: Encours maximal par sociétaire (0 = sans plafond)}
+  - {key: cash.require_session, code: P16, type: boolean, default: true, scope: [organisation, entity], editable_by: microfinance.admin, section: cash, label: Opérations en espèces seulement dans une journée de caisse ouverte}
+  - {key: cash.tolerance, code: P17, type: decimal, default: "0", min: 0, scope: [organisation, entity], editable_by: microfinance.admin, section: cash, label: Écart de caisse toléré sans justification}
+  - {key: analysis.required, code: P18, type: boolean, default: true, scope: [organisation, entity], editable_by: microfinance.admin, section: credit, label: Analyse de capacité obligatoire avant soumission}
+  - {key: credit.delegation_amount, code: P19, type: decimal, default: "500000", min: 0, scope: [organisation, entity], editable_by: microfinance.admin, section: credit, label: Montant au-delà duquel le comité de crédit décide}
+  - {key: reschedule.capitalize_interest, code: P20, type: boolean, default: false, scope: [organisation, entity], editable_by: microfinance.admin, section: credit, label: Capitaliser les intérêts impayés à la restructuration}
+  - {key: reschedule.max_count, code: P21, type: integer, default: 1, min: 0, max: 5, scope: [organisation, entity], editable_by: microfinance.admin, section: credit, label: Restructurations maximales par crédit}
+  - {key: group.min_members, code: P22, type: integer, default: 3, min: 2, max: 50, scope: [organisation, entity], editable_by: microfinance.admin, section: members, label: Membres minimum d'un groupe solidaire}
+  - {key: kyc.min_level, code: P23, type: choice, default: standard, choices: [simplified, standard, enhanced], scope: [organisation, entity], editable_by: microfinance.admin, section: members, label: Niveau de vigilance exigé à l'admission}
+  - {key: reversal.same_day_only, code: P24, type: boolean, default: true, scope: [organisation, entity], editable_by: microfinance.admin, section: cash, label: Extourne seulement le jour de l'opération}
+  - {key: numbering.committee_pattern, code: P25, type: template, default: "CC-{YYYY}-{SEQ:3}", scope: [entity], editable_by: microfinance.admin, requires_tokens: [SEQ], section: numbering, label: Numéro des séances du comité de crédit}
+  - {key: guarantee.realize_days, code: P26, type: integer, default: 90, min: 30, max: 720, scope: [organisation, entity], editable_by: microfinance.admin, section: credit, label: Réalisation des garanties possible à partir de (jours de retard)}
+reports: {R01: portfolio, R02: member_position, R03: aging, R04: cash_report, R05: deposits, R06: disbursements, R07: recovery, R08: concentration, R09: insiders, R10: regulatory}
+scheduled_tasks:
+  - {name: accrue_savings_interest, command: microfinance_accrue, schedule: "0 2 1 * *"}
+  - {name: daily_processing, command: microfinance_daily, schedule: "30 1 * * *"}
+default_positions: [teller, head_teller, loan_officer, credit_committee, branch_manager, compliance_officer, accountant, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Member:
+      actions:
+        view_member: Consulter (Sociétaires)
+        add_member: Créer (Sociétaires)
+        change_member: Modifier, archiver (Sociétaires)
+        admit_member: Transition « admit »
+    GroupMembership:
+      actions:
+        view_groupmembership: Consulter (Membres des groupes)
+        add_groupmembership: Créer (Membres des groupes)
+        change_groupmembership: Modifier, archiver (Membres des groupes)
+    Beneficiary:
+      actions:
+        view_beneficiary: Consulter (Ayants droit)
+        add_beneficiary: Créer (Ayants droit)
+        change_beneficiary: Modifier, archiver (Ayants droit)
+    ShareTransaction:
+      actions:
+        view_sharetransaction: Consulter (Parts sociales)
+        add_sharetransaction: Créer (Parts sociales)
+        change_sharetransaction: Modifier, archiver (Parts sociales)
+    SavingsAccount:
+      actions:
+        view_savingsaccount: Consulter (Comptes d'épargne)
+        add_savingsaccount: Créer (Comptes d'épargne)
+        change_savingsaccount: Modifier, archiver (Comptes d'épargne)
+        block_savingsaccount: Transition « block »
+        post_savings: Action « post_savings »
+    SavingsTransaction:
+      actions:
+        view_savingstransaction: Consulter (Opérations d'épargne)
+        add_savingstransaction: Créer (Opérations d'épargne)
+        change_savingstransaction: Modifier, archiver (Opérations d'épargne)
+        reverse_operation: Action « reverse_operation »
+    StandingOrder:
+      actions:
+        view_standingorder: Consulter (Ordres permanents)
+        add_standingorder: Créer (Ordres permanents)
+        change_standingorder: Modifier, archiver (Ordres permanents)
+    CashSession:
+      actions:
+        view_cashsession: Consulter (Journées de caisse)
+        add_cashsession: Créer (Journées de caisse)
+        change_cashsession: Modifier, archiver (Journées de caisse)
+        operate_cash: Transition « close »
+        validate_cash: Transition « validate »
+    CashTransfer:
+      actions:
+        view_cashtransfer: Consulter (Transferts de caisse)
+        add_cashtransfer: Créer (Transferts de caisse)
+        change_cashtransfer: Modifier, archiver (Transferts de caisse)
+        operate_cash: Transition « receive »
+    Loan:
+      actions:
+        view_loan: Consulter (Crédits)
+        add_loan: Créer (Crédits)
+        change_loan: Modifier, archiver (Crédits)
+        approve_loan: Transition « approve »
+        disburse_loan: Transition « disburse »
+        repay_loan: Transition « close »
+        write_off_loan: Transition « write_off »
+        reschedule_loan: Action « reschedule_loan »
+    CreditAnalysis:
+      actions:
+        view_creditanalysis: Consulter (Analyses de crédit)
+        add_creditanalysis: Créer (Analyses de crédit)
+        change_creditanalysis: Modifier, archiver (Analyses de crédit)
+    Guarantee:
+      actions:
+        view_guarantee: Consulter (Garanties)
+        add_guarantee: Créer (Garanties)
+        change_guarantee: Modifier, archiver (Garanties)
+        manage_guarantee: Transition « release »
+    CommitteeSession:
+      actions:
+        view_committeesession: Consulter (Comités de crédit)
+        add_committeesession: Créer (Comités de crédit)
+        change_committeesession: Modifier, archiver (Comités de crédit)
+        approve_loan: Transition « close »
+    CommitteeDecision:
+      actions:
+        view_committeedecision: Consulter (Décisions du comité)
+        add_committeedecision: Créer (Décisions du comité)
+        change_committeedecision: Modifier, archiver (Décisions du comité)
+    Installment:
+      actions:
+        view_installment: Consulter (Échéances)
+        add_installment: Créer (Échéances)
+        change_installment: Modifier, archiver (Échéances)
+    Repayment:
+      actions:
+        view_repayment: Consulter (Remboursements)
+        add_repayment: Créer (Remboursements)
+        change_repayment: Modifier, archiver (Remboursements)
+        reverse_operation: Action « reverse_operation »
+    RecoveryAction:
+      actions:
+        view_recoveryaction: Consulter (Actions de recouvrement)
+        add_recoveryaction: Créer (Actions de recouvrement)
+        change_recoveryaction: Modifier, archiver (Actions de recouvrement)
+    Rescheduling:
+      actions:
+        view_rescheduling: Consulter (Restructurations)
+        add_rescheduling: Créer (Restructurations)
+        change_rescheduling: Modifier, archiver (Restructurations)
+    ProvisionRun:
+      actions:
+        view_provisionrun: Consulter (Arrêtés des provisions)
+        add_provisionrun: Créer (Arrêtés des provisions)
+        change_provisionrun: Modifier, archiver (Arrêtés des provisions)
+        validate_provisions: Transition « validate »
+    ProvisionLine:
+      actions:
+        view_provisionline: Consulter (Lignes de provision)
+        add_provisionline: Créer (Lignes de provision)
+        change_provisionline: Modifier, archiver (Lignes de provision)
+    Branch:
+      actions:
+        view_branch: Consulter (Agences)
+        add_branch: Créer (Agences)
+        change_branch: Modifier, archiver (Agences)
+        view_reports: Action « view_reports »
+    CashDesk:
+      actions:
+        view_cashdesk: Consulter (Guichets)
+        add_cashdesk: Créer (Guichets)
+        change_cashdesk: Modifier, archiver (Guichets)
+    SavingsProduct:
+      actions:
+        view_savingsproduct: Consulter (Produits d'épargne)
+        add_savingsproduct: Créer (Produits d'épargne)
+        change_savingsproduct: Modifier, archiver (Produits d'épargne)
+    LoanProduct:
+      actions:
+        view_loanproduct: Consulter (Produits de crédit)
+        add_loanproduct: Créer (Produits de crédit)
+        change_loanproduct: Modifier, archiver (Produits de crédit)
+    EconomicSector:
+      actions:
+        view_economicsector: Consulter (Secteurs d'activité)
+        add_economicsector: Créer (Secteurs d'activité)
+        change_economicsector: Modifier, archiver (Secteurs d'activité)
+    LoanPurpose:
+      actions:
+        view_loanpurpose: Consulter (Objets de crédit)
+        add_loanpurpose: Créer (Objets de crédit)
+        change_loanpurpose: Modifier, archiver (Objets de crédit)
+    GuaranteeType:
+      actions:
+        view_guaranteetype: Consulter (Types de garantie)
+        add_guaranteetype: Créer (Types de garantie)
+        change_guaranteetype: Modifier, archiver (Types de garantie)
+    AccountingRule:
+      actions:
+        view_accountingrule: Consulter (Schémas comptables)
+        add_accountingrule: Créer (Schémas comptables)
+        change_accountingrule: Modifier, archiver (Schémas comptables)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - microfinance.cash.closed
+  - microfinance.cash.validated
+  - microfinance.committee.closed
+  - microfinance.guarantee.realized
+  - microfinance.guarantee.released
+  - microfinance.loan.approved
+  - microfinance.loan.closed
+  - microfinance.loan.disbursed
+  - microfinance.loan.overdue
+  - microfinance.loan.rejected
+  - microfinance.loan.repaid
+  - microfinance.loan.rescheduled
+  - microfinance.loan.submitted
+  - microfinance.loan.written_off
+  - microfinance.member.admitted
+  - microfinance.member.left
+  - microfinance.provisions.validated
+  - microfinance.savings.closed
+  - microfinance.savings.dormant
+  - microfinance.savings.posted
+  consumes: []

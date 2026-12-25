@@ -1,0 +1,73 @@
+# Manifeste du module 117 Affaires juridiques (lu par le registre, module 3).
+name: legal
+number: 117
+label: Legal affairs
+kind: module
+category: governance
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts]
+  configured: []
+  addons: []
+  packs: []   # legal limits shipped by modules/legal/packs.py (OHADA, FR)
+addons:
+  mandatory: []
+  optional: [legal_documents, legal_contracts, legal_accounting, legal_corporate]
+  conditional: []
+incompatible_with: []
+settings:
+  - { key: numbering.matter_pattern, code: P01, type: template, default: "{TYPE}-{YYYY}-{SEQ:4}", scope: [entity],
+      editable_by: legal.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering,
+      label: Format du numéro de dossier, help: "{TYPE} = préfixe du type de dossier." }
+  - { key: advice.type_code, code: P02, type: text, default: advice, scope: [entity], editable_by: legal.admin,
+      section: general, label: Type utilisé pour les demandes de conseil }
+  - { key: deadlines.reminder_days, code: P03, type: text, default: "15,7,1", scope: [entity],
+      editable_by: legal.admin, section: reminders, label: Rappels avant un délai (jours, séparés par des virgules) }
+  - { key: closing.drop_open_deadlines, code: P04, type: boolean, default: false, scope: [entity],
+      editable_by: legal.admin, section: general, label: Abandonner les délais ouverts à la clôture }
+  - { key: hearings.reminder_days, code: P05, type: integer, default: 1, min: 0, max: 30, scope: [entity],
+      editable_by: legal.admin, section: reminders, label: Rappel avant une audience (jours) }
+  - { key: risk.provision_required, code: P06, type: boolean, default: true, scope: [entity],
+      editable_by: legal.admin, section: general, label: Provision obligatoire pour un risque probable }
+  - { key: review.default_days, code: P07, type: integer, default: 90, min: 0, max: 730, scope: [entity],
+      editable_by: legal.admin, section: reminders, label: Périodicité de revue des dossiers (jours), help: "0 = pas de revue." }
+reference_data: [MatterType, Jurisdiction]
+sequences:
+  - { name: matter, setting: numbering.matter_pattern, reset: yearly, gapless: true }
+configuration_checks: [C01, C02, C03, C04]
+default_positions: [employee, lawyer, head_of_legal, finance]
+permissions:
+  objects:
+    Matter:
+      actions:
+        request: Demander un conseil (A01)
+        handle: Ouvrir et traiter ses dossiers
+        view: Lire les dossiers non confidentiels (entité ou unité)
+        manage: Affecter, traiter tous les dossiers non confidentiels, réouvrir, référentiels
+        report: Consulter les rapports R01–R05
+        admin: Administrer le module, dossiers confidentiels compris
+      sensitive_fields: [Matter.claimed_amount, Matter.provision_amount, Matter.risk, Matter.outcome_amount,
+                         MatterNote.text, Cost.amount]
+  separation_of_duties: []
+notifications: [N01, N02, N03, N04, N05, N06, N07]
+scheduled_tasks:
+  - { name: daily, command: legal_daily, schedule: "0 7 * * *" }
+events:
+  emits:
+    - legal.advice_requested
+    - legal.matter_opened
+    - legal.matter_assigned
+    - legal.provision_changed
+    - legal.matter_closed
+    - legal.matter_reopened
+    - legal.hearing_reminder
+    - legal.deadline_reminder
+    - legal.deadline_overdue
+    - legal.review_due
+  consumes: []
+mcp_tools:
+  - { name: legal_agenda, access: read }
+  - { name: request_legal_advice, access: write }
+migrations: true

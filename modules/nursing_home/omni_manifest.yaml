@@ -1,0 +1,60 @@
+# Manifeste du module 107 Maison de retraite.
+name: nursing_home
+number: 107
+label: Maison de retraite
+kind: module
+category: health
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: invoice.tax_rate, code: P01, type: decimal, default: "0", min: 0, max: 100, scope: [organisation, entity], editable_by: nursing_home.admin, section: general, label: Taux de taxe des factures (%)}
+configuration_checks: []
+reports: {R01: doses_due}
+default_positions: [director, nurse, care_assistant, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Room:
+      actions:
+        view_room: Consulter (Chambres)
+        add_room: Créer (Chambres)
+        change_room: Modifier, archiver (Chambres)
+    Resident:
+      actions:
+        view_resident: Consulter (Résidents)
+        add_resident: Créer (Résidents)
+        change_resident: Modifier, archiver (Résidents)
+    CarePlanItem:
+      actions:
+        view_careplanitem: Consulter (Plan de soins)
+        add_careplanitem: Créer (Plan de soins)
+        change_careplanitem: Modifier, archiver (Plan de soins)
+    MedicationOrder:
+      actions:
+        view_medicationorder: Consulter (Traitements)
+        add_medicationorder: Créer (Traitements)
+        change_medicationorder: Modifier, archiver (Traitements)
+    Administration:
+      actions:
+        view_administration: Consulter (Prises de médicaments)
+        add_administration: Créer (Prises de médicaments)
+        change_administration: Modifier, archiver (Prises de médicaments)
+    MonthlyBill:
+      actions:
+        view_monthlybill: Consulter (Factures mensuelles)
+        add_monthlybill: Créer (Factures mensuelles)
+        change_monthlybill: Modifier, archiver (Factures mensuelles)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - nursing_home.resident.left
+  consumes: []

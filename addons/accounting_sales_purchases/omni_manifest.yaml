@@ -1,0 +1,37 @@
+# Add-on « Comptabilisation des ventes et des achats » de 25 Comptabilité : chaque facture client, avoir et
+# réception fournisseur devient une écriture du journal des ventes ou des achats ; une annulation est extournée.
+# Les comptes viennent du pack pays de l'entité (SYSCOHADA : 411, 701, 706, 4431, 401, 601, 605) et se surchargent
+# ici. Un échec de comptabilisation ne bloque jamais la vente ni l'achat : il est tracé et relancé.
+name: accounting_sales_purchases
+label: Sales and purchases accounting
+kind: addon
+parent: accounting
+status: recommended
+edition: community
+version: 0.1.0
+requires:
+  modules: [accounting, sales, purchases]
+  configured:
+    accounting: [C01, C02, C03]
+settings:
+  - { key: receivable, code: P01, type: text, default: "", max: 20, scope: [organisation, entity],
+      editable_by: accounting.admin, section: addons, label: Compte clients (vide = pack pays) }
+  - { key: revenue_goods, code: P02, type: text, default: "", max: 20, scope: [organisation, entity],
+      editable_by: accounting.admin, section: addons, label: Compte de ventes de marchandises }
+  - { key: revenue_services, code: P03, type: text, default: "", max: 20, scope: [organisation, entity],
+      editable_by: accounting.admin, section: addons, label: Compte de prestations de services }
+  - { key: vat_collected, code: P04, type: text, default: "", max: 20, scope: [organisation, entity],
+      editable_by: accounting.admin, section: addons, label: Compte de TVA collectée }
+  - { key: payable, code: P05, type: text, default: "", max: 20, scope: [organisation, entity],
+      editable_by: accounting.admin, section: addons, label: Compte fournisseurs }
+  - { key: purchases_goods, code: P06, type: text, default: "", max: 20, scope: [organisation, entity],
+      editable_by: accounting.admin, section: addons, label: Compte d'achats de marchandises }
+  - { key: purchases_services, code: P07, type: text, default: "", max: 20, scope: [organisation, entity],
+      editable_by: accounting.admin, section: addons, label: Compte d'autres achats (services) }
+consumes_events: [invoice.posted, credit_note.posted, invoice.cancelled, purchase.received]
+extension_points:
+  uses_services: [accounting.post_entry, accounting.reverse_entry]
+  adds_endpoints: ["GET /api/v1/accounting_sales_purchases/postings", "POST /api/v1/accounting_sales_purchases/postings/<id>/retry"]
+scheduled_tasks:
+  - { name: accounting_sales_purchases_retry, command: accounting_post_documents, schedule: "*/30 * * * *" }
+own_tables: [omni_accounting_sales_purchases_posting]

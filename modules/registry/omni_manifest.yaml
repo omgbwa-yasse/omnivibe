@@ -1,0 +1,30 @@
+# Manifeste du module 3 Registre de modules (noyau). Plan : docs/NOYAU-ANALYSE.md.
+# Manifestes et graphe : omni/registry ; activation par entité : omni/core/activation.py.
+name: registry
+number: 3
+label: Module registry
+kind: core
+category: core
+version: 1.0.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [organizations]
+  configured: []
+  addons: []
+  packs: []
+addons: { mandatory: [], optional: [], conditional: [] }
+incompatible_with: []
+reference_data: []
+templates: []
+configuration_checks: []
+permissions:
+  objects: {}
+  separation_of_duties:
+    - "RG01 : seul l'administrateur de l'installation active ou désactive un module pour une entité"
+    - "RG02 : un module reste actif tant qu'un module actif de l'entité en dépend"
+events:
+  emits: []
+  consumes: []
+mcp_tools: []
+migrations: false

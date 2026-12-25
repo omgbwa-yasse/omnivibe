@@ -1,0 +1,26 @@
+# Add-on « Normes d'échange » du module 136 Archives historiques : entrepôt OAI-PMH, import EAD avec simulation,
+# import et export EAC-CPF complets, journal des imports et des moissonnages.
+name: historical_archives_ead
+label: Historical archives EAD / EAC / OAI-PMH
+kind: addon
+parent: historical_archives
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [historical_archives]
+settings:
+  - { key: oai_enabled, code: P01, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: historical_archives.admin, section: addons, label: "Ouvrir l'entrepôt OAI-PMH au moissonnage" }
+  - { key: repository_name, code: P02, type: text, default: "", scope: [organisation, entity],
+      editable_by: historical_archives.admin, section: addons, label: "Nom de l'entrepôt (vide : nom de l'entité)" }
+  - { key: admin_email, code: P03, type: text, default: "", scope: [organisation, entity],
+      editable_by: historical_archives.admin, section: addons, label: "Adresse de contact de l'entrepôt" }
+  - { key: page_size, code: P04, type: integer, default: 100, min: 10, max: 500, scope: [organisation, entity],
+      editable_by: historical_archives.admin, section: addons, label: Notices par page de moissonnage }
+extension_points:
+  uses_services: [historical_archives.is_open, historical_archives.interop.import_ead]
+  adds_endpoints: ["GET /api/v1/historical_archives_ead/…", "GET /api/v1/historical_archives_ead/oai/<entity>"]
+scheduled_tasks: []
+own_tables: [omni_historical_archives_ead_oaistamp, omni_historical_archives_ead_importjob,
+             omni_historical_archives_ead_harvest]

@@ -1,0 +1,21 @@
+# Add-on « Portefeuille de projets » (PMO, benchmark   ) : portefeuilles et programmes, santé automatique
+# de chaque projet (délais, budget, risques), tableau de bord du portefeuille, jalons à venir, charge par personne.
+name: projects_portfolio
+label: Project portfolio
+kind: addon
+parent: projects
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [projects, tasks]
+settings:
+  - { key: budget_tolerance, code: P01, type: integer, default: 10, min: 0, max: 100, scope: [organisation, entity],
+      editable_by: projects.admin, section: addons, label: Dépassement de budget toléré avant alerte (points de %) }
+  - { key: overload_projects, code: P02, type: integer, default: 3, min: 1, max: 20, scope: [organisation, entity],
+      editable_by: projects.admin, section: addons, label: Nombre de projets actifs au-delà duquel une personne est surchargée }
+extension_points:
+  uses_services: [projects_raid.exposure]
+  adds_endpoints: ["GET|POST /api/v1/projects_portfolio/portfolios", "PATCH|DELETE /api/v1/projects_portfolio/portfolios/<id>",
+                   "GET /api/v1/projects_portfolio/dashboard"]
+own_tables: [omni_projects_portfolio_portfolio]

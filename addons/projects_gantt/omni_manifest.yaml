@@ -1,0 +1,22 @@
+# Add-on « Gantt » des Projets (13) : chaque tâche du projet reçoit un début et une fin ; les dépendances « fin →
+# début » (avec décalage) repoussent automatiquement les tâches suivantes ; le chemin critique est calculé.
+# Les tâches du module 12 ne sont jamais modifiées : le planning est propre à l'add-on.
+name: projects_gantt
+label: Project Gantt chart with dependencies
+kind: addon
+parent: projects
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [projects, tasks]
+settings:
+  - { key: auto_shift, code: P01, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: projects.admin, section: addons, label: Repousser les tâches suivantes quand une tâche glisse }
+  - { key: working_days, code: P02, type: boolean, default: false, scope: [organisation, entity],
+      editable_by: projects.admin, section: addons, label: Compter les décalages en jours ouvrés (lundi–vendredi) }
+extension_points:
+  uses_services: [projects.link_task]
+  adds_endpoints: ["GET /api/v1/projects_gantt/projects/<id>", "POST /api/v1/projects_gantt/links/<id>/schedule",
+                   "POST /api/v1/projects_gantt/dependencies", "POST /api/v1/projects_gantt/dependencies/<id>/delete"]
+own_tables: [omni_projects_gantt_schedule, omni_projects_gantt_dependency]

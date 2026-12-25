@@ -1,0 +1,38 @@
+# Manifeste du module 140 Passerelle IA (v0.1.0 : relie l'IA à toutes les applications sans code dans les
+# modules ; chaque appel passe par la vraie route avec les droits de la personne connectée). docs/01 à 03.
+name: ai_gateway
+number: 140
+label: AI gateway
+kind: module
+category: collaboration
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [ai_shell]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: keep_results, code: P02, type: integer, default: 2, min: 0, max: 20, scope: [organisation, entity], editable_by: ai_gateway.admin, section: tokens, label: Résultats d'outil gardés en entier dans l'historique}
+  - {key: old_result_chars, code: P03, type: integer, default: 300, min: 50, max: 20000, scope: [organisation, entity], editable_by: ai_gateway.admin, section: tokens, label: Taille des anciens résultats renvoyés au modèle (caractères)}
+  - {key: no_dry_run, code: P04, type: text, default: "*/send*,*/sync*,*/export*,*/download*,*/test,*/import*,*/publish*,*/notify*,*/email*,*/sms*,*/print*,*/disposal-list,*/destroy-files,*/upload*,*/pay*,*/transfer*", scope: [organisation, entity], editable_by: ai_gateway.admin, section: security, label: Actions jamais simulées dans l'aperçu (effets hors de la base)}
+  - {key: system_rules, code: P05, type: boolean, default: true, scope: [organisation, entity], editable_by: ai_gateway.admin, section: tokens, label: Ajouter les règles du langage de commande au message système}
+  - {key: mentions_enabled, code: P06, type: boolean, default: true, scope: [organisation, entity], editable_by: ai_gateway.admin, section: mentions, label: On peut taguer l'IA dans les conversations entre collègues}
+  - {key: mention_handle, code: P07, type: text, default: "IA", scope: [organisation, entity], editable_by: ai_gateway.admin, section: mentions, label: "Nom à taguer (en plus de @IA et @AI)"}
+  - {key: mention_sources, code: P08, type: text, default: "chat,workplaces,notes", scope: [organisation, entity], editable_by: ai_gateway.admin, section: mentions, label: "Où la mention est possible (chat, workplaces, notes des fiches)"}
+  - {key: mention_daily, code: P09, type: integer, default: 30, min: 1, max: 10000, scope: [organisation, entity], editable_by: ai_gateway.admin, section: mentions, label: Mentions de l'IA au plus par personne et par jour}
+  - {key: context_messages, code: P10, type: integer, default: 15, min: 1, max: 100, scope: [organisation, entity], editable_by: ai_gateway.admin, section: mentions, label: Messages du fil lus par l'IA}
+configuration_checks: []
+default_positions: [module_admin]
+permissions:
+  objects:
+    Module:
+      actions:
+        admin: Administrer la configuration
+        view_coverage: Consulter la couverture des modules par l'IA
+  separation_of_duties: []
+events:
+  emits: [ai_gateway.mention]
+  consumes: []
+migrations: true

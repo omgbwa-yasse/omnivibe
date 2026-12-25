@@ -1,0 +1,20 @@
+# Add-on « Lien de partage d'un tableau de bord » : la propriétaire d'un tableau de bord crée un lien secret,
+# en lecture seule, à durée limitée, révocable, pour le montrer à une personne sans compte (bailleur,
+# conseil d'administration). Les chiffres sont calculés avec les droits de la personne qui a créé le lien ;
+# le jeton n'est gardé qu'en empreinte et chaque consultation est comptée.
+name: dashboards_share
+label: Dashboard sharing link
+kind: addon
+parent: dashboards
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [dashboards]
+settings:
+  - { key: max_days, code: P01, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity],
+      editable_by: dashboards.manage_shared, section: addons, label: Durée maximale d'un lien (jours) }
+extension_points:
+  adds_endpoints: ["GET|POST /api/v1/dashboards_share/dashboards/<id>/links", "DELETE /api/v1/dashboards_share/links/<id>",
+                   "GET /api/v1/dashboards_share/public/<token>"]
+own_tables: [omni_dashboards_share_link]

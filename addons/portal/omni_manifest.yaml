@@ -1,0 +1,31 @@
+# Add-on « Portail » : un espace en ligne pour les clients, usagers, parents et locataires. Ils s'y connectent
+# avec un code reçu par courriel ou SMS, sans mot de passe, et retrouvent tout ce qui les concerne dans les
+# applications installées (fiches, documents, sommes à payer). D'autres add-ons y ajoutent leurs rubriques.
+name: portal
+label: Customer portal
+kind: addon
+parent: contacts
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [contacts]
+settings:
+  - { key: enabled, code: P01, type: boolean, default: true, scope: [organisation, entity], editable_by: contacts.admin,
+      section: addons, label: Ouvrir le portail aux contacts, help: "Un contact se connecte avec l'adresse ou le numéro enregistré sur sa fiche." }
+  - { key: code_minutes, code: P02, type: integer, default: 10, min: 3, max: 60, scope: [organisation, entity],
+      editable_by: contacts.admin, section: addons, label: Validité du code de connexion (minutes) }
+  - { key: session_days, code: P03, type: integer, default: 7, min: 1, max: 90, scope: [organisation, entity],
+      editable_by: contacts.admin, section: addons, label: Durée d'une connexion au portail (jours) }
+  - { key: welcome, code: P04, type: text, default: "", max: 300, scope: [organisation, entity],
+      editable_by: contacts.admin, section: addons, label: Message d'accueil du portail }
+extension_points:
+  uses_services: [contacts.Contact, payments_mobile_money.link_for_customer, notifications_sms_whatsapp.send]
+  adds_endpoints: ["GET|POST /api/v1/client_portal/<entity>/…"]
+  provides: "portal.SECTIONS : les add-ons y déclarent leurs rubriques"
+events:
+  emits: []
+  consumes: [payments.payment.confirmed]
+scheduled_tasks:
+  - { name: portal_purge, command: portal_purge, schedule: "30 3 * * *" }
+own_tables: [omni_portal_portalcode, omni_portal_portalsession, omni_portal_onlineorder]

@@ -1,0 +1,97 @@
+# Manifeste du module 116 Correspondances (lu par le registre, module 3).
+# Clés du registre Omni : name (identifiant technique), label, kind, number.
+name: correspondence
+number: 116
+label: Correspondence
+kind: module
+category: collaboration
+version: 0.3.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, documents]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: [chrono_register]          # intégré : numérotation, non-suppression
+  optional:
+    - correspondence_documents
+    - correspondence_tasks
+    - correspondence_receipt
+  conditional:
+    - addon: correspondence_routing
+      becomes_mandatory_when: { units_count_gte: 2 }
+      grace_period_days: 30
+incompatible_with: []
+settings:
+  - key: numbering.incoming_pattern
+    code: P01
+    type: template
+    default: "IN-{YYYY}-{SEQ:5}"
+    scope: [entity]
+    editable_by: correspondence.admin
+    lock_after_use: true          # dès le premier courrier entrant de l'année
+    requires_tokens: [SEQ]
+    section: numbering
+    label: Format du numéro des courriers entrants
+    help: "Jetons : {ENTITY}, {YYYY}, {YY}, {MM}, {SEQ:n}. Remise à zéro chaque année."
+  - key: numbering.outgoing_pattern
+    code: P02
+    type: template
+    default: "OUT-{YYYY}-{SEQ:5}"
+    scope: [entity]
+    editable_by: correspondence.admin
+    lock_after_use: true
+    requires_tokens: [SEQ]
+    section: numbering
+    label: Format du numéro des courriers sortants
+    help: "Mêmes jetons que P01."
+  - key: deadline.default_days
+    code: P03
+    type: integer
+    default: 15
+    min: 0
+    max: 365
+    scope: [organisation, entity]
+    editable_by: correspondence.admin
+    section: deadlines
+    label: Délai de traitement par défaut (jours)
+    help: "Échéance donnée à l'enregistrement d'un courrier entrant sans échéance ; 0 = aucune."
+sequences:
+  - { name: incoming, setting: numbering.incoming_pattern, reset: yearly, gapless: true }
+  - { name: outgoing, setting: numbering.outgoing_pattern, reset: yearly, gapless: true }
+configuration_checks: [C01, C02]
+templates: [correspondence_receipt]
+permissions:
+  objects:
+    Mail:
+      # Une action par transition (docs/05-etats.md) ; périmètres : entity, unit
+      actions:
+        view_mail: Consulter le registre et les fiches
+        add_mail: Enregistrer un courrier
+        change_mail: Corriger un courrier (A10)
+        assign_mail: Imputer, réimputer, fixer l'échéance (A03, A04, A05)
+        process_mail: Prendre en charge, répondre (A06, A07)
+        close_mail: Clôturer (A08)
+        dismiss_mail: Classer sans suite (A09)
+        view_confidential_mail: Voir l'objet et le résumé des courriers confidentiels
+        admin: Administrer le module (paramètres, numérotation)
+      sensitive_fields: [subject, summary]   # masqués si confidential et sans view_confidential_mail
+  separation_of_duties: []
+events:
+  emits:
+    - mail.registered
+    - mail.assigned
+    - mail.started
+    - mail.answered
+    - mail.closed
+    - mail.dismissed
+    - mail.updated
+  consumes: []
+mcp_tools:
+  - { name: list_pending_mail, access: read }
+  - { name: get_mail, access: read }
+  - { name: register_mail, access: write }
+  - { name: assign_mail, access: write }
+migrations: true

@@ -1,0 +1,193 @@
+# Manifeste du module 48 Gestion locative (lu par le registre, module 3).
+name: property_rental
+number: 48
+label: Gestion locative
+kind: module
+category: real_estate
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales, contracts]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.lease_pattern, code: P01, type: template, default: "BAIL-{YYYY}-{SEQ:4}", scope: [entity], editable_by: property_rental.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Format du numéro des baux}
+  - {key: numbering.receipt_pattern, code: P02, type: template, default: "QUIT-{YYYY}-{SEQ:5}", scope: [entity], editable_by: property_rental.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des quittances (sans trou)}
+  - {key: invoice.enabled, code: P03, type: boolean, default: true, scope: [organisation, entity], editable_by: property_rental.admin, section: general, label: Facturer les appels de loyer dans le module Ventes}
+  - {key: deposit.max_months, code: P04, type: integer, default: 3, min: 0, max: 24, scope: [organisation, entity], editable_by: property_rental.admin, section: general, label: Dépôt de garantie maximal (mois de loyer), help: Plafond légal ou contractuel du pays}
+  - {key: inspection.required, code: P05, type: boolean, default: true, scope: [organisation, entity], editable_by: property_rental.admin, section: general, label: État des lieux d'entrée signé obligatoire avant activation}
+  - {key: invoice.rent_tax_rate, code: P06, type: decimal, default: "0", min: 0, max: 100, scope: [organisation, entity], editable_by: property_rental.admin, section: general, label: Taux de taxe sur les loyers (%)}
+  - {key: reminder.days_after_due, code: P07, type: integer, default: 5, min: 1, max: 60, scope: [organisation, entity], editable_by: property_rental.admin, section: notifications, label: Relance d'impayé après (jours)}
+  - {key: guarantee.required, code: P08, type: boolean, default: false, scope: [organisation, entity], editable_by: property_rental.admin, section: general, label: Garantie obligatoire pour un bail d'habitation}
+  - {key: revision.cap_percent, code: P09, type: decimal, default: "0", min: 0, max: 100, scope: [organisation, entity], editable_by: property_rental.admin, section: general, label: Plafond de la révision annuelle (%), help: 0 = pas de plafond ; valeur fixée par la loi du pays}
+  - {key: deposit.call_on_activation, code: P10, type: boolean, default: false, scope: [organisation, entity], editable_by: property_rental.admin, section: general, label: Appeler le dépôt de garantie à l'activation du bail}
+  - {key: deposit.refund_days, code: P11, type: integer, default: 30, min: 1, max: 180, scope: [organisation, entity], editable_by: property_rental.admin, section: deadlines, label: Délai de restitution du dépôt (jours), help: Délai légal ou contractuel du pays}
+  - {key: deposit.motivated_deductions, code: P12, type: boolean, default: true, scope: [organisation, entity], editable_by: property_rental.admin, section: general, label: Motif obligatoire pour chaque retenue sur dépôt}
+  - {key: charges.building_key, code: P13, type: choice, default: surface, choices: [surface, equal], scope: [organisation, entity], editable_by: property_rental.admin, section: general, label: Répartition des charges de l'immeuble (surface ou parts égales)}
+  - {key: numbering.mandate_pattern, code: P14, type: template, default: "MG-{YYYY}-{SEQ:4}", scope: [entity], editable_by: property_rental.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Format du numéro des mandats de gestion}
+  - {key: numbering.payment_pattern, code: P15, type: template, default: "ENC-{YYYY}-{SEQ:5}", scope: [entity], editable_by: property_rental.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des encaissements}
+  - {key: numbering.statement_pattern, code: P16, type: template, default: "RG-{YYYY}-{SEQ:5}", scope: [entity], editable_by: property_rental.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des relevés de gérance (sans trou)}
+sequences:
+  - {name: lease, setting: numbering.lease_pattern, reset: yearly, gapless: false}
+  - {name: receipt, setting: numbering.receipt_pattern, reset: yearly, gapless: true}
+  - {name: mandate, setting: numbering.mandate_pattern, reset: yearly, gapless: false}
+  - {name: payment, setting: numbering.payment_pattern, reset: yearly, gapless: true}
+  - {name: statement, setting: numbering.statement_pattern, reset: yearly, gapless: true}
+configuration_checks: [C01, C02, C03]
+reference_data: [PropertyType, ChargeType, ReminderLevel, IndexSeries, IndexValue]
+reports: {R01: arrears, R02: occupancy, R03: rent_roll, R04: build_statement, R05: deposits_held}
+notifications: [N01, N02, N03, N04]
+scheduled_tasks:
+  - {name: daily, command: property_rental_daily, schedule: "0 6 * * *"}
+default_positions: [property_manager, accountant, technician, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Property:
+      actions:
+        view_property: Consulter (Biens)
+        add_property: Créer (Biens)
+        change_property: Modifier, archiver (Biens)
+    Equipment:
+      actions:
+        view_equipment: Consulter (Équipements)
+        add_equipment: Créer (Équipements)
+        change_equipment: Modifier, archiver (Équipements)
+    Lease:
+      actions:
+        view_lease: Consulter (Baux)
+        add_lease: Créer (Baux)
+        change_lease: Modifier, archiver (Baux)
+        activate_lease: Transition « activate »
+        end_lease: Transition « give_notice »
+        issue_rentcall: Action « issue_rentcall »
+        collect_rentcall: Action « collect_rentcall »
+    Guarantee:
+      actions:
+        view_guarantee: Consulter (Garanties)
+        add_guarantee: Créer (Garanties)
+        change_guarantee: Modifier, archiver (Garanties)
+    RentRevision:
+      actions:
+        view_rentrevision: Consulter (Révisions de loyer)
+        add_rentrevision: Créer (Révisions de loyer)
+        change_rentrevision: Modifier, archiver (Révisions de loyer)
+    Inspection:
+      actions:
+        view_inspection: Consulter (États des lieux)
+        add_inspection: Créer (États des lieux)
+        change_inspection: Modifier, archiver (États des lieux)
+    InspectionItem:
+      actions:
+        view_inspectionitem: Consulter (Éléments d'état des lieux)
+        add_inspectionitem: Créer (Éléments d'état des lieux)
+        change_inspectionitem: Modifier, archiver (Éléments d'état des lieux)
+    DepositDeduction:
+      actions:
+        view_depositdeduction: Consulter (Retenues sur dépôt)
+        add_depositdeduction: Créer (Retenues sur dépôt)
+        change_depositdeduction: Modifier, archiver (Retenues sur dépôt)
+    RentCall:
+      actions:
+        view_rentcall: Consulter (Appels de loyer et quittances)
+        add_rentcall: Créer (Appels de loyer et quittances)
+        change_rentcall: Modifier, archiver (Appels de loyer et quittances)
+        collect_rentcall: Action « collect_rentcall »
+        issue_rentcall: Action « issue_rentcall »
+    TenantPayment:
+      actions:
+        view_tenantpayment: Consulter (Encaissements)
+        add_tenantpayment: Créer (Encaissements)
+        change_tenantpayment: Modifier, archiver (Encaissements)
+    Allocation:
+      actions:
+        view_allocation: Consulter (Lettrage)
+        add_allocation: Créer (Lettrage)
+        change_allocation: Modifier, archiver (Lettrage)
+    Reminder:
+      actions:
+        view_reminder: Consulter (Relances)
+        add_reminder: Créer (Relances)
+        change_reminder: Modifier, archiver (Relances)
+    ManagementMandate:
+      actions:
+        view_managementmandate: Consulter (Mandats de gestion)
+        add_managementmandate: Créer (Mandats de gestion)
+        change_managementmandate: Modifier, archiver (Mandats de gestion)
+        add_ownerstatement: Action « add_ownerstatement »
+    OwnerStatement:
+      actions:
+        view_ownerstatement: Consulter (Relevés de gérance)
+        add_ownerstatement: Créer (Relevés de gérance)
+        change_ownerstatement: Modifier, archiver (Relevés de gérance)
+        validate_ownerstatement: Transition « validate »
+        pay_ownerstatement: Transition « pay »
+    OwnerStatementLine:
+      actions:
+        view_ownerstatementline: Consulter (Lignes de relevé)
+        add_ownerstatementline: Créer (Lignes de relevé)
+        change_ownerstatementline: Modifier, archiver (Lignes de relevé)
+    Incident:
+      actions:
+        view_incident: Consulter (Incidents et travaux)
+        add_incident: Créer (Incidents et travaux)
+        change_incident: Modifier, archiver (Incidents et travaux)
+    ChargeExpense:
+      actions:
+        view_chargeexpense: Consulter (Dépenses de charges)
+        add_chargeexpense: Créer (Dépenses de charges)
+        change_chargeexpense: Modifier, archiver (Dépenses de charges)
+    ChargeSettlement:
+      actions:
+        view_chargesettlement: Consulter (Régularisations de charges)
+        add_chargesettlement: Créer (Régularisations de charges)
+        change_chargesettlement: Modifier, archiver (Régularisations de charges)
+    PropertyType:
+      actions:
+        view_propertytype: Consulter (Types de biens)
+        add_propertytype: Créer (Types de biens)
+        change_propertytype: Modifier, archiver (Types de biens)
+    ChargeType:
+      actions:
+        view_chargetype: Consulter (Types de charges)
+        add_chargetype: Créer (Types de charges)
+        change_chargetype: Modifier, archiver (Types de charges)
+    ReminderLevel:
+      actions:
+        view_reminderlevel: Consulter (Niveaux de relance)
+        add_reminderlevel: Créer (Niveaux de relance)
+        change_reminderlevel: Modifier, archiver (Niveaux de relance)
+    IndexSeries:
+      actions:
+        view_indexseries: Consulter (Indices de révision)
+        add_indexseries: Créer (Indices de révision)
+        change_indexseries: Modifier, archiver (Indices de révision)
+    IndexValue:
+      actions:
+        view_indexvalue: Consulter (Valeurs d'indice)
+        add_indexvalue: Créer (Valeurs d'indice)
+        change_indexvalue: Modifier, archiver (Valeurs d'indice)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - property_rental.charges.settled
+  - property_rental.deposit.refund_overdue
+  - property_rental.deposit.refunded
+  - property_rental.incident.closed
+  - property_rental.lease.activated
+  - property_rental.lease.ended
+  - property_rental.lease.ending
+  - property_rental.lease.notice_given
+  - property_rental.payment.received
+  - property_rental.reminder.sent
+  - property_rental.rent.paid
+  - property_rental.rent.revised
+  - property_rental.rent_call.issued
+  - property_rental.statement.paid
+  - property_rental.statement.validated
+  consumes: []

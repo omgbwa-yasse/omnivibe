@@ -1,0 +1,23 @@
+# Add-on « Entretien des véhicules en maintenance » : quand un entretien périodique d'un véhicule arrive à échéance,
+# un ordre de travail préventif est créé dans la Maintenance ; sa validation marque l'entretien fait dans la Flotte
+# (kilométrage, prochaine échéance, dépense de réparation au coût de l'ordre).
+name: fleet_maintenance
+label: Vehicle servicing in maintenance
+kind: addon
+parent: fleet
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [fleet, maintenance]
+settings:
+  - { key: auto_create, code: P01, type: boolean, default: true, scope: [organisation, entity],
+      editable_by: fleet.manage, section: addons, label: Créer l'ordre de travail à l'échéance }
+  - { key: priority, code: P02, type: choice, default: normal, choices: [low, normal, high], scope: [organisation, entity],
+      editable_by: fleet.manage, section: addons, label: Priorité des ordres de travail créés }
+events:
+  consumes: [fleet.service_due, maintenance.work_order_validated, maintenance.work_order_cancelled]
+extension_points:
+  uses_services: [maintenance.create_work_order, fleet.service_done]
+  adds_endpoints: ["GET /api/v1/fleet_maintenance/jobs", "POST /api/v1/fleet_maintenance/services/<id>/order"]
+own_tables: [omni_fleet_maintenance_job]

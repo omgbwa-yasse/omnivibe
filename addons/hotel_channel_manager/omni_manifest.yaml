@@ -1,0 +1,30 @@
+# Add-on « Channel manager » du module 46 Hôtel : les disponibilités et les prix de chaque type de chambre partent
+# vers Booking.com et Expedia, et leurs réservations arrivent dans le planning de l'hôtel. Le connecteur passe
+# par un channel manager (Channex) ; le fournisseur de démonstration simule les deux sites.
+name: hotel_channel_manager
+label: Hotel channel manager
+kind: addon
+parent: hotel
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [hotel, connectors]
+settings:
+  - { key: provider, code: P01, type: choice, default: demo, choices: [demo, channex], scope: [organisation, entity],
+      editable_by: hotel.manage, section: addons, label: Channel manager,
+      help: "« demo » simule Booking.com et Expedia. « channex » demande OMNI_CHANNEX_API_KEY." }
+  - { key: property_id, code: P02, type: text, default: "", scope: [organisation, entity], editable_by: hotel.manage,
+      section: addons, label: Identifiant de l'hôtel chez le channel manager }
+  - { key: days_ahead, code: P03, type: integer, default: 180, min: 7, max: 500, scope: [organisation, entity],
+      editable_by: hotel.manage, section: addons, label: Nombre de jours de disponibilités envoyés }
+  - { key: sandbox, code: P04, type: boolean, default: true, scope: [organisation, entity], editable_by: hotel.manage,
+      section: addons, label: Utiliser le bac à sable du channel manager }
+extension_points:
+  uses_services: [hotel.reserve, hotel.cancel, hotel.free_rooms_count, connectors.register]
+  subscribes: [hotel.reserved, hotel.cancelled, hotel.checked_in, hotel.checked_out]
+  adds_endpoints: ["GET|POST /api/v1/hotel_channel_manager/…", "POST /api/v1/hotel_channel_manager/webhook/<entity>"]
+environment: [OMNI_CHANNEX_API_KEY, OMNI_CHANNEX_WEBHOOK_SECRET]
+scheduled_tasks:
+  - { name: channel_sync, command: channel_sync, schedule: "*/5 * * * *" }
+own_tables: [omni_hotel_channel_manager_channelmapping, omni_hotel_channel_manager_channelbooking]

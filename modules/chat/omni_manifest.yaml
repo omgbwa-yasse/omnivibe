@@ -1,0 +1,89 @@
+# Manifeste du module 15 Messagerie interne (v0.1.0 : canaux publics, privés, annonces et canaux d'unité,
+# discussions directes et de groupe, fils, réactions, mentions, fichiers, présence, lecture, modération,
+# conservation). docs/01 à 07.
+name: chat
+number: 15
+label: Internal chat
+kind: module
+category: collaboration
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: group_max, code: P02, type: integer, default: 12, min: 3, max: 100, scope: [organisation, entity], editable_by: chat.admin, section: general, label: Personnes au plus dans une discussion de groupe}
+  - {key: max_length, code: P03, type: integer, default: 8000, min: 100, max: 40000, scope: [organisation, entity], editable_by: chat.admin, section: general, label: Longueur maximale d'un message (caractères)}
+  - {key: edit_minutes, code: P04, type: integer, default: 15, min: 0, max: 10080, scope: [organisation, entity], editable_by: chat.admin, section: general, label: Délai pour modifier ou supprimer son message (minutes ; 0 = sans limite)}
+  - {key: max_file_mb, code: P05, type: integer, default: 25, min: 1, max: 500, scope: [organisation, entity], editable_by: chat.admin, section: files, label: Taille maximale d'un fichier (Mo)}
+  - {key: unit_channels, code: P06, type: boolean, default: true, scope: [organisation, entity], editable_by: chat.admin, section: general, label: Un canal par unité, tenu à jour d'après l'organigramme}
+  - {key: retention_days, code: P07, type: integer, default: 0, min: 0, max: 3650, scope: [organisation, entity], editable_by: chat.admin, section: governance, label: Conservation des messages (jours ; 0 = sans limite ; les messages épinglés sont gardés)}
+  - {key: broadcast_min, code: P08, type: integer, default: 20, min: 2, max: 10000, scope: [organisation, entity], editable_by: chat.admin, section: governance, label: "Au-delà de N membres, @canal est réservé aux administrateurs du canal"}
+  - {key: poll_seconds, code: P09, type: integer, default: 3, min: 1, max: 60, scope: [organisation, entity], editable_by: chat.admin, section: general, label: Fréquence de rafraîchissement de l'écran de discussion (secondes)}
+reference_data: []
+configuration_checks: [C01]
+reports: {R01: dashboard, R02: moderation}
+notifications: [N01]
+scheduled_tasks:
+  - {name: chat_daily, command: chat_daily, schedule: "15 3 * * *"}
+default_positions: [member, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Channel:
+      actions:
+        view_channel: Consulter (Canaux)
+        add_channel: Créer (Canaux)
+        change_channel: Modifier, archiver (Canaux)
+        manage_channels: Action « manage_channels »
+        moderate: Action « moderate »
+    Message:
+      actions:
+        view_message: Consulter (Messages)
+        add_message: Créer (Messages)
+        change_message: Modifier, archiver (Messages)
+    ChannelMember:
+      actions:
+        view_channelmember: Consulter (Membres des canaux)
+        add_channelmember: Créer (Membres des canaux)
+        change_channelmember: Modifier, archiver (Membres des canaux)
+    Attachment:
+      actions:
+        view_attachment: Consulter (Fichiers)
+        add_attachment: Créer (Fichiers)
+        change_attachment: Modifier, archiver (Fichiers)
+    Reaction:
+      actions:
+        view_reaction: Consulter (Réactions)
+        add_reaction: Créer (Réactions)
+        change_reaction: Modifier, archiver (Réactions)
+    SavedMessage:
+      actions:
+        view_savedmessage: Consulter (Messages enregistrés)
+        add_savedmessage: Créer (Messages enregistrés)
+        change_savedmessage: Modifier, archiver (Messages enregistrés)
+    Presence:
+      actions:
+        view_presence: Consulter (Statuts)
+        add_presence: Créer (Statuts)
+        change_presence: Modifier, archiver (Statuts)
+    ModerationLog:
+      actions:
+        view_moderationlog: Consulter (Journal de modération)
+        add_moderationlog: Créer (Journal de modération)
+        change_moderationlog: Modifier, archiver (Journal de modération)
+        moderate: Action « moderate »
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - chat.channel.archived
+  - chat.channel.created
+  - chat.channel.reactivated
+  - chat.message.posted
+  consumes: []

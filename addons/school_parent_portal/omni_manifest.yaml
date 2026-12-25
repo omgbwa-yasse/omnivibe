@@ -1,0 +1,19 @@
+# Liaison École → Espace client : le parent (ou l'élève majeur) suit en ligne les bulletins publiés, les notes,
+# les absences, et paie les frais de scolarité (factures de l'école, par paiement mobile).
+name: school_parent_portal
+label: School parent portal
+kind: addon
+parent: school
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [school, portal]
+settings:
+  - { key: show_grades, code: P01, type: boolean, default: true, scope: [organisation, entity], editable_by: school.manage,
+      section: addons, label: Montrer les notes aux parents avant le bulletin }
+  - { key: grades_shown, code: P02, type: integer, default: 15, min: 0, max: 100, scope: [organisation, entity],
+      editable_by: school.manage, section: addons, label: Nombre de dernières notes montrées }
+extension_points:
+  uses_services: [portal.SECTIONS]
+own_tables: []

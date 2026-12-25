@@ -1,0 +1,193 @@
+# Manifeste du module 64 Transport de voyageurs (v0.2.0 : docs/01b à 07).
+# Colis de gare à gare gérés ici ; la livraison à domicile relève de 93 Coursier.
+name: passenger_transport
+number: 64
+label: Transport de voyageurs
+kind: module
+category: transport
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts, sales, pos]
+  configured: []
+  addons: []
+  packs: []
+optional_modules: [garage]             # bus en maintenance envoyés à l'atelier (RG19)
+addons:
+  optional: [passenger_online, passenger_fleet]
+settings:
+  - {key: numbering.ticket_pattern, code: P01, type: template, default: "BIL-{YYYY}{MM}-{SEQ:6}", scope: [entity], editable_by: passenger_transport.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro des billets}
+  - {key: sales.close_minutes, code: P02, type: integer, default: 15, min: 0, max: 240, scope: [organisation, entity], editable_by: passenger_transport.admin, section: sales, label: Fermeture des ventes avant le départ (minutes)}
+  - {key: fare.vip_coefficient, code: P03, type: decimal, default: "1.5", min: 1, max: 5, scope: [organisation, entity], editable_by: passenger_transport.admin, section: sales, label: Coefficient VIP des bus sans classe de voyage}
+  - {key: refund.rate, code: P04, type: decimal, default: "80", min: 0, max: 100, scope: [organisation, entity], editable_by: passenger_transport.admin, section: sales, label: Remboursement en cas d'annulation anticipée (%)}
+  - {key: refund.min_hours, code: P05, type: integer, default: 24, min: 0, max: 168, scope: [organisation, entity], editable_by: passenger_transport.admin, section: sales, label: Délai minimal avant départ pour être remboursé (heures)}
+  - {key: parcel.base_price, code: P06, type: decimal, default: "1000", min: 0, scope: [organisation, entity], editable_by: passenger_transport.admin, section: parcels, label: Prix de base d'un colis}
+  - {key: parcel.price_per_kg, code: P07, type: decimal, default: "200", min: 0, scope: [organisation, entity], editable_by: passenger_transport.admin, section: parcels, label: Prix par kg}
+  - {key: parcel.insurance_rate, code: P08, type: decimal, default: "2", min: 0, max: 100, scope: [organisation, entity], editable_by: passenger_transport.admin, section: parcels, label: Assurance sur la valeur déclarée (%)}
+  - {key: numbering.parcel_pattern, code: P09, type: template, default: "COL-{YYYY}-{SEQ:6}", scope: [entity], editable_by: passenger_transport.admin, requires_tokens: [SEQ], lock_after_use: true, section: numbering, label: Format du numéro des colis}
+  - {key: passenger.id_required, code: P10, type: boolean, default: true, scope: [organisation, entity], editable_by: passenger_transport.admin, section: sales, label: Pièce d'identité du voyageur obligatoire (manifeste)}
+  - {key: crew.required, code: P11, type: boolean, default: true, scope: [organisation, entity], editable_by: passenger_transport.admin, section: crew, label: Chauffeur affecté obligatoire avant le départ}
+  - {key: hold.minutes, code: P12, type: integer, default: 30, min: 5, max: 1440, scope: [organisation, entity], editable_by: passenger_transport.admin, section: sales, label: Durée de réservation d'une place avant paiement (minutes)}
+  - {key: driving.max_daily_minutes, code: P13, type: integer, default: 540, min: 0, max: 900, scope: [organisation, entity], editable_by: passenger_transport.admin, section: crew, label: Conduite maximale par jour et par chauffeur (minutes ; à confirmer par le pays)}
+  - {key: driving.max_continuous_minutes, code: P14, type: integer, default: 270, min: 0, max: 600, scope: [organisation, entity], editable_by: passenger_transport.admin, section: crew, label: Conduite continue maximale par chauffeur (minutes ; au-delà, second chauffeur)}
+  - {key: crew.licence_categories, code: P15, type: text, default: "D,D1,DE", scope: [organisation, entity], editable_by: passenger_transport.admin, section: crew, label: Catégories de permis admises pour les cars (séparées par des virgules)}
+  - {key: timetable.horizon_days, code: P16, type: integer, default: 14, min: 1, max: 90, scope: [organisation, entity], editable_by: passenger_transport.admin, section: network, label: Nombre de jours de départs générés depuis les horaires-types}
+  - {key: baggage.free_kg, code: P17, type: integer, default: 20, min: 0, max: 100, scope: [organisation, entity], editable_by: passenger_transport.admin, section: sales, label: Bagage gratuit sans classe de voyage (kg)}
+  - {key: baggage.price_per_kg, code: P18, type: decimal, default: "300", min: 0, scope: [organisation, entity], editable_by: passenger_transport.admin, section: sales, label: Prix par kg de bagage excédentaire}
+  - {key: cash.tolerance, code: P19, type: decimal, default: "500", min: 0, scope: [organisation, entity], editable_by: passenger_transport.admin, section: cash, label: Écart de caisse toléré à la validation d'un versement}
+  - {key: parcel.free_storage_days, code: P20, type: integer, default: 3, min: 0, max: 60, scope: [organisation, entity], editable_by: passenger_transport.admin, section: parcels, label: Jours de garde gratuits à l'arrivée}
+  - {key: parcel.storage_fee_per_day, code: P21, type: decimal, default: "500", min: 0, scope: [organisation, entity], editable_by: passenger_transport.admin, section: parcels, label: Frais de garde par jour au-delà}
+  - {key: parcel.return_after_days, code: P22, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity], editable_by: passenger_transport.admin, section: parcels, label: Relance des colis non retirés après (jours)}
+  - {key: complaint.answer_days, code: P23, type: integer, default: 7, min: 1, max: 60, scope: [organisation, entity], editable_by: passenger_transport.admin, section: care, label: Délai de réponse à une réclamation (jours)}
+  - {key: garage.auto_order, code: P24, type: boolean, default: true, scope: [organisation, entity], editable_by: passenger_transport.admin, section: fleet, label: Ouvrir un ordre de réparation au garage (49) à la mise en maintenance d'un bus}
+  - {key: documents.block_expired, code: P25, type: boolean, default: true, scope: [organisation, entity], editable_by: passenger_transport.admin, section: fleet, label: Refuser le départ si l'assurance ou le contrôle technique du bus est expiré}
+  - {key: parcel.paid_before_handover, code: P26, type: boolean, default: true, scope: [organisation, entity], editable_by: passenger_transport.admin, section: parcels, label: Colis payé avant la remise au destinataire}
+reference_data: [TravelClass, PassengerType, SeatLayout]
+configuration_checks: [C01, C02, C03, C04]
+reports: {R01: manifest, R02: load_factor, R03: trip_result, R04: cash_gaps, R05: driving_time}
+notifications: [N01, N02, N03, N04, N05, N06]
+scheduled_tasks:
+  - {name: passenger_transport_daily, command: passenger_transport_daily, schedule: "30 4 * * *"}
+default_positions: [ticket_agent, station_manager, driver, parcel_clerk, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Ticket:
+      actions:
+        view_ticket: Consulter (Billets)
+        add_ticket: Créer (Billets)
+        change_ticket: Modifier, archiver (Billets)
+        operate_trip: Transition « board »
+        sell_ticket: Transition « cancel »
+    SeatHold:
+      actions:
+        view_seathold: Consulter (Places réservées)
+        add_seathold: Créer (Places réservées)
+        change_seathold: Modifier, archiver (Places réservées)
+        sell_ticket: Action « sell_ticket »
+    Baggage:
+      actions:
+        view_baggage: Consulter (Bagages)
+        add_baggage: Créer (Bagages)
+        change_baggage: Modifier, archiver (Bagages)
+    CashRemittance:
+      actions:
+        view_cashremittance: Consulter (Versements d'agence)
+        add_cashremittance: Créer (Versements d'agence)
+        change_cashremittance: Modifier, archiver (Versements d'agence)
+        check_cash: Transition « validate »
+    Complaint:
+      actions:
+        view_complaint: Consulter (Réclamations)
+        add_complaint: Créer (Réclamations)
+        change_complaint: Modifier, archiver (Réclamations)
+        handle_complaint: Transition « answer »
+    Trip:
+      actions:
+        view_trip: Consulter (Départs)
+        add_trip: Créer (Départs)
+        change_trip: Modifier, archiver (Départs)
+        operate_trip: Transition « board »
+        cancel_trip: Transition « cancel »
+        sell_ticket: Action « sell_ticket »
+    TripCrew:
+      actions:
+        view_tripcrew: Consulter (Équipages des départs)
+        add_tripcrew: Créer (Équipages des départs)
+        change_tripcrew: Modifier, archiver (Équipages des départs)
+    TripIncident:
+      actions:
+        view_tripincident: Consulter (Incidents de route)
+        add_tripincident: Créer (Incidents de route)
+        change_tripincident: Modifier, archiver (Incidents de route)
+    TripExpense:
+      actions:
+        view_tripexpense: Consulter (Frais de voyage)
+        add_tripexpense: Créer (Frais de voyage)
+        change_tripexpense: Modifier, archiver (Frais de voyage)
+    Parcel:
+      actions:
+        view_parcel: Consulter (Colis)
+        add_parcel: Créer (Colis)
+        change_parcel: Modifier, archiver (Colis)
+    ParcelEvent:
+      actions:
+        view_parcelevent: Consulter (Suivi des colis)
+        add_parcelevent: Créer (Suivi des colis)
+        change_parcelevent: Modifier, archiver (Suivi des colis)
+    Station:
+      actions:
+        view_station: Consulter (Gares et agences)
+        add_station: Créer (Gares et agences)
+        change_station: Modifier, archiver (Gares et agences)
+    Line:
+      actions:
+        view_line: Consulter (Lignes)
+        add_line: Créer (Lignes)
+        change_line: Modifier, archiver (Lignes)
+    LineStop:
+      actions:
+        view_linestop: Consulter (Arrêts)
+        add_linestop: Créer (Arrêts)
+        change_linestop: Modifier, archiver (Arrêts)
+    Fare:
+      actions:
+        view_fare: Consulter (Tarifs)
+        add_fare: Créer (Tarifs)
+        change_fare: Modifier, archiver (Tarifs)
+    Timetable:
+      actions:
+        view_timetable: Consulter (Horaires-types)
+        add_timetable: Créer (Horaires-types)
+        change_timetable: Modifier, archiver (Horaires-types)
+    PassengerType:
+      actions:
+        view_passengertype: Consulter (Types de voyageurs)
+        add_passengertype: Créer (Types de voyageurs)
+        change_passengertype: Modifier, archiver (Types de voyageurs)
+    Bus:
+      actions:
+        view_bus: Consulter (Bus)
+        add_bus: Créer (Bus)
+        change_bus: Modifier, archiver (Bus)
+        manage_bus: Transition « maintenance »
+    BusDocument:
+      actions:
+        view_busdocument: Consulter (Documents des bus)
+        add_busdocument: Créer (Documents des bus)
+        change_busdocument: Modifier, archiver (Documents des bus)
+    CrewMember:
+      actions:
+        view_crewmember: Consulter (Chauffeurs et hôtesses)
+        add_crewmember: Créer (Chauffeurs et hôtesses)
+        change_crewmember: Modifier, archiver (Chauffeurs et hôtesses)
+    TravelClass:
+      actions:
+        view_travelclass: Consulter (Classes de voyage)
+        add_travelclass: Créer (Classes de voyage)
+        change_travelclass: Modifier, archiver (Classes de voyage)
+    SeatLayout:
+      actions:
+        view_seatlayout: Consulter (Plans de places)
+        add_seatlayout: Créer (Plans de places)
+        change_seatlayout: Modifier, archiver (Plans de places)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - passenger_transport.bus.unavailable
+  - passenger_transport.cash.gap
+  - passenger_transport.cash.validated
+  - passenger_transport.parcel.arrived
+  - passenger_transport.parcel.delivered
+  - passenger_transport.parcel.uncollected
+  - passenger_transport.ticket.cancelled
+  - passenger_transport.ticket.sold
+  - passenger_transport.trip.arrived
+  - passenger_transport.trip.cancelled
+  - passenger_transport.trip.delayed
+  - passenger_transport.trip.departed
+  consumes: [garage.order.delivered]

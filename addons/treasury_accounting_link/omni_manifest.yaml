@@ -1,0 +1,16 @@
+# Add-on de 27 Trésorerie : chaque mouvement de banque, de caisse ou de Mobile Money devient une écriture
+# comptable (25), et chaque annulation une extourne.
+name: treasury_accounting_link
+label: Accounting link
+kind: addon
+parent: treasury
+status: recommended
+edition: community
+version: 1.0.0
+requires:
+  modules:
+  - treasury
+  - accounting
+  configured:
+    accounting: [C01, C02, C03]
+consumes_events: [cash_movement.recorded, cash_movement.cancelled]
