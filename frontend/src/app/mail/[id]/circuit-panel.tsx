@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { AlarmClock, CircleCheck, CircleDot, CircleX, Play, Route } from "lucide-react";
 
 import { ActionForm, FormAlert, Select, fieldError, type FormState } from "@/components/form";
-import { Badge } from "@/components/ui";
+import { Badge } from "@/components/badge";
 import { useT } from "@/i18n/client";
 import type { CircuitProgress, CircuitStep } from "@/lib/api";
 

@@ -1,0 +1,22 @@
+# Add-on of module legal: provisions pour risques des dossiers juridiques passées en comptabilité : dotation, ajustement, reprise à la clôture.
+name: legal_accounting
+label: Provisions to accounting
+kind: addon
+parent: legal
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [legal, accounting]
+permissions:
+  actions:
+    legal_accounting.view: Consulter les données de l'add-on
+    legal_accounting.manage: Créer et modifier les fiches de l'add-on
+    legal_accounting.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [legal_accounting.posted, legal_accounting.posting_failed]
+  consumes: [legal.provision_changed]
+settings:
+  - { key: provision_account, code: P01, type: text, default: "194", scope: [organisation, entity], section: addons, editable_by: legal_accounting.manage, label: Compte de provisions pour litiges }
+  - { key: allocation_account, code: P02, type: text, default: "6911", scope: [organisation, entity], section: addons, editable_by: legal_accounting.manage, label: Compte de dotation }
+  - { key: reversal_account, code: P03, type: text, default: "7911", scope: [organisation, entity], section: addons, editable_by: legal_accounting.manage, label: Compte de reprise }

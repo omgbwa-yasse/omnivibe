@@ -1,0 +1,22 @@
+# Add-on of module quality: qualité fournisseurs : statut d'agrément, évaluations périodiques, non-conformités fournisseur, audits.
+name: quality_suppliers
+label: Supplier quality
+kind: addon
+parent: quality
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [quality, contacts]
+permissions:
+  actions:
+    quality_suppliers.view: Consulter les données de l'add-on
+    quality_suppliers.manage: Créer et modifier les fiches de l'add-on
+    quality_suppliers.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [quality_suppliers.downgraded]
+  consumes: []
+settings:
+  - { key: weight_quality, code: P01, type: integer, default: 40, scope: [organisation, entity], section: addons, editable_by: quality_suppliers.manage, label: Poids de la qualité (%) }
+  - { key: weight_delivery, code: P02, type: integer, default: 30, scope: [organisation, entity], section: addons, editable_by: quality_suppliers.manage, label: Poids des délais (%) }
+  - { key: weight_price, code: P03, type: integer, default: 15, scope: [organisation, entity], section: addons, editable_by: quality_suppliers.manage, label: Poids du prix (%) }

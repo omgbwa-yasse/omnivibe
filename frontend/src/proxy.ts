@@ -18,6 +18,6 @@ export function proxy(request: NextRequest) {
 export const config = {
   // Everything except the login page, Next internals and static files.
   matcher: [
-    "/((?!login|portal/|portail|customer-portal|espace-client|booking|reserver|careers|carrieres|payer|signer|aide/|partage/|_next/|settings/[^/]+/backup/upload|favicon\\.ico|.*\\.(?:png|svg|ico|jpg|webp)$).*)",
+    "/((?!login|s/|f/|portal/|portail|customer-portal|espace-client|booking|reserver|careers|carrieres|payer|signer|aide/|partage/|_next/|settings/[^/]+/backup/upload|favicon\\.ico|manifest\\.webmanifest|sw\\.js|.*\\.(?:png|svg|ico|jpg|webp)$).*)",
   ],
 };

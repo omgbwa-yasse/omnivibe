@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AddonLink } from "@/components/addon-link";
+
 import { Field } from "@/components/form";
 import { SubmitForm } from "@/components/submit-form";
 import { ApiErrorState, Badge, ControlPanel, EmptyState } from "@/components/ui";
@@ -45,6 +47,10 @@ export default async function BudgetsPage() {
     <>
       <ControlPanel crumbs={[{ label: t("budgets.title") }]}>{create}</ControlPanel>
       <div className="flex flex-col gap-4 p-4">
+        <nav className="flex flex-wrap gap-1" aria-label="Add-ons">
+          <AddonLink addon="budgets_public_sector" href="/apps/budgets_public_sector" label="Chaîne de la dépense" />
+          <AddonLink addon="budgets_projects" href="/apps/budgets_projects" label="Budgets de projet" />
+        </nav>
         {list.data.length === 0 ? (
           <EmptyState title={t("budgets.empty")} action={create || undefined} />
         ) : (

@@ -1,3 +1,4 @@
+import { AddonLink } from "@/components/addon-link";
 import type { Metadata } from "next";
 
 import { Field, Select } from "@/components/form";
@@ -67,6 +68,10 @@ export default async function TaxesPage({ searchParams }: { searchParams: Promis
     <>
       <ControlPanel crumbs={[{ label: t("taxes.title") }]} />
       <div className="flex flex-col gap-6 p-4">
+        <nav className="flex flex-wrap gap-1" aria-label="Add-ons">
+          <AddonLink addon="tax_withholding" href="/apps/tax_withholding" label="Retenues à la source" />
+          <AddonLink addon="tax_einvoicing" href="/apps/tax_einvoicing" label="Facturation électronique" />
+        </nav>
         {taxes.data.length === 0 && (
           <EmptyState
             title={t("taxes.none")}

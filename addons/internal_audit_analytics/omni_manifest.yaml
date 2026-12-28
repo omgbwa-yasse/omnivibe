@@ -1,0 +1,47 @@
+# Add-on « Audit analytique des écritures » de l'Audit interne (122) : tests réglables lancés sur les écritures
+# validées d'une période (doublons, paiements fractionnés, saisies tardives, week-end, montants ronds ou élevés,
+# loi de Benford, comptes rares, saisies manuelles en trésorerie) ; chaque anomalie est justifiée ou devient un
+# constat d'une mission.
+name: internal_audit_analytics
+label: Audit analytique des écritures
+kind: addon
+parent: internal_audit
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [internal_audit, accounting]
+  configured: []
+settings:
+  - {key: benford.max_mad, code: P01, type: decimal, default: "15", min: 1, max: 100, scope: [organisation, entity], editable_by: internal_audit.admin, section: addons, label: "Écart moyen maximal à la loi de Benford (‰)"}
+  - {key: benford.min_count, code: P02, type: integer, default: 100, min: 10, scope: [organisation, entity], editable_by: internal_audit.admin, section: addons, label: Nombre minimal de montants pour appliquer Benford}
+reference_data: [AnalyticTest]
+reports: {R01: benford}
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    AnalyticTest:
+      actions:
+        view_analytictest: Consulter (Tests analytiques)
+        add_analytictest: Créer (Tests analytiques)
+        change_analytictest: Modifier, archiver (Tests analytiques)
+    AnalyticRun:
+      actions:
+        view_analyticrun: Consulter (Analyses des écritures)
+        add_analyticrun: Créer (Analyses des écritures)
+        change_analyticrun: Modifier, archiver (Analyses des écritures)
+    Anomaly:
+      actions:
+        view_anomaly: Consulter (Anomalies)
+        add_anomaly: Créer (Anomalies)
+        change_anomaly: Modifier, archiver (Anomalies)
+        review_anomaly: Transition « justify »
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - internal_audit_analytics.anomaly.escalated
+  - internal_audit_analytics.anomaly.justified
+  consumes: []

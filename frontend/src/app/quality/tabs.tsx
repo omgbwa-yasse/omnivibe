@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AddonLink } from "@/components/addon-link";
 
 import { getT } from "@/i18n/server";
 
@@ -26,6 +27,11 @@ export async function QualityTabs({ current }: { current: (typeof TABS)[number][
           {t(`quality.tabs.${tab.key}`)}
         </Link>
       ))}
+      <span className="ms-auto flex flex-wrap gap-1">
+        <AddonLink addon="quality_8d" href="/apps/quality_8d" label="8D" />
+        <AddonLink addon="quality_suppliers" href="/apps/quality_suppliers" label="Qualité fournisseurs" />
+        <AddonLink addon="quality_documents" href="/apps/quality_documents" label="Maîtrise documentaire" />
+      </span>
     </nav>
   );
 }

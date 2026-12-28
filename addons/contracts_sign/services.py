@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 
 from addons.documents_sign.helpers import requests_for, send
 from omni.core.activation import is_enabled
@@ -44,6 +44,9 @@ def start(*, actor, contract, signers: list[dict] | None = None, amendment=None)
         raise PermissionDenied(NAME)
     if not has_perm(actor, "contracts.operate", entity_id=contract.entity_id):
         raise PermissionDenied("contracts.operate")
+    signers = signers
+    if not signers:
+        raise ValidationError({"signers": ["Indiquez l'e-mail du signataire : ni vous ni le client n'avez d'adresse."]})
     if amendment is not None:
         title = f"Avenant du {amendment.date:%d/%m/%Y} — {contract.title}"
         text = f"Avenant au contrat « {contract.title} » ({contract.party.name})\n\n{amendment.description}"
@@ -56,7 +59,7 @@ def start(*, actor, contract, signers: list[dict] | None = None, amendment=None)
             source_id=amendment.pk,
             title=title,
             body=text,
-            signers=signers or default_signers(contract, actor),
+            signers=signers,
             check_perm=False,
         )
     return send(
@@ -66,7 +69,7 @@ def start(*, actor, contract, signers: list[dict] | None = None, amendment=None)
         source_id=contract.pk,
         title=f"Contrat — {contract.title}",
         body=body(contract),
-        signers=signers or default_signers(contract, actor),
+        signers=signers,
         check_perm=False,
     )
 

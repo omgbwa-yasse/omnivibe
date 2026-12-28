@@ -1,0 +1,23 @@
+# Add-on of module tax_engine: facturation électronique certifiée : envoi des factures à l'administration fiscale, identifiant et QR code, rejets.
+name: tax_einvoicing
+label: Tax e-invoicing
+kind: addon
+parent: tax_engine
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [tax_engine, sales]
+permissions:
+  actions:
+    tax_einvoicing.view: Consulter les données de l'add-on
+    tax_einvoicing.manage: Créer et modifier les fiches de l'add-on
+    tax_einvoicing.operate: Exécuter les opérations de l'add-on
+settings:
+  - { key: auto, code: P01, type: boolean, default: true, scope: [organisation, entity], section: addons, editable_by: tax_einvoicing.manage, label: Envoyer chaque facture validée }
+  - { key: provider, code: P02, type: text, default: demo, scope: [organisation, entity], section: addons, editable_by: tax_einvoicing.manage, label: Plateforme de certification (demo = essai seulement) }
+  - { key: max_attempts, code: P03, type: integer, default: 5, min: 1, max: 20, scope: [organisation, entity], section: addons, editable_by: tax_einvoicing.manage, label: Tentatives maximales }
+  - { key: seller_tax_id, code: P04, type: text, default: "", scope: [organisation, entity], section: addons, editable_by: tax_einvoicing.manage, label: Numéro d'identifiant unique (NIU) du vendeur }
+events:
+  emits: [tax_einvoicing.accepted, tax_einvoicing.rejected]
+  consumes: [invoice.posted, credit_note.posted]

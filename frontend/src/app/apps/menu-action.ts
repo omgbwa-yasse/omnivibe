@@ -30,10 +30,25 @@ export async function appMenu(module: string): Promise<MenuItem[]> {
       slug: r.slug,
       icon: r.icon,
       short: r.short,
+      count: r.count ? `/${r.endpoint}?${r.count}` : undefined,
     });
     const out: MenuItem[] = [];
+    // Declared pinned entries first (VResource.pin), then the « New … » button (VResource.create).
+    const pinned = main.filter((r) => r.pin).sort((a, b) => (a.pin ?? 0) - (b.pin ?? 0));
+    for (const r of pinned) out.push(entry(r));
+    const maker = main.find((r) => r.create);
+    if (maker)
+      out.push({
+        href: `/apps/${module}/${maker.slug}?new=1`,
+        // Same wording as the list's own « + <label> » button (the side menu adds the + icon).
+        fr: maker.label,
+        en: maker.label,
+        slug: "new",
+        create: true,
+      });
     const sections = new Map<string, MenuItem[]>();
     for (const r of main) {
+      if (r.pin) continue;
       if (!r.group) out.push(entry(r));
       else sections.set(r.group, [...(sections.get(r.group) ?? []), entry(r)]);
     }

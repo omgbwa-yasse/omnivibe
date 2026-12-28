@@ -1,0 +1,23 @@
+# Add-on of module calendar: événements récurrents par règle RRULE complète (fréquence, intervalle, jours, fin) avec exceptions ; occurrences créées dans l'agenda.
+name: calendar_recurrence
+label: Recurring events
+kind: addon
+parent: calendar
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [calendar]
+permissions:
+  actions:
+    calendar_recurrence.view: Consulter les données de l'add-on
+    calendar_recurrence.manage: Créer et modifier les fiches de l'add-on
+    calendar_recurrence.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [calendar_recurrence.generated]
+  consumes: []
+settings:
+  - { key: horizon_days, code: P01, type: integer, default: 90, scope: [organisation, entity], section: addons, editable_by: calendar_recurrence.manage, label: Occurrences créées à l avance (jours) }
+  - { key: max_occurrences, code: P02, type: integer, default: 500, scope: [organisation, entity], section: addons, editable_by: calendar_recurrence.manage, label: Nombre maximal d occurrences par série }
+scheduled_tasks:
+  - { name: calendar_recurrence_extend, command: calendar_recurrence_extend, schedule: "30 1 * * *" }

@@ -50,7 +50,7 @@ export function SignerFields() {
       </label>
       <label className="flex flex-col text-sm">
         E-mail
-        <input name="signer_email" type="email" className="input" placeholder="vide : vous-même" />
+        <input name="signer_email" type="email" className="input" placeholder="vide : vous-même (et le client)" />
       </label>
     </>
   );

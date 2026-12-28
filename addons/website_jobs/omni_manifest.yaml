@@ -1,0 +1,16 @@
+# Add-on of module website: offres publiées du module Recrutement avec lien vers la page de candidature.
+name: website_jobs
+label: Offres d'emploi sur le site
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, recruitment]
+permissions:
+  actions:
+    website_jobs.view: Consulter les données de l'add-on
+events:
+  emits: []
+  consumes: []

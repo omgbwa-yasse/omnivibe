@@ -35,7 +35,7 @@ def test_empty_list_means_everything(two):
 
 
 def test_switched_off_module_refuses_every_right_even_for_superusers(two):
-    create_contact(actor=two.user, entity_id=two.off.pk, kind="company", name="Avant")
+    create_contact(actor=two.user, entity_id=two.off.pk, kind="company", name="Zébulon-Avant")
     set_enabled_modules(actor=two.root, entity=two.off, modules=["tasks"])
     assert not has_perm(two.user, KP.VIEW, entity_id=two.off.pk)
     assert not has_perm(two.root, KP.VIEW, entity_id=two.off.pk)
@@ -45,7 +45,7 @@ def test_switched_off_module_refuses_every_right_even_for_superusers(two):
     assert filter_queryset(Contact.objects.all(), two.user, KP.VIEW).count() == 0
     assert filter_queryset(Contact.objects.all(), two.root, KP.VIEW).count() == 0
     assert permissions_in(two.user, two.off.pk, [KP.VIEW, "tasks.view_task"]) == []
-    assert search.search(user=two.root, query="Avant") == {}
+    assert search.search(user=two.root, query="Zébulon-Avant") == {}
     assert is_enabled("notifications", two.off.pk)                 # core: always on
 
 

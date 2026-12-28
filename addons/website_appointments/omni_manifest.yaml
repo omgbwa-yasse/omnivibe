@@ -1,0 +1,18 @@
+# Add-on of module website: prise de rendez-vous en ligne — services, prestataires et créneaux libres du module Rendez-vous.
+name: website_appointments
+label: Rendez-vous en ligne
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, appointments, contacts]
+permissions:
+  actions:
+    website_appointments.view: Consulter les données de l'add-on
+settings:
+  - { key: days_ahead, code: P01, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity], section: addons, editable_by: website.admin, label: Jours proposés à l'avance }
+events:
+  emits: []
+  consumes: []

@@ -296,6 +296,26 @@ def show_in_menu(module: str, *slugs: str) -> None:
             r.in_menu = True
 
 
+def side_menu(module: str, *pinned: str, create: str = "", counts: dict[str, str] | None = None) -> None:
+    """Side menu of the module (docs/menu-lateral.md): up to 5 pinned lists, in order (4 with `create`), and the one
+    resource whose « New … » button is highlighted. Sections come from `group`, set-up lists go to « Configuration »."""
+    if len(pinned) + bool(create) > 5:
+        raise ValueError(f"{module}: at most 5 pinned entries in the side menu, creation included")
+    by_slug = {r.endpoint.split("/", 1)[1]: r for r in REGISTRY.get(module, [])}
+    for slug in (*pinned, *([create] if create else [])):
+        if slug not in by_slug:
+            raise ValueError(f"{module}: unknown resource {slug!r} in side_menu")
+    for slug in counts or {}:
+        if slug not in pinned:
+            raise ValueError(f"{module}: counter on {slug!r}, which is not pinned")
+    for rank, slug in enumerate(pinned, 1):
+        by_slug[slug].pin = rank
+    if create:
+        by_slug[create].create = True
+    for slug, query in (counts or {}).items():   # counters on work queues only: {"leads": "status=new"}
+        by_slug[slug].count = query
+
+
 # An internal note was written in the chatter of a record (module 140 answers the notes that tag the AI).
 note_posted = Signal()
 
@@ -316,6 +336,9 @@ class VResource(Resource):
     calendar: str = ""                           # date field of the calendar view (else guessed by the screens)
     action_states: dict | None = None            # custom action → states it is possible from (  button `states`)
     in_menu: bool = False                        # a sub-record still listed in the module menu (e.g. to follow expiries)
+    pin: int = 0                                 # side menu (docs/menu-lateral.md): rank among the 5 pinned entries, 0 = not
+    create: bool = False                         # side menu: carries the one highlighted « New … » button of the module
+    count: str = ""                              # side menu: query string of the work queue counted (e.g. "status=submitted")
 
     def __post_init__(self) -> None:
         REGISTRY.setdefault(self.module, []).append(self)
@@ -775,7 +798,7 @@ def screens_describe(module: str) -> dict:
         out.append({"model": r.model.__name__, "endpoint": r.endpoint, "slug": slug, "label": r.label or slug,
                     "label_plural": r.label or slug,
                     # An ungrouped reference list is set-up data: « Configuration » menu ( ).
-                    "group": r.group or (_("Configuration") if issubclass(r.model, VReference) else None), "icon": r.icon, "short": r.short, "fields": fields, "children": children, "part_of": part_of, "calendar": r.calendar or None,
+                    "group": r.group or (_("Configuration") if issubclass(r.model, VReference) else None), "icon": r.icon, "short": r.short, "pin": r.pin or None, "create": r.create or None, "count": r.count or None, "fields": fields, "children": children, "part_of": part_of, "calendar": r.calendar or None,
                     "actions": actions,
                     "has_state": "status" in r.fields, "deletable": False})
     return {"module": module, "number": None, "label": module, "resources": out}

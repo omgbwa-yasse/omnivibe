@@ -348,3 +348,8 @@ res(HsCode, "hs-codes", "Tarif (codes SH)", REFS, HS, HS, filters={"code"})
 urlpatterns = [u for r in R for u in r.urls()]
 
 from . import dashboard  # noqa: E402,F401  (registers the indicators of /apps/freight_forwarding)
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("freight_forwarding", "shipments", "quotations", "declarations", "events")

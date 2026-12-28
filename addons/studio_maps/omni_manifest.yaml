@@ -1,0 +1,20 @@
+# Add-on of module studio: Vue carte des objets Studio géolocalisés (latitude, longitude ou adresse), avec filtres.
+name: studio_maps
+label: Carte des objets Studio
+kind: addon
+parent: studio
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [studio]
+permissions:
+  actions:
+    studio_maps.view: Consulter les données de l'add-on
+    studio_maps.manage: Créer et modifier les fiches de l'add-on
+    studio_maps.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []
+settings:
+  - { key: max_points, code: P01, type: integer, default: 2000, scope: [organisation, entity], section: addons, editable_by: studio_maps.manage, label: Points affichés au plus sur une carte }

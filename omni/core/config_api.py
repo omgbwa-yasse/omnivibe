@@ -11,7 +11,7 @@
 from __future__ import annotations
 
 import yaml
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.utils import timezone
@@ -170,3 +170,28 @@ def import_view(request):
     report = import_entity(entity, request.data, actor=request.user, dry_run=dry_run)
     return Response({"dry_run": dry_run, "applied": not dry_run and all(x["ok"] for x in report),
                      "lines": report})
+
+
+ICON_STYLES = ("realistic", "flat", "pastel", "gradient", "duotone")
+
+
+@api_view(["GET", "PUT"])
+def icon_style_view(request):
+    """Style of the application icons for the whole platform: anyone signed in reads it, only a super admin sets it.
+
+    GET  /api/v1/config/icon-style      {style, can_edit}
+    PUT  /api/v1/config/icon-style      {style}
+    """
+    can_edit = bool(getattr(request.user, "is_superuser", False))
+    row = SettingValue.objects.filter(module="core", key="icon_style", level="organisation", target_id=0).first()
+    if request.method == "PUT":
+        if not can_edit:
+            raise PermissionDenied(_("Only a super administrator can change the icon style."))
+        style = str(request.data.get("style") or "")
+        if style not in ICON_STYLES:
+            raise ValidationError({"style": [_("Unknown icon style.")]})
+        row, _created = SettingValue.objects.update_or_create(
+            module="core", key="icon_style", level="organisation", target_id=0,
+            defaults={"value": style, "updated_by": request.user})
+    style = row.value if row and row.value in ICON_STYLES else "realistic"
+    return Response({"style": style, "can_edit": can_edit})

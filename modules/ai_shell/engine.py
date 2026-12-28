@@ -249,6 +249,25 @@ def actions_of(r) -> list[str]:
     return out
 
 
+def _parents() -> dict[str, str]:
+    """Add-on → its module, from the manifests (kind addon, parent)."""
+    from django.apps import apps
+    out = {}
+    for cfg in apps.get_app_configs():
+        m = getattr(cfg, "manifest", None)
+        if m is not None and getattr(m, "parent", None):
+            out[m.name] = m.parent
+    return out
+
+
+def parent_of(module: str, names: list[str] | None = None) -> str:
+    return _parents().get(module, "")
+
+
+def addons_of(module: str, names: list[str]) -> list[str]:
+    return [n for n in names if parent_of(n) == module]
+
+
 def help_text(cmd: Command, user, entity_id: int, allowed) -> str:
     """Progressive discovery: modules → resources → fields; only what the user and the policy allow."""
     if not cmd.target:
@@ -258,9 +277,15 @@ def help_text(cmd: Command, user, entity_id: int, allowed) -> str:
             if mode == "none" or not module_visible(user, module, entity_id):
                 continue
             if any(can_view(user, r, entity_id) for r in resources_of(module)) or CATALOG.routes().get(module):
-                names.append(module + ("" if mode == "write" else "(r)"))
-        lines = ["# your modules — (r) read only; `help <module>` lists its resources",
-                 " ".join(names),
+                names.append((module, "" if mode == "write" else "(r)"))
+        marks = dict(names)
+        groups: dict[str, int] = {}
+        for m, _mark in names:
+            if p := parent_of(m):
+                groups[p] = groups.get(p, 0) + 1
+        shown = [m for m, _ in names if not parent_of(m)] + [p for p in groups if p not in marks]
+        lines = ["# your modules — (r) read only; +n: its add-ons (`help <module>`); * module itself not open to you",
+                 " ".join(f"{m}{marks.get(m, '*')}" + (f"+{groups[m]}" if m in groups else "") for m in sorted(shown)),
                  "# verbs: ls get count hist find new set do call run help — `help verbs` for the grammar"]
         return "\n".join(lines)
     if cmd.target == "verbs":
@@ -272,8 +297,9 @@ def help_text(cmd: Command, user, entity_id: int, allowed) -> str:
                 if allowed(t.module) != "none" and not t.name.startswith("omni")]
         return "# tools (run <tool> k=v …)\n" + "\n".join(rows)
     if "/" not in cmd.target:
-        if cmd.target not in modules() or allowed(cmd.target) == "none" \
-                or not module_visible(user, cmd.target, entity_id):
+        has_addons = any(parent_of(m) == cmd.target for m in modules())
+        if (cmd.target not in modules() and not has_addons) or allowed(cmd.target) == "none" \
+                or (not module_visible(user, cmd.target, entity_id) and not has_addons):
             raise CommandError(f"unknown or forbidden module `{cmd.target}`")
         lines = [f"# {cmd.target} (help {cmd.target}/<resource> for fields)"]
         for r in resources_of(cmd.target):
@@ -282,6 +308,10 @@ def help_text(cmd: Command, user, entity_id: int, allowed) -> str:
             w = "rw" if can_write(user, r, entity_id) else "r"
             acts = actions_of(r)
             lines.append(f"{short(r)} [{w}] {r.label}" + (f" — do: {','.join(acts)}" if acts else ""))
+        visible = [m for m in modules() if allowed(m) != "none" and module_visible(user, m, entity_id)]
+        subs = addons_of(cmd.target, visible)
+        if subs:
+            lines.append(f"# add-ons (help <add-on>): {' '.join(subs)}")
         routes = CATALOG.routes().get(cmd.target, [])
         if routes:
             lines.append("# routes (call METHOD path; <x> is an id)")

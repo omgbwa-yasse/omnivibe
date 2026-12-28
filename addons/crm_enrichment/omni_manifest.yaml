@@ -1,0 +1,20 @@
+# Add-on of module crm: enrichissement des pistes : société retrouvée par le domaine du courriel, identifiants légaux et site repris de la fiche contact, téléphones normalisés.
+name: crm_enrichment
+label: Lead enrichment
+kind: addon
+parent: crm
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [crm, contacts]
+permissions:
+  actions:
+    crm_enrichment.view: Consulter les données de l'add-on
+    crm_enrichment.manage: Créer et modifier les fiches de l'add-on
+    crm_enrichment.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []
+settings:
+  - { key: phone_prefix, code: P01, type: text, default: "+237", scope: [organisation, entity], section: addons, editable_by: crm_enrichment.manage, label: Indicatif ajouté aux numéros locaux }

@@ -1,0 +1,20 @@
+# Add-on of module budgets: budget par projet : enveloppes par nature, consommé analytique, taux et alertes de dépassement.
+name: budgets_projects
+label: Project budgets
+kind: addon
+parent: budgets
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [budgets, projects, analytic]
+permissions:
+  actions:
+    budgets_projects.view: Consulter les données de l'add-on
+    budgets_projects.manage: Créer et modifier les fiches de l'add-on
+    budgets_projects.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [budgets_projects.alert, budgets_projects.overrun]
+  consumes: []
+scheduled_tasks:
+  - { name: budgets_projects_refresh, command: budgets_projects_refresh, schedule: "0 5 * * *" }

@@ -1,0 +1,22 @@
+# Add-on of module privacy: sous-traitants de données : contrats de traitement, transferts hors du pays, garanties, revues de sécurité.
+name: privacy_vendors
+label: Processors
+kind: addon
+parent: privacy
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [privacy]
+permissions:
+  actions:
+    privacy_vendors.view: Consulter les données de l'add-on
+    privacy_vendors.manage: Créer et modifier les fiches de l'add-on
+    privacy_vendors.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [privacy_vendors.approved, privacy_vendors.suspended, privacy_vendors.attention]
+  consumes: []
+settings:
+  - { key: review_months, code: P01, type: integer, default: 12, scope: [organisation, entity], section: addons, editable_by: privacy_vendors.manage, label: Intervalle des revues de sécurité (mois) }
+scheduled_tasks:
+  - { name: privacy_vendors_alerts, command: privacy_vendors_alerts, schedule: "30 6 * * *" }

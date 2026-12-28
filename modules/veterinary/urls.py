@@ -34,3 +34,8 @@ vaccinations = VResource(model=Vaccination, endpoint=f"{M}/vaccinations", module
 urlpatterns = animals.urls() + visits.urls() + lines.urls() + vaccinations.urls()
 
 from . import dashboard  # noqa: E402,F401
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("veterinary", "visits", "animals", "vaccinations")

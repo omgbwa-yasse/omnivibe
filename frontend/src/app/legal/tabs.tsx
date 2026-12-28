@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AddonLink } from "@/components/addon-link";
 
 import { getT } from "@/i18n/server";
 
@@ -32,6 +33,11 @@ export async function LegalTabs({
           {t(`legal.tabs.${tab.key}`)}
         </Link>
       ))}
+      <span className="ms-auto flex flex-wrap gap-1">
+        <AddonLink addon="legal_corporate" href="/apps/legal_corporate" label="Secrétariat juridique" />
+        <AddonLink addon="legal_contracts" href="/apps/legal_contracts" label="Contrats en litige" />
+        <AddonLink addon="legal_accounting" href="/apps/legal_accounting" label="Provisions comptables" />
+      </span>
     </nav>
   );
 }

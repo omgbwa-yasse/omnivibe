@@ -1,0 +1,23 @@
+# Add-on of module hr: procédures disciplinaires : faits, convocation à l'entretien, sanction, prescription et plafonds.
+name: hr_disciplinary
+label: Disciplinary procedures
+kind: addon
+parent: hr
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [hr]
+permissions:
+  actions:
+    hr_disciplinary.view: Consulter les données de l'add-on
+    hr_disciplinary.manage: Créer et modifier les fiches de l'add-on
+    hr_disciplinary.operate: Exécuter les opérations de l'add-on
+settings:
+  - { key: prescription_days, code: P01, type: integer, default: 60, min: 1, max: 365, scope: [organisation, entity], editable_by: hr_disciplinary.manage, section: addons, label: Prescription des faits (jours) }
+  - { key: notice_days, code: P02, type: integer, default: 2, min: 0, max: 30, scope: [organisation, entity], editable_by: hr_disciplinary.manage, section: addons, label: Délai minimal convocation → entretien (jours) }
+  - { key: decision_days, code: P03, type: integer, default: 30, min: 1, max: 120, scope: [organisation, entity], editable_by: hr_disciplinary.manage, section: addons, label: Délai maximal entretien → décision (jours) }
+  - { key: max_suspension_days, code: P04, type: integer, default: 8, min: 1, max: 30, scope: [organisation, entity], editable_by: hr_disciplinary.manage, section: addons, label: Durée maximale de mise à pied (jours) }
+events:
+  emits: [hr_disciplinary.convened, hr_disciplinary.decided]
+  consumes: []

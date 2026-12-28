@@ -59,11 +59,14 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         crumbs={[{ label: t("projects.title") }]}
         actions={
           <>
+            <AddonLink addon="projects_client_portal" href="/apps/projects_client_portal" label="Portail client" />
+            {<>
             <AddonLink addon="projects_portfolio" href="/projects/portfolio" label="Portefeuille" />
             <AddonLink addon="projects_intake" href="/projects/requests" label="Demandes de projet" />
             <Link href="/projects/new" className="btn-primary">
               <Plus className="size-4" aria-hidden /> {t("projects.new")}
             </Link>
+          </>}
           </>
         }
       >

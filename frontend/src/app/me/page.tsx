@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AddonButton } from "@/components/addon-button";
+import { AddonLink } from "@/components/addon-link";
 import { ApiErrorState, ControlPanel } from "@/components/ui";
 import { request } from "@/lib/api";
 import { NoEntity, currentEntity } from "@/lib/entity";
@@ -96,6 +97,8 @@ export default async function MyFilePage() {
               <Link href="/attendance" className="btn-secondary">
                 Mes congés et pointages
               </Link>
+              <AddonLink addon="payroll_portal" href="/me/payslips" label="Télécharger mes bulletins" />
+              <AddonLink addon="attendance_geofence" href="/me/punch" label="Pointer depuis mon téléphone" />
             </div>
             <section className="card flex flex-col gap-2 p-4">
               <h2 className="font-semibold">Mes coordonnées</h2>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AddonLink } from "@/components/addon-link";
 import { CheckCheck, CornerDownRight, Mail as MailIcon, Play, Plus, Search, TriangleAlert, User } from "lucide-react";
 
 import { ApiErrorState, Badge, ControlPanel, EmptyState, Pager } from "@/components/ui";
@@ -63,6 +64,8 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
         crumbs={[{ label: t("tasks.title") }]}
         actions={
           <>
+            <AddonLink addon="tasks_kanban_dnd" href="/tasks/kanban" label="Kanban" /><AddonLink addon="tasks_time_tracking" href="/apps/tasks_time_tracking" label="Temps passés" />
+            {<>
             {recurring && (
               <Link href="/tasks/recurring" className="btn-secondary">
                 Récurrentes
@@ -71,6 +74,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
             <Link href="/tasks/new" className="btn-primary">
               <Plus className="size-4" aria-hidden /> {t("tasks.new")}
             </Link>
+          </>}
           </>
         }
       >

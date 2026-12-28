@@ -5,6 +5,7 @@ import {
   FileDown,
   FolderClosed,
   FolderTree,
+  SlidersHorizontal,
   Home,
   Plus,
   Search,
@@ -13,6 +14,8 @@ import {
   TriangleAlert,
 } from "lucide-react";
 
+import { MobileFold } from "@/components/mobile-fold";
+import { AddonLink } from "@/components/addon-link";
 import { ApiErrorState, ControlPanel, EmptyState, Pager } from "@/components/ui";
 import { getT } from "@/i18n/server";
 import {
@@ -142,6 +145,7 @@ export default async function ArchivesPage({ searchParams }: { searchParams: Pro
 
   const active = plan.filter((n) => n.is_active);
   const byId = new Map(active.map((n) => [n.id, n]));
+  const activeFilters = FILTER_KEYS.filter((k) => sp[k]).length;
   const currentNodeId = folder ? folder.node_id : sp.node ? Number(sp.node) : null;
   const nodeChain: FilingNodeRow[] = [];
   for (
@@ -261,6 +265,8 @@ export default async function ArchivesPage({ searchParams }: { searchParams: Pro
           />
         </form>
         {result && <Pager {...result} href={(p) => href({ page: String(p) })} />}
+        <AddonLink addon="bulk_scanning" href="/archives/scanning" label="Numérisation par lots" />
+        <AddonLink addon="evidential_archiving" href="/archives/integrity" label="Intégrité" />
       </ControlPanel>
 
       <div className="flex flex-wrap items-center gap-2 px-4 pt-4">
@@ -314,53 +320,69 @@ export default async function ArchivesPage({ searchParams }: { searchParams: Pro
       )}
 
       <div className="px-4 pt-4">
-        <ArchiveFilters
-          values={sp}
-          keep={{ q: sp.q, view: sp.view, display: sp.display }}
-          plan={ordered.map((n) => ({
-            value: String(n.id),
-            label: `${"\u00a0\u00a0".repeat(depth(n))}${n.code} ${n.title}`,
-          }))}
-          producers={producers.map((u) => ({ value: String(u.id), label: u.code ? `${u.code} · ${u.name}` : u.name }))}
-          types={types.map((x) => ({ value: String(x.id), label: x.name }))}
-          clearHref={clearFilters}
-        />
+        <MobileFold
+          label="Filtres"
+          summary={activeFilters ? `${activeFilters} actif${activeFilters > 1 ? "s" : ""}` : "aucun"}
+          icon={<SlidersHorizontal className="size-4 text-muted" aria-hidden />}
+        >
+          <ArchiveFilters
+            values={sp}
+            keep={{ q: sp.q, view: sp.view, display: sp.display }}
+            plan={ordered.map((n) => ({
+              value: String(n.id),
+              label: `${"\u00a0\u00a0".repeat(depth(n))}${n.code} ${n.title}`,
+            }))}
+            producers={producers.map((u) => ({
+              value: String(u.id),
+              label: u.code ? `${u.code} · ${u.name}` : u.name,
+            }))}
+            types={types.map((x) => ({ value: String(x.id), label: x.name }))}
+            clearHref={clearFilters}
+          />
+        </MobileFold>
       </div>
 
       <div className="grid gap-4 p-4 lg:grid-cols-[260px_1fr]">
-        <nav aria-label={t("archives.plan.title")} className="card h-fit p-3 text-sm">
-          <h2 className="mb-2 flex items-center gap-2 font-medium">
-            <FolderTree className="size-4 text-muted" aria-hidden /> {t("archives.plan.title")}
-          </h2>
-          <ul className="space-y-0.5">
-            <li>
-              <Link
-                href={go({})}
-                aria-current={!flat && !currentNodeId ? "page" : undefined}
-                className={`flex items-center gap-2 rounded px-2 py-1 ${!flat && !currentNodeId ? "bg-brand-subtle text-brand" : "hover:bg-gray-100 dark:hover:bg-gray-800"}`}
-              >
-                <Home className="size-3.5" aria-hidden /> Racine
-              </Link>
-            </li>
-            {ordered.map((n) => {
-              const on = !flat && currentNodeId === n.id;
-              const inPath = !flat && nodeChain.some((c) => c.id === n.id);
-              return (
-                <li key={n.id} style={{ paddingInlineStart: `${depth(n) * 0.75}rem` }}>
-                  <Link
-                    href={go({ node: String(n.id) })}
-                    aria-current={on ? "page" : undefined}
-                    className={`flex gap-2 rounded px-2 py-1 ${on ? "bg-brand-subtle text-brand" : inPath ? "font-medium" : "hover:bg-gray-100 dark:hover:bg-gray-800"}`}
-                  >
-                    <span className="font-mono text-xs text-muted">{n.code}</span>
-                    <span className="min-w-0 flex-1 truncate">{n.title}</span>
-                    <span className="text-xs text-muted tabular-nums">{n.documents_count}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        <MobileFold
+          below="lg"
+          label={t("archives.plan.title")}
+          summary={flat ? undefined : (nodeChain.at(-1)?.title ?? "Racine")}
+          icon={<FolderTree className="size-4 text-muted" aria-hidden />}
+        >
+          <nav aria-label={t("archives.plan.title")} className="card h-fit p-3 text-sm">
+            <h2 className="mb-2 flex items-center gap-2 font-medium">
+              <FolderTree className="size-4 text-muted" aria-hidden /> {t("archives.plan.title")}
+            </h2>
+            <ul className="space-y-0.5">
+              <li>
+                <Link
+                  href={go({})}
+                  aria-current={!flat && !currentNodeId ? "page" : undefined}
+                  className={`flex items-center gap-2 rounded px-2 py-1 ${!flat && !currentNodeId ? "bg-brand-subtle text-brand" : "hover:bg-gray-100 dark:hover:bg-gray-800"}`}
+                >
+                  <Home className="size-3.5" aria-hidden /> Racine
+                </Link>
+              </li>
+              {ordered.map((n) => {
+                const on = !flat && currentNodeId === n.id;
+                const inPath = !flat && nodeChain.some((c) => c.id === n.id);
+                return (
+                  <li key={n.id} style={{ paddingInlineStart: `${depth(n) * 0.75}rem` }}>
+                    <Link
+                      href={go({ node: String(n.id) })}
+                      aria-current={on ? "page" : undefined}
+                      className={`flex gap-2 rounded px-2 py-1 ${on ? "bg-brand-subtle text-brand" : inPath ? "font-medium" : "hover:bg-gray-100 dark:hover:bg-gray-800"}`}
+                    >
+                      <span className="font-mono text-xs text-muted">{n.code}</span>
+                      <span className="min-w-0 flex-1 truncate">{n.title}</span>
+                      <span className="text-xs text-muted tabular-nums">{n.documents_count}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </MobileFold>
 
         <div className="flex min-w-0 flex-col gap-3">
           {flat ? (

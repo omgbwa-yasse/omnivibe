@@ -1,0 +1,18 @@
+# Add-on of module historical_archives: Chaîne de numérisation des fonds historiques : campagnes, lots, contrôle qualité, versement des images.
+name: historical_archives_digitization
+label: Chaîne de numérisation
+kind: addon
+parent: historical_archives
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [historical_archives]
+permissions:
+  actions:
+    historical_archives_digitization.view: Consulter les données de l'add-on
+    historical_archives_digitization.manage: Créer et modifier les fiches de l'add-on
+    historical_archives_digitization.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []

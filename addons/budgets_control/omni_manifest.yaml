@@ -1,0 +1,43 @@
+# Add-on « Contrôle de gestion » des Budgets (24) : budget comparé au réalisé à date (prorata ou crédit entier),
+# écarts en montant et en pourcentage, seuils d'alerte réglables avec contrôle nocturne, et rentabilité par
+# produit, par client ou par section analytique (projet).
+name: budgets_control
+label: Contrôle de gestion
+kind: addon
+parent: budgets
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [budgets, accounting]
+  configured: []
+settings:
+  - {key: variance.mode, code: P01, type: choice, default: linear, choices: [linear, full], scope: [organisation, entity], editable_by: budgets.admin, section: addons, label: "Réalisé comparé au prorata du temps écoulé (linear) ou au crédit entier (full)"}
+reference_data: [AlertLevel]
+reports: {R01: variance_report, R02: profitability}
+scheduled_tasks:
+  - {name: run_budget_controls, command: budget_controls, schedule: "0 2 * * *"}
+notifications: [N01]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    AlertLevel:
+      actions:
+        view_alertlevel: Consulter (Seuils d'alerte)
+        add_alertlevel: Créer (Seuils d'alerte)
+        change_alertlevel: Modifier, archiver (Seuils d'alerte)
+    VarianceAlert:
+      actions:
+        view_variancealert: Consulter (Écarts budgétaires)
+        add_variancealert: Créer (Écarts budgétaires)
+        change_variancealert: Modifier, archiver (Écarts budgétaires)
+        explain_variancealert: Transition « explain »
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - budgets_control.alert.explained
+  - budgets_control.alert.raised
+  consumes: []

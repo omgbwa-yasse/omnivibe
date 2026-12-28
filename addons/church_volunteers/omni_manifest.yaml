@@ -1,0 +1,49 @@
+# Add-on « Bénévoles et ministères » de l'Église (145), repris de ChurchWave (volunteers) : postes de service,
+# qualifications, indisponibilités, planning par culte, confirmations et échanges de tours.
+name: church_volunteers
+label: Bénévoles et ministères
+kind: addon
+parent: church
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [church]
+  configured: []
+settings: []
+reports: {R01: staffing}
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Position:
+      actions:
+        view_position: Consulter (Postes de service)
+        add_position: Créer (Postes de service)
+        change_position: Modifier, archiver (Postes de service)
+    Qualification:
+      actions:
+        view_qualification: Consulter (Bénévoles par poste)
+        add_qualification: Créer (Bénévoles par poste)
+        change_qualification: Modifier, archiver (Bénévoles par poste)
+    Unavailability:
+      actions:
+        view_unavailability: Consulter (Indisponibilités)
+        add_unavailability: Créer (Indisponibilités)
+        change_unavailability: Modifier, archiver (Indisponibilités)
+    Assignment:
+      actions:
+        view_assignment: Consulter (Planning des services)
+        add_assignment: Créer (Planning des services)
+        change_assignment: Modifier, archiver (Planning des services)
+    Swap:
+      actions:
+        view_swap: Consulter (Échanges de service)
+        add_swap: Créer (Échanges de service)
+        change_swap: Modifier, archiver (Échanges de service)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits: []
+  consumes: []

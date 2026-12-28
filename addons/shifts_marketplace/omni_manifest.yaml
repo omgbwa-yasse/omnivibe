@@ -1,0 +1,18 @@
+# Add-on of module shifts: bourse aux créneaux : un salarié propose son créneau, un collègue le prend, le responsable valide.
+name: shifts_marketplace
+label: Shift marketplace
+kind: addon
+parent: shifts
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [shifts]
+permissions:
+  actions:
+    shifts_marketplace.view: Consulter les données de l'add-on
+    shifts_marketplace.manage: Créer et modifier les fiches de l'add-on
+    shifts_marketplace.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [shifts_marketplace.claimed, shifts_marketplace.approved]
+  consumes: []

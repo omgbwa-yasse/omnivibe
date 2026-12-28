@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AddonLink } from "@/components/addon-link";
 
 import { getT } from "@/i18n/server";
 
@@ -37,6 +38,11 @@ export async function PrivacyTabs({
           {t(`privacy.tabs.${tab.key}`)}
         </Link>
       ))}
+      <span className="ms-auto flex flex-wrap gap-1">
+        <AddonLink addon="privacy_portal" href="/apps/privacy_portal" label="Demandes en ligne" />
+        <AddonLink addon="privacy_consents" href="/apps/privacy_consents" label="Consentements" />
+        <AddonLink addon="privacy_vendors" href="/apps/privacy_vendors" label="Sous-traitants" />
+      </span>
     </nav>
   );
 }

@@ -1,0 +1,10 @@
+FR = {"report": "rapport 8D", "non-conformity": "non-conformité", "team leader": "pilote", "team": "équipe",
+      "Team": "D1 Équipe", "Problem description": "D2 Description du problème", "Containment": "D3 Confinement",
+      "Root cause": "D4 Cause racine", "Corrective actions chosen": "D5 Actions correctives choisies",
+      "Actions implemented": "D6 Actions mises en œuvre", "Prevention": "D7 Prévention",
+      "Closure and recognition": "D8 Clôture et félicitations", "Completed": "Terminé",
+      "what / where / when / how many (IS / IS NOT)": "quoi / où / quand / combien (EST / N'EST PAS)",
+      "containment actions": "actions de confinement", "root cause": "cause racine",
+      "why it was not detected": "pourquoi le défaut n'a pas été détecté",
+      "prevention (similar products, processes, documents)": "prévention (produits, processus, documents similaires)",
+      "lessons learnt and recognition": "enseignements et félicitations", "step": "étape", "closed at": "clôturé le"}

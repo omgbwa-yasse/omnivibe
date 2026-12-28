@@ -1,0 +1,22 @@
+# Add-on of module marketing: publication des contenus approuvés sur Facebook et Instagram à la date prévue, par le connecteur Meta ; lien publié et erreurs conservés.
+name: marketing_social_publish
+label: Social publishing
+kind: addon
+parent: marketing
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [marketing, communication_meta]
+permissions:
+  actions:
+    marketing_social_publish.view: Consulter les données de l'add-on
+    marketing_social_publish.manage: Créer et modifier les fiches de l'add-on
+    marketing_social_publish.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [marketing_social_publish.published, marketing_social_publish.failed]
+  consumes: []
+settings:
+  - { key: max_attempts, code: P01, type: integer, default: 3, scope: [organisation, entity], section: addons, editable_by: marketing_social_publish.manage, label: Tentatives avant échec }
+scheduled_tasks:
+  - { name: marketing_social_publish_due, command: marketing_social_publish_due, schedule: "*/10 * * * *" }

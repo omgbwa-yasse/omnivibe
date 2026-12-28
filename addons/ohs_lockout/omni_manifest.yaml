@@ -1,0 +1,18 @@
+# Add-on of module ohs: consignation des énergies : isolement, vérification par un tiers, cadenas individuels, déconsignation.
+name: ohs_lockout
+label: Lockout / tagout
+kind: addon
+parent: ohs
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [ohs]
+permissions:
+  actions:
+    ohs_lockout.view: Consulter les données de l'add-on
+    ohs_lockout.manage: Créer et modifier les fiches de l'add-on
+    ohs_lockout.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [ohs_lockout.verified, ohs_lockout.released]
+  consumes: []

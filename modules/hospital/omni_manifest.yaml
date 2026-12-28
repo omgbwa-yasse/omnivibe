@@ -20,8 +20,17 @@ settings:
   - {key: consultation.fee, code: P05, type: decimal, default: "5000", min: 0, scope: [organisation, entity], editable_by: hospital.admin, section: general, label: Prix de la consultation ajouté à la clôture}
   - {key: invoice.tax_rate, code: P06, type: decimal, default: "0", min: 0, max: 100, scope: [organisation, entity], editable_by: hospital.admin, section: general, label: Taux de taxe des factures de soins (%)}
   - {key: beds.cleaning_required, code: P07, type: boolean, default: true, scope: [organisation, entity], editable_by: hospital.admin, section: general, label: Nettoyage du lit obligatoire après une sortie}
+  - {key: maternity.visit_interval_days, code: P10, type: integer, default: 28, min: 7, max: 90, scope: [organisation, entity], editable_by: hospital.admin, section: general, label: Intervalle proposé entre deux consultations prénatales (jours)}
+  - {key: maternity.newborn_record, code: P11, type: boolean, default: true, scope: [organisation, entity], editable_by: hospital.admin, section: general, label: Créer le dossier patient du nouveau-né à la naissance}
+  - {key: vaccination.allow_out_of_order, code: P12, type: boolean, default: false, scope: [organisation, entity], editable_by: hospital.admin, section: general, label: Accepter une dose sans la dose précédente enregistrée}
+  - {key: vaccination.grace_days, code: P13, type: integer, default: 14, min: 0, max: 365, scope: [organisation, entity], editable_by: hospital.admin, section: general, label: Délai de grâce avant qu'une dose soit en retard (jours)}
+  - {key: vaccination.max_age_days, code: P14, type: integer, default: 2190, min: 30, scope: [organisation, entity], editable_by: hospital.admin, section: general, label: Âge maximal suivi pour les relances de vaccination (jours)}
+  - {key: theatre.turnover_minutes, code: P15, type: integer, default: 30, min: 0, max: 240, scope: [organisation, entity], editable_by: hospital.admin, section: general, label: Temps de nettoyage entre deux interventions (minutes)}
+  - {key: theatre.default_fee, code: P16, type: decimal, default: "0", min: 0, scope: [organisation, entity], editable_by: hospital.admin, section: general, label: Forfait de bloc facturé sur l'hospitalisation (0 = aucun)}
+  - {key: numbering.imaging_pattern, code: P17, type: template, default: "IMG-{YYYY}-{SEQ:5}", scope: [entity], editable_by: hospital.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des examens d'imagerie}
+  - {key: numbering.surgery_pattern, code: P18, type: template, default: "BLOC-{YYYY}-{SEQ:5}", scope: [entity], editable_by: hospital.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des interventions}
 configuration_checks: []
-reports: {R01: patient_record, R02: occupancy}
+reports: {R01: patient_record, R02: occupancy, R10: vaccination_card, R11: overdue_vaccinations, R12: theatre_schedule}
 default_positions: [receptionist, nurse, physician, billing_officer, module_admin]
 # ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
 permissions:
@@ -65,6 +74,64 @@ permissions:
         view_medicalact: Consulter (Actes et fournitures)
         add_medicalact: Créer (Actes et fournitures)
         change_medicalact: Modifier, archiver (Actes et fournitures)
+    Pregnancy:
+      actions:
+        view_pregnancy: Consulter (Grossesses)
+        add_pregnancy: Créer (Grossesses)
+        change_pregnancy: Modifier, archiver (Grossesses)
+    AntenatalVisit:
+      actions:
+        view_antenatalvisit: Consulter (Consultations prénatales)
+        add_antenatalvisit: Créer (Consultations prénatales)
+        change_antenatalvisit: Modifier, archiver (Consultations prénatales)
+    Delivery:
+      actions:
+        view_delivery: Consulter (Accouchements)
+        add_delivery: Créer (Accouchements)
+        change_delivery: Modifier, archiver (Accouchements)
+    Newborn:
+      actions:
+        view_newborn: Consulter (Nouveau-nés)
+        add_newborn: Créer (Nouveau-nés)
+        change_newborn: Modifier, archiver (Nouveau-nés)
+    Vaccine:
+      actions:
+        view_vaccine: Consulter (Vaccins)
+        add_vaccine: Créer (Vaccins)
+        change_vaccine: Modifier, archiver (Vaccins)
+    ScheduleDose:
+      actions:
+        view_scheduledose: Consulter (Calendrier vaccinal)
+        add_scheduledose: Créer (Calendrier vaccinal)
+        change_scheduledose: Modifier, archiver (Calendrier vaccinal)
+    Vaccination:
+      actions:
+        view_vaccination: Consulter (Vaccinations)
+        add_vaccination: Créer (Vaccinations)
+        change_vaccination: Modifier, archiver (Vaccinations)
+    ImagingModality:
+      actions:
+        view_imagingmodality: Consulter (Modalités d'imagerie)
+        add_imagingmodality: Créer (Modalités d'imagerie)
+        change_imagingmodality: Modifier, archiver (Modalités d'imagerie)
+    ImagingRequest:
+      actions:
+        view_imagingrequest: Consulter (Imagerie)
+        add_imagingrequest: Créer (Imagerie)
+        change_imagingrequest: Modifier, archiver (Imagerie)
+        perform_imagingrequest: Transition « perform »
+        report_imagingrequest: Transition « report »
+    OperatingRoom:
+      actions:
+        view_operatingroom: Consulter (Salles d'opération)
+        add_operatingroom: Créer (Salles d'opération)
+        change_operatingroom: Modifier, archiver (Salles d'opération)
+    Surgery:
+      actions:
+        view_surgery: Consulter (Bloc opératoire)
+        add_surgery: Créer (Bloc opératoire)
+        change_surgery: Modifier, archiver (Bloc opératoire)
+        operate_surgery: Transition « start »
     Module:
       actions:
         admin: Administrer la configuration
@@ -75,4 +142,10 @@ events:
   - hospital.admission.discharged
   - hospital.encounter.billed
   - hospital.encounter.closed
+  - hospital.imaging.performed
+  - hospital.imaging.reported
+  - hospital.imaging.scheduled
+  - hospital.surgery.cancelled
+  - hospital.surgery.done
+  - hospital.surgery.started
   consumes: []

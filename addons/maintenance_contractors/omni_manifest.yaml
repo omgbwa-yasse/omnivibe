@@ -1,0 +1,20 @@
+# Add-on of module maintenance: sous-traitants de maintenance : contrats, habilitations, délais d'intervention, devis et évaluation par ordre de travail.
+name: maintenance_contractors
+label: Maintenance contractors
+kind: addon
+parent: maintenance
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [maintenance]
+permissions:
+  actions:
+    maintenance_contractors.view: Consulter les données de l'add-on
+    maintenance_contractors.manage: Créer et modifier les fiches de l'add-on
+    maintenance_contractors.operate: Exécuter les opérations de l'add-on
+settings:
+  - { key: overrun_percent, code: P01, type: integer, default: 10, min: 0, max: 100, scope: [organisation, entity], section: addons, editable_by: maintenance_contractors.manage, label: Dépassement du devis toléré sans motif (%) }
+events:
+  emits: []
+  consumes: []

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AddonLink } from "@/components/addon-link";
 import { Building, Plus, Search, User } from "lucide-react";
 
 import { ApiErrorState, Badge, ControlPanel, EmptyState, Pager } from "@/components/ui";
@@ -44,9 +45,12 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
         favorites
         crumbs={[{ label: t("contacts.title") }]}
         actions={
-          <Link href="/contacts/new" className="btn-primary">
+          <>
+            <AddonLink addon="contacts_enrichment" href="/apps/contacts_enrichment" label="Identifiants légaux" /><AddonLink addon="contacts_consent" href="/apps/contacts_consent" label="Préférences de contact" />
+            {<Link href="/contacts/new" className="btn-primary">
             <Plus className="size-4" aria-hidden /> {t("contacts.new")}
-          </Link>
+          </Link>}
+          </>
         }
       >
         <form role="search" className="relative w-60">

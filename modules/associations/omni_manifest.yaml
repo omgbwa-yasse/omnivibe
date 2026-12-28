@@ -1,0 +1,213 @@
+# Manifeste du module 146 Associations (tous types, partis politiques compris). docs/01-cadrage.md.
+name: associations
+number: 146
+label: Associations
+kind: module
+category: associations
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [member_cards]
+  conditional: []
+incompatible_with: []
+settings:
+  - {key: numbering.member_pattern, code: P01, type: template, default: "ADH-{YYYY}-{SEQ:5}", scope: [entity], editable_by: associations.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro d'adhérent}
+  - {key: numbering.receipt_pattern, code: P02, type: template, default: "RC-{YYYY}-{SEQ:6}", scope: [entity], editable_by: associations.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des reçus}
+  - {key: dues.grace_days, code: P03, type: integer, default: 30, min: 0, max: 365, scope: [organisation, entity], editable_by: associations.admin, section: general, label: Jours de grâce avant qu'une cotisation soit en retard}
+  - {key: meetings.quorum_percent, code: P04, type: integer, default: 50, min: 1, max: 100, scope: [organisation, entity], editable_by: associations.admin, section: general, label: Quorum par défaut des réunions (%)}
+  - {key: membership.require_sponsor, code: P05, type: boolean, default: false, scope: [organisation, entity], editable_by: associations.admin, section: general, label: Parrain obligatoire pour adhérer}
+  - {key: meetings.max_proxies, code: P06, type: integer, default: 1, min: 0, max: 10, scope: [organisation, entity], editable_by: associations.admin, section: general, label: Procurations au plus par membre présent}
+  - {key: numbering.aid_pattern, code: P07, type: template, default: "SOL-{YYYY}-{SEQ:4}", scope: [entity], editable_by: associations.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des demandes de solidarité}
+  - {key: solidarity.waiting_days, code: P08, type: integer, default: 90, min: 0, max: 730, scope: [organisation, entity], editable_by: associations.admin, section: general, label: Jours d'ancienneté avant droit à la solidarité}
+  - {key: card.validity_months, code: P09, type: integer, default: 12, min: 1, max: 120, scope: [organisation, entity], editable_by: associations.admin, section: general, label: Durée de validité de la carte de membre (mois)}
+  - {key: meetings.notice_days, code: P10, type: integer, default: 15, min: 0, max: 90, scope: [organisation, entity], editable_by: associations.admin, section: general, label: Délai de convocation d'une assemblée générale (jours)}
+  - {key: meetings.vote_requires_dues, code: P11, type: boolean, default: true, scope: [organisation, entity], editable_by: associations.admin, section: general, label: Seuls les membres à jour votent en AG}
+configuration_checks: [C01, C02]
+reference_data: [AssociationType, MemberCategory, Office, AidKind]
+reports: {R01: membership_card, R02: financial_report, R03: attendance_sheet, R04: membership_report, R05: lists_by_constituency}
+default_positions: [president, secretary_general, treasurer, section_head, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    AssociationType:
+      actions:
+        view_associationtype: Consulter (Types d'associations)
+        add_associationtype: Créer (Types d'associations)
+        change_associationtype: Modifier, archiver (Types d'associations)
+    MemberCategory:
+      actions:
+        view_membercategory: Consulter (Catégories de membres)
+        add_membercategory: Créer (Catégories de membres)
+        change_membercategory: Modifier, archiver (Catégories de membres)
+    Office:
+      actions:
+        view_office: Consulter (Postes et fonctions)
+        add_office: Créer (Postes et fonctions)
+        change_office: Modifier, archiver (Postes et fonctions)
+    AidKind:
+      actions:
+        view_aidkind: Consulter (Barème de solidarité)
+        add_aidkind: Créer (Barème de solidarité)
+        change_aidkind: Modifier, archiver (Barème de solidarité)
+    Association:
+      actions:
+        view_association: Consulter (Associations)
+        add_association: Créer (Associations)
+        change_association: Modifier, archiver (Associations)
+        manage_association: Transition « activate »
+    Statute:
+      actions:
+        view_statute: Consulter (Statuts et règlements)
+        add_statute: Créer (Statuts et règlements)
+        change_statute: Modifier, archiver (Statuts et règlements)
+        manage_association: Transition « adopt »
+    Section:
+      actions:
+        view_section: Consulter (Sections et antennes)
+        add_section: Créer (Sections et antennes)
+        change_section: Modifier, archiver (Sections et antennes)
+    Organ:
+      actions:
+        view_organ: Consulter (Organes)
+        add_organ: Créer (Organes)
+        change_organ: Modifier, archiver (Organes)
+    Mandate:
+      actions:
+        view_mandate: Consulter (Bureau et mandats)
+        add_mandate: Créer (Bureau et mandats)
+        change_mandate: Modifier, archiver (Bureau et mandats)
+    Meeting:
+      actions:
+        view_meeting: Consulter (Réunions et AG)
+        add_meeting: Créer (Réunions et AG)
+        change_meeting: Modifier, archiver (Réunions et AG)
+        manage_meeting: Transition « convene »
+    MeetingAttendance:
+      actions:
+        view_meetingattendance: Consulter (Présences et procurations)
+        add_meetingattendance: Créer (Présences et procurations)
+        change_meetingattendance: Modifier, archiver (Présences et procurations)
+    Resolution:
+      actions:
+        view_resolution: Consulter (Résolutions)
+        add_resolution: Créer (Résolutions)
+        change_resolution: Modifier, archiver (Résolutions)
+    Election:
+      actions:
+        view_election: Consulter (Élections internes)
+        add_election: Créer (Élections internes)
+        change_election: Modifier, archiver (Élections internes)
+        manage_meeting: Transition « start_vote »
+    Candidacy:
+      actions:
+        view_candidacy: Consulter (Candidatures)
+        add_candidacy: Créer (Candidatures)
+        change_candidacy: Modifier, archiver (Candidatures)
+    LegalFiling:
+      actions:
+        view_legalfiling: Consulter (Formalités légales)
+        add_legalfiling: Créer (Formalités légales)
+        change_legalfiling: Modifier, archiver (Formalités légales)
+        manage_association: Transition « file »
+    Member:
+      actions:
+        view_member: Consulter (Adhérents)
+        add_member: Créer (Adhérents)
+        change_member: Modifier, archiver (Adhérents)
+        admit_member: Transition « admit »
+    MemberTransfer:
+      actions:
+        view_membertransfer: Consulter (Transferts de section)
+        add_membertransfer: Créer (Transferts de section)
+        change_membertransfer: Modifier, archiver (Transferts de section)
+    DuesScale:
+      actions:
+        view_duesscale: Consulter (Barèmes de cotisation)
+        add_duesscale: Créer (Barèmes de cotisation)
+        change_duesscale: Modifier, archiver (Barèmes de cotisation)
+    DuesCall:
+      actions:
+        view_duescall: Consulter (Appels de cotisation)
+        add_duescall: Créer (Appels de cotisation)
+        change_duescall: Modifier, archiver (Appels de cotisation)
+        manage_dues: Transition « issue »
+    DuesLine:
+      actions:
+        view_duesline: Consulter (Cotisations dues)
+        add_duesline: Créer (Cotisations dues)
+        change_duesline: Modifier, archiver (Cotisations dues)
+    Payment:
+      actions:
+        view_payment: Consulter (Encaissements)
+        add_payment: Créer (Encaissements)
+        change_payment: Modifier, archiver (Encaissements)
+        cancel_payment: Transition « cancel »
+    CashEntry:
+      actions:
+        view_cashentry: Consulter (Livre de caisse)
+        add_cashentry: Créer (Livre de caisse)
+        change_cashentry: Modifier, archiver (Livre de caisse)
+    Remittance:
+      actions:
+        view_remittance: Consulter (Quotes-parts)
+        add_remittance: Créer (Quotes-parts)
+        change_remittance: Modifier, archiver (Quotes-parts)
+        manage_dues: Transition « pay »
+    TontineLink:
+      actions:
+        view_tontinelink: Consulter (Tontines rattachées)
+        add_tontinelink: Créer (Tontines rattachées)
+        change_tontinelink: Modifier, archiver (Tontines rattachées)
+    Activity:
+      actions:
+        view_activity: Consulter (Activités et projets)
+        add_activity: Créer (Activités et projets)
+        change_activity: Modifier, archiver (Activités et projets)
+    SolidarityRequest:
+      actions:
+        view_solidarityrequest: Consulter (Solidarité)
+        add_solidarityrequest: Créer (Solidarité)
+        change_solidarityrequest: Modifier, archiver (Solidarité)
+        decide_aid: Transition « approve »
+        pay_aid: Transition « pay »
+    Investiture:
+      actions:
+        view_investiture: Consulter (Investitures (partis))
+        add_investiture: Créer (Investitures (partis))
+        change_investiture: Modifier, archiver (Investitures (partis))
+        invest_candidate: Transition « invest »
+    ElectedOfficial:
+      actions:
+        view_electedofficial: Consulter (Élus)
+        add_electedofficial: Créer (Élus)
+        change_electedofficial: Modifier, archiver (Élus)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - associations.aid.approved
+  - associations.aid.paid
+  - associations.association.activated
+  - associations.association.dissolved
+  - associations.candidate.invested
+  - associations.dues.issued
+  - associations.election.proclaimed
+  - associations.meeting.closed
+  - associations.meeting.convened
+  - associations.member.admitted
+  - associations.member.deceased
+  - associations.member.left
+  - associations.member.suspended
+  - associations.payment.cancelled
+  - associations.remittance.paid
+  - associations.statute.adopted
+  consumes: []

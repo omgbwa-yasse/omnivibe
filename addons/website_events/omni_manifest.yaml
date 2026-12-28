@@ -1,0 +1,18 @@
+# Add-on of module website: agenda des événements en vente et inscription / billets en ligne (module Événementiel).
+name: website_events
+label: Événements en ligne
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, events, contacts]
+permissions:
+  actions:
+    website_events.view: Consulter les données de l'add-on
+settings:
+  - { key: max_tickets, code: P01, type: integer, default: 10, min: 1, max: 100, scope: [organisation, entity], section: addons, editable_by: website.admin, label: Billets au plus par inscription en ligne }
+events:
+  emits: []
+  consumes: []

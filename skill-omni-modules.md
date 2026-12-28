@@ -379,6 +379,7 @@ Chaque module livre un fichier `defaults.py` qui crée, à la création d'une en
 - **Navigation déclarative** : chaque écran est un nœud (module → onglet → sous-onglet, 3 niveaux max) avec un état : actif, inactif, caché, nouveau.
 - **Matrice d'accès** par entité × poste × nœud : aucun, lecture, édition ; modifiable par l'administrateur, avec valeurs par défaut par poste.
 - Le menu et les routes d'API sont filtrés par cette matrice, en plus des droits fins de l'étape 2.7.
+- **Menu latéral** (mode activable, `docs/menu-lateral.md`) : classer les écrans du module pour ce menu dès le cadrage. Il comprend 5 boutons épinglés au plus, création incluse : la file du jour, la liste principale, ce qui attend une décision, puis un seul bouton « Nouveau … ». Viennent ensuite 1 à 4 catégories (les `group` des ressources), avec 7 boutons au plus chacune. « Statistiques » et « Configuration » sont toujours en pied. On n'épingle jamais un référentiel, un paramètre, un rapport, une sous-fiche ni un journal. Livrable : le tableau `Épinglés · Catégories · Pied` du module, ajouté au classement de `docs/menu-lateral.md`.
 
 ### 3.12 Règles de référence configurables
 
@@ -679,6 +680,11 @@ Validation de toutes les entrées, aucune requête SQL concaténée, fichiers v�
 - Accessibilité WCAG 2.1 AA : libellés, contrastes, navigation au clavier, messages d'erreur explicites.
 - Tous les textes passent par i18next ; formats de date, nombre et devise selon la locale.
 - États de chargement, état vide, état d'erreur pour chaque écran.
+- **Menu latéral natif.** Le menu se construit tout seul à partir des déclarations du backend ; aucun code d'interface n'est à écrire :
+  - `group=` sur chaque `VResource` donne les catégories. Les listes de base (`VReference` ou groupe « Référentiels » / « Paramétrage ») vont dans « Configuration ». Les sous-fiches (`part_of`) n'y figurent pas, sauf `show_in_menu`.
+  - À la fin de `urls.py`, ajouter `side_menu(M, "<liste 1>", "<liste 2>", "<liste 3>", create="<ressource>")` (`omni.vertical`). Cela fixe les boutons épinglés, dans l'ordre, et le bouton « Nouveau … » (il ouvre le formulaire de la liste avec `?new=1`). `side_menu` refuse plus de 5 entrées et les ressources inconnues. Les compteurs se déclarent seulement sur les files de travail épinglées : `counts={"<liste>": "status=submitted"}` (le filtre de la liste, dont le total s'affiche en rouge). `tests/test_side_menu.py` échoue si un module n'a pas de `side_menu()` ou épingle un référentiel.
+  - Modules de base aux écrans écrits à la main : leur menu dans `frontend/src/lib/module-menus.ts`, avec l'accueil, la file du jour et la liste principale en premier, le bouton de création reconnu par `/new` ou `create: true`, puis « Configuration ».
+  - Add-ons : jamais de bouton épinglé. Leurs écrans rejoignent un `group` du module hôte.
 
 **Écrans de configuration obligatoires :**
 
@@ -773,6 +779,7 @@ Aucune fonctionnalité, règle ou paramètre sans test ; aucune activité sans s
 - [ ] Événements documentés et testés ; migrations réversibles.
 - [ ] Pas de secrets, pas de `print`, journalisation structurée.
 - [ ] Matrice de traçabilité complète.
+- [ ] Menu latéral déclaré (`side_menu` + `group`), au plus 5 épinglés et 4 catégories, classement ajouté à `docs/menu-lateral.md`, `tests/test_side_menu.py` vert.
 
 Présenter à la fin : corrections faites, points ouverts, décisions attendues de l'utilisateur.
 

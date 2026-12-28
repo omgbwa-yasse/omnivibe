@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Badge } from "@/components/badge";
+import { AddonLink } from "@/components/addon-link";
 import { ApiErrorState, ControlPanel, EmptyState } from "@/components/ui";
 import { getT } from "@/i18n/server";
 import { request, studioMarketplace, studioModules, type Me } from "@/lib/api";
@@ -34,7 +35,10 @@ export default async function StudioPage() {
   }
   return (
     <>
-      <ControlPanel crumbs={[{ label: t("studio.title") }]} />
+      <ControlPanel crumbs={[{ label: t("studio.title") }]}>
+        <AddonLink addon="studio_maps" href="/studio/maps" label="Cartes" />
+        <AddonLink addon="studio_portal" href="/apps/studio_portal" label="Portail client" />
+      </ControlPanel>
       <div className="grid gap-4 p-4">
         <p className="text-sm text-muted">{t("studio.intro")}</p>
         <section className="card p-4" aria-labelledby="st-mine">

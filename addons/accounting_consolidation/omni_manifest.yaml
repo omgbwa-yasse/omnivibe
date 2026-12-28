@@ -1,0 +1,18 @@
+# Add-on of module accounting: consolidation de groupe : périmètre, pourcentages, méthodes (intégration globale, proportionnelle), conversion, éliminations intragroupe.
+name: accounting_consolidation
+label: Group consolidation
+kind: addon
+parent: accounting
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [accounting]
+permissions:
+  actions:
+    accounting_consolidation.view: Consulter les données de l'add-on
+    accounting_consolidation.manage: Créer et modifier les fiches de l'add-on
+    accounting_consolidation.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []

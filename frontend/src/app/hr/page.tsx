@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+
+import { AddonLink } from "@/components/addon-link";
 import { Plus, Search } from "lucide-react";
 
 import { ApiErrorState, Badge, ControlPanel, EmptyState } from "@/components/ui";
@@ -55,9 +57,13 @@ export default async function HrPage({ searchParams }: { searchParams: Promise<S
         favorites
         crumbs={[{ label: t("hr.title") }]}
         actions={
-          <Link href="/hr/new" className="btn-primary">
-            <Plus className="size-4" aria-hidden /> {t("hr.new")}
-          </Link>
+          <>
+            <AddonLink addon="hr_disciplinary" href="/apps/hr_disciplinary" label="Discipline" />
+            <AddonLink addon="hr_documents" href="/apps/hr_documents" label="Attestations" />
+            <Link href="/hr/new" className="btn-primary">
+              <Plus className="size-4" aria-hidden /> {t("hr.new")}
+            </Link>
+          </>
         }
       >
         <form role="search" className="relative w-60">

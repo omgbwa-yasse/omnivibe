@@ -1,0 +1,23 @@
+# Add-on of module website: restaurant en ligne — carte, commande à emporter ou en livraison envoyée en cuisine, réservation de table.
+name: website_restaurant
+label: Restaurant en ligne
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, restaurant, contacts]
+permissions:
+  actions:
+    website_restaurant.view: Consulter les commandes et réservations en ligne
+    website_restaurant.manage: Modifier les commandes et réservations en ligne
+    website_restaurant.operate: Accepter, refuser, envoyer en cuisine
+settings:
+  - { key: numbering.pattern, code: P01, type: template, default: "CMD-{YYYY}-{SEQ:5}", scope: [entity], section: addons, editable_by: website.admin, label: Format du numéro des commandes en ligne du restaurant }
+  - { key: max_covers, code: P02, type: integer, default: 12, min: 1, max: 200, scope: [organisation, entity], section: addons, editable_by: website.admin, label: Couverts au plus par réservation en ligne }
+  - { key: min_notice_minutes, code: P03, type: integer, default: 60, min: 0, max: 10080, scope: [organisation, entity], section: addons, editable_by: website.admin, label: Délai minimal avant une réservation ou un retrait (minutes) }
+  - { key: delivery_fee, code: P04, type: decimal, default: "0", scope: [organisation, entity], section: addons, editable_by: website.admin, label: Frais de livraison }
+events:
+  emits: [website_restaurant.order_placed, website_restaurant.booking_requested]
+  consumes: []

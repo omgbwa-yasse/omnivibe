@@ -53,7 +53,7 @@ export default async function MatterPage({ params }: { params: Promise<{ id: str
           Number(v),
         );
   const row = (label: string, value: React.ReactNode) => (
-    <div className="grid grid-cols-[10rem_1fr] gap-2 py-1 text-sm">
+    <div className="grid gap-y-0.5 sm:grid-cols-[10rem_1fr] gap-2 py-1 text-sm">
       <dt className="text-muted">{label}</dt>
       <dd>{value}</dd>
     </div>

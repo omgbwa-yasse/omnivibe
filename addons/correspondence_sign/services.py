@@ -42,7 +42,9 @@ def start(*, actor, mail, signers: list[dict] | None = None):
     if mail.direction != "out":
         raise ValidationError({"__all__": ["Seul un courrier sortant (une réponse) se signe."]})
     if not signers:
-        signers = [{"name": actor.get_full_name() or actor.get_username(), "email": actor.email or ""}]
+        if not actor.email:
+            raise ValidationError({"signers": ["Indiquez l'e-mail du signataire : votre compte n'a pas d'adresse."]})
+        signers = [{"name": actor.get_full_name() or actor.get_username(), "email": actor.email}]
     return send(
         actor=actor,
         entity_id=mail.entity_id,

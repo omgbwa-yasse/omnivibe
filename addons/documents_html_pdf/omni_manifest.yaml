@@ -1,0 +1,21 @@
+# Add-on of module documents: Modèles de documents écrits en HTML et CSS, rendus en PDF fidèle (en-tête, tableaux, sauts de page).
+name: documents_html_pdf
+label: Rendu HTML en PDF
+kind: addon
+parent: documents
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [documents]
+permissions:
+  actions:
+    documents_html_pdf.view: Consulter les données de l'add-on
+    documents_html_pdf.manage: Créer et modifier les fiches de l'add-on
+    documents_html_pdf.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []
+settings:
+  - { key: browser_path, code: P01, type: text, default: "", scope: [organisation], section: addons, editable_by: documents_html_pdf.manage, label: Chemin du navigateur Chrome ou Edge (vide = recherche automatique) }
+  - { key: timeout_seconds, code: P02, type: integer, default: 60, scope: [organisation], section: addons, editable_by: documents_html_pdf.manage, label: Durée maximale d un rendu (secondes) }

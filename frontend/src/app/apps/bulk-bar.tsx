@@ -115,8 +115,8 @@ export function BulkBar({
             )}
           </>
         )}
-        <a href={href} className="btn-secondary inline-flex items-center gap-1.5" download>
-          <Download className="size-4" aria-hidden /> {text.exportCsv}
+        <a href={href} className="btn-secondary inline-flex items-center gap-1.5" download title={text.exportCsv}>
+          <Download className="size-4" aria-hidden /> <span className="max-sm:sr-only">{text.exportCsv}</span>
           {count > 0 ? ` (${count})` : ""}
         </a>
       </ActionForm>

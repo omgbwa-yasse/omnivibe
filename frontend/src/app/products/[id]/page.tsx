@@ -10,7 +10,7 @@ import { TransitionButton } from "./transition-button";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[10rem_1fr] gap-2 py-1.5">
+    <div className="grid gap-y-0.5 sm:grid-cols-[10rem_1fr] gap-2 py-1.5">
       <dt className="text-muted">{label}</dt>
       <dd>{children}</dd>
     </div>

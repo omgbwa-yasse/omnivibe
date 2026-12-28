@@ -2,8 +2,19 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { ChevronDown, House, Search, ShoppingBag } from "lucide-react";
+import {
+  createElement,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import { ChevronDown, House, Menu as MenuIcon, Plus, Search, ShoppingBag } from "lucide-react";
+import { drawerStore } from "@/lib/drawer";
+import { sideMenuOf } from "@/lib/side-menu";
 import { appMenu } from "@/app/apps/menu-action";
 import { menuOf, type MenuItem } from "@/lib/module-menus";
 import { APP_ICONS } from "@/lib/app-icons";
@@ -28,7 +39,6 @@ import {
   ShieldCheck,
   FolderKanban,
   History,
-  Home,
   IdCard,
   Landmark,
   LayoutDashboard,
@@ -108,10 +118,10 @@ export const LINKS: { href: string; label: string; short: string; icon: LucideIc
 const isActive = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
-const NAME_OF = Object.fromEntries(Object.entries(MODULE_HREF).map(([m, h]) => [h, m]));
+export const NAME_OF = Object.fromEntries(Object.entries(MODULE_HREF).map(([m, h]) => [h, m]));
 
 /** Small launcher icon of the app at `href` (or module `name`), if one was generated. */
-function TopIcon({ href, name, className = "size-5" }: { href?: string; name?: string; className?: string }) {
+export function TopIcon({ href, name, className = "size-5" }: { href?: string; name?: string; className?: string }) {
   const m = name ?? (href ? NAME_OF[href] : undefined);
   if (!m) return null;
   if (!APP_ICONS.has(m)) {
@@ -121,7 +131,7 @@ function TopIcon({ href, name, className = "size-5" }: { href?: string; name?: s
 }
 
 /** Sections of the module open at `pathname` (static map, or the schema of an /apps module); null elsewhere. */
-function useModuleMenu(pathname: string): MenuItem[] | null {
+export function useModuleMenu(pathname: string): MenuItem[] | null {
   const app = /^\/apps\/([a-z_]+)/.exec(pathname)?.[1] ?? null;
   const [loaded, setLoaded] = useState<{ app: string; items: MenuItem[] } | null>(null);
   useEffect(() => {
@@ -157,7 +167,7 @@ function withStats(menu: NonNullable<ReturnType<typeof menuOf>>): MenuItem[] {
 const VISIBLE = 6;
 
 /** Icon of a menu entry: explicit slug/icon, else guessed from the last path segment; the module root is « Accueil ». */
-function entryIcon(m: MenuItem, full: string, items: MenuItem[]) {
+export function entryIcon(m: MenuItem, full: string, items: MenuItem[]) {
   if (m.slug === "home" || (!m.slug && m === items[0] && !m.href.split("?")[0].slice(1).includes("/"))) return House;
   const slug = m.slug ?? m.href.split("?")[0].split("/").filter(Boolean).pop() ?? "";
   return recordIcon({ slug, label_plural: full, icon: m.icon });
@@ -309,6 +319,71 @@ function ModuleSections({
   );
 }
 
+/** Phones: the five buttons of the bottom bar (UX laws: in thumb reach, icon + label, 60 px tall).
+ *  Home (Mon espace) · Menu (module drawer) · New (main creation of the module) · Search · Applications. */
+function BottomBar({ sections, pathname }: { sections: MenuItem[] | null; pathname: string }) {
+  const { locale } = useT();
+  const en = locale.startsWith("en");
+  const drawer = useSyncExternalStore(drawerStore.subscribe, drawerStore.get, () => false);
+  const create = sections ? sideMenuOf(sections).create : undefined;
+  const tab = "flex min-h-[60px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold";
+  const color = (on: boolean) => (on ? "text-brand" : "text-muted");
+  // Outside a module there is no menu and nothing to create: those buttons leave, the others share the width.
+  const cols = 3 + (sections ? 1 : 0) + (create ? 1 : 0);
+  return (
+    <nav
+      aria-label={en ? "Main navigation" : "Navigation principale"}
+      style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+      className="fixed inset-x-0 bottom-0 z-[1030] grid border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+    >
+      <Link
+        href="/me"
+        aria-current={pathname === "/me" ? "page" : undefined}
+        className={`${tab} ${color(pathname === "/me")}`}
+      >
+        <House className="size-6" aria-hidden />
+        {en ? "Home" : "Accueil"}
+      </Link>
+      {sections && (
+        <button
+          type="button"
+          onClick={() => drawerStore.set(!drawer)}
+          aria-expanded={drawer}
+          aria-controls="module-menu"
+          className={`${tab} ${color(drawer)}`}
+        >
+          <MenuIcon className="size-6" aria-hidden />
+          Menu
+        </button>
+      )}
+      {create && (
+        <Link href={create.href} className={`${tab} text-brand`}>
+          <span className="-mt-5 grid size-12 place-items-center rounded-full bg-brand text-white shadow-md">
+            <Plus className="size-6" strokeWidth={2.5} aria-hidden />
+          </span>
+          <span className="max-w-full truncate px-1">{en ? "New" : "Nouveau"}</span>
+        </Link>
+      )}
+      <Link
+        href="/search"
+        aria-current={pathname === "/search" ? "page" : undefined}
+        className={`${tab} ${color(pathname === "/search")}`}
+      >
+        <Search className="size-6" aria-hidden />
+        {en ? "Search" : "Recherche"}
+      </Link>
+      <Link
+        href="/"
+        aria-current={pathname === "/" ? "page" : undefined}
+        className={`${tab} ${color(pathname === "/")}`}
+      >
+        <LayoutGrid className="size-6" aria-hidden />
+        Applications
+      </Link>
+    </nav>
+  );
+}
+
 /** Top navigation from md up; a bottom tab bar on phones (design.md §8, xs). */
 /** `hidden`: hrefs of modules switched off for the current entity (module 3). */
 export function NavLinks({ hidden = [] }: { hidden?: string[] }) {
@@ -326,7 +401,7 @@ export function NavLinks({ hidden = [] }: { hidden?: string[] }) {
       <nav
         ref={navRef}
         aria-label={t("nav.main")}
-        className={`ms-4 hidden min-w-0 gap-1 md:flex ${sections ? "" : "overflow-x-auto"}`}
+        className={`ms-4 hidden min-w-0 gap-1 md:flex ${sections ? "nav-module" : "overflow-x-auto"}`}
       >
         {sections && <ModuleSections items={sections} pathname={pathname} locale={locale} nav={navRef} />}
         {!sections &&
@@ -346,31 +421,7 @@ export function NavLinks({ hidden = [] }: { hidden?: string[] }) {
           })}
       </nav>
 
-      <nav
-        aria-label={t("nav.main")}
-        className="fixed inset-x-0 bottom-0 z-[1030] grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
-      >
-        {/* Phones: the five daily screens; entities and modules are in the account menu. */}
-        {[{ href: "/", label: "nav.home", short: "nav.home", icon: Home }, ...pinned.slice(0, 4)].map((l) => {
-          const active = isActive(pathname, l.href);
-          const Icon = l.icon;
-          return (
-            <Link
-              key={l.href}
-              href={l.href}
-              aria-current={active ? "page" : undefined}
-              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${active ? "text-brand" : "text-muted"}`}
-            >
-              {APP_ICONS.has(NAME_OF[l.href] ?? "") ? (
-                <TopIcon href={l.href} className={`size-6 ${active ? "ring-2 ring-brand" : ""}`} />
-              ) : (
-                <Icon className="size-5" aria-hidden />
-              )}
-              <span className="max-w-full truncate px-1">{t(l.short)}</span>
-            </Link>
-          );
-        })}
-      </nav>
+      <BottomBar sections={sections} pathname={pathname} />
     </>
   );
 }
@@ -443,7 +494,9 @@ export function AppGrid({
           {t("nav.marketplace")}
         </Link>
       </div>
-      <p className="mb-6 text-sm text-muted">{t("nav.pinHint", { count: pins.length, max: MAX_PINS })}</p>
+      <p className="mb-6 hidden text-sm text-muted sm:block">
+        {t("nav.pinHint", { count: pins.length, max: MAX_PINS })}
+      </p>
       {words.length > 0 && (
         <p className="sr-only" role="status">
           {shown.reduce((n, g) => n + g.apps.length, 0)} {t("home.applications")}
@@ -459,7 +512,7 @@ export function AppGrid({
           <h3 id={`cat-${g.key}`} className="mb-3 text-xs font-medium tracking-wide text-muted uppercase">
             {g.title}
           </h3>
-          <ul className="flex flex-wrap justify-start gap-3">
+          <ul className="grid grid-cols-4 gap-x-1 gap-y-4 sm:flex sm:flex-wrap sm:justify-start sm:gap-3">
             {g.apps.map((a) => {
               const href = a.href;
               const link = href ? LINKS.find((l) => l.href === href) : undefined;
@@ -469,32 +522,35 @@ export function AppGrid({
                 return (
                   <li
                     key={a.name}
-                    className="card flex h-full w-36 flex-col items-center gap-2 p-3 text-center opacity-50 grayscale"
+                    className="card flex h-full w-full flex-col items-center gap-1.5 p-1 text-center opacity-50 grayscale max-sm:border-0 max-sm:bg-transparent max-sm:shadow-none sm:w-36 sm:gap-2 sm:p-3"
                   >
                     {APP_ICONS.has(a.name) ? (
-                      <AppLogo name={a.name} className="size-14 drop-shadow-sm" />
+                      <AppLogo name={a.name} className="size-12 drop-shadow-sm sm:size-14" />
                     ) : (
                       <span className="grid size-12 place-items-center rounded-xl bg-gray-100 text-muted dark:bg-gray-800">
                         <Icon className="size-6" aria-hidden />
                       </span>
                     )}
-                    <span className="text-sm font-medium text-muted">{label}</span>
-                    <span className="text-xs text-muted">{t("home.soon")}</span>
+                    <span className="text-xs leading-tight font-medium text-muted sm:text-sm">{label}</span>
+                    <span className="text-[11px] text-muted sm:text-xs">{t("home.soon")}</span>
                   </li>
                 );
               }
               const on = pins.includes(href);
               return (
-                <li key={a.name} className="card relative flex h-full w-36 flex-col items-center gap-2 p-3 text-center">
+                <li
+                  key={a.name}
+                  className="group card relative flex h-full w-full flex-col items-center gap-1.5 p-1 text-center max-sm:border-0 max-sm:bg-transparent max-sm:shadow-none sm:w-36 sm:gap-2 sm:p-3"
+                >
                   <Link href={href} className="flex flex-col items-center gap-2 after:absolute after:inset-0">
                     {APP_ICONS.has(a.name) ? (
-                      <AppLogo name={a.name} className="size-14 drop-shadow-sm" />
+                      <AppLogo name={a.name} className="size-12 drop-shadow-sm sm:size-14" />
                     ) : (
                       <span className="grid size-12 place-items-center rounded-xl bg-brand-subtle text-brand">
                         <Icon className="size-6" aria-hidden />
                       </span>
                     )}
-                    <span className="text-sm font-medium">{label}</span>
+                    <span className="text-xs leading-tight font-medium sm:text-sm">{label}</span>
                   </Link>
                   <button
                     type="button"
@@ -503,10 +559,10 @@ export function AppGrid({
                     onClick={() => togglePin(href)}
                     title={on ? t("nav.unpin") : full ? t("nav.pinFull", { max: MAX_PINS }) : t("nav.pin")}
                     aria-label={`${on ? t("nav.unpin") : t("nav.pin")} — ${label}`}
-                    className={`absolute end-2 top-2 z-10 grid size-7 place-items-center rounded-md ${
+                    className={`absolute end-2 top-2 z-10 hidden size-7 place-items-center rounded-md sm:grid ${
                       on
                         ? "bg-brand text-white"
-                        : "text-muted hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-800"
+                        : "text-muted opacity-0 hover:bg-gray-100 focus-visible:opacity-100 group-hover:opacity-100 group-hover:disabled:opacity-40 dark:hover:bg-gray-800"
                     }`}
                   >
                     <Pin className="size-4" aria-hidden />

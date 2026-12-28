@@ -1,0 +1,43 @@
+# Add-on « Cartes de membre » : un seul moteur de cartes pour tous les modules qui ont des membres ou des personnes —
+# Église (145), Associations (146), Adhésions / clubs (79), Contacts (9) pour les badges du personnel et les cartes
+# de visite d'entreprise. Modèles (couleurs, textes, format), cartes numérotées et datées, QR code vérifiable par une
+# adresse publique, révocation et renouvellement, émission en lot.
+name: member_cards
+label: Cartes de membre
+kind: addon
+parent: contacts
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [contacts]
+  configured: []
+settings:
+  - {key: numbering.card_pattern, code: P01, type: template, default: "CRT-{YYYY}-{SEQ:6}", scope: [entity], editable_by: member_cards.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des cartes}
+  - {key: verify.base_url, code: P02, type: text, default: "", scope: [organisation], editable_by: member_cards.admin, section: addons, label: Adresse publique du site pour vérifier les QR codes (vide = adresse relative)}
+reports: {R01: render}
+extension_points:
+  reads_modules: [church, associations, memberships, contacts]
+  adds_endpoints: ["GET /api/v1/member_cards/verify/<token> (public)"]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    CardTemplate:
+      actions:
+        view_cardtemplate: Consulter (Modèles de cartes)
+        add_cardtemplate: Créer (Modèles de cartes)
+        change_cardtemplate: Modifier, archiver (Modèles de cartes)
+    Card:
+      actions:
+        view_card: Consulter (Cartes émises)
+        add_card: Créer (Cartes émises)
+        change_card: Modifier, archiver (Cartes émises)
+        revoke_card: Transition « revoke »
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - member_cards.card.revoked
+  consumes: []

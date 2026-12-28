@@ -241,6 +241,24 @@ class SequenceCounter(models.Model):
         return f"{self.entity_id} {self.name} {self.period}: {self.last}"
 
 
+class ReferenceModel(OmniModel):
+    """Reference list of the HR family (T1/T11/T6): code unique in the entity, name, order, system rows delivered
+    by the pack, deactivated instead of deleted once used. Shared by HR, payroll, attendance, shifts, OHS,
+    recruitment and training (once 7 copies); listed in Settings -> Value domains."""
+    code = models.CharField(_("code"), max_length=30)
+    name = models.CharField(_("name"), max_length=150)
+    is_system = models.BooleanField(_("delivered by the pack"), default=False, editable=False)
+    is_active = models.BooleanField(_("active"), default=True)
+    order = models.PositiveSmallIntegerField(_("order"), default=0)
+
+    class Meta:
+        abstract = True
+        ordering = ["order", "name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
 class OmniReferenceModel(models.Model):
     """Base of reference lists (§3.2): code, multilingual label, order, active; never deleted once used."""
     entity = models.ForeignKey(Entity, on_delete=models.CASCADE, related_name="+")
@@ -487,3 +505,42 @@ class StorageAssignment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.app}{'/' + self.purpose if self.purpose else ''} → {self.space}"
+
+
+class ValueDomain(models.Model):
+    """Free domain of values (closed list) any module can use for its configurable fields, without its own table.
+
+    Born in the archives metadata; `module` says which application owns it (Settings -> Value domains)."""
+    entity = models.ForeignKey(Entity, on_delete=models.CASCADE, related_name="+")
+    module = models.SlugField(_("module"), max_length=60, default="archives", db_index=True)
+    code = models.SlugField(_("code"), max_length=50)
+    name = models.CharField(_("name"), max_length=100)
+    description = models.TextField(_("description"), blank=True)
+    is_system = models.BooleanField(_("system"), default=False)
+    is_active = models.BooleanField(_("active"), default=True)
+
+    class Meta:
+        verbose_name = _("domain of values")
+        verbose_name_plural = _("domains of values")
+        ordering = ["module", "name"]
+        constraints = [models.UniqueConstraint(fields=["entity", "code"], name="core_value_domain_code")]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class DomainValue(models.Model):
+    domain = models.ForeignKey(ValueDomain, on_delete=models.CASCADE, related_name="values")
+    code = models.CharField(_("code"), max_length=50)
+    label = models.CharField(_("value"), max_length=190)
+    description = models.CharField(_("description"), max_length=255, blank=True)
+    order = models.PositiveIntegerField(_("order"), default=0)
+    is_active = models.BooleanField(_("active"), default=True)
+
+    class Meta:
+        verbose_name = _("value")
+        ordering = ["order", "label"]
+        constraints = [models.UniqueConstraint(fields=["domain", "code"], name="core_domain_value_code")]
+
+    def __str__(self) -> str:
+        return self.label

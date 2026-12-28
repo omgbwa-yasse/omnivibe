@@ -1,5 +1,7 @@
 "use client";
 
+import { toggleNavMode } from "@/lib/nav-mode";
+
 import { useEffect } from "react";
 
 /**
@@ -51,6 +53,13 @@ export function Hotkeys() {
         return;
       }
       if (!e.altKey || e.ctrlKey || e.metaKey || e.key.length !== 1) return;
+      // Alt+M: side menu on / off (docs/menu-lateral.md).
+      if (e.key.toLowerCase() === "m") {
+        e.preventDefault();
+        hide();
+        toggleNavMode();
+        return;
+      }
       const el = targets().get(e.key.toLowerCase());
       if (!el) return;
       e.preventDefault();

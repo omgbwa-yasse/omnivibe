@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FolderClosed, FolderOpen, Plus, Search } from "lucide-react";
 
+import { MobileFold } from "@/components/mobile-fold";
 import { ApiErrorState, Badge, ControlPanel, EmptyState } from "@/components/ui";
 import { request } from "@/lib/api";
 import { currentEntity } from "@/lib/entity";
@@ -62,25 +63,27 @@ export default async function FoldersPage({ searchParams }: { searchParams: Prom
         </form>
       </ControlPanel>
       <div className="grid gap-4 p-4 lg:grid-cols-[220px_1fr]">
-        <nav aria-label="Types de dossiers" className="card h-fit p-3 text-sm">
-          <h2 className="mb-2 font-medium">Types de dossiers</h2>
-          <ul className="space-y-0.5">
-            {[{ id: 0, name: "Tous" }, ...types.filter((t) => t.is_active)].map((t) => {
-              const active = (sp.type ?? "") === (t.id ? String(t.id) : "");
-              return (
-                <li key={t.id}>
-                  <Link
-                    href={href({ type: t.id ? String(t.id) : undefined })}
-                    aria-current={active ? "page" : undefined}
-                    className={`block rounded px-2 py-1 ${active ? "bg-brand-subtle text-brand" : "hover:bg-gray-100 dark:hover:bg-gray-800"}`}
-                  >
-                    {t.name}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        <MobileFold below="lg" label="Types de dossiers">
+          <nav aria-label="Types de dossiers" className="card h-fit p-3 text-sm">
+            <h2 className="mb-2 font-medium">Types de dossiers</h2>
+            <ul className="space-y-0.5">
+              {[{ id: 0, name: "Tous" }, ...types.filter((t) => t.is_active)].map((t) => {
+                const active = (sp.type ?? "") === (t.id ? String(t.id) : "");
+                return (
+                  <li key={t.id}>
+                    <Link
+                      href={href({ type: t.id ? String(t.id) : undefined })}
+                      aria-current={active ? "page" : undefined}
+                      className={`block rounded px-2 py-1 ${active ? "bg-brand-subtle text-brand" : "hover:bg-gray-100 dark:hover:bg-gray-800"}`}
+                    >
+                      {t.name}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </MobileFold>
         <div className="space-y-3">
           <div className="flex">
             <span className="ms-auto">

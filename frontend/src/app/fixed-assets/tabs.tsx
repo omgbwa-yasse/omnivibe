@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AddonLink } from "@/components/addon-link";
+
 import { getT } from "@/i18n/server";
 
 const TABS = [
@@ -24,6 +26,9 @@ export async function AssetTabs({ current }: { current: (typeof TABS)[number][0]
           {t(label)}
         </Link>
       ))}
+      <span className="ms-auto flex flex-wrap gap-1">
+        <AddonLink addon="fixed_assets_inventory_scan" href="/apps/fixed_assets_inventory_scan" label="Lectures de codes" />
+      </span>
     </nav>
   );
 }

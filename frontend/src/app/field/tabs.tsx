@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AddonLink } from "@/components/addon-link";
+
 import { getT } from "@/i18n/server";
 
 const TABS = [
@@ -27,6 +29,9 @@ export async function FieldTabs({ current }: { current: (typeof TABS)[number]["k
           {t(`field.tabs.${tab.key}`)}
         </Link>
       ))}
+      <span className="ms-auto flex flex-wrap gap-1">
+        <AddonLink addon="field_service_contracts" href="/apps/field_service_contracts" label="Contrats de service" />
+      </span>
     </nav>
   );
 }

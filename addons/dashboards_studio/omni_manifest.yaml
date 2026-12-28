@@ -1,0 +1,18 @@
+# Add-on of module dashboards: Composition libre des tableaux de bord : indicateurs sur toutes les données, glisser-déposer, mise en page.
+name: dashboards_studio
+label: Studio de tableaux de bord
+kind: addon
+parent: dashboards
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [dashboards]
+permissions:
+  actions:
+    dashboards_studio.view: Consulter les données de l'add-on
+    dashboards_studio.manage: Créer et modifier les fiches de l'add-on
+    dashboards_studio.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []

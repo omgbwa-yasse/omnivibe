@@ -1,0 +1,20 @@
+# Add-on of module ohs: produits chimiques : fiches de données de sécurité, pictogrammes, stockage par zone, exposition des salariés.
+name: ohs_chemicals
+label: Chemicals and SDS
+kind: addon
+parent: ohs
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [ohs]
+permissions:
+  actions:
+    ohs_chemicals.view: Consulter les données de l'add-on
+    ohs_chemicals.manage: Créer et modifier les fiches de l'add-on
+    ohs_chemicals.operate: Exécuter les opérations de l'add-on
+settings:
+  - { key: sds_max_years, code: P01, type: integer, default: 3, min: 1, max: 10, scope: [organisation, entity], editable_by: ohs_chemicals.manage, section: addons, label: Âge maximal d'une FDS (ans) }
+events:
+  emits: []
+  consumes: []

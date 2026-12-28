@@ -1,0 +1,20 @@
+# Add-on of module ohs: visites médicales du travail (embauche, périodique, reprise) : échéances, aptitude, restrictions, alertes.
+name: ohs_medical
+label: Occupational medicine
+kind: addon
+parent: ohs
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [ohs]
+permissions:
+  actions:
+    ohs_medical.view: Consulter les données de l'add-on
+    ohs_medical.manage: Créer et modifier les fiches de l'add-on
+    ohs_medical.operate: Exécuter les opérations de l'add-on
+settings:
+  - { key: periodicity_months, code: P01, type: integer, default: 24, min: 1, max: 60, scope: [organisation, entity], editable_by: ohs_medical.manage, section: addons, label: Périodicité des visites (mois) }
+events:
+  emits: [ohs_medical.recorded]
+  consumes: []

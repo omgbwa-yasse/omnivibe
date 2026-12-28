@@ -354,3 +354,8 @@ urlpatterns = [u for r in R for u in r.urls()] + [
 from . import dashboard  # noqa: E402,F401  (registers the indicators of /apps/historical_archives)
 
 assert [r.endpoint for r in REGISTRY[M]] == [r.endpoint for r in R]
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("historical_archives", "units", "accessions", "requests", "readers")

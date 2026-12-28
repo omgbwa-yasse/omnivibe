@@ -1,0 +1,16 @@
+# Add-on of module forms: une réponse lance un circuit du module Workflows (destination « workflows », code du circuit).
+name: forms_workflows
+label: Réponses vers Workflows
+kind: addon
+parent: forms
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [forms, workflows]
+permissions:
+  actions:
+    forms_workflows.view: Consulter les données de l'add-on
+events:
+  emits: []
+  consumes: [forms.submission.received]

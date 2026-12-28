@@ -1,0 +1,20 @@
+# Add-on of module vehicle_rental: réservation de véhicules de location en ligne : catégories disponibles, devis, réservation créée dans le module, suivi sur le portail.
+name: rental_online
+label: Online car rental
+kind: addon
+parent: vehicle_rental
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [vehicle_rental, portal]
+permissions:
+  actions:
+    rental_online.view: Consulter les données de l'add-on
+    rental_online.manage: Créer et modifier les fiches de l'add-on
+    rental_online.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [rental_online.booked]
+  consumes: []
+settings:
+  - { key: min_hours, code: P01, type: integer, default: 4, scope: [organisation, entity], section: addons, editable_by: rental_online.manage, label: Délai minimal avant le départ (heures) }

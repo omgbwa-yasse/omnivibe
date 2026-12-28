@@ -1,0 +1,18 @@
+# Add-on of module products: variantes d'articles : attributs (taille, couleur…), valeurs et combinaisons créées comme de vrais articles, avec leur code, leur prix et leur code-barres.
+name: products_variants
+label: Product variants
+kind: addon
+parent: products
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [products]
+permissions:
+  actions:
+    products_variants.view: Consulter les données de l'add-on
+    products_variants.manage: Créer et modifier les fiches de l'add-on
+    products_variants.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [products_variants.generated]
+  consumes: []

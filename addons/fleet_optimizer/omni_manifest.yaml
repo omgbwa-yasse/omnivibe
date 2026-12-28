@@ -1,0 +1,18 @@
+# Add-on of module fleet: optimisation des tournées : coordonnées des points de livraison, ordre le plus court depuis le dépôt, distance estimée.
+name: fleet_optimizer
+label: Round optimizer
+kind: addon
+parent: fleet
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [fleet]
+permissions:
+  actions:
+    fleet_optimizer.view: Consulter les données de l'add-on
+    fleet_optimizer.manage: Créer et modifier les fiches de l'add-on
+    fleet_optimizer.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []

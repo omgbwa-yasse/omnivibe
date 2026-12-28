@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 from django.core.exceptions import ValidationError
 
-from modules.helpdesk.ai_tools import helpdesk_find_asset, helpdesk_open_tickets
+from modules.ai_assistant.module_tools.helpdesk import helpdesk_find_asset, helpdesk_open_tickets
 from modules.helpdesk.importer import create_row
 from modules.helpdesk.models import Asset, SlaRule, TicketCategory
 from modules.helpdesk.services import config

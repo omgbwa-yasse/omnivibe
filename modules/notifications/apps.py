@@ -9,8 +9,6 @@ class NotificationsConfig(OmniModuleConfig):
 
     def ready(self):
         super().ready()
-        from .ai_tools import register_tools
-        register_tools()  # AI tools (module 8)
         from . import settings  # noqa: F401 — configuration check C01
         from .handlers import register
         register()

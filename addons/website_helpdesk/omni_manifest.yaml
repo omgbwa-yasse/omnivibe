@@ -1,0 +1,16 @@
+# Add-on of module website: demande d'assistance en ligne qui ouvre un ticket.
+name: website_helpdesk
+label: Support client sur le site
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, helpdesk, contacts]
+permissions:
+  actions:
+    website_helpdesk.view: Consulter les données de l'add-on
+events:
+  emits: []
+  consumes: []

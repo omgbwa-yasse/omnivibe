@@ -1,0 +1,18 @@
+# Add-on of module website: les formulaires du site deviennent des pistes CRM (destination « crm » ou toutes les réponses du site).
+name: website_crm
+label: Site web vers CRM
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, forms, crm]
+permissions:
+  actions:
+    website_crm.view: Consulter les données de l'add-on
+settings:
+  - { key: all_website_answers, code: P01, type: boolean, default: false, scope: [organisation, entity], section: addons, editable_by: website.admin, label: "Créer une piste pour toute réponse reçue par le site (sinon seulement les formulaires dont la destination est « crm »)" }
+events:
+  emits: []
+  consumes: [forms.submission.received]

@@ -1,0 +1,55 @@
+# Add-on « Évangélisation » de l'Église (145), repris de ChurchWave (evangelism) : campagnes, zones, équipes, sorties
+# sur le terrain, personnes rencontrées (consentement pour le téléphone) qui deviennent des visiteurs de l'église.
+name: church_evangelism
+label: Évangélisation
+kind: addon
+parent: church
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [church, contacts]
+  configured: []
+settings: []
+reports: {R01: campaign_report}
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Campaign:
+      actions:
+        view_campaign: Consulter (Campagnes)
+        add_campaign: Créer (Campagnes)
+        change_campaign: Modifier, archiver (Campagnes)
+    Zone:
+      actions:
+        view_zone: Consulter (Zones)
+        add_zone: Créer (Zones)
+        change_zone: Modifier, archiver (Zones)
+    Team:
+      actions:
+        view_team: Consulter (Équipes)
+        add_team: Créer (Équipes)
+        change_team: Modifier, archiver (Équipes)
+    TeamMember:
+      actions:
+        view_teammember: Consulter (Équipiers)
+        add_teammember: Créer (Équipiers)
+        change_teammember: Modifier, archiver (Équipiers)
+    Outing:
+      actions:
+        view_outing: Consulter (Sorties)
+        add_outing: Créer (Sorties)
+        change_outing: Modifier, archiver (Sorties)
+    FieldContact:
+      actions:
+        view_fieldcontact: Consulter (Personnes rencontrées)
+        add_fieldcontact: Créer (Personnes rencontrées)
+        change_fieldcontact: Modifier, archiver (Personnes rencontrées)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - church_evangelism.campaign.closed
+  consumes: []

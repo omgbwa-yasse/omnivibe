@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AddonLink } from "@/components/addon-link";
+
 import { getT } from "@/i18n/server";
 
 const TABS = [
@@ -25,6 +27,10 @@ export async function ShiftsTabs({ current }: { current: string }) {
           {t(key)}
         </Link>
       ))}
+      <span className="ms-auto flex flex-wrap gap-1">
+        <AddonLink addon="shifts_auto" href="/apps/shifts_auto" label="Planification automatique" />
+        <AddonLink addon="shifts_marketplace" href="/apps/shifts_marketplace" label="Bourse aux créneaux" />
+      </span>
     </nav>
   );
 }

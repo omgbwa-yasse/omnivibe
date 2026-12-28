@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AddonLink } from "@/components/addon-link";
+
 import { getT } from "@/i18n/server";
 import type { Rights } from "@/lib/ohs";
 
@@ -33,6 +35,11 @@ export async function OhsTabs({ current, rights }: { current: string; rights: Ri
           {t(key)}
         </Link>
       ))}
+      <span className="ms-auto flex flex-wrap gap-1">
+        <AddonLink addon="ohs_medical" href="/apps/ohs_medical" label="Visites médicales" />
+        <AddonLink addon="ohs_chemicals" href="/apps/ohs_chemicals" label="Produits chimiques" />
+        <AddonLink addon="ohs_lockout" href="/apps/ohs_lockout" label="Consignations" />
+      </span>
     </nav>
   );
 }

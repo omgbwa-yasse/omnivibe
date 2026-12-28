@@ -1,0 +1,21 @@
+# Add-on of module tasks: chronomètre et saisie du temps passé sur les tâches : un seul chronomètre actif par personne, totaux par tâche et par personne.
+name: tasks_time_tracking
+label: Time tracking
+kind: addon
+parent: tasks
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [tasks]
+permissions:
+  actions:
+    tasks_time_tracking.view: Consulter les données de l'add-on
+    tasks_time_tracking.manage: Créer et modifier les fiches de l'add-on
+    tasks_time_tracking.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: [task.completed, task.cancelled]
+settings:
+  - { key: max_hours, code: P01, type: integer, default: 12, scope: [organisation, entity], section: addons, editable_by: tasks_time_tracking.manage, label: Durée maximale d une saisie (heures) }
+  - { key: rounding_minutes, code: P02, type: integer, default: 1, scope: [organisation, entity], section: addons, editable_by: tasks_time_tracking.manage, label: Arrondi supérieur (minutes) }

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AddonLink } from "@/components/addon-link";
+
 import { Field, Select } from "@/components/form";
 import { SubmitForm } from "@/components/submit-form";
 import { ApiErrorState, Badge, ControlPanel, EmptyState } from "@/components/ui";
@@ -44,6 +46,9 @@ export default async function TreasuryPage() {
     <>
       <ControlPanel crumbs={[{ label: t("treasury.title") }]} />
       <div className="flex flex-col gap-6 p-4">
+        <nav className="flex flex-wrap gap-1" aria-label="Add-ons">
+          <AddonLink addon="treasury_forecast" href="/apps/treasury_forecast" label="Prévision à 13 semaines" />
+        </nav>
         <section aria-label={t("treasury.position")}>
           <h2 className="mb-2 text-lg font-semibold">{t("treasury.position")}</h2>
           {pos.accounts.length === 0 ? (

@@ -85,7 +85,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
               </h1>
               <Badge tone={KIND_TONE[i.kind] ?? "neutral"}>{t(`ohs.kinds.${i.kind}`)}</Badge>
             </div>
-            <dl className="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1 text-sm">
+            <dl className="grid gap-y-0.5 sm:grid-cols-[10rem_1fr] gap-x-3 gap-y-1 text-sm">
               <dt className="text-muted">{t("ohs.occurredAt")}</dt>
               <dd>{formatDateTime(i.occurred_at, intl)}</dd>
               <dt className="text-muted">{t("ohs.site")}</dt>

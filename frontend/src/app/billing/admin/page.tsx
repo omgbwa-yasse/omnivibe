@@ -1,3 +1,4 @@
+import { AddonLink } from "@/components/addon-link";
 import type { Metadata } from "next";
 
 import { Badge } from "@/components/badge";
@@ -27,6 +28,10 @@ export default async function BillingAdminPage() {
     <>
       <ControlPanel crumbs={[{ label: t("billing.title"), href: "/billing" }, { label: t("billing.admin.title") }]} />
       <div className="grid gap-4 p-4">
+        <nav className="flex flex-wrap gap-1" aria-label="Add-ons">
+          <AddonLink addon="billing_partners" href="/apps/billing_partners" label="Revendeurs" />
+          <AddonLink addon="billing_einvoicing" href="/apps/billing_einvoicing" label="Facturation électronique" />
+        </nav>
         <section className="card p-4">
           <OperatorActions />
         </section>

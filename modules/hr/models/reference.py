@@ -9,23 +9,7 @@ from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
-from omni.core.models import OmniModel
-
-
-class ReferenceModel(OmniModel):
-    """Pattern T1/T11: code unique in the entity, system rows delivered by the pack."""
-    code = models.CharField(_("code"), max_length=30)
-    name = models.CharField(_("name"), max_length=150)
-    is_system = models.BooleanField(_("delivered by the pack"), default=False, editable=False)
-    is_active = models.BooleanField(_("active"), default=True)
-    order = models.PositiveSmallIntegerField(_("order"), default=0)
-
-    class Meta:
-        abstract = True
-        ordering = ["order", "name"]
-
-    def __str__(self) -> str:
-        return self.name
+from omni.core.models import OmniModel, ReferenceModel
 
 
 def _unique_code(name: str) -> list[models.UniqueConstraint]:

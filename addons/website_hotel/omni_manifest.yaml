@@ -1,0 +1,16 @@
+# Add-on of module website: disponibilités par type de chambre et réservation en ligne (règles de capacité et de disponibilité du module Hôtel).
+name: website_hotel
+label: Réservation d'hôtel en ligne
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, hotel, contacts]
+permissions:
+  actions:
+    website_hotel.view: Consulter les données de l'add-on
+events:
+  emits: []
+  consumes: []

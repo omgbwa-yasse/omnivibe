@@ -1,0 +1,18 @@
+# Add-on of module contacts: identifiants légaux (NIU, RCCM), site web et réseaux sociaux des contacts, contrôlés et normalisés ; domaine déduit du courriel.
+name: contacts_enrichment
+label: Contact enrichment
+kind: addon
+parent: contacts
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [contacts]
+permissions:
+  actions:
+    contacts_enrichment.view: Consulter les données de l'add-on
+    contacts_enrichment.manage: Créer et modifier les fiches de l'add-on
+    contacts_enrichment.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []

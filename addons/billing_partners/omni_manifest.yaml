@@ -1,0 +1,18 @@
+# Add-on of module cloud_billing: revendeurs et apporteurs : comptes rattachés, commissions sur factures payées, relevés de commissions.
+name: billing_partners
+label: Reseller partners
+kind: addon
+parent: cloud_billing
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [cloud_billing]
+permissions:
+  actions:
+    billing_partners.view: Consulter les données de l'add-on
+    billing_partners.manage: Créer et modifier les fiches de l'add-on
+    billing_partners.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [billing_partners.earned]
+  consumes: [billing.invoice_paid]

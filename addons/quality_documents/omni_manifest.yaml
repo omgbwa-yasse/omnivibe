@@ -1,0 +1,20 @@
+# Add-on of module quality: maîtrise documentaire ISO 9001 : codification, versions, vérification et approbation, diffusion, prise de connaissance, revue périodique.
+name: quality_documents
+label: Document control
+kind: addon
+parent: quality
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [quality]
+permissions:
+  actions:
+    quality_documents.view: Consulter les données de l'add-on
+    quality_documents.manage: Créer et modifier les fiches de l'add-on
+    quality_documents.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [quality_documents.published, quality_documents.review_due]
+  consumes: []
+scheduled_tasks:
+  - { name: quality_documents_reviews, command: quality_documents_reviews, schedule: "0 7 * * *" }

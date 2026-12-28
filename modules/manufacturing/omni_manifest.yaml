@@ -1,0 +1,111 @@
+# Manifeste du module 144 Fabrication.
+name: manufacturing
+number: 144
+label: Fabrication
+kind: module
+category: industry
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [products, stock]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.order_pattern, code: P01, type: template, default: "OF-{YYYY}-{SEQ:5}", scope: [entity], editable_by: manufacturing.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des ordres de fabrication}
+  - {key: order.require_availability, code: P02, type: boolean, default: false, scope: [organisation, entity], editable_by: manufacturing.admin, section: general, label: Composants disponibles en stock exigés pour confirmer un OF}
+  - {key: bom.explode_subassemblies, code: P03, type: boolean, default: true, scope: [organisation, entity], editable_by: manufacturing.admin, section: general, label: Éclater les sous-ensembles jusqu'aux matières premières}
+  - {key: order.strict_sequence, code: P04, type: boolean, default: true, scope: [organisation, entity], editable_by: manufacturing.admin, section: general, label: Opérations exécutées dans l'ordre de la gamme}
+  - {key: order.consume_on_actual, code: P05, type: boolean, default: true, scope: [organisation, entity], editable_by: manufacturing.admin, section: general, label: Consommer au prorata de la quantité réellement produite}
+  - {key: cost.overhead_rate, code: P06, type: decimal, default: "0", min: 0, max: 200, scope: [organisation, entity], editable_by: manufacturing.admin, section: general, label: Frais généraux ajoutés au coût de revient (%)}
+  - {key: lot.pattern, code: P07, type: text, default: "{NUMBER}", scope: [entity], editable_by: manufacturing.admin, section: numbering, label: "Code des lots produits ({NUMBER}, {YYYYMMDD})"}
+  - {key: lot.shelf_life_days, code: P08, type: integer, default: 0, min: 0, max: 3650, scope: [organisation, entity], editable_by: manufacturing.admin, section: general, label: Durée de vie des lots produits (jours, 0 = sans péremption)}
+configuration_checks: [C01, C02]
+reference_data: [Workcenter, DowntimeReason, ScrapReason, ControlPoint]
+reports: {R01: workcenter_oee, R02: bom_cost, R03: variance, R04: trace}
+default_positions: [production_manager, planner, operator, quality_manager, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Workcenter:
+      actions:
+        view_workcenter: Consulter (Postes de travail)
+        add_workcenter: Créer (Postes de travail)
+        change_workcenter: Modifier, archiver (Postes de travail)
+    DowntimeReason:
+      actions:
+        view_downtimereason: Consulter (Motifs d'arrêt)
+        add_downtimereason: Créer (Motifs d'arrêt)
+        change_downtimereason: Modifier, archiver (Motifs d'arrêt)
+    ScrapReason:
+      actions:
+        view_scrapreason: Consulter (Motifs de rebut)
+        add_scrapreason: Créer (Motifs de rebut)
+        change_scrapreason: Modifier, archiver (Motifs de rebut)
+    ControlPoint:
+      actions:
+        view_controlpoint: Consulter (Points de contrôle (HACCP))
+        add_controlpoint: Créer (Points de contrôle (HACCP))
+        change_controlpoint: Modifier, archiver (Points de contrôle (HACCP))
+    Bom:
+      actions:
+        view_bom: Consulter (Nomenclatures)
+        add_bom: Créer (Nomenclatures)
+        change_bom: Modifier, archiver (Nomenclatures)
+        manage_bom: Transition « activate »
+    BomLine:
+      actions:
+        view_bomline: Consulter (Composants)
+        add_bomline: Créer (Composants)
+        change_bomline: Modifier, archiver (Composants)
+    RoutingStep:
+      actions:
+        view_routingstep: Consulter (Gamme opératoire)
+        add_routingstep: Créer (Gamme opératoire)
+        change_routingstep: Modifier, archiver (Gamme opératoire)
+    ManufacturingOrder:
+      actions:
+        view_manufacturingorder: Consulter (Ordres de fabrication)
+        add_manufacturingorder: Créer (Ordres de fabrication)
+        change_manufacturingorder: Modifier, archiver (Ordres de fabrication)
+        plan_manufacturingorder: Transition « confirm »
+        produce_manufacturingorder: Transition « finish »
+    OrderComponent:
+      actions:
+        view_ordercomponent: Consulter (Composants à consommer)
+        add_ordercomponent: Créer (Composants à consommer)
+        change_ordercomponent: Modifier, archiver (Composants à consommer)
+    WorkOrder:
+      actions:
+        view_workorder: Consulter (Opérations)
+        add_workorder: Créer (Opérations)
+        change_workorder: Modifier, archiver (Opérations)
+        record_workorder: Action « record_workorder »
+    ScrapRecord:
+      actions:
+        view_scraprecord: Consulter (Rebuts)
+        add_scraprecord: Créer (Rebuts)
+        change_scraprecord: Modifier, archiver (Rebuts)
+    Downtime:
+      actions:
+        view_downtime: Consulter (Arrêts)
+        add_downtime: Créer (Arrêts)
+        change_downtime: Modifier, archiver (Arrêts)
+    QualityCheck:
+      actions:
+        view_qualitycheck: Consulter (Contrôles qualité)
+        add_qualitycheck: Créer (Contrôles qualité)
+        change_qualitycheck: Modifier, archiver (Contrôles qualité)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - manufacturing.bom.activated
+  - manufacturing.bom.obsoleted
+  - manufacturing.order.cancelled
+  - manufacturing.order.confirmed
+  - manufacturing.order.done
+  consumes: []

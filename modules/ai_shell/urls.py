@@ -141,3 +141,8 @@ urlpatterns = [
     path(f"{M}/new-token", token_view), path(f"{M}/complete", complete_view), path(f"{M}/mcp", mcp.mcp_view),
 ] + [u for r in R for u in r.urls()]
 assert [r.endpoint for r in REGISTRY[M]] == [r.endpoint for r in R]
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("ai_shell", "pending", "journal")

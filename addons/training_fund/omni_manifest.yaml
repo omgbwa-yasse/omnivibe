@@ -1,0 +1,18 @@
+# Add-on of module training: financement des formations (FNE, OPCO, bailleur) : demande, accord, versement, reste à charge.
+name: training_fund
+label: Training funding
+kind: addon
+parent: training
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [training]
+permissions:
+  actions:
+    training_fund.view: Consulter les données de l'add-on
+    training_fund.manage: Créer et modifier les fiches de l'add-on
+    training_fund.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [training_fund.approved]
+  consumes: []

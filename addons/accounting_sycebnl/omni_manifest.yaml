@@ -1,0 +1,54 @@
+# Add-on « SYCEBNL » de la Comptabilité (25) : comptabilité des entités à but non lucratif de l'espace OHADA
+# (associations, ONG, fondations, organisations religieuses) — subventions et fonds dédiés avec leur emploi,
+# système minimal de trésorerie (SMT) des petites entités, état des ressources et des emplois.
+name: accounting_sycebnl
+label: SYCEBNL (entités à but non lucratif)
+kind: addon
+parent: accounting
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [accounting, contacts]
+  configured: []
+settings:
+  - {key: grant.allow_advance, code: P01, type: boolean, default: false, scope: [organisation, entity], editable_by: accounting.admin, section: addons, label: Accepter des dépenses sur une subvention avant d'avoir reçu les fonds}
+  - {key: grant.close_requires_zero, code: P02, type: boolean, default: true, scope: [organisation, entity], editable_by: accounting.admin, section: addons, label: Clôturer une subvention seulement quand tout est employé ou remboursé}
+  - {key: smt.allow_negative, code: P03, type: boolean, default: false, scope: [organisation, entity], editable_by: accounting.admin, section: addons, label: Accepter une caisse ou une banque négative dans le SMT}
+  - {key: numbering.cash_pattern, code: P04, type: template, default: "SMT-{YYYY}-{SEQ:5}", scope: [entity], editable_by: accounting.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des écritures du SMT}
+configuration_checks: [C01]
+reference_data: [CashCategory]
+reports: {R01: grant_report, R02: dedicated_funds, R03: smt_statement, R04: resources_and_uses}
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    CashCategory:
+      actions:
+        view_cashcategory: Consulter (Rubriques de trésorerie)
+        add_cashcategory: Créer (Rubriques de trésorerie)
+        change_cashcategory: Modifier, archiver (Rubriques de trésorerie)
+    Grant:
+      actions:
+        view_grant: Consulter (Subventions et fonds dédiés)
+        add_grant: Créer (Subventions et fonds dédiés)
+        change_grant: Modifier, archiver (Subventions et fonds dédiés)
+        manage_grant: Transition « activate »
+    GrantMovement:
+      actions:
+        view_grantmovement: Consulter (Versements et emplois)
+        add_grantmovement: Créer (Versements et emplois)
+        change_grantmovement: Modifier, archiver (Versements et emplois)
+    CashEntry:
+      actions:
+        view_cashentry: Consulter (Livre de trésorerie (SMT))
+        add_cashentry: Créer (Livre de trésorerie (SMT))
+        change_cashentry: Modifier, archiver (Livre de trésorerie (SMT))
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - accounting_sycebnl.grant.activated
+  - accounting_sycebnl.grant.closed
+  consumes: []

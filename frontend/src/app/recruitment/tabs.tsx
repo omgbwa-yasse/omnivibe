@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+
 import { getT } from "@/i18n/server";
 import type { Rights } from "@/lib/recruitment";
 

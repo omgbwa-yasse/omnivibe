@@ -1,0 +1,22 @@
+# Add-on of module website: boutique en ligne — catalogue des produits, panier, commande, facture à la confirmation.
+name: website_shop
+label: Boutique en ligne
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, products, contacts, sales]
+permissions:
+  actions:
+    website_shop.view: Consulter les commandes en ligne
+    website_shop.manage: Modifier les commandes en ligne et les produits publiés
+    website_shop.operate: Confirmer, expédier, livrer ou annuler une commande en ligne
+settings:
+  - { key: numbering.pattern, code: P01, type: template, default: "WEB-{YYYY}-{SEQ:5}", scope: [entity], section: addons, editable_by: website.admin, label: Format du numéro des commandes en ligne }
+  - { key: delivery_fee, code: P02, type: decimal, default: "0", scope: [organisation, entity], section: addons, editable_by: website.admin, label: Frais de livraison ajoutés aux commandes livrées }
+  - { key: min_order, code: P03, type: decimal, default: "0", scope: [organisation, entity], section: addons, editable_by: website.admin, label: Montant minimal d'une commande }
+events:
+  emits: [website_shop.order_placed, website_shop.order_confirmed]
+  consumes: []

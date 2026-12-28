@@ -1,0 +1,21 @@
+# Add-on of module ai_assistant: L'assistant répond à partir des documents de tous les modules et cite ses sources.
+name: ai_rag
+label: Réponses sourcées
+kind: addon
+parent: ai_assistant
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [ai_assistant, search_fulltext]
+permissions:
+  actions:
+    ai_rag.view: Consulter les données de l'add-on
+    ai_rag.manage: Créer et modifier les fiches de l'add-on
+    ai_rag.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []
+settings:
+  - { key: max_sources, code: P01, type: integer, default: 8, scope: [organisation, entity], section: addons, editable_by: ai_rag.manage, label: Extraits envoyés au plus par question }
+  - { key: excerpt_chars, code: P02, type: integer, default: 600, scope: [organisation, entity], section: addons, editable_by: ai_rag.manage, label: Longueur d un extrait (caractères) }

@@ -68,3 +68,8 @@ def receipt(request, pk: int):
 
 urlpatterns = ([path("payments/payments/<int:pk>/receipt", receipt)] + methods.urls() + payments.urls()
                + allocations.urls() + batches.urls())
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("payments", "payments", "batches")

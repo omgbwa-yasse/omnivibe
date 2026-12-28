@@ -23,11 +23,14 @@ export function FormDialog({
   label,
   tone = "primary",
   done,
+  autoOpen,
   children,
 }: {
   label: React.ReactNode;
   tone?: "primary" | "secondary";
   done?: unknown;
+  /** Open on arrival (side menu « New … » button, ?new=1). */
+  autoOpen?: boolean;
   children: React.ReactNode;
 }) {
   const { t } = useT();
@@ -48,6 +51,9 @@ export function FormDialog({
   useEffect(() => {
     if (done) ref.current?.close();
   }, [done]);
+  useEffect(() => {
+    if (autoOpen && !ref.current?.open) ref.current?.showModal();
+  }, [autoOpen]);
   return (
     <>
       <button

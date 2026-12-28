@@ -29,3 +29,8 @@ sessions = VResource(model=Session, endpoint=f"{M}/sessions", module=M, label="S
 urlpatterns = disciplines.urls() + files.urls() + packages.urls() + sessions.urls()
 
 from . import dashboard  # noqa: E402,F401
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("paramedical", "sessions", "files")

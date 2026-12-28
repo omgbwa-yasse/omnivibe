@@ -1,0 +1,18 @@
+# Add-on of module treasury: prévision de trésorerie à 13 semaines : soldes, créances et dettes échues, prévisions, scénarios.
+name: treasury_forecast
+label: 13-week cash forecast
+kind: addon
+parent: treasury
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [treasury]
+permissions:
+  actions:
+    treasury_forecast.view: Consulter les données de l'add-on
+    treasury_forecast.manage: Créer et modifier les fiches de l'add-on
+    treasury_forecast.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [treasury_forecast.shortfall]
+  consumes: []

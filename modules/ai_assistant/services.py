@@ -218,6 +218,11 @@ def _history(conv: Conversation) -> list[dict]:
     last = conv.messages.filter(role=Message.Role.USER).order_by("-id").values_list("content", flat=True).first()
     if line := mentions.extra_lines(conv.user, conv.entity_id, last or ""):            # tagged agents
         system = f"{system}\n\n{line}" if system else line
+    asked = conv.messages.filter(role=Message.Role.USER).order_by("-id").values_list("data", flat=True).first()
+    if asked and asked.get("skills"):                                                  # skills a screen asked for
+        text, _loaded = skills.injected(conv.user, conv.entity_id, asked["skills"])
+        if text:
+            system = f"{system}\n\n{text}" if system else text
     out: list[dict] = [{"role": "system", "content": system}]
     for m in conv.messages.all():
         item: dict = {"role": m.role, "content": m.content}
@@ -300,7 +305,7 @@ def close_conversation(*, user, conversation: Conversation) -> Conversation:
     return conversation
 
 
-def send_message(*, user, conversation: Conversation, text: str) -> Message:
+def send_message(*, user, conversation: Conversation, text: str, skills: list[str] | None = None) -> Message:
     """A02, A03 — the user's question and the assistant's answer."""
     if conversation.user_id != user.pk:
         raise PermissionDenied(perms.USE)
@@ -309,7 +314,12 @@ def send_message(*, user, conversation: Conversation, text: str) -> Message:
         raise ValidationError({"text": [_("Write a message.")]})
     if conversation.tool_calls.filter(status=ToolCall.Status.PENDING).exists():
         raise ValidationError({"text": [_("Confirm or refuse the pending action first.")]})
-    Message.objects.create(conversation=conversation, role=Message.Role.USER, content=text.strip()[:20000])
+    data = {}
+    if skills:
+        from . import skills as skill_lib
+        data = {"skills": [str(s)[:80] for s in skills[:8]]}
+        data["skills_loaded"] = skill_lib.injected(user, conversation.entity_id, data["skills"])[1]
+    Message.objects.create(conversation=conversation, role=Message.Role.USER, content=text.strip()[:20000], data=data)
     if not conversation.title:
         conversation.title = text.strip()[:80]
     conversation.save()

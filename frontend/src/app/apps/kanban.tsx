@@ -55,14 +55,14 @@ export function KanbanBoard({
     <div className="flex flex-col gap-2">
       {refused && <FormAlert state={{ error: text.moveRefused }} />}
       <FormAlert state={state} />
-      <div className="flex gap-3 overflow-x-auto pb-2" aria-busy={pending}>
+      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:snap-none" aria-busy={pending}>
         {columns.map((col) => {
           const mine = cards.filter((c) => c.status === col.value);
           return (
             <section
               key={col.value}
               aria-labelledby={`col-${col.value}`}
-              className={`flex w-64 shrink-0 flex-col gap-2 rounded-lg bg-gray-50 p-2 transition-opacity dark:bg-gray-900 ${over === col.value ? "ring-2 ring-brand" : ""} ${dragging && dragging.status !== col.value && !moveFor(dragging, col.value) ? "opacity-50" : ""}`}
+              className={`flex w-[85vw] shrink-0 snap-start flex-col sm:w-64 gap-2 rounded-lg bg-gray-50 p-2 transition-opacity dark:bg-gray-900 ${over === col.value ? "ring-2 ring-brand" : ""} ${dragging && dragging.status !== col.value && !moveFor(dragging, col.value) ? "opacity-50" : ""}`}
               onDragOver={(e) => {
                 if (!canMove || !dragged.current) return;
                 e.preventDefault();

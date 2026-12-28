@@ -13,6 +13,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from omni.core.models import OmniModel
+from omni.core.models import ReferenceModel as CoreReferenceModel
 
 MONEY = {"max_digits": 16, "decimal_places": 2, "default": Decimal("0")}
 
@@ -21,16 +22,11 @@ def _code_unique(name: str) -> list[models.UniqueConstraint]:
     return [models.UniqueConstraint(fields=["entity", "code"], name=f"pay_{name}_code_unique")]
 
 
-class ReferenceModel(OmniModel):
-    """Common shape of the references: code per entity, label, archived instead of deleted when used (T6)."""
-    code = models.CharField(_("code"), max_length=30)
-    name = models.CharField(_("name"), max_length=150)
-    is_system = models.BooleanField(_("delivered by the pack"), default=False, editable=False)
-    is_active = models.BooleanField(_("active"), default=True)
-
-    class Meta:
+class ReferenceModel(CoreReferenceModel):
+    """Payroll references: ordered by code, shown as « code name »."""
+    class Meta(CoreReferenceModel.Meta):
         abstract = True
-        ordering = ["code"]
+        ordering = ["order", "code"]
 
     def __str__(self) -> str:
         return f"{self.code} {self.name}"

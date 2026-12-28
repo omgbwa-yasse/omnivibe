@@ -1,0 +1,18 @@
+# Add-on of module forms: chaque réponse retrouve ou crée la fiche contact (email, puis téléphone).
+name: forms_contacts
+label: Réponses vers Contacts
+kind: addon
+parent: forms
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [forms, contacts]
+permissions:
+  actions:
+    forms_contacts.view: Consulter les données de l'add-on
+settings:
+  - { key: require_consent, code: P01, type: boolean, default: false, scope: [organisation, entity], section: addons, editable_by: forms.admin, label: "Créer le contact seulement si la personne a donné son consentement" }
+events:
+  emits: []
+  consumes: [forms.submission.received]

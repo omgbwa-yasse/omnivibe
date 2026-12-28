@@ -1,0 +1,22 @@
+# Add-on of module products: galerie d'images par article : image principale, ordre, texte alternatif, formats et poids contrôlés.
+name: products_images
+label: Product images
+kind: addon
+parent: products
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [products]
+permissions:
+  actions:
+    products_images.view: Consulter les données de l'add-on
+    products_images.manage: Créer et modifier les fiches de l'add-on
+    products_images.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []
+settings:
+  - { key: max_kb, code: P01, type: integer, default: 2048, scope: [organisation, entity], section: addons, editable_by: products_images.manage, label: Poids maximal d une image (Ko) }
+  - { key: max_pixels, code: P02, type: integer, default: 4000, scope: [organisation, entity], section: addons, editable_by: products_images.manage, label: Côté maximal (pixels) }
+  - { key: max_images, code: P03, type: integer, default: 12, scope: [organisation, entity], section: addons, editable_by: products_images.manage, label: Images maximum par article }

@@ -1,0 +1,20 @@
+# Add-on of module crm: activités commerciales (rendez-vous, appels) placées dans l'agenda du commercial et tenues à jour dans les deux sens.
+name: crm_calendar_sync
+label: CRM calendar sync
+kind: addon
+parent: crm
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [crm, calendar]
+permissions:
+  actions:
+    crm_calendar_sync.view: Consulter les données de l'add-on
+    crm_calendar_sync.manage: Créer et modifier les fiches de l'add-on
+    crm_calendar_sync.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: [calendar.event_updated, calendar.event_cancelled]
+settings:
+  - { key: default_minutes, code: P01, type: integer, default: 30, scope: [organisation, entity], section: addons, editable_by: crm_calendar_sync.manage, label: Durée par défaut d un rendez-vous (minutes) }

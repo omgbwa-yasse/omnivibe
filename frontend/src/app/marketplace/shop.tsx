@@ -4,14 +4,13 @@ import Link from "next/link";
 import { AppLogo } from "@/components/app-logo";
 import { createElement, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Search, ShoppingBag } from "lucide-react";
+import { Puzzle, Search, ShoppingBag } from "lucide-react";
 
 import { LINKS } from "@/components/nav-links";
 import { useT } from "@/i18n/client";
 import { APP_ICONS } from "@/lib/app-icons";
 import { moduleIcon } from "@/lib/record-icons";
-
-import { appDetail, setInstalled, type AppDetail } from "./actions";
+import { setInstalled } from "./actions";
 
 export type ShopApp = {
   name: string;
@@ -31,13 +30,24 @@ type Status = "all" | "installed" | "available";
 type Kind = "all" | "module" | "addon" | "pack";
 const kindOf = (k: string): Exclude<Kind, "all"> => (k === "addon" ? "addon" : k.endsWith("_pack") ? "pack" : "module");
 
-function Icon({ name }: { name: string }) {
-  if (APP_ICONS.has(name)) {
-    return <AppLogo name={name} className="size-12" />;
-  }
+function Icon({ name, addon }: { name: string; addon: boolean }) {
   return (
-    <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-subtle text-brand">
-      {createElement(moduleIcon(name), { className: "size-6", "aria-hidden": true })}
+    <span className="relative block">
+      {APP_ICONS.has(name) ? (
+        <AppLogo name={name} className="size-24" />
+      ) : (
+        <span className="grid size-24 shrink-0 place-items-center rounded-[22%] bg-brand-subtle text-brand">
+          {createElement(moduleIcon(name), { className: "size-10", "aria-hidden": true })}
+        </span>
+      )}
+      {addon && (
+        <span
+          className="absolute -bottom-1 -end-1 grid size-7 place-items-center rounded-full border-2 border-surface bg-violet-600 text-white shadow-sm"
+          title="Extension"
+        >
+          <Puzzle className="size-3.5" aria-label="Extension" />
+        </span>
+      )}
     </span>
   );
 }
@@ -64,7 +74,6 @@ export function Shop({ apps: raw, canManage, en }: { apps: ShopApp[]; canManage:
   const [kind, setKind] = useState<Kind>("all");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
-  const [confirm, setConfirm] = useState<{ app: ShopApp; detail: AppDetail } | null>(null);
   const [, start] = useTransition();
 
   const categories = useMemo(() => {
@@ -92,19 +101,8 @@ export function Shop({ apps: raw, canManage, en }: { apps: ShopApp[]; canManage:
     start(async () => {
       const r = await setInstalled(app.name, install);
       setBusy("");
-      setConfirm(null);
       if (!r.ok) setError(`${app.label} — ${r.message}`);
       router.refresh();
-    });
-  };
-  const askOff = (app: ShopApp) => {
-    setBusy(app.name);
-    setError("");
-    start(async () => {
-      const r = await appDetail(app.name);
-      setBusy("");
-      if (r.ok) setConfirm({ app, detail: r.detail });
-      else setError(`${app.label} — ${r.message}`);
     });
   };
 
@@ -234,51 +232,21 @@ export function Shop({ apps: raw, canManage, en }: { apps: ShopApp[]; canManage:
             </p>
           )}
 
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8">
             {shown.map((a) => (
-              <li key={a.name} className="card flex flex-col gap-3 p-4">
-                <div className="flex items-start gap-3">
-                  <Icon name={a.name} />
-                  <div className="min-w-0">
-                    <h2 className="truncate font-semibold" title={a.label}>
-                      {a.label}
-                    </h2>
-                    <p className="text-xs text-muted">
-                      {a.categoryLabel}
-                      {a.number ? ` · n° ${a.number}` : ""} · v{a.version}
-                    </p>
-                  </div>
-                </div>
-                <p className="line-clamp-3 flex-1 text-sm text-muted">{a.description}</p>
-                {a.requires.length > 0 && (
-                  <p className="text-xs text-muted">
-                    {kindOf(a.kind) === "addon" ? T("Relie", "Links") : T("Nécessite", "Requires")} :{" "}
-                    {a.requires.join(", ")}
-                  </p>
-                )}
-                <div className="flex items-center gap-2">
-                  {a.installed ? (
-                    <>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-success-subtle px-2 py-0.5 text-xs font-medium text-success-text">
-                        <Check className="size-3.5" aria-hidden /> {T("Installée", "Installed")}
-                      </span>
-                      {a.href && (
-                        <Link href={a.href} className="ms-auto text-sm font-medium text-brand hover:underline">
-                          {T("Ouvrir", "Open")}
-                        </Link>
-                      )}
-                      {canManage && (
-                        <button
-                          type="button"
-                          className={`btn-secondary text-sm ${a.href ? "" : "ms-auto"}`}
-                          disabled={busy === a.name}
-                          onClick={() => askOff(a)}
-                        >
-                          {T("Désactiver", "Switch off")}
-                        </button>
-                      )}
-                    </>
-                  ) : canManage ? (
+              <li key={a.name} className="card flex min-w-0 flex-col items-center gap-2 p-3 text-center">
+                <Link
+                  href={`/marketplace/${a.name}`}
+                  className="flex w-full flex-col items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                >
+                  <Icon name={a.name} addon={kindOf(a.kind) === "addon"} />
+                  <h2 className="w-full text-sm font-semibold leading-tight" title={a.label}>
+                    {a.label}
+                  </h2>
+                  <p className="w-full text-xs text-muted">{a.categoryLabel}</p>
+                </Link>
+                <div className="mt-auto flex min-h-8 items-center justify-center gap-2">
+                  {!a.installed && canManage ? (
                     <button
                       type="button"
                       className="btn-primary ms-auto text-sm"
@@ -287,7 +255,7 @@ export function Shop({ apps: raw, canManage, en }: { apps: ShopApp[]; canManage:
                     >
                       {busy === a.name ? T("Installation…", "Installing…") : T("Installer", "Install")}
                     </button>
-                  ) : (
+                  ) : a.installed ? null : (
                     <span className="ms-auto text-xs text-muted">
                       {T("Demandez à votre administrateur", "Ask your administrator")}
                     </span>
@@ -299,56 +267,6 @@ export function Shop({ apps: raw, canManage, en }: { apps: ShopApp[]; canManage:
           {!shown.length && <p className="card p-6 text-center text-muted">{T("Aucune application.", "No app.")}</p>}
         </div>
       </div>
-
-      {confirm && (
-        <div className="fixed inset-0 z-[1050] grid place-items-center bg-black/40 p-4" role="presentation">
-          <div role="alertdialog" aria-modal="true" aria-labelledby="off-title" className="card w-full max-w-md p-5">
-            <h2 id="off-title" className="mb-2 text-lg font-semibold">
-              {T("Désactiver", "Switch off")} {confirm.app.label} ?
-            </h2>
-            {confirm.detail.required_by.length > 0 ? (
-              <p className="text-sm">
-                {T(
-                  "Impossible pour l'instant : d'autres applications installées en ont besoin :",
-                  "Not possible yet: other installed apps need it:",
-                )}{" "}
-                <strong>
-                  {confirm.detail.required_by.map((n) => apps.find((x) => x.name === n)?.label ?? n).join(", ")}
-                </strong>
-                .
-              </p>
-            ) : (
-              <p className="text-sm">
-                {confirm.detail.records > 0
-                  ? T(
-                      `Cette application contient ${confirm.detail.records.toLocaleString("fr-FR")} fiche(s). Elles seront conservées et retrouvées à la réactivation.`,
-                      `This app holds ${confirm.detail.records.toLocaleString("en-GB")} record(s). They are kept and come back when it is switched on again.`,
-                    )
-                  : T("Cette application ne contient aucune fiche.", "This app holds no record.")}{" "}
-                {T(
-                  "Elle disparaîtra de l'accueil pour tous les utilisateurs de l'entité.",
-                  "It leaves the home page for every user of the entity.",
-                )}
-              </p>
-            )}
-            <div className="mt-4 flex justify-end gap-2">
-              <button type="button" className="btn-secondary" onClick={() => setConfirm(null)} autoFocus>
-                {T("Annuler", "Cancel")}
-              </button>
-              {confirm.detail.required_by.length === 0 && (
-                <button
-                  type="button"
-                  className="btn-primary bg-danger"
-                  disabled={busy === confirm.app.name}
-                  onClick={() => run(confirm.app, false)}
-                >
-                  {T("Désactiver", "Switch off")}
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -12,7 +12,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from modules.hr.models import Employee, Job
-from omni.core.models import OmniModel
+from omni.core.models import OmniModel, ReferenceModel
 
 MONEY = {"max_digits": 14, "decimal_places": 2, "default": Decimal("0")}
 USER = settings.AUTH_USER_MODEL
@@ -22,20 +22,6 @@ def _code_unique(name: str) -> list[models.UniqueConstraint]:
     return [models.UniqueConstraint(fields=["entity", "code"], name=f"trn_{name}_code_unique")]
 
 
-class ReferenceModel(OmniModel):
-    """Code unique in the entity (RG01); archived instead of deleted when used (T6)."""
-    code = models.CharField(_("code"), max_length=30)
-    name = models.CharField(_("name"), max_length=150)
-    is_system = models.BooleanField(_("delivered by default"), default=False, editable=False)
-    is_active = models.BooleanField(_("active"), default=True)
-    order = models.PositiveSmallIntegerField(_("order"), default=0)
-
-    class Meta:
-        abstract = True
-        ordering = ["order", "name"]
-
-    def __str__(self) -> str:
-        return self.name
 
 
 # ── SD01 Skills ─────────────────────────────────────────────────────────────────────────────

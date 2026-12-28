@@ -1,0 +1,18 @@
+# Add-on of module accounting: retraitement IFRS : correspondance des comptes SYSCOHADA vers les postes IFRS, écritures de retraitement, états IFRS.
+name: accounting_ifrs_ledger
+label: IFRS restatement
+kind: addon
+parent: accounting
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [accounting]
+permissions:
+  actions:
+    accounting_ifrs_ledger.view: Consulter les données de l'add-on
+    accounting_ifrs_ledger.manage: Créer et modifier les fiches de l'add-on
+    accounting_ifrs_ledger.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []

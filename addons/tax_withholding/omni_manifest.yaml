@@ -1,0 +1,18 @@
+# Add-on of module tax_engine: retenues à la source (précompte, IR sur honoraires, TVA retenue) : calcul, attestations, déclaration mensuelle.
+name: tax_withholding
+label: Withholding taxes
+kind: addon
+parent: tax_engine
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [tax_engine]
+permissions:
+  actions:
+    tax_withholding.view: Consulter les données de l'add-on
+    tax_withholding.manage: Créer et modifier les fiches de l'add-on
+    tax_withholding.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [tax_withholding.withheld, tax_withholding.posting_failed]
+  consumes: []

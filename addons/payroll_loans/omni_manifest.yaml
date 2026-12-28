@@ -1,0 +1,21 @@
+# Add-on of module payroll: prêts et avances sur salaire : échéancier, quotité cessible, retenue automatique en paie.
+name: payroll_loans
+label: Loans and salary advances
+kind: addon
+parent: payroll
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [payroll]
+permissions:
+  actions:
+    payroll_loans.view: Consulter les données de l'add-on
+    payroll_loans.manage: Créer et modifier les fiches de l'add-on
+    payroll_loans.operate: Exécuter les opérations de l'add-on
+settings:
+  - { key: max_ratio, code: P01, type: integer, default: 33, min: 1, max: 100, scope: [organisation, entity], editable_by: payroll_loans.manage, section: addons, label: Part maximale du salaire retenue par mois (%) }
+  - { key: allow_several, code: P02, type: boolean, default: false, scope: [organisation, entity], editable_by: payroll_loans.manage, section: addons, label: Autoriser plusieurs prêts en cours }
+events:
+  emits: [payroll_loans.approved, payroll_loans.repaid]
+  consumes: [payroll.closed]

@@ -6,13 +6,14 @@ import { selectEntity } from "@/app/actions";
 import { useT } from "@/i18n/client";
 import type { EntityRow } from "@/lib/api";
 
-/** Picks the current entity (cookie set by a Server Action). Submits on change. */
+/** Picks the current entity (cookie set by a Server Action). Submits on change.
+ *  Phones: only the building icon shows (44 px target); the invisible list over it opens the native picker. */
 export function EntitySwitcher({ entities, currentId }: { entities: EntityRow[]; currentId: number | null }) {
   const { t } = useT();
   if (!entities.length) return null;
   return (
-    <form action={selectEntity} className="flex items-center gap-1.5">
-      <Building2 className="size-4 shrink-0 text-muted" aria-hidden />
+    <form action={selectEntity} className="relative flex size-11 items-center justify-center gap-1.5 md:size-auto">
+      <Building2 className="size-5 shrink-0 text-muted md:size-4" aria-hidden />
       <label htmlFor="entity-switcher" className="sr-only">
         {t("nav.entity")}
       </label>
@@ -21,7 +22,7 @@ export function EntitySwitcher({ entities, currentId }: { entities: EntityRow[];
         name="entity"
         defaultValue={currentId ?? undefined}
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
-        className="input w-48 border-transparent bg-transparent hover:border-line"
+        className="input absolute inset-0 h-full w-full cursor-pointer opacity-0 md:static md:w-48 md:border-transparent md:bg-transparent md:opacity-100 md:hover:border-line"
       >
         {entities.map((e) => (
           <option key={e.id} value={e.id}>

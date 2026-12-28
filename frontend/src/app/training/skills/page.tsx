@@ -223,7 +223,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
             <p className="text-sm text-muted">{t("training.matrixEmpty")}</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="text-sm">
+              <table data-keep className="text-sm">
                 <thead className="text-left text-muted">
                   <tr>
                     <th className="p-1.5">{t("training.employee")}</th>

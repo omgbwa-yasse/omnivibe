@@ -53,3 +53,8 @@ shares = VResource(
 urlpatterns = [u for r in (mandates, listings, leads, visits, offers, deals, shares) for u in r.urls()]
 
 from . import dashboard  # noqa: E402,F401  (registers the indicators of /apps/real_estate_agency)
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("real_estate_agency", "mandates", "visits", "leads", "offers")

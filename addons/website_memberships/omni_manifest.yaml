@@ -1,0 +1,16 @@
+# Add-on of module website: catégories d'adhésion avec cotisation et adhésion en ligne.
+name: website_memberships
+label: Adhésion en ligne
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, memberships, contacts]
+permissions:
+  actions:
+    website_memberships.view: Consulter les données de l'add-on
+events:
+  emits: []
+  consumes: []

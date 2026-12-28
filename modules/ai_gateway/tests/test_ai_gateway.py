@@ -54,9 +54,11 @@ def test_catalog_reaches_modules_without_ai_code():
 
 
 def test_help_follows_the_rights(w):
-    names = run(w, w.alice, "help")["output"].splitlines()[1].split()
+    def top(user):  # `tasks+2` = the module and its add-ons; `tasks*` = only its add-ons are open
+        return [n.split("+")[0] for n in run(w, user, "help")["output"].splitlines()[1].split()]
+    names = top(w.alice)
     assert "tasks" in names
-    assert "tasks" not in run(w, w.bob, "help")["output"].splitlines()[1].split()
+    assert "tasks" not in top(w.bob)
     detail = run(w, w.alice, "help tasks/tasks")["output"]
     assert "new:" in detail and "title" in detail and "assign(" in detail
 

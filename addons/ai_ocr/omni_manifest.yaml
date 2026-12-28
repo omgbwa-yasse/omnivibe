@@ -1,0 +1,24 @@
+# Add-on of module ai_gateway: Lecture du texte des images et des scans de tous les modules (Tesseract), pour la recherche et l'IA.
+name: ai_ocr
+label: Reconnaissance de texte (OCR)
+kind: addon
+parent: ai_gateway
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [ai_gateway]
+permissions:
+  actions:
+    ai_ocr.view: Consulter les données de l'add-on
+    ai_ocr.manage: Créer et modifier les fiches de l'add-on
+    ai_ocr.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []
+settings:
+  - { key: tesseract_path, code: P01, type: text, default: "", scope: [organisation], section: addons, editable_by: ai_ocr.manage, label: Chemin du programme Tesseract (vide = recherche automatique) }
+  - { key: languages, code: P02, type: text, default: "fra+eng", scope: [organisation], section: addons, editable_by: ai_ocr.manage, label: Langues lues (codes Tesseract séparés par +) }
+  - { key: max_mb, code: P03, type: integer, default: 20, scope: [organisation], section: addons, editable_by: ai_ocr.manage, label: Taille maximale lue (Mo) }
+  - { key: max_pages, code: P04, type: integer, default: 30, scope: [organisation], section: addons, editable_by: ai_ocr.manage, label: Pages lues au plus dans un PDF scanné }
+  - { key: timeout_seconds, code: P05, type: integer, default: 60, scope: [organisation], section: addons, editable_by: ai_ocr.manage, label: Durée maximale de lecture d une image (secondes) }

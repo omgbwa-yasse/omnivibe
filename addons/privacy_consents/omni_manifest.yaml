@@ -1,0 +1,20 @@
+# Add-on of module privacy: registre des consentements par personne et par traitement : recueil, preuve, retrait, vérification par les autres modules.
+name: privacy_consents
+label: Consents
+kind: addon
+parent: privacy
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [privacy, contacts]
+permissions:
+  actions:
+    privacy_consents.view: Consulter les données de l'add-on
+    privacy_consents.manage: Créer et modifier les fiches de l'add-on
+    privacy_consents.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [privacy_consents.given, privacy_consents.withdrawn]
+  consumes: [privacy.request_answered]
+scheduled_tasks:
+  - { name: privacy_consents_expire, command: privacy_consents_expire, schedule: "15 2 * * *" }

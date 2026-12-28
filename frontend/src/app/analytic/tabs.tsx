@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AddonLink } from "@/components/addon-link";
+
 import { getT } from "@/i18n/server";
 
 const TABS = [
@@ -23,6 +25,9 @@ export async function AnalyticTabs({ current }: { current: (typeof TABS)[number]
           {t(label)}
         </Link>
       ))}
+      <span className="ms-auto flex flex-wrap gap-1">
+        <AddonLink addon="analytic_allocation_keys" href="/apps/analytic_allocation_keys" label="Clés de répartition" />
+      </span>
     </nav>
   );
 }

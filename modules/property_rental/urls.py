@@ -343,3 +343,8 @@ res(IndexValue, "index-values", "Valeurs d'indice", REFS, IV, IV, filters={"seri
 urlpatterns = [u for r in R for u in r.urls()]
 
 from . import dashboard  # noqa: E402,F401  (registers the indicators of /apps/property_rental)
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("property_rental", "leases", "rent-calls", "payments", "reminders")

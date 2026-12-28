@@ -1,0 +1,18 @@
+# Add-on of module fixed_assets: inventaire physique des immobilisations par code-barres ou RFID : campagnes, scans, manquants, déplacés, inconnus.
+name: fixed_assets_inventory_scan
+label: Asset inventory by scan
+kind: addon
+parent: fixed_assets
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [fixed_assets]
+permissions:
+  actions:
+    fixed_assets_inventory_scan.view: Consulter les données de l'add-on
+    fixed_assets_inventory_scan.manage: Créer et modifier les fiches de l'add-on
+    fixed_assets_inventory_scan.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []

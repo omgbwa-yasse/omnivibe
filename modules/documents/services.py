@@ -10,6 +10,7 @@ access beyond dictionaries, so a template written by an administrator cannot run
 from __future__ import annotations
 
 import datetime as dt
+import logging
 import re
 from typing import Any
 
@@ -109,12 +110,25 @@ def draw_letterhead(page: Page, entity: Entity, head: Letterhead | None, *, numb
     return y - 24
 
 
+# Renderers added by add-ons: fn(entity_id=, code=, context=, title=) -> PDF bytes, or None to let the built-in
+# letter rendering go on. The first that answers wins.
+RENDERERS: list = []
+
+
 def render_pdf(*, entity_id: int, context: dict | None = None, code: str | None = None, body: str | None = None,
                title: str = "") -> bytes:
     """A03 — letter-style PDF: letterhead, title, wrapped body, mandatory mentions on every page."""
     entity = Entity.objects.get(pk=entity_id)
     ctx = {**_entity_context(entity), **(context or {})}
     if code:
+        for renderer in RENDERERS:  # an add-on rendering this template its own way (e.g. HTML and CSS)
+            try:
+                out = renderer(entity_id=entity_id, code=code, context=ctx, title=title)
+            except Exception:  # noqa: BLE001 — the built-in rendering stays the fallback
+                logging.getLogger(__name__).exception("documents renderer %s", code)
+                out = None
+            if out:
+                return out
         subject, body, _custom = current(entity_id, code)
         title = title or fill(subject, ctx)
     text = fill(body or "", ctx)

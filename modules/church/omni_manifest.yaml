@@ -1,0 +1,196 @@
+# Manifeste du module 145 Église.
+name: church
+number: 145
+label: Église
+kind: module
+category: associations
+version: 0.2.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts]
+  configured: []
+  addons: []
+  packs: []
+settings:
+  - {key: numbering.member_pattern, code: P01, type: template, default: "MBR-{SEQ:5}", scope: [entity], editable_by: church.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro de membre}
+  - {key: membership.min_age, code: P02, type: integer, default: 12, min: 0, max: 30, scope: [organisation, entity], editable_by: church.admin, section: general, label: Âge minimal pour devenir membre}
+  - {key: membership.require_baptism, code: P03, type: boolean, default: false, scope: [organisation, entity], editable_by: church.admin, section: general, label: Baptême enregistré exigé pour devenir membre}
+  - {key: attendance.absence_weeks, code: P04, type: integer, default: 4, min: 1, max: 52, scope: [organisation, entity], editable_by: church.admin, section: general, label: Semaines d'absence avant un suivi pastoral}
+  - {key: giving.tithe_named, code: P05, type: boolean, default: true, scope: [organisation, entity], editable_by: church.admin, section: general, label: La dîme est toujours enregistrée au nom du donateur}
+  - {key: numbering.receipt_pattern, code: P06, type: template, default: "REC-{YYYY}-{SEQ:6}", scope: [entity], editable_by: church.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des reçus de dons}
+  - {key: numbering.register_pattern, code: P07, type: template, default: "{TYPE}-{YYYY}-{SEQ:4}", scope: [entity], editable_by: church.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des registres (par type d'acte)}
+  - {key: accounting.cash_account, code: P08, type: text, default: "571", scope: [organisation, entity], editable_by: church.admin, section: general, label: Compte de caisse débité quand les dons passent en comptabilité}
+configuration_checks: [C01, C02]
+reference_data: [GroupKind, SacramentType, ServiceType, Fund, IntegrationPath]
+reports: {R02: certificate, R03: attestation, R04: giving_statement, R05: absentees, R06: attendance_trend, R07: cell_summary, R08: network_summary}
+default_positions: [pastor, secretary, treasurer, group_leader, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    GroupKind:
+      actions:
+        view_groupkind: Consulter (Types de groupes)
+        add_groupkind: Créer (Types de groupes)
+        change_groupkind: Modifier, archiver (Types de groupes)
+    SacramentType:
+      actions:
+        view_sacramenttype: Consulter (Sacrements et actes)
+        add_sacramenttype: Créer (Sacrements et actes)
+        change_sacramenttype: Modifier, archiver (Sacrements et actes)
+    ServiceType:
+      actions:
+        view_servicetype: Consulter (Types de cultes)
+        add_servicetype: Créer (Types de cultes)
+        change_servicetype: Modifier, archiver (Types de cultes)
+    Fund:
+      actions:
+        view_fund: Consulter (Fonds et affectations)
+        add_fund: Créer (Fonds et affectations)
+        change_fund: Modifier, archiver (Fonds et affectations)
+    Member:
+      actions:
+        view_member: Consulter (Membres)
+        add_member: Créer (Membres)
+        change_member: Modifier, archiver (Membres)
+        admit_member: Transition « admit »
+    Household:
+      actions:
+        view_household: Consulter (Foyers)
+        add_household: Créer (Foyers)
+        change_household: Modifier, archiver (Foyers)
+    Group:
+      actions:
+        view_group: Consulter (Groupes et ministères)
+        add_group: Créer (Groupes et ministères)
+        change_group: Modifier, archiver (Groupes et ministères)
+    GroupMembership:
+      actions:
+        view_groupmembership: Consulter (Membres des groupes)
+        add_groupmembership: Créer (Membres des groupes)
+        change_groupmembership: Modifier, archiver (Membres des groupes)
+    SacramentRecord:
+      actions:
+        view_sacramentrecord: Consulter (Registres)
+        add_sacramentrecord: Créer (Registres)
+        change_sacramentrecord: Modifier, archiver (Registres)
+    Service:
+      actions:
+        view_service: Consulter (Cultes et réunions)
+        add_service: Créer (Cultes et réunions)
+        change_service: Modifier, archiver (Cultes et réunions)
+    Attendance:
+      actions:
+        view_attendance: Consulter (Présences)
+        add_attendance: Créer (Présences)
+        change_attendance: Modifier, archiver (Présences)
+    Contribution:
+      actions:
+        view_contribution: Consulter (Dîmes et offrandes)
+        add_contribution: Créer (Dîmes et offrandes)
+        change_contribution: Modifier, archiver (Dîmes et offrandes)
+        cancel_contribution: Transition « cancel »
+    Pledge:
+      actions:
+        view_pledge: Consulter (Engagements)
+        add_pledge: Créer (Engagements)
+        change_pledge: Modifier, archiver (Engagements)
+    PastoralVisit:
+      actions:
+        view_pastoralvisit: Consulter (Visites pastorales)
+        add_pastoralvisit: Créer (Visites pastorales)
+        change_pastoralvisit: Modifier, archiver (Visites pastorales)
+    PrayerRequest:
+      actions:
+        view_prayerrequest: Consulter (Sujets de prière)
+        add_prayerrequest: Créer (Sujets de prière)
+        change_prayerrequest: Modifier, archiver (Sujets de prière)
+    Intercession:
+      actions:
+        view_intercession: Consulter (Intercesseurs)
+        add_intercession: Créer (Intercesseurs)
+        change_intercession: Modifier, archiver (Intercesseurs)
+    IntegrationPath:
+      actions:
+        view_integrationpath: Consulter (Parcours d'intégration)
+        add_integrationpath: Créer (Parcours d'intégration)
+        change_integrationpath: Modifier, archiver (Parcours d'intégration)
+    IntegrationStep:
+      actions:
+        view_integrationstep: Consulter (Étapes des parcours)
+        add_integrationstep: Créer (Étapes des parcours)
+        change_integrationstep: Modifier, archiver (Étapes des parcours)
+    Enrollment:
+      actions:
+        view_enrollment: Consulter (Intégration des nouveaux)
+        add_enrollment: Créer (Intégration des nouveaux)
+        change_enrollment: Modifier, archiver (Intégration des nouveaux)
+    StepProgress:
+      actions:
+        view_stepprogress: Consulter (Avancement des étapes)
+        add_stepprogress: Créer (Avancement des étapes)
+        change_stepprogress: Modifier, archiver (Avancement des étapes)
+    FollowUp:
+      actions:
+        view_followup: Consulter (Suivi des contacts)
+        add_followup: Créer (Suivi des contacts)
+        change_followup: Modifier, archiver (Suivi des contacts)
+    CellReport:
+      actions:
+        view_cellreport: Consulter (Rapports de cellules)
+        add_cellreport: Créer (Rapports de cellules)
+        change_cellreport: Modifier, archiver (Rapports de cellules)
+    Oikos:
+      actions:
+        view_oikos: Consulter (Cercle à évangéliser (oikos))
+        add_oikos: Créer (Cercle à évangéliser (oikos))
+        change_oikos: Modifier, archiver (Cercle à évangéliser (oikos))
+    ServiceItem:
+      actions:
+        view_serviceitem: Consulter (Déroulé du culte)
+        add_serviceitem: Créer (Déroulé du culte)
+        change_serviceitem: Modifier, archiver (Déroulé du culte)
+    Sermon:
+      actions:
+        view_sermon: Consulter (Prédications)
+        add_sermon: Créer (Prédications)
+        change_sermon: Modifier, archiver (Prédications)
+    Appointment:
+      actions:
+        view_appointment: Consulter (Rendez-vous pastoraux)
+        add_appointment: Créer (Rendez-vous pastoraux)
+        change_appointment: Modifier, archiver (Rendez-vous pastoraux)
+    CounselingNote:
+      actions:
+        view_counselingnote: Consulter (Notes d'accompagnement)
+        add_counselingnote: Créer (Notes d'accompagnement)
+        change_counselingnote: Modifier, archiver (Notes d'accompagnement)
+    Campaign:
+      actions:
+        view_campaign: Consulter (Campagnes de collecte)
+        add_campaign: Créer (Campagnes de collecte)
+        change_campaign: Modifier, archiver (Campagnes de collecte)
+    ChurchTransfer:
+      actions:
+        view_churchtransfer: Consulter (Transferts entre églises)
+        add_churchtransfer: Créer (Transferts entre églises)
+        change_churchtransfer: Modifier, archiver (Transferts entre églises)
+    Testimony:
+      actions:
+        view_testimony: Consulter (Témoignages)
+        add_testimony: Créer (Témoignages)
+        change_testimony: Modifier, archiver (Témoignages)
+        publish_testimony: Transition « publish »
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - church.campaign.closed
+  - church.gift.cancelled
+  - church.member.admitted
+  - church.member.deceased
+  - church.member.transferred
+  - church.testimony.published
+  consumes: []

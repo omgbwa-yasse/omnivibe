@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AddonLink } from "@/components/addon-link";
+
 import { getT } from "@/i18n/server";
 
 const TABS = [
@@ -42,6 +44,9 @@ export async function FleetTabs({ current, rights }: { current: Key; rights: Rig
           {t(`fleet.tabs.${tab.key}`)}
         </Link>
       ))}
+      <span className="ms-auto flex flex-wrap gap-1">
+        <AddonLink addon="fleet_optimizer" href="/apps/fleet_optimizer" label="Optimisation des tournées" />
+      </span>
     </nav>
   );
 }

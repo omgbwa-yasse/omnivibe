@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Download, FileX, Lock, Mail as MailIcon } from "lucide-react";
 
+import { AddonLink } from "@/components/addon-link";
 import { ApiErrorState, ControlPanel, StatusBar } from "@/components/ui";
 import { getT } from "@/i18n/server";
 
@@ -56,7 +57,9 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
     <>
       <ControlPanel
         crumbs={[{ label: t("archives.title"), href: "/archives" }, { label: doc.masked ? "…" : doc.title }]}
-      />
+      >
+        <AddonLink addon="evidential_archiving" href={`/archives/${doc.id}/attestation`} label="Attestation d'intégrité" />
+      </ControlPanel>
       <div className="overflow-x-auto border-b border-line bg-surface px-4 py-2">
         <StatusBar
           label={t("archives.col.status")}

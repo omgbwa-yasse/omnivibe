@@ -1,0 +1,21 @@
+# Add-on of module notifications: Notifications poussées sur le navigateur et le téléphone (Web Push), même application fermée.
+name: notifications_push
+label: Notifications sur l'appareil
+kind: addon
+parent: notifications
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [notifications]
+permissions:
+  actions:
+    notifications_push.view: Consulter les données de l'add-on
+    notifications_push.manage: Créer et modifier les fiches de l'add-on
+    notifications_push.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []
+settings:
+  - { key: max_failures, code: P01, type: integer, default: 5, scope: [organisation], section: addons, editable_by: notifications_push.manage, label: Échecs de suite avant de retirer un appareil }
+  - { key: respect_muted, code: P02, type: boolean, default: true, scope: [organisation, entity], section: addons, editable_by: notifications_push.manage, label: Ne pas pousser les notifications coupées par l utilisateur }

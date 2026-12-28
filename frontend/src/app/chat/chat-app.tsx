@@ -352,6 +352,8 @@ export function ChatApp({
   const [people, setPeople] = useState<Person[]>([]);
   const [picked, setPicked] = useState<Person[]>([]);
   const [status, setStatus] = useState("available");
+  // Phones: the list of conversations or one conversation, never both side by side.
+  const [phoneList, setPhoneList] = useState(true);
   const lastId = useRef(0);
   const bottom = useRef<HTMLDivElement>(null);
 
@@ -507,8 +509,16 @@ export function ChatApp({
   );
 
   return (
-    <div className="grid h-[calc(100vh-7rem)] grid-cols-[16rem_1fr] overflow-hidden" data-testid="chat">
-      <aside className="flex flex-col gap-3 overflow-y-auto border-r p-2">
+    <div
+      className="grid h-[calc(100dvh-11rem)] grid-cols-1 overflow-hidden md:h-[calc(100vh-7rem)] md:grid-cols-[16rem_1fr]"
+      data-testid="chat"
+      onClickCapture={(e) => {
+        // A conversation or a panel chosen in the list opens it full screen on a phone.
+        if (phoneList && (e.target as HTMLElement).closest("aside li button, aside section > div button"))
+          setPhoneList(false);
+      }}
+    >
+      <aside className={`flex flex-col gap-3 overflow-y-auto border-r p-2 ${phoneList ? "" : "max-md:hidden"}`}>
         <label className="text-xs text-muted">
           <select
             className="input mt-1 w-full"
@@ -551,8 +561,17 @@ export function ChatApp({
         </section>
       </aside>
 
-      <div className={`grid overflow-hidden ${thread ? "grid-cols-[1fr_22rem]" : "grid-cols-1"}`}>
-        <main className="flex min-h-0 flex-col">
+      <div
+        className={`grid grid-cols-1 overflow-hidden ${thread ? "md:grid-cols-[1fr_22rem]" : ""} ${phoneList ? "max-md:hidden" : ""}`}
+      >
+        <main className={`flex min-h-0 flex-col ${thread ? "max-md:hidden" : ""}`}>
+          <button
+            type="button"
+            onClick={() => setPhoneList(true)}
+            className="flex min-h-11 items-center gap-1 border-b px-3 text-sm font-medium text-brand md:hidden"
+          >
+            ← Conversations
+          </button>
           {error && (
             <p role="alert" className="bg-red-50 px-3 py-1 text-sm text-red-800">
               {error}

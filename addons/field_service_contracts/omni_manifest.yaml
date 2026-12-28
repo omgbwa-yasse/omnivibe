@@ -1,0 +1,20 @@
+# Add-on of module field_service: contrats de service : sites couverts, heures incluses, délai d'intervention, interventions couvertes non facturées.
+name: field_service_contracts
+label: Service contracts
+kind: addon
+parent: field_service
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [field_service]
+permissions:
+  actions:
+    field_service_contracts.view: Consulter les données de l'add-on
+    field_service_contracts.manage: Créer et modifier les fiches de l'add-on
+    field_service_contracts.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [field_service_contracts.invoiced_covered]
+  consumes: [field_service.intervention_requested, field_service.intervention_closed]
+scheduled_tasks:
+  - { name: field_service_contracts_end, command: field_service_contracts_end, schedule: "30 5 * * *" }

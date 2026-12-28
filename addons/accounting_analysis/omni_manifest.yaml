@@ -1,0 +1,39 @@
+# Add-on « Analyse financière » de la Comptabilité (25) : soldes intermédiaires de gestion (SIG), ratios de
+# structure, de liquidité, de rentabilité et d'activité, comparaison N / N-1, sur les comptes de l'entité ou
+# sur une balance importée (client d'un cabinet, filiale). Regroupements SYSCOHADA.
+name: accounting_analysis
+label: Analyse financière
+kind: addon
+parent: accounting
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [accounting]
+  configured: []
+settings: []
+reports: {R01: import_analysis, R02: analyse_ledger}
+extension_points:
+  uses_services: [accounting ledger lines (read only)]
+  adds_endpoints: ["GET /api/v1/accounting_analysis/ledger"]
+own_tables: [omni_accounting_analysis_balanceimport, omni_accounting_analysis_balanceimportline]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    BalanceImport:
+      actions:
+        view_balanceimport: Consulter (Balances importées)
+        add_balanceimport: Créer (Balances importées)
+        change_balanceimport: Modifier, archiver (Balances importées)
+    BalanceImportLine:
+      actions:
+        view_balanceimportline: Consulter (Lignes de balance)
+        add_balanceimportline: Créer (Lignes de balance)
+        change_balanceimportline: Modifier, archiver (Lignes de balance)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits: []
+  consumes: []

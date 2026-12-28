@@ -1,0 +1,16 @@
+# Add-on of module website: forfaits de voyage et demande de réservation (dossier de voyage ouvert).
+name: website_travel
+label: Voyages sur le site
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, travel_agency, contacts]
+permissions:
+  actions:
+    website_travel.view: Consulter les données de l'add-on
+events:
+  emits: []
+  consumes: []

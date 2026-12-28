@@ -399,3 +399,8 @@ from . import dashboard  # noqa: E402,F401  (registers the indicators of /apps/w
 from omni.vertical import show_in_menu  # noqa: E402
 
 show_in_menu(M, "putaways", "picks", "discrepancies")
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("warehousing", "receipts", "orders", "stock", "waves")

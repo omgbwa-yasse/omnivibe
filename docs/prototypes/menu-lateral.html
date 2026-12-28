@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu latéral Omni</title>
+<meta name="claude:search" content="Prototype du menu latéral activable d'une application de gestion : une barre du haut avec les boutons du module, ou un menu à gauche avec des boutons épinglés, des catégories repliables, puis Statistiques et Configuration en pied. On change de module et de mode pour comparer les deux navigations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ef,#141311);--panel:light-dark(#fff,#1d1b19);--ink:light-dark(#1b1a18,#ece9e4);--mute:light-dark(#6b6760,#a29d95);--line:light-dark(#e2ded8,#2e2b27);--brand:#714b67;--accent:#c8371e;--hov:light-dark(#f1ecef,#2a2328)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.intro{max-width:1240px;margin:0 auto;padding:28px 16px 16px;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 6px}
+.intro p{margin:0;color:var(--mute);max-width:62ch}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select{font:16px inherit;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.sw input{width:20px;height:20px;accent-color:var(--brand)}
+.app{max-width:1240px;margin:0 auto 24px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);box-shadow:0 10px 30px #0001}
+.top{display:flex;align-items:center;gap:6px;height:52px;padding:0 12px;background:var(--brand);color:#fff}
+.top .logo{font-weight:700;margin-right:10px;white-space:nowrap}
+.top nav{display:flex;gap:2px;overflow-x:auto;flex:1}
+.top nav button{background:none;border:0;padding:6px 10px;border-radius:6px;white-space:nowrap;color:#fff;opacity:.9}
+.top nav button:hover,.top nav button[aria-current]{background:#ffffff26;opacity:1}
+.top .r{margin-left:auto;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.pill{background:#ffffff26;border-radius:6px;padding:5px 10px;font-size:13px}
+.av{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:13px}
+.dd{position:relative}
+.dd ul{position:absolute;top:100%;left:0;z-index:5;margin:4px 0 0;padding:6px;list-style:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-width:200px;box-shadow:0 8px 20px #0002}
+.dd li button{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:6px;color:var(--ink)}
+.dd li button:hover{background:var(--hov)}
+.body{display:flex;min-height:520px}
+aside{width:248px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:10px 8px;gap:2px;transition:width .15s}
+aside.min{width:58px}
+aside .head{display:flex;align-items:center;gap:8px;padding:6px 8px 10px;font-weight:700}
+aside .head span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+aside .fold{background:none;border:1px solid var(--line);border-radius:6px;width:30px;height:30px;flex:none}
+.it{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 10px;border:0;border-radius:6px;background:none;text-align:left;white-space:nowrap}
+.it:hover{background:var(--hov)}
+.it[aria-current]{background:var(--hov);color:var(--brand);font-weight:700}
+.it .ic{width:20px;height:20px;flex:none;border-radius:5px;background:var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--mute)}
+.it[aria-current] .ic{background:var(--brand);color:#fff}
+.it .n{margin-left:auto;background:var(--accent);color:#fff;border-radius:10px;font-size:12px;padding:0 7px;line-height:20px}
+.new{margin:6px 2px 4px;justify-content:center;background:var(--brand);color:#fff;font-weight:700}
+.new:hover{background:#5d3d55}
+.sep{height:1px;background:var(--line);margin:8px 4px}
+.cat{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:0 10px;border:0;background:none;font-size:13px;font-weight:700;color:var(--mute);text-align:left}
+.cat .ch{transition:transform .15s}.cat[aria-expanded=true] .ch{transform:rotate(90deg)}
+.sub .it{padding-left:20px;min-height:32px;font-size:14px}
+.foot{margin-top:auto}
+aside.min .lbl,aside.min .cat,aside.min .sub,aside.min .head span,aside.min .n{display:none}
+aside.min .new{padding:0}
+main{flex:1;padding:22px}
+.crumb{color:var(--mute);font-size:13px}
+main h2{font-size:26px;margin:2px 0 14px;line-height:1.1}
+.why{border-left:3px solid var(--accent);padding:8px 12px;background:var(--bg);border-radius:0 8px 8px 0;margin-bottom:16px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500}
+.rules{max-width:1240px;margin:0 auto 40px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.rules div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.rules b{display:block;margin-bottom:4px}
+.rules span{color:var(--mute);font-size:14px}
+.note{max-width:1240px;margin:0 auto;padding:0 16px 8px;color:var(--mute);font-size:13px}
+@media(max-width:700px){aside{width:58px}aside .lbl,aside .cat,aside .sub,aside .head span,aside .n{display:none}.top .pill{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="intro">
+  <div>
+    <h1>Le menu latéral, en option</h1>
+    <p>Activez le mode pour voir les boutons du module quitter la barre du haut et se ranger à gauche : 5 boutons épinglés au plus, puis 1 à 4 catégories, puis Statistiques et Configuration en pied.</p>
+  </div>
+  <div class="ctl">
+    <select id="mod" aria-label="Module"></select>
+    <label class="sw"><input type="checkbox" id="side"> Menu latéral <small style="color:var(--mute)">Alt+M</small></label>
+  </div>
+</section>
+<p class="note">Exemples tirés du classement de docs/menu-lateral.md ; les compteurs sont fictifs.</p>
+<div class="app">
+  <header class="top">
+    <span class="logo">Omni · <span id="tname"></span></span>
+    <nav id="tnav" aria-label="Menu du module"></nav>
+    <div class="r"><span class="pill">Rechercher…</span><span class="pill">Assistant</span><span class="av">MO</span></div>
+  </header>
+  <div class="body">
+    <aside id="aside" hidden aria-label="Menu latéral"></aside>
+    <main><div class="crumb" id="crumb"></div><h2 id="title"></h2><div class="why" id="why"></div><div id="list"></div></main>
+  </div>
+</div>
+<section class="rules">
+  <div><b>Hick</b><span>5 boutons épinglés au plus : on voit d'abord la file du jour, pas les 40 listes du module.</span></div>
+  <div><b>Miller</b><span>4 catégories au plus, 7 boutons par catégorie. Au-delà, on scinde.</span></div>
+  <div><b>Von Restorff</b><span>Un seul bouton plein, « Nouveau … ». Les compteurs rouges marquent seulement ce qui attend.</span></div>
+  <div><b>Jakob</b><span>Statistiques et Configuration toujours en pied, dans le même ordre, dans tous les modules.</span></div>
+  <div><b>Fitts</b><span>Toute la ligne est cliquable, 36 px de haut, même replié en colonne d'icônes.</span></div>
+  <div><b>Tesler</b><span>Les catégories restent repliées, sauf celle de la page ouverte.</span></div>
+</section>
+<script>
+{
+const M={
+ hr:{name:"Dossiers RH",pin:[["Employés",0],["Validations",4]],create:"Nouvel employé",groups:[["Documents",["Attestations","Procédures disciplinaires"]],["Suivi",["Rapports"]]],cfg:1},
+ crm:{name:"CRM",pin:[["Pipeline (kanban)",0],["Pistes",12],["Opportunités",0],["Activités",7]],create:"Nouvelle piste",groups:[["Pistes",["Doublons à vérifier","Envois des formulaires"]],["Relances",["Séquences","Inscriptions"]],["Équipes",["Équipes commerciales","Territoires","Domaines des comptes"]],["Suivi",["Entonnoir et prévisions","Objectifs"]]],cfg:1},
+ mail:{name:"Courrier",pin:[["À traiter",9],["En retard",3],["Tous",0]],create:"Enregistrer",groups:[["Sens",["Entrants","Sortants"]]],cfg:0},
+ ha:{name:"Archives historiques",pin:[["Unités de description",0],["Registre des entrées",0],["Communications",5],["Lecteurs",0]],groups:[["Description",["Indexation","Producteurs (ISAAR)","Relations"]],["Magasins",["Bâtiments","Salles","Rayonnages","Contenants","Relevés climatiques"]],["Conservation",["Constats d'état","Traitements","Prêts","Supports","Fichiers","Contrôles d'intégrité"]],["Salle de lecture",["Reproductions","Bordereaux","Éliminations"]]],cfg:1},
+ hosp:{name:"Hôpital",pin:[["Patients",0],["Consultations",4],["Hospitalisations",0]],create:"Nouveau patient",groups:[["Soins",["Prescriptions","Actes et fournitures"]],["Services",["Services d'hospitalisation"]]],cfg:1},
+ wf:{name:"Workflows",pin:[["Demandes",0],["Étapes à décider",6],["Circuits",0]],create:"Nouvelle demande",groups:[["Demandes",["Listes de contrôle","Signatures","Pièces","Observateurs","Journal"]],["Délégations",["Délégations et intérims","Liens de décision externe"]],["Automatisations",["Déclencheurs","Versions","Exécutions"]]],cfg:1}
+};
+const $=i=>document.getElementById(i);
+let st={mod:"crm",side:false,min:false,page:"Pipeline (kanban)",open:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem("omni-side")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("omni-side",JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const ini=s=>esc(s.replace(/[^A-Za-zÀ-ÿ]/g,"").slice(0,2));
+const cur=p=>p===st.page?' aria-current="page"':"";
+$("mod").innerHTML=Object.entries(M).map(([k,m])=>`<option value="${k}">${esc(m.name)}</option>`).join("");
+function topBar(m){
+  if(st.side){$("tnav").innerHTML="";return}
+  const flat=[...m.pin.map(p=>p[0])];
+  let h=flat.map(p=>`<button data-p="${esc(p)}"${cur(p)}>${esc(p)}</button>`).join("");
+  h+=m.groups.map((g,i)=>`<div class="dd"><button data-dd="${i}" aria-haspopup="menu" aria-expanded="false">${esc(g[0])} ▾</button></div>`).join("");
+  if(m.create)h+=`<button data-p="${esc(m.create)}"${cur(m.create)}>+ ${esc(m.create)}</button>`;
+  h+=`<button data-p="Statistiques"${cur("Statistiques")}>Statistiques</button>`;
+  if(m.cfg)h+=`<button data-p="Configuration"${cur("Configuration")}>Configuration</button>`;
+  $("tnav").innerHTML=h;
+}
+function side(m){
+  const a=$("aside");a.hidden=!st.side;a.classList.toggle("min",st.min);
+  if(!st.side)return;
+  const it=(p,n)=>`<button class="it" data-p="${esc(p)}"${cur(p)} title="${esc(p)}"><span class="ic">${ini(p)}</span><span class="lbl">${esc(p)}</span>${n?`<span class="n">${n}</span>`:""}</button>`;
+  let h=`<div class="head"><span>${esc(m.name)}</span><button class="fold" id="fold" aria-label="${st.min?"Déplier":"Replier"} le menu">${st.min?"»":"«"}</button></div>`;
+  h+=m.pin.map(p=>it(p[0],p[1])).join("");
+  if(m.create)h+=`<button class="it new" data-p="${esc(m.create)}" title="${esc(m.create)}"><span>+</span><span class="lbl">${esc(m.create)}</span></button>`;
+  h+=`<div class="sep"></div>`;
+  h+=m.groups.map((g,i)=>{const o=st.open[st.mod+i]??g[1].includes(st.page);return `<button class="cat" data-c="${i}" aria-expanded="${o}"><span class="ch">›</span>${esc(g[0])}</button>${o?`<div class="sub">${g[1].map(p=>it(p)).join("")}</div>`:""}`}).join("");
+  h+=`<div class="foot"><div class="sep"></div>${it("Statistiques")}${m.cfg?it("Configuration"):""}</div>`;
+  a.innerHTML=h;
+}
+function render(){
+  const m=M[st.mod];$("mod").value=st.mod;$("side").checked=st.side;$("tname").textContent=m.name;
+  topBar(m);side(m);
+  $("crumb").textContent=m.name+" / "+st.page;$("title").textContent=st.page;
+  $("why").textContent=st.side?"Mode latéral : la barre du haut ne garde que la recherche, l'assistant et le compte. Les boutons du module sont tous à gauche.":"Mode par défaut : les boutons du module sont dans la barre du haut, les catégories en listes déroulantes.";
+  $("list").innerHTML=`<table><thead><tr><th>Référence</th><th>Nom</th><th>État</th></tr></thead><tbody>${[1,2,3,4,5].map(n=>`<tr><td>${esc(st.page.slice(0,3).toUpperCase())}-2026-00${n}</td><td>Fiche d'exemple ${n}</td><td>${["Nouveau","En cours","Validé","En cours","Clos"][n-1]}</td></tr>`).join("")}</tbody></table>`;
+  save();
+}
+document.addEventListener("click",e=>{
+  const p=e.target.closest("[data-p]"),c=e.target.closest("[data-c]"),d=e.target.closest("[data-dd]");
+  document.querySelectorAll(".dd ul").forEach(u=>{if(!d||!u.parentNode.contains(d))u.remove()});
+  if(p){st.page=p.dataset.p;render();return}
+  if(e.target.closest("#fold")){st.min=!st.min;render();return}
+  if(c){const k=st.mod+c.dataset.c;st.open[k]=c.getAttribute("aria-expanded")!=="true";render();return}
+  if(d){const box=d.parentNode;if(box.querySelector("ul")){box.querySelector("ul").remove();d.setAttribute("aria-expanded","false");return}
+    const g=M[st.mod].groups[d.dataset.dd];d.setAttribute("aria-expanded","true");
+    box.insertAdjacentHTML("beforeend",`<ul role="menu">${g[1].map(x=>`<li><button role="menuitem" data-p="${esc(x)}">${esc(x)}</button></li>`).join("")}</ul>`)}
+});
+$("mod").addEventListener("change",e=>{st.mod=e.target.value;const m=M[st.mod];st.page=m.pin[0][0];render()});
+$("side").addEventListener("change",e=>{st.side=e.target.checked;render()});
+addEventListener("keydown",e=>{if(e.altKey&&(e.key==="m"||e.key==="M")){e.preventDefault();st.side=!st.side;render()}});
+if(!M[st.mod])st.mod="crm";
+render();
+}
+</script>
+</body>
+</html>

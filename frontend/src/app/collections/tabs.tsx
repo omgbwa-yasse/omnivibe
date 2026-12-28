@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AddonLink } from "@/components/addon-link";
+
 import { getT } from "@/i18n/server";
 
 const TABS = [
@@ -27,6 +29,9 @@ export async function CollectionTabs({ current, badge }: { current: (typeof TABS
           ) : null}
         </Link>
       ))}
+      <span className="ms-auto flex flex-wrap gap-1">
+        <AddonLink addon="collections_legal" href="/apps/collections_legal" label="Contentieux" />
+      </span>
     </nav>
   );
 }

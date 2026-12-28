@@ -1,0 +1,60 @@
+# Add-on « Commerce de détail » des Ventes (17) : ce qui rend les ventes utilisables par les petits commerces de
+# tous métiers (librairie-papeterie, quincaillerie, alimentation, pièces détachées…) — conditionnements à prix
+# propre (unité, paquet, carton), vente au comptoir par code ou code-barres, vente à crédit plafonnée par client
+# et relances, précommandes avec acompte, retours aux fournisseurs.
+name: sales_retail
+label: Commerce de détail
+kind: addon
+parent: sales
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [sales, stock, contacts, products]
+  configured: []
+settings:
+  - {key: packaging.default_discount, code: P01, type: decimal, default: "0", min: 0, max: 90, scope: [organisation, entity], editable_by: sales.admin, section: addons, label: Remise par défaut d'un conditionnement sur le prix à l'unité (%)}
+  - {key: credit.allow_without_account, code: P02, type: boolean, default: false, scope: [organisation, entity], editable_by: sales.admin, section: addons, label: Vendre à crédit à un client sans compte de crédit}
+  - {key: preorder.min_deposit_percent, code: P03, type: decimal, default: "0", min: 0, max: 100, scope: [organisation, entity], editable_by: sales.admin, section: addons, label: Acompte minimal d'une précommande (%)}
+  - {key: numbering.preorder_pattern, code: P04, type: template, default: "PRE-{YYYY}-{SEQ:5}", scope: [entity], editable_by: sales.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des précommandes}
+  - {key: numbering.return_pattern, code: P05, type: template, default: "RF-{YYYY}-{SEQ:5}", scope: [entity], editable_by: sales.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des retours fournisseurs}
+reports: {R01: credit_situation, R02: overdue_customers}
+extension_points:
+  uses_services: [sales.create_invoice, sales.register_payment, sales.outstanding, stock.move]
+  adds_endpoints: ["POST /api/v1/sales_retail/sale", "GET /api/v1/sales_retail/overdue"]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Packaging:
+      actions:
+        view_packaging: Consulter (Conditionnements)
+        add_packaging: Créer (Conditionnements)
+        change_packaging: Modifier, archiver (Conditionnements)
+    CustomerCredit:
+      actions:
+        view_customercredit: Consulter (Crédit clients)
+        add_customercredit: Créer (Crédit clients)
+        change_customercredit: Modifier, archiver (Crédit clients)
+    Preorder:
+      actions:
+        view_preorder: Consulter (Précommandes)
+        add_preorder: Créer (Précommandes)
+        change_preorder: Modifier, archiver (Précommandes)
+        deliver_preorder: Transition « deliver »
+    SupplierReturn:
+      actions:
+        view_supplierreturn: Consulter (Retours fournisseurs)
+        add_supplierreturn: Créer (Retours fournisseurs)
+        change_supplierreturn: Modifier, archiver (Retours fournisseurs)
+        send_supplierreturn: Transition « send »
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - sales_retail.preorder.arrived
+  - sales_retail.preorder.delivered
+  - sales_retail.return.credited
+  - sales_retail.return.sent
+  consumes: []

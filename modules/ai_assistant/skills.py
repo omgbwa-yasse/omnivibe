@@ -24,7 +24,7 @@ from .models import Skill, SkillEditor
 from .settings import setting
 
 MAX_CONTENT = 60_000
-MAX_INDEX = 40
+MAX_INDEX = 80
 
 
 @dataclass(frozen=True)
@@ -243,9 +243,30 @@ def import_file(*, user, entity_id: int, filename: str, data: bytes, scope: str 
 
 
 # ── What the model sees ───────────────────────────────────────────────────────────────────────
+# Add-ons that ship skills (e.g. ai_skills) register a provider: fn(entity_id) -> list[SystemSkill].
+PROVIDERS: list = []
+MAX_INJECTED = 90_000
+
+
+def register_provider(fn) -> None:
+    if fn not in PROVIDERS:
+        PROVIDERS.append(fn)
+
+
+def _provided(entity_id: int) -> list[SystemSkill]:
+    out: list[SystemSkill] = []
+    for fn in PROVIDERS:
+        try:
+            out.extend(fn(entity_id) or [])
+        except Exception:  # noqa: BLE001 — a failing add-on never breaks the assistant
+            continue
+    return out
+
+
 def available(user, entity_id: int) -> list[tuple[str, str]]:
     """(reference, description) of every skill the model may use for this person: system first."""
     out = [(s.name, s.description) for s in SYSTEM]
+    out += [(s.name, s.description[:160]) for s in _provided(entity_id)]
     for s in visible(user, entity_id).filter(is_active=True).order_by("scope", "name"):
         ref = s.name if s.owner_id == user.pk else f"{s.owner.get_username()}/{s.name}"
         out.append((ref, s.description))
@@ -267,11 +288,37 @@ def find(user, entity_id: int, ref: str) -> SystemSkill | Skill | None:
     ref = ref.strip()
     if ref in SYSTEM_BY_NAME:
         return SYSTEM_BY_NAME[ref]
+    for s in _provided(entity_id):
+        if s.name == ref:
+            return s
     qs = visible(user, entity_id).filter(is_active=True)
     if "/" in ref:
         owner, name = ref.split("/", 1)
         return qs.filter(owner__username=owner, name=name, scope=Skill.Scope.SHARED).first()
     return qs.filter(owner=user, name=ref).first() or qs.filter(name=ref, scope=Skill.Scope.SHARED).first()
+
+
+def injected(user, entity_id: int, names: list[str]) -> tuple[str, list[str]]:
+    """Full text of the skills a screen asked for (the website editor's actions): put in the system prompt of
+    that turn, so the model follows them without having to find and load them. Returns (text, names loaded)."""
+    parts, loaded, size = [], [], 0
+    for name in names[:8]:
+        s = find(user, entity_id, str(name))
+        if s is None:
+            continue
+        body = s.content
+        if size + len(body) > MAX_INJECTED:
+            body = body[: max(0, MAX_INJECTED - size)]
+        if not body:
+            break
+        parts.append(f"<skill name=\"{s.name}\">\n{body}\n</skill>")
+        loaded.append(s.name)
+        size += len(body)
+    if not parts:
+        return "", []
+    head = ("Skills loaded for this request (already read for you: follow them in order, the first one leads; "
+            "do not call `skill get` for them):")
+    return head + "\n" + "\n".join(parts), loaded
 
 
 def run(*, user, entity_id: int, command: str) -> str:

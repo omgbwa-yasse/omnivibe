@@ -1,0 +1,23 @@
+# Add-on of module archives: Scellement des documents archivés (empreinte chaînée, horodatage, journal intègre) selon NF Z42-013.
+name: evidential_archiving
+label: Archivage probant
+kind: addon
+parent: archives
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [archives]
+permissions:
+  actions:
+    evidential_archiving.view: Consulter les données de l'add-on
+    evidential_archiving.manage: Créer et modifier les fiches de l'add-on
+    evidential_archiving.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: [document.filed, document.versioned]
+settings:
+  - { key: reread_all, code: P01, type: boolean, default: false, scope: [organisation, entity], section: addons, editable_by: evidential_archiving.manage, label: Relire tous les fichiers à chaque vérification }
+  - { key: sample_size, code: P02, type: integer, default: 50, scope: [organisation, entity], section: addons, editable_by: evidential_archiving.manage, label: Fichiers relus par vérification (échantillon) }
+scheduled_tasks:
+  - { name: evidential_verify, command: evidential_verify, schedule: "0 3 * * *" }

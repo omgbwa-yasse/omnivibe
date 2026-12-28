@@ -57,7 +57,7 @@ export default async function AuditPage({ params }: { params: Promise<{ id: stri
   const can = (x: AuditDetail["allowed_actions"][number]) => a.allowed_actions.includes(x);
   const base = `audits/${a.id}`;
   const row = (label: string, value: React.ReactNode) => (
-    <div className="grid grid-cols-[10rem_1fr] gap-2 py-1 text-sm">
+    <div className="grid gap-y-0.5 sm:grid-cols-[10rem_1fr] gap-2 py-1 text-sm">
       <dt className="text-muted">{label}</dt>
       <dd className="whitespace-pre-line">{value || "—"}</dd>
     </div>

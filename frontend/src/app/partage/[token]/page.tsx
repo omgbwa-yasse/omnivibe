@@ -48,6 +48,7 @@ export default async function SharedDashboard({ params }: { params: Promise<{ to
           {new Date(d.expires_at).toLocaleDateString("fr-FR")}
         </p>
       </header>
+      {d.widgets.length === 0 && <p className="text-muted">Ce tableau de bord ne contient encore aucun indicateur.</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {d.widgets.map((w, i) => (
           <section key={i} className="card flex flex-col gap-1 p-4">

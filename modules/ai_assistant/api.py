@@ -37,7 +37,8 @@ def _refusal(e: svc.AiError) -> Response:
 
 def _message(m: Message) -> dict:
     return {"id": m.pk, "role": m.role, "content": m.content, "model": str(m.model) if m.model else None,
-            "tool": m.data.get("tool"), "created_at": m.created_at}
+            "tool": m.data.get("tool"), "skills_loaded": m.data.get("skills_loaded") or [],
+            "created_at": m.created_at}
 
 
 def _conversation(c: Conversation, full: bool = False) -> dict:
@@ -139,7 +140,9 @@ def send(request, pk: int):
     """A02, A03."""
     c = get_object_or_404(Conversation, pk=pk, user=request.user)
     try:
-        svc.send_message(user=request.user, conversation=c, text=str(request.data.get("text", "")))
+        skills = request.data.get("skills")
+        skills = [str(s) for s in skills] if isinstance(skills, list) else None
+        svc.send_message(user=request.user, conversation=c, text=str(request.data.get("text", "")), skills=skills)
     except svc.AiError as e:
         return _refusal(e)
     return Response(_conversation(c, True))

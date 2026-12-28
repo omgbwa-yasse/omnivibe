@@ -1,0 +1,21 @@
+# Add-on of module ai_assistant: Les agents IA se confient des tâches et se répondent, avec un journal des délégations.
+name: ai_a2a
+label: Délégation entre agents
+kind: addon
+parent: ai_assistant
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [ai_assistant, ai_agents]
+permissions:
+  actions:
+    ai_a2a.view: Consulter les données de l'add-on
+    ai_a2a.manage: Créer et modifier les fiches de l'add-on
+    ai_a2a.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []
+settings:
+  - { key: max_depth, code: P01, type: integer, default: 2, scope: [organisation, entity], section: addons, editable_by: ai_a2a.manage, label: Niveaux de délégation au plus }
+  - { key: max_task_chars, code: P02, type: integer, default: 4000, scope: [organisation, entity], section: addons, editable_by: ai_a2a.manage, label: Longueur maximale d une tâche déléguée }

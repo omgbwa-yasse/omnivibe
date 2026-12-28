@@ -1,0 +1,16 @@
+# Add-on of module website: annonces publiées de l'agence avec filtres et demande de visite (piste acheteur ou locataire).
+name: website_real_estate
+label: Annonces immobilières sur le site
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, real_estate_agency, contacts]
+permissions:
+  actions:
+    website_real_estate.view: Consulter les données de l'add-on
+events:
+  emits: []
+  consumes: []

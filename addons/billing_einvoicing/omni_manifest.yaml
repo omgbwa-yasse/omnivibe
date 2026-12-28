@@ -1,0 +1,18 @@
+# Add-on of module cloud_billing: facturation électronique certifiée des factures d'abonnement, par la plateforme de tax_einvoicing.
+name: billing_einvoicing
+label: E-invoicing of subscriptions
+kind: addon
+parent: cloud_billing
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [cloud_billing, tax_einvoicing]
+permissions:
+  actions:
+    billing_einvoicing.view: Consulter les données de l'add-on
+    billing_einvoicing.manage: Créer et modifier les fiches de l'add-on
+    billing_einvoicing.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [billing_einvoicing.accepted]
+  consumes: [billing.invoice_issued]

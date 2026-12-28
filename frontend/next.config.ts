@@ -9,6 +9,18 @@ const config: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   // Archives accept files up to 20 MB (checked again by Django): let the Server Action carry them.
   experimental: { serverActions: { bodySizeLimit: "21mb" } },
+  // The app shell worker is checked on every visit, so a new version reaches the installed app.
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
+    ];
+  },
   // Routes are in English; old French addresses (links already sent, bookmarks) keep working.
   async redirects() {
     const moved: [string, string][] = [

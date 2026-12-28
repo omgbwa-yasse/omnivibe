@@ -1,0 +1,18 @@
+# Add-on of module attendance: niveau de validation supplémentaire (direction) pour les longues absences, bloquant l'approbation.
+name: attendance_workflow
+label: Extra leave approval
+kind: addon
+parent: attendance
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [attendance]
+permissions:
+  actions:
+    attendance_workflow.view: Consulter les données de l'add-on
+    attendance_workflow.manage: Créer et modifier les fiches de l'add-on
+    attendance_workflow.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [attendance_workflow.approved, attendance_workflow.refused]
+  consumes: [attendance.leave_requested, attendance.leave_rejected, attendance.leave_cancelled]

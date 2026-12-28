@@ -120,7 +120,7 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
             <h2 id="costs" className="mb-2 font-medium">
               {t("maintenance.costs.title")}
             </h2>
-            <dl className="grid grid-cols-4 gap-2 text-sm">
+            <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
               {(["labor", "parts", "external", "total"] as const).map((k) => (
                 <Item key={k} label={t(`maintenance.costs.${k}`)}>
                   <span className="tabular-nums">{Number(wo.costs[k]).toLocaleString(intl)}</span>

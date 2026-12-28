@@ -11,6 +11,8 @@ const ICON = { channel: Hash, group: Users, private: Lock };
 export function WorkplacesSection({ entityId, initial }: { entityId: number; initial: WpConversation[] }) {
   const [list, setList] = useState(initial);
   const [open, setOpen] = useState<number | null>(initial[0]?.id ?? null);
+  // Phones: the list or one conversation, never both side by side.
+  const [phoneList, setPhoneList] = useState(true);
   const [thread, setThread] = useState<WpThread | null>(null);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
@@ -57,15 +59,21 @@ export function WorkplacesSection({ entityId, initial }: { entityId: number; ini
   }
 
   return (
-    <div className="grid h-[calc(100dvh-140px)] min-h-0 grid-cols-[280px_1fr]">
-      <aside className="flex flex-col overflow-y-auto border-r p-2" aria-label="Conversations des espaces">
+    <div className="grid h-[calc(100dvh-140px)] min-h-0 grid-cols-1 max-md:h-[calc(100dvh-13rem)] md:grid-cols-[280px_1fr]">
+      <aside
+        className={`flex flex-col overflow-y-auto border-r p-2 ${phoneList ? "" : "max-md:hidden"}`}
+        aria-label="Conversations des espaces"
+      >
         {list.map((c) => {
           const Icon = ICON[c.kind];
           return (
             <button
               key={c.id}
               type="button"
-              onClick={() => setOpen(c.id)}
+              onClick={() => {
+                setOpen(c.id);
+                setPhoneList(false);
+              }}
               aria-current={open === c.id}
               className={`flex flex-col rounded-md px-2 py-1.5 text-start text-sm hover:bg-canvas ${open === c.id ? "bg-canvas font-medium" : ""}`}
             >
@@ -86,7 +94,17 @@ export function WorkplacesSection({ entityId, initial }: { entityId: number; ini
           );
         })}
       </aside>
-      <section className="flex min-h-0 flex-col" aria-label={thread?.conversation.name ?? "Conversation"}>
+      <section
+        className={`flex min-h-0 flex-col ${phoneList ? "max-md:hidden" : ""}`}
+        aria-label={thread?.conversation.name ?? "Conversation"}
+      >
+        <button
+          type="button"
+          onClick={() => setPhoneList(true)}
+          className="flex min-h-11 items-center gap-1 border-b px-3 text-sm font-medium text-brand md:hidden"
+        >
+          ← Conversations
+        </button>
         {thread && (
           <header className="border-b px-4 py-2">
             <h2 className="font-medium">{thread.conversation.name}</h2>

@@ -61,3 +61,8 @@ def lido_view(request, entity_id: int):
 urlpatterns = [u for r in R for u in r.urls()] + [path(f"{M}/lido/<int:entity_id>", lido_view)]
 
 from . import dashboard  # noqa: E402,F401  (registers the indicators of /apps/museum)
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("museum", "objects", "movements", "exhibitions", "loans")

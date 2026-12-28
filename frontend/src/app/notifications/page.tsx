@@ -14,6 +14,7 @@ import { ActivitySection, type ActivityFeed } from "./activity";
 import { request } from "@/lib/api";
 import { smsOutbox, type SmsOutbox } from "./sms/actions";
 import { SmsSection } from "./sms/section";
+import { PushToggle } from "./push-toggle";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT()).t("notifications.title") };
@@ -46,6 +47,14 @@ export default async function NotificationsPage({
   ) {
     sms = await smsOutbox(entity.id, sp.sms === "all").catch(() => null);
   }
+  // Add-on notifications_push: the button that subscribes this device, when the add-on is on.
+  let pushKey = "";
+  if (
+    entity &&
+    (await modulesFor(entity.id).catch(() => [])).some((m) => m.name === "notifications_push" && m.enabled !== false)
+  ) {
+    pushKey = (await request<{ public_key: string }>("GET", "/notifications_push/key").catch(() => null))?.public_key ?? "";
+  }
   let feed: ActivityFeed | null = null;
   const names: Record<string, string> = {};
   if (activity) {
@@ -61,9 +70,12 @@ export default async function NotificationsPage({
       <ControlPanel
         crumbs={[{ label: t("notifications.title") }]}
         actions={
-          <form action={readAll}>
-            <ConfirmButton className="btn-secondary">{t("notifications.readAll")}</ConfirmButton>
-          </form>
+          <>
+            {pushKey && <PushToggle publicKey={pushKey} locale={locale} />}
+            <form action={readAll}>
+              <ConfirmButton className="btn-secondary">{t("notifications.readAll")}</ConfirmButton>
+            </form>
+          </>
         }
       >
         <nav className="flex gap-2 text-sm" aria-label={t("notifications.filter")}>

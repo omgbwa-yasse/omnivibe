@@ -291,3 +291,9 @@ assert [r.endpoint for r in REGISTRY[M]] == [r.endpoint for r in R]
 from omni.vertical import show_in_menu  # noqa: E402
 
 show_in_menu(M, "duplicates")
+
+# Side menu (docs/menu-lateral.md): the daily lists first, then « New lead ».
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu(M, "leads", "opportunities", "activities", create="leads",
+          counts={"leads": "status=new", "activities": "status=planned"})

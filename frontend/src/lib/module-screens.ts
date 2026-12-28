@@ -2,6 +2,7 @@
 export type ModuleScreen = { href: string; fr: string; en: string };
 
 export const MODULE_SCREENS: Record<string, ModuleScreen[]> = {
+  website: [{ href: "/website-editor", fr: "Éditeur visuel et IA", en: "Visual and AI editor" }],
   crm: [
     { href: "/crm/pipeline", fr: "Pipeline (kanban)", en: "Pipeline (kanban)" },
     { href: "/crm/reports", fr: "Entonnoir et prévisions", en: "Funnel and forecast" },

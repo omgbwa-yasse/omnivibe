@@ -3,7 +3,9 @@
 
 Origins: Omgbwa Yasse's skills (github.com/omgbwa-yasse/skills, MIT), Anthropic's document skills
 (github.com/anthropics/skills: docx, pdf, pptx, xlsx, skill-creator, Apache 2.0, without their scripts:
-Omni generates the files itself), humanizer (MIT) and Omni's own `word` and `excel`."""
+Omni generates the files itself), humanizer (MIT), Hallmark (MIT, without its scripts and theme
+pictures), Impeccable (github.com/pbakaus/impeccable, Apache 2.0, SKILL.md and
+reference/ only) and Omni's own `word` and `excel`."""
 
 from __future__ import annotations
 
@@ -43,6 +45,11 @@ LABELS = {
     "risk-analysis": "Analyse des risques ISO 31010",
     "stakeholder-mapper": "Parties prenantes",
     "ux-law": "Ergonomie (lois de l'UX)",
+    "website-editor": "Éditeur de site web",
+    "website-generator": "Générateur de site web",
+    "website-design": "Direction artistique de site web",
+    "hallmark": "Design de site (Hallmark)",
+    "impeccable": "Design d'interface (Impeccable)",
 }
 # Every folder holding a SKILL.md — administrative writing and documents only, no coding skill.
 SKILLS = sorted(p.parent.name for p in ROOT.glob("*/SKILL.md"))
@@ -97,3 +104,13 @@ def read_file(code: str, path: str) -> str:
     if base not in target.parents or not target.is_file():  # no escape from the skill folder
         raise KeyError(path)
     return target.read_text(encoding="utf-8")
+
+
+def provider(entity_id: int) -> list:
+    """The library as assistant skills (listed in the system prompt, `skill get <code>`, injected by screens)."""
+    from modules.ai_assistant.skills import SystemSkill
+    from omni.core.activation import is_enabled
+
+    if not is_enabled("ai_skills", entity_id):
+        return []
+    return [SystemSkill(s["code"], s["description"], load(s["code"])) for s in catalog()]

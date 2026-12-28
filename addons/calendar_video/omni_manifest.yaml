@@ -1,0 +1,21 @@
+# Add-on of module calendar: lien de visioconférence sur un événement : Jitsi généré automatiquement, ou lien Meet / Teams / Zoom saisi et vérifié.
+name: calendar_video
+label: Video meetings
+kind: addon
+parent: calendar
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [calendar]
+permissions:
+  actions:
+    calendar_video.view: Consulter les données de l'add-on
+    calendar_video.manage: Créer et modifier les fiches de l'add-on
+    calendar_video.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [calendar_video.linked]
+  consumes: [calendar.event_created]
+settings:
+  - { key: jitsi_server, code: P01, type: text, default: meet.jit.si, scope: [organisation, entity], section: addons, editable_by: calendar_video.manage, label: Serveur Jitsi }
+  - { key: auto_jitsi, code: P02, type: boolean, default: false, scope: [organisation, entity], section: addons, editable_by: calendar_video.manage, label: Lien Jitsi sur chaque nouvel événement }

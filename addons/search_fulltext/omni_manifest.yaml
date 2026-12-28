@@ -1,0 +1,23 @@
+# Add-on of module search: Recherche dans le texte des pièces jointes de tous les modules, avec extraits et respect des droits.
+name: search_fulltext
+label: Recherche dans le contenu des fichiers
+kind: addon
+parent: search
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [search]
+permissions:
+  actions:
+    search_fulltext.view: Consulter les données de l'add-on
+    search_fulltext.manage: Créer et modifier les fiches de l'add-on
+    search_fulltext.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []
+settings:
+  - { key: max_mb, code: P01, type: integer, default: 25, scope: [organisation, entity], section: addons, editable_by: search_fulltext.manage, label: Taille maximale des fichiers lus (Mo) }
+  - { key: max_chars, code: P02, type: integer, default: 500000, scope: [organisation, entity], section: addons, editable_by: search_fulltext.manage, label: Caractères gardés par fichier }
+scheduled_tasks:
+  - { name: search_fulltext_reindex, command: search_fulltext_reindex, schedule: "30 2 * * *" }

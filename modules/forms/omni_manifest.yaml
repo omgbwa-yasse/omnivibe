@@ -1,0 +1,64 @@
+# Manifeste du module 143 Formulaires (lu par le registre, module 3). docs/01-cadrage.md.
+name: forms
+number: 143
+label: Formulaires
+kind: module
+category: collaboration
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [forms_contacts, forms_workflows]
+  conditional: []
+incompatible_with: []
+settings:
+  - {key: numbering.pattern, code: P01, type: template, default: "REP-{YYYY}-{SEQ:5}", scope: [entity], editable_by: forms.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des réponses}
+  - {key: antispam.max_per_hour, code: P02, type: integer, default: 10, min: 0, max: 1000, scope: [organisation, entity], editable_by: forms.admin, section: general, label: "Réponses acceptées par heure et par adresse (0 : sans limite)"}
+  - {key: retention.default_days, code: P03, type: integer, default: 730, min: 0, max: 3650, scope: [organisation, entity], editable_by: forms.admin, section: general, label: "Conservation des réponses par défaut (jours, 0 : illimitée)"}
+configuration_checks: [C01, C02]
+reports: {R01: dashboard, R02: summary}
+default_positions: [form_editor, form_handler, module_admin]
+scheduled_tasks:
+  - { name: anonymize_expired, command: forms_anonymize, schedule: "30 2 * * *" }
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Form:
+      actions:
+        view_form: Consulter (Formulaires)
+        add_form: Créer (Formulaires)
+        change_form: Modifier, archiver (Formulaires)
+        publish_form: Transition « publish »
+    FormField:
+      actions:
+        view_formfield: Consulter (Champs)
+        add_formfield: Créer (Champs)
+        change_formfield: Modifier, archiver (Champs)
+    Submission:
+      actions:
+        view_submission: Consulter (Réponses)
+        add_submission: Créer (Réponses)
+        change_submission: Modifier, archiver (Réponses)
+        handle_submission: Transition « start »
+    FormCategory:
+      actions:
+        view_formcategory: Consulter (Catégories)
+        add_formcategory: Créer (Catégories)
+        change_formcategory: Modifier, archiver (Catégories)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - forms.form.closed
+  - forms.form.published
+  - forms.submission.done
+  - forms.submission.received
+  consumes: []

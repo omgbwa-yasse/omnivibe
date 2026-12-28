@@ -1,0 +1,18 @@
+# Add-on of module archives: Lots de numérisation : séparation des documents par page code-barres, OCR, classement dans l'archivage.
+name: bulk_scanning
+label: Numérisation par lots
+kind: addon
+parent: archives
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [archives]
+permissions:
+  actions:
+    bulk_scanning.view: Consulter les données de l'add-on
+    bulk_scanning.manage: Créer et modifier les fiches de l'add-on
+    bulk_scanning.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []

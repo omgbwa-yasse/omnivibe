@@ -1,0 +1,18 @@
+# Add-on of module helpdesk: inventaire automatique du parc informatique : agent qui remonte matériel, système et logiciels, rapprochement avec le parc.
+name: helpdesk_discovery
+label: Network discovery
+kind: addon
+parent: helpdesk
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [helpdesk]
+permissions:
+  actions:
+    helpdesk_discovery.view: Consulter les données de l'add-on
+    helpdesk_discovery.manage: Créer et modifier les fiches de l'add-on
+    helpdesk_discovery.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [helpdesk_discovery.reported]
+  consumes: []

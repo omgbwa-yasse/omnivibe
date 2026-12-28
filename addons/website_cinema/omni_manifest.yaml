@@ -1,0 +1,22 @@
+# Add-on of module website: programme des séances et réservation de places en ligne (module Cinéma). Les places réservées sont des billets du module, sans commande de caisse ; une réservation non payée à temps est annulée et ses places libérées.
+name: website_cinema
+label: Billetterie de cinéma en ligne
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, cinema, contacts]
+permissions:
+  actions:
+    website_cinema.view: Consulter les réservations en ligne
+    website_cinema.manage: Modifier les réservations en ligne
+    website_cinema.operate: Encaisser ou annuler une réservation en ligne
+settings:
+  - { key: numbering.pattern, code: P01, type: template, default: "CIN-{YYYY}-{SEQ:5}", scope: [entity], section: addons, editable_by: website.admin, label: Format du numéro des réservations en ligne }
+  - { key: hold_minutes, code: P02, type: integer, default: 30, min: 5, max: 1440, scope: [organisation, entity], section: addons, editable_by: website.admin, label: Délai de paiement avant libération des places (minutes) }
+  - { key: max_seats, code: P03, type: integer, default: 8, min: 1, max: 50, scope: [organisation, entity], section: addons, editable_by: website.admin, label: Places au plus par réservation }
+events:
+  emits: [website_cinema.booked, website_cinema.paid, website_cinema.released]
+  consumes: [website_payments.paid]

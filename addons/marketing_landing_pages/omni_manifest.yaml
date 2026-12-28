@@ -1,0 +1,18 @@
+# Add-on of module marketing: pages d'atterrissage publiques par campagne : sections, formulaire relié au formulaire de capture du CRM, visites et conversions.
+name: marketing_landing_pages
+label: Landing pages
+kind: addon
+parent: marketing
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [marketing, crm]
+permissions:
+  actions:
+    marketing_landing_pages.view: Consulter les données de l'add-on
+    marketing_landing_pages.manage: Créer et modifier les fiches de l'add-on
+    marketing_landing_pages.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [marketing_landing_pages.published]
+  consumes: []

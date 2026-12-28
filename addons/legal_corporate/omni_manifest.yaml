@@ -1,0 +1,21 @@
+# Add-on of module legal: secrétariat juridique : assemblées et conseils, quorum, résolutions et votes, mandats sociaux, registre des titres.
+name: legal_corporate
+label: Corporate secretariat
+kind: addon
+parent: legal
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [legal]
+permissions:
+  actions:
+    legal_corporate.view: Consulter les données de l'add-on
+    legal_corporate.manage: Créer et modifier les fiches de l'add-on
+    legal_corporate.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []
+settings:
+  - { key: gm_notice_days, code: P01, type: integer, default: 15, scope: [organisation, entity], section: addons, editable_by: legal_corporate.manage, label: Délai de convocation des assemblées (jours) }
+  - { key: board_notice_days, code: P02, type: integer, default: 3, scope: [organisation, entity], section: addons, editable_by: legal_corporate.manage, label: Délai de convocation du conseil (jours) }

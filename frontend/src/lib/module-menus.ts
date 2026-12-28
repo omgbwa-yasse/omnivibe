@@ -12,10 +12,14 @@ export type MenuItem = {
   short?: string;
   /**  -style top menu: a section whose entries open in a dropdown. */
   children?: MenuItem[];
+  /** Side menu: the module's one highlighted « New … » button (else guessed from `/new` or « Nouveau … »). */
+  create?: boolean;
+  /** Side menu counter: API list query whose `total` is shown (work queues only, never reference lists). */
+  count?: string;
 };
 export type ModuleMenu = { prefix: string; fr: string; en: string; items: MenuItem[] };
 
-const i = (href: string, fr: string, en: string): MenuItem => ({ href, fr, en });
+const i = (href: string, fr: string, en: string, count?: string): MenuItem => ({ href, fr, en, count });
 
 export const MAX_MENU = 10;
 
@@ -25,8 +29,8 @@ export const MODULE_MENUS: ModuleMenu[] = [
     fr: "Courrier",
     en: "Mail",
     items: [
-      i("/mail", "À traiter", "To process"),
-      i("/mail?view=overdue", "En retard", "Overdue"),
+      i("/mail", "À traiter", "To process", "/correspondence/mails?view=open"),
+      i("/mail?view=overdue", "En retard", "Overdue", "/correspondence/mails?view=overdue"),
       i("/mail?direction=in&view=all", "Entrants", "Incoming"),
       i("/mail?direction=out&view=all", "Sortants", "Outgoing"),
       i("/mail?view=all", "Tous", "All"),
@@ -38,7 +42,7 @@ export const MODULE_MENUS: ModuleMenu[] = [
     fr: "Tâches",
     en: "Tasks",
     items: [
-      i("/tasks", "Mes tâches", "My tasks"),
+      i("/tasks", "Mes tâches", "My tasks", "/tasks?scope=mine&state=open"),
       i("/tasks?scope=unit", "Mon unité", "My unit"),
       i("/tasks?view=board", "Tableau", "Board"),
       i("/tasks?state=closed", "Terminées", "Done"),

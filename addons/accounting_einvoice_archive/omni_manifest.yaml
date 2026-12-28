@@ -1,0 +1,20 @@
+# Add-on of module accounting: archivage probant des factures émises : empreinte chaînée, conservation 10 ans, vérification d'intégrité.
+name: accounting_einvoice_archive
+label: Invoice archive
+kind: addon
+parent: accounting
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [accounting, sales]
+permissions:
+  actions:
+    accounting_einvoice_archive.view: Consulter les données de l'add-on
+    accounting_einvoice_archive.manage: Créer et modifier les fiches de l'add-on
+    accounting_einvoice_archive.operate: Exécuter les opérations de l'add-on
+settings:
+  - { key: retention_years, code: P01, type: integer, default: 10, min: 5, max: 30, scope: [organisation, entity], section: addons, editable_by: accounting_einvoice_archive.manage, label: Durée de conservation (ans) }
+events:
+  emits: []
+  consumes: [invoice.posted, credit_note.posted]

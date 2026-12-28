@@ -9,6 +9,8 @@ class AiAssistantConfig(OmniModuleConfig):
 
     def ready(self):
         super().ready()
+        from .module_tools import register_all
+        register_all()  # native tools of the AI core for the business modules
         from django.db.models.signals import post_save
 
         from modules.documents.registry import define

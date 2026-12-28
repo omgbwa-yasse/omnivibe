@@ -1,0 +1,20 @@
+# Add-on of module attendance: pointage mobile géolocalisé : zones autorisées, rayon, précision GPS, refus hors zone.
+name: attendance_geofence
+label: Geofenced mobile punch
+kind: addon
+parent: attendance
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [attendance]
+permissions:
+  actions:
+    attendance_geofence.view: Consulter les données de l'add-on
+    attendance_geofence.manage: Créer et modifier les fiches de l'add-on
+    attendance_geofence.operate: Exécuter les opérations de l'add-on
+settings:
+  - { key: max_accuracy_m, code: P01, type: integer, default: 100, min: 10, max: 2000, scope: [organisation, entity], editable_by: attendance_geofence.manage, section: addons, label: Précision GPS maximale acceptée (m) }
+events:
+  emits: []
+  consumes: []

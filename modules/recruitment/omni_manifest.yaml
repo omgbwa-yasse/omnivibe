@@ -14,7 +14,7 @@ requires:
   packs: []
 addons:
   mandatory: []
-  optional: [recruitment_careers, recruitment_ai, recruitment_boards]
+  optional: [recruitment_careers, recruitment_boards]
   conditional: []
 incompatible_with: []
 settings:

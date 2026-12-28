@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AddonLink } from "@/components/addon-link";
+
 import { getT } from "@/i18n/server";
 
 const TABS = [
@@ -25,6 +27,9 @@ export async function PayrollTabs({ current }: { current: string }) {
           {t(key)}
         </Link>
       ))}
+      <span className="ms-auto flex flex-wrap gap-1">
+        <AddonLink addon="payroll_loans" href="/apps/payroll_loans" label="Prêts et avances" />
+      </span>
     </nav>
   );
 }

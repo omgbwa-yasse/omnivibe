@@ -1,0 +1,21 @@
+# Add-on of module data_import: Reprise des données QuickBooks (comptes, clients, fournisseurs, articles, écritures) par fichiers d'export.
+name: import_quickbooks
+label: Import depuis QuickBooks
+kind: addon
+parent: data_import
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [data_import]
+permissions:
+  actions:
+    import_quickbooks.view: Consulter les données de l'add-on
+    import_quickbooks.manage: Créer et modifier les fiches de l'add-on
+    import_quickbooks.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []
+settings:
+  - { key: post_entries, code: P01, type: boolean, default: false, scope: [organisation, entity], section: addons, editable_by: import_quickbooks.manage, label: Valider les écritures reprises (sinon brouillons) }
+  - { key: journal_code, code: P02, type: text, default: "QB", scope: [organisation, entity], section: addons, editable_by: import_quickbooks.manage, label: Code du journal des écritures reprises }

@@ -58,6 +58,11 @@ export type ResourceMeta = {
   /** Optional Lucide icon and short menu label chosen by the module (else guessed on screen). */
   icon?: string;
   short?: string;
+  /** Side menu (docs/menu-lateral.md): rank among the pinned entries, and the one « New … » button. */
+  pin?: number | null;
+  create?: boolean | null;
+  /** Side menu counter: query string of the work queue counted on the pinned entry (e.g. "status=submitted"). */
+  count?: string | null;
   fields: FieldMeta[];
   children: { endpoint: string; fk: string; label: string }[];
   /** Endpoint of the parent record when this is a sub-record (shown inside its parent, not in the menu). */

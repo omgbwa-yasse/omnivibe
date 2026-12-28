@@ -1,0 +1,18 @@
+# Add-on of module shifts: planification automatique : remplit un planning brouillon à partir des besoins par poste, en équilibrant les heures et en respectant les règles du planning.
+name: shifts_auto
+label: Automatic shift planning
+kind: addon
+parent: shifts
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [shifts]
+permissions:
+  actions:
+    shifts_auto.view: Consulter les données de l'add-on
+    shifts_auto.manage: Créer et modifier les fiches de l'add-on
+    shifts_auto.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []

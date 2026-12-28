@@ -89,3 +89,8 @@ from . import dashboard  # noqa: E402,F401  (registers the indicators of /apps/p
 from omni.vertical import show_in_menu  # noqa: E402
 
 show_in_menu(M, "deadlines")
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("professional_firm", "matters", "time", "bills", "deadlines")

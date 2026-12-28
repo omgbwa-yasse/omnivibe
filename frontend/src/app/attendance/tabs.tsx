@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AddonLink } from "@/components/addon-link";
+
 import { getT } from "@/i18n/server";
 
 const TABS = [
@@ -26,6 +28,10 @@ export async function AttendanceTabs({ current }: { current: string }) {
           {t(key)}
         </Link>
       ))}
+      <span className="ms-auto flex flex-wrap gap-1">
+        <AddonLink addon="attendance_geofence" href="/apps/attendance_geofence" label="Zones de pointage" />
+        <AddonLink addon="attendance_workflow" href="/apps/attendance_workflow" label="Validation de direction" />
+      </span>
     </nav>
   );
 }

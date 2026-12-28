@@ -47,7 +47,7 @@ class Reservation(SectorModel):
     rate = money(_("nightly rate"))
     channel = models.CharField(_("channel"), max_length=20, default="direct",
                                choices=[("direct", _("Direct")), ("phone", _("Phone")), ("ota", _("Online agency")),
-                                        ("company", _("Company"))])
+                                        ("company", _("Company")), ("website", _("Website"))])
     state = models.CharField(_("state"), max_length=12, choices=State.choices, default=State.CONFIRMED)
     invoice = models.ForeignKey("omni_sales.SalesDocument", null=True, blank=True, on_delete=models.PROTECT,
                                 related_name="+")

@@ -1,0 +1,107 @@
+# Manifeste du module 130 Site web / CMS (lu par le registre, module 3). docs/01-cadrage.md.
+name: website
+number: 130
+label: Site web
+kind: module
+category: commerce
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  mandatory: []
+  optional: [website_forms, website_shop, website_restaurant, website_appointments, website_events, website_crm, website_marketing, website_payments, website_portal, website_hotel, website_rental, website_real_estate, website_jobs, website_trainings, website_memberships, website_gym, website_travel, website_library, website_helpdesk, website_cinema]
+  conditional: []
+incompatible_with: []
+settings:
+  - {key: preview.minutes, code: P02, type: integer, default: 120, min: 5, max: 1440, scope: [entity], editable_by: website.admin, section: general, label: Durée de validité d'un lien d'aperçu (minutes)}
+  - {key: revisions.keep, code: P03, type: integer, default: 50, min: 5, max: 500, scope: [organisation, entity], editable_by: website.admin, section: general, label: Révisions conservées par page}
+  - {key: editor.ai_auto_apply, code: P04, type: boolean, default: true, scope: [organisation, entity], editable_by: website.admin, section: general, label: "Éditeur IA : appliquer directement les modifications du brouillon (jamais la publication)"}
+configuration_checks: [C01, C02]
+reports: {R01: dashboard, R02: stats}
+default_positions: [webmaster, editor, module_admin]
+scheduled_tasks:
+  - { name: publish_due, command: website_publish_due, schedule: "*/15 * * * *" }
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Site:
+      actions:
+        view_site: Consulter (Sites)
+        add_site: Créer (Sites)
+        change_site: Modifier, archiver (Sites)
+        publish_site: Transition « go_online »
+    Page:
+      actions:
+        view_page: Consulter (Pages)
+        add_page: Créer (Pages)
+        change_page: Modifier, archiver (Pages)
+        publish_page: Transition « publish »
+    PageRevision:
+      actions:
+        view_pagerevision: Consulter (Révisions)
+        add_pagerevision: Créer (Révisions)
+        change_pagerevision: Modifier, archiver (Révisions)
+    MenuItem:
+      actions:
+        view_menuitem: Consulter (Menus)
+        add_menuitem: Créer (Menus)
+        change_menuitem: Modifier, archiver (Menus)
+    MediaAsset:
+      actions:
+        view_mediaasset: Consulter (Médiathèque)
+        add_mediaasset: Créer (Médiathèque)
+        change_mediaasset: Modifier, archiver (Médiathèque)
+    Post:
+      actions:
+        view_post: Consulter (Articles)
+        add_post: Créer (Articles)
+        change_post: Modifier, archiver (Articles)
+        publish_post: Transition « publish »
+    PostCategory:
+      actions:
+        view_postcategory: Consulter (Catégories d'articles)
+        add_postcategory: Créer (Catégories d'articles)
+        change_postcategory: Modifier, archiver (Catégories d'articles)
+    Theme:
+      actions:
+        view_theme: Consulter (Thèmes)
+        add_theme: Créer (Thèmes)
+        change_theme: Modifier, archiver (Thèmes)
+    Redirect:
+      actions:
+        view_redirect: Consulter (Redirections)
+        add_redirect: Créer (Redirections)
+        change_redirect: Modifier, archiver (Redirections)
+    Component:
+      actions:
+        view_component: Consulter (Composants réutilisables)
+        add_component: Créer (Composants réutilisables)
+        change_component: Modifier, archiver (Composants réutilisables)
+    PostTag:
+      actions:
+        view_posttag: Consulter (Étiquettes d'articles)
+        add_posttag: Créer (Étiquettes d'articles)
+        change_posttag: Modifier, archiver (Étiquettes d'articles)
+    PageView:
+      actions:
+        view_pageview: Consulter (Visites)
+        add_pageview: Créer (Visites)
+        change_pageview: Modifier, archiver (Visites)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - website.page.edited
+  - website.page.published
+  - website.page.unpublished
+  - website.post.published
+  - website.site.offline
+  - website.site.online
+  consumes: []

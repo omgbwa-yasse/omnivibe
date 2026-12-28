@@ -1,7 +1,8 @@
 """Metadata of folders and documents (pattern T2, after Shelve: RecordType, MetadataDefinition,
 RecordTypeMetadataProfile, ReferenceList / ReferenceValue).
 
-- A domain of values (ValueDomain) is a closed list of values a metadata field may take.
+- A domain of values (ValueDomain, now in the core so every module can use it) is a closed list of values a
+  metadata field may take.
 - A metadata field (MetadataField) has a data type and, for « list », a domain of values.
 - A type (RecordType) is a folder type or a document type; its profile (TypeField) says which fields it carries,
   required or not, visible, read-only, default value and order.
@@ -12,43 +13,9 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from omni.core.models import Entity, OmniModel
+from omni.core.models import DomainValue, Entity, OmniModel, ValueDomain  # noqa: F401  (re-exported)
 
 from .archive import FilingNode
-
-
-class ValueDomain(models.Model):
-    entity = models.ForeignKey(Entity, on_delete=models.CASCADE, related_name="+")
-    code = models.SlugField(_("code"), max_length=50)
-    name = models.CharField(_("name"), max_length=100)
-    description = models.TextField(_("description"), blank=True)
-    is_system = models.BooleanField(_("system"), default=False)
-    is_active = models.BooleanField(_("active"), default=True)
-
-    class Meta:
-        verbose_name = _("domain of values")
-        ordering = ["name"]
-        constraints = [models.UniqueConstraint(fields=["entity", "code"], name="archives_domain_code")]
-
-    def __str__(self) -> str:
-        return self.name
-
-
-class DomainValue(models.Model):
-    domain = models.ForeignKey(ValueDomain, on_delete=models.CASCADE, related_name="values")
-    code = models.CharField(_("code"), max_length=50)
-    label = models.CharField(_("value"), max_length=190)
-    description = models.CharField(_("description"), max_length=255, blank=True)
-    order = models.PositiveIntegerField(_("order"), default=0)
-    is_active = models.BooleanField(_("active"), default=True)
-
-    class Meta:
-        verbose_name = _("value")
-        ordering = ["order", "label"]
-        constraints = [models.UniqueConstraint(fields=["domain", "code"], name="archives_domain_value_code")]
-
-    def __str__(self) -> str:
-        return self.label
 
 
 class MetadataField(models.Model):

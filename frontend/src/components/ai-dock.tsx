@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, ArrowUp, Bot, Check, FileText, History, Maximize2, Mic, MicOff, Minimize2, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowUp, Bot, Check, FileText, History, Maximize2, Mic, MicOff, Minimize2, Plus, Sparkles, Trash2, Volume2, X } from "lucide-react";
 
 import { DEFAULT_SIGNS, MentionInput, type Signs } from "@/components/mention-input";
 import { RichText } from "@/components/rich-text";
@@ -40,6 +40,7 @@ const TEXT = {
     refuse: "Refuser",
     action: "Action à confirmer",
     thinking: "L'IA travaille…",
+    readAloud: "Lire à voix haute",
     hello:
       "Je peux lire et agir dans vos applications avec vos droits : « classe ce document dans le plan », « planifie une réunion demain à 9 h », « combien de tâches en retard ? ». Chaque modification vous est soumise avant d'être faite.",
     error: "Erreur réseau",
@@ -79,6 +80,7 @@ const TEXT = {
     refuse: "Refuse",
     action: "Action to confirm",
     thinking: "The AI is working…",
+    readAloud: "Read aloud",
     hello:
       "I can read and act in your apps with your rights: “file this document”, “schedule a meeting tomorrow at 9”, “how many overdue tasks?”. Every change is submitted to you first.",
     error: "Network error",
@@ -119,7 +121,7 @@ const wideStore = {
 
 /** Whether the panel is open, kept across pages and visits (the server always renders it closed). */
 const OPEN_KEY = "omni.ai.open";
-const openStore = {
+export const openStore = {
   subscribe(fn: () => void) {
     window.addEventListener("storage", fn);
     window.addEventListener("omni-ai-open", fn);
@@ -174,6 +176,37 @@ export function AiDock({ entityId, lang }: { entityId: number; lang: Lang }) {
       live = false;
     };
   }, [entityId]);
+  // Voice of the answers (add-on ai_voice): offered only where it is on, read by the browser.
+  const [voice, setVoice] = useState<{ enabled: boolean; auto_read: boolean; rate: number }>({
+    enabled: false,
+    auto_read: false,
+    rate: 1,
+  });
+  useEffect(() => {
+    let live = true;
+    void call(`voice?entity=${entityId}`).then((r) => {
+      if (live && r.ok && r.data.enabled) setVoice(r.data as typeof voice);
+    });
+    return () => {
+      live = false;
+    };
+  }, [entityId]);
+  const speak = useCallback(
+    (raw: string) => {
+      if (!("speechSynthesis" in window)) return;
+      const said = raw
+        .replace(PAGE, "")
+        .replace(/```[\s\S]*?```/g, " ")
+        .replace(/https?:\/\/\S+|\/[a-z][\w/-]*\/\d+/gi, " ")
+        .replace(/[@_#*`[\]]+/g, " ");
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(said);
+      u.lang = lang === "fr" ? "fr-FR" : "en-US";
+      u.rate = Math.min(Math.max(voice.rate || 1, 0.5), 2);
+      window.speechSynthesis.speak(u);
+    },
+    [lang, voice.rate],
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [past, setPast] = useState<Summary[] | null>(null);
@@ -363,7 +396,12 @@ export function AiDock({ entityId, lang }: { entityId: number; lang: Lang }) {
       setConv(current);
     }
     setConv({ ...current, messages: [...current.messages, { id: -1, role: "user", content: question }] });
-    show(await call(`conversations/${current.id}/messages`, { text: `[page: ${pathname}]\n${question}` }));
+    const res = await call(`conversations/${current.id}/messages`, { text: `[page: ${pathname}]\n${question}` });
+    show(res);
+    if (voice.auto_read && res.ok) {
+      const answer = [...((res.data as Conversation).messages ?? [])].reverse().find((m) => m.role === "assistant");
+      if (answer?.content) speak(answer.content);
+    }
     setBusy(false);
   }
 
@@ -497,7 +535,7 @@ export function AiDock({ entityId, lang }: { entityId: number; lang: Lang }) {
     <>
       <button
         type="button"
-        className={`btn-secondary border-0 px-2 ${open ? "bg-white/20" : ""}`}
+        className={`ai-top-btn btn-secondary border-0 px-2 ${open ? "bg-white/20" : ""}`}
         aria-label={open ? t.close : t.open}
         aria-expanded={open}
         aria-controls="ai-dock"
@@ -599,6 +637,17 @@ export function AiDock({ entityId, lang }: { entityId: number; lang: Lang }) {
                         }
                       >
                         <RichText text={m.content.replace(PAGE, "")} openLabel={t.link} signs={signs} />
+                        {voice.enabled && m.role === "assistant" && (
+                          <button
+                            type="button"
+                            className="mt-1 text-muted hover:text-fg"
+                            title={t.readAloud}
+                            aria-label={t.readAloud}
+                            onClick={() => speak(m.content)}
+                          >
+                            <Volume2 className="size-3.5" aria-hidden />
+                          </button>
+                        )}
                       </div>
                     ))}
                     {conv?.pending.map((p) => (

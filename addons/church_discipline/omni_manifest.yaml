@@ -1,0 +1,60 @@
+# Add-on « Discipline » de l'Église (145), repris de ChurchWave (discipline) : comité, dossiers aux faits
+# confidentiels, auditions (droit d'être entendu), récusations, décision et mesure, recours, plan de restauration.
+# Accès strictement réservé : aucun droit n'est donné par défaut, l'administrateur l'accorde au comité.
+name: church_discipline
+label: Discipline
+kind: addon
+parent: church
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [church]
+  configured: []
+settings:
+  - {key: numbering.case_pattern, code: P01, type: template, default: "DISC-{YYYY}-{SEQ:3}", scope: [entity], editable_by: church_discipline.admin, requires_tokens: [SEQ], section: numbering, label: Format du numéro des dossiers}
+  - {key: appeal.days, code: P02, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity], editable_by: church_discipline.admin, section: addons, label: Délai de recours après une décision (jours)}
+reports: {}
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Measure:
+      actions:
+        view_measure: Consulter (Mesures)
+        add_measure: Créer (Mesures)
+        change_measure: Modifier, archiver (Mesures)
+    CommitteeMember:
+      actions:
+        view_committeemember: Consulter (Comité de discipline)
+        add_committeemember: Créer (Comité de discipline)
+        change_committeemember: Modifier, archiver (Comité de discipline)
+    Case:
+      actions:
+        view_case: Consulter (Dossiers)
+        add_case: Créer (Dossiers)
+        change_case: Modifier, archiver (Dossiers)
+        handle_case: Transition « hear »
+        decide_case: Transition « decide »
+    Recusal:
+      actions:
+        view_recusal: Consulter (Récusations)
+        add_recusal: Créer (Récusations)
+        change_recusal: Modifier, archiver (Récusations)
+    Hearing:
+      actions:
+        view_hearing: Consulter (Auditions)
+        add_hearing: Créer (Auditions)
+        change_hearing: Modifier, archiver (Auditions)
+    RestorationStep:
+      actions:
+        view_restorationstep: Consulter (Plan de restauration)
+        add_restorationstep: Créer (Plan de restauration)
+        change_restorationstep: Modifier, archiver (Plan de restauration)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - church_discipline.case.decided
+  consumes: []

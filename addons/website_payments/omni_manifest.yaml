@@ -1,0 +1,21 @@
+# Add-on of module website: paiement en ligne par mobile money — commandes de la boutique et du restaurant, dons et
+# paiements libres ; lien de paiement du module Paiements (add-on Paiement mobile), suivi jusqu'à la confirmation.
+name: website_payments
+label: Paiement en ligne sur le site
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, payments, payments_mobile_money, contacts]
+permissions:
+  actions:
+    website_payments.view: Consulter les paiements reçus par le site
+settings:
+  - { key: after_order, code: P01, type: boolean, default: true, scope: [organisation, entity], section: addons, editable_by: website.admin, label: Proposer « Payer maintenant » après une commande en ligne }
+  - { key: method_code, code: P02, type: text, default: "mobile_money", scope: [organisation, entity], section: addons, editable_by: website.admin, label: Mode de paiement utilisé (code du module Paiements) }
+  - { key: min_amount, code: P03, type: decimal, default: "100", scope: [organisation, entity], section: addons, editable_by: website.admin, label: Montant minimal d'un don ou d'un paiement libre }
+events:
+  emits: [website_payments.paid]
+  consumes: [payments.payment.confirmed]

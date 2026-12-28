@@ -69,7 +69,9 @@ if os.environ.get("DATABASE_HOST"):
         "USER": os.environ.get("DATABASE_USER", "omni"), "PASSWORD": os.environ.get("DATABASE_PASSWORD", ""),
     }}
 else:
-    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": str(BASE_DIR / "omni.sqlite3")}}
+    # timeout: wait up to 20 s for a lock held by another process (tests, scripts) instead of failing at once
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": str(BASE_DIR / "omni.sqlite3"),
+                             "OPTIONS": {"timeout": 20}}}
 
 # One PostgreSQL schema per application (omni.core.schemas): on by default with PostgreSQL. Each application's
 # tables go to `app_<code>` unless OMNI_DB_SCHEMAS names another schema, e.g. '{"payroll": "rh_paie"}'.

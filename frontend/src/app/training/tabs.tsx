@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AddonLink } from "@/components/addon-link";
+
 import { getT } from "@/i18n/server";
 
 const TABS = [
@@ -37,6 +39,11 @@ export async function TrainingTabs({ current, rights }: { current: string; right
           {t(key)}
         </Link>
       ))}
+      <span className="ms-auto flex flex-wrap gap-1">
+        <AddonLink addon="training_elearning" href="/apps/training_elearning" label="Formations en ligne" />
+        <AddonLink addon="training_fund" href="/apps/training_fund" label="Financements" />
+        <AddonLink addon="training_reviews" href="/apps/training_reviews" label="Évaluations à froid" />
+      </span>
     </nav>
   );
 }

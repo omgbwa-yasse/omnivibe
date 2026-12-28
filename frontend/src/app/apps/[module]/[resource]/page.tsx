@@ -23,6 +23,7 @@ import { NoEntity, currentEntity } from "@/lib/entity";
 
 import { RecordForm } from "../../record-form";
 import { FormDialog } from "@/components/form-dialog";
+import { ModuleAddons } from "@/components/module-addons";
 
 import { StateSelect } from "../../state-select";
 import { Value } from "../../value";
@@ -32,6 +33,7 @@ import { CalendarView, calendarField, monthBounds } from "../../calendar-view";
 
 type Params = Promise<{ module: string; resource: string }>;
 type Search = Promise<{
+  new?: string;
   page?: string;
   q?: string;
   state?: string;
@@ -62,7 +64,16 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 /** List of one kind of record: search, filter by state, pages, and the creation form. */
 export default async function ResourceList({ params, searchParams }: { params: Params; searchParams: Search }) {
   const { module, resource } = await params;
-  const { page: p, q = "", state = "", sort = "", view = "", group = "", month: monthParam } = await searchParams;
+  const {
+    page: p,
+    q = "",
+    state = "",
+    sort = "",
+    view = "",
+    group = "",
+    month: monthParam,
+    new: wantsNew,
+  } = await searchParams;
   const app = appOf(module);
   if (!app) notFound();
   const { locale } = await getT();
@@ -141,7 +152,7 @@ export default async function ResourceList({ params, searchParams }: { params: P
   const bulkActions = s.rights.operate
     ? r.actions
         .filter((a) => a.params.length === 0 && !a.free)
-        .map((a) => ({ name: a.name, label: actionLabel(a.name, locale) }))
+        .map((a) => ({ name: a.name, label: actionLabel(a.name, locale, module) }))
     : [];
   const filtered = Boolean(q || state);
   const groupKey = (x: Row) => String(groupField ? (x[groupField.name] ?? "") : "");
@@ -155,10 +166,11 @@ export default async function ResourceList({ params, searchParams }: { params: P
   // Records only born from an action of their parent (no field to type): no « Create » (  create="0").
   const createButton = s.rights.manage && r.fields.some((f) => f.writable) && (
     <FormDialog
+      autoOpen={wantsNew === "1"}
       label={
         <span className="inline-flex items-center gap-1.5 first-letter:uppercase">
           <Plus className="size-4" aria-hidden />
-          {r.label}
+          <span className="max-sm:sr-only">{r.label}</span>
         </span>
       }
     >
@@ -177,6 +189,7 @@ export default async function ResourceList({ params, searchParams }: { params: P
       <ControlPanel
         favorites
         crumbs={[{ label: locale === "en" ? app.en : app.fr, href: `/apps/${module}` }, { label: r.label_plural }]}
+        actions={<ModuleAddons module={module} />}
       />
       <div className="flex flex-col gap-4 p-4">
         <section className="flex min-w-0 flex-col gap-3">
@@ -184,7 +197,7 @@ export default async function ResourceList({ params, searchParams }: { params: P
               grouping and view switch on the right. */}
           <div className="flex flex-wrap items-center gap-2">
             {createButton}
-            <form className="flex flex-wrap items-center gap-2" role="search">
+            <form className="flex min-w-0 items-center gap-2 max-sm:flex-1 sm:flex-wrap" role="search">
               {!kanban && stateField?.choices && (
                 <StateSelect
                   label={stateField.label}
@@ -202,13 +215,14 @@ export default async function ResourceList({ params, searchParams }: { params: P
                   defaultValue={q}
                   placeholder={multi ? text.searchAll : text.search}
                   aria-label={text.search}
-                  className="input w-64"
+                  className="input w-64 max-sm:min-w-0 max-sm:flex-1"
                 />
               )}
               {kanban && state && <input type="hidden" name="state" value={state} />}
               {sort && <input type="hidden" name="sort" value={sort} />}
               {view && <input type="hidden" name="view" value={view} />}
-              <button className="btn-secondary">{text.search.replace("…", "")}</button>
+              {/* Phones: Enter searches; the button gives its room to the field. */}
+              <button className="btn-secondary max-sm:hidden">{text.search.replace("…", "")}</button>
               {(q || state) && (
                 <Link href={base} className="btn-secondary">
                   {text.reset}
@@ -322,7 +336,7 @@ export default async function ResourceList({ params, searchParams }: { params: P
                   .filter((a) => a.target && a.params.length === 0 && !a.free)
                   .map((a) => ({
                     name: a.name,
-                    label: actionLabel(a.name, locale),
+                    label: actionLabel(a.name, locale, module),
                     sources: a.sources ?? [],
                     target: a.target!,
                   }))}

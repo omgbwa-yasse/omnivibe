@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -13,6 +13,7 @@ import {
   IdCard,
   Languages,
   LogOut,
+  PanelLeft,
   Palette,
   Settings,
   ShieldCheck,
@@ -20,6 +21,7 @@ import {
 
 import { logout, setLocale, setTheme } from "@/app/auth-actions";
 import { THEMES } from "@/lib/theme";
+import { currentNavMode, onNavMode, toggleNavMode } from "@/lib/nav-mode";
 import { LOCALES } from "@/i18n";
 import { useT } from "@/i18n/client";
 
@@ -34,6 +36,11 @@ export function AccountMenu({ name }: { name: string }) {
   const close = () => {
     if (menu.current) menu.current.open = false;
   };
+  const side = useSyncExternalStore(
+    onNavMode,
+    () => currentNavMode() === "side",
+    () => false,
+  );
   return (
     <details ref={menu} className="relative">
       <summary
@@ -102,6 +109,24 @@ export function AccountMenu({ name }: { name: string }) {
         >
           <Settings className="size-4" aria-hidden /> {locale === "en" ? "Settings" : "Paramètres"}
         </Link>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={side}
+          onClick={toggleNavMode}
+          title="Alt+M"
+          className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
+        >
+          <PanelLeft className="size-4" aria-hidden /> {locale === "en" ? "Side menu" : "Menu latéral"}
+          <span
+            aria-hidden
+            className={`ms-auto inline-flex h-4 w-7 items-center rounded-full p-0.5 ${side ? "bg-brand" : "bg-gray-300 dark:bg-gray-600"}`}
+          >
+            <span
+              className={`size-3 rounded-full bg-white transition-transform ${side ? "translate-x-3 rtl:-translate-x-3" : ""}`}
+            />
+          </span>
+        </button>
         <Link
           href="/activities"
           onClick={close}

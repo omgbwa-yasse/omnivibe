@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Bell, Search } from "lucide-react";
+import { Bell } from "lucide-react";
 
 import { AccountMenu } from "@/components/account-menu";
 import { AiDock } from "@/components/ai-dock";
 import { EntitySwitcher } from "@/components/entity-switcher";
 import { NavLinks } from "@/components/nav-links";
-import { BrandIcon, ModuleBarColor } from "@/components/module-bar-color";
+import { BrandIcon, BrandName, ModuleBarColor } from "@/components/module-bar-color";
 import { SearchBox } from "@/components/search-box";
 import { FileViewer } from "@/components/file-viewer";
 import { getT } from "@/i18n/server";
@@ -35,25 +35,20 @@ export async function TopBar() {
       {/* Add-on « viewer »: file links open in the integrated viewer when it is installed. */}
       <FileViewer enabled={modules.some((m) => m.name === "viewer" && m.enabled !== false)} />
       <ModuleBarColor />
-      <header className="topbar sticky top-0 z-[1030] flex h-[46px] items-center gap-3 px-4">
+      <header className="topbar sticky top-0 z-[1030] flex h-[46px] items-center gap-2 px-3 md:gap-3 md:px-4">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2 text-[1.1rem] font-semibold"
           aria-label={`Omni — ${t("nav.home")}`}
         >
           <BrandIcon />
-          <span>Omni</span>
+          <BrandName />
         </Link>
 
         <NavLinks hidden={hidden} />
 
         <div className="ms-auto flex shrink-0 items-center gap-1">
           {me && <SearchBox />}
-          {me && (
-            <Link href="/search" className="btn-secondary border-0 px-2 md:hidden" aria-label={t("search.title")}>
-              <Search className="size-4" aria-hidden />
-            </Link>
-          )}
           <EntitySwitcher entities={[...entities]} currentId={current?.id ?? null} />
           <Link href="/notifications" className="btn-secondary relative border-0 px-2" aria-label={bellLabel}>
             <Bell className="size-4" aria-hidden />

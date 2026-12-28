@@ -1,0 +1,18 @@
+# Add-on of module projects: suivi de projet par le client sur le portail : avancement, jalons, documents partagés et validation des livrables.
+name: projects_client_portal
+label: Project client portal
+kind: addon
+parent: projects
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [projects, portal, contacts]
+permissions:
+  actions:
+    projects_client_portal.view: Consulter les données de l'add-on
+    projects_client_portal.manage: Créer et modifier les fiches de l'add-on
+    projects_client_portal.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [projects_client_portal.answered]
+  consumes: []

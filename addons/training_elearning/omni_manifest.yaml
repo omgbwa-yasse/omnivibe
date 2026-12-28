@@ -1,0 +1,18 @@
+# Add-on of module training: relie une formation à un cours en ligne : inscription automatique et résultat reporté à la fin du cours.
+name: training_elearning
+label: E-learning for training
+kind: addon
+parent: training
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [training, elearning, contacts]
+permissions:
+  actions:
+    training_elearning.view: Consulter les données de l'add-on
+    training_elearning.manage: Créer et modifier les fiches de l'add-on
+    training_elearning.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: [elearning.course_completed]

@@ -15,7 +15,7 @@ export function StateSelect({
       name="state"
       aria-label={label}
       defaultValue={value}
-      className="input w-auto"
+      className="input w-auto max-sm:max-w-[8.5rem]"
       onChange={(e) => e.currentTarget.form?.requestSubmit()}
     >
       {options.map((o) => (

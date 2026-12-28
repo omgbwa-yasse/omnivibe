@@ -1,0 +1,18 @@
+# Add-on of module quality: méthode 8D sur une non-conformité : équipe, description, confinement, cause racine, actions, prévention, clôture.
+name: quality_8d
+label: 8D problem solving
+kind: addon
+parent: quality
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [quality]
+permissions:
+  actions:
+    quality_8d.view: Consulter les données de l'add-on
+    quality_8d.manage: Créer et modifier les fiches de l'add-on
+    quality_8d.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [quality_8d.completed]
+  consumes: []

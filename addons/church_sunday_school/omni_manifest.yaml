@@ -1,0 +1,55 @@
+# Add-on « École du dimanche » de l'Église (145), repris de ChurchWave (ecodim) : classes par âge, moniteurs
+# (vérification d'antécédents obligatoire), enfants et alertes de santé, personnes autorisées à récupérer l'enfant
+# avec un code, leçons, arrivées et départs sécurisés.
+name: church_sunday_school
+label: École du dimanche
+kind: addon
+parent: church
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [church]
+  configured: []
+settings: []
+reports: {R01: roll}
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    SchoolClass:
+      actions:
+        view_schoolclass: Consulter (Classes)
+        add_schoolclass: Créer (Classes)
+        change_schoolclass: Modifier, archiver (Classes)
+    Monitor:
+      actions:
+        view_monitor: Consulter (Moniteurs)
+        add_monitor: Créer (Moniteurs)
+        change_monitor: Modifier, archiver (Moniteurs)
+    Child:
+      actions:
+        view_child: Consulter (Enfants)
+        add_child: Créer (Enfants)
+        change_child: Modifier, archiver (Enfants)
+    Pickup:
+      actions:
+        view_pickup: Consulter (Personnes autorisées)
+        add_pickup: Créer (Personnes autorisées)
+        change_pickup: Modifier, archiver (Personnes autorisées)
+    Session:
+      actions:
+        view_session: Consulter (Séances)
+        add_session: Créer (Séances)
+        change_session: Modifier, archiver (Séances)
+    Presence:
+      actions:
+        view_presence: Consulter (Arrivées et départs)
+        add_presence: Créer (Arrivées et départs)
+        change_presence: Modifier, archiver (Arrivées et départs)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits: []
+  consumes: []

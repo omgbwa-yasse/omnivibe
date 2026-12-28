@@ -13,21 +13,14 @@ from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from omni.core.models import OmniModel, Unit
+from omni.core.models import ReferenceModel as CoreReferenceModel
 
 
-class ReferenceModel(OmniModel):
-    """Patterns T1/T11: code unique in the entity, system rows delivered by the pack."""
-    code = models.CharField(_("code"), max_length=30)
-    name = models.CharField(_("name"), max_length=150)
-    is_system = models.BooleanField(_("delivered by the pack"), default=False, editable=False)
-    is_active = models.BooleanField(_("active"), default=True)
-
-    class Meta:
+class ReferenceModel(CoreReferenceModel):
+    """Shift references: ordered by code."""
+    class Meta(CoreReferenceModel.Meta):
         abstract = True
-        ordering = ["code"]
-
-    def __str__(self) -> str:
-        return self.name
+        ordering = ["order", "code"]
 
 
 def _code_unique(name: str) -> list[models.UniqueConstraint]:

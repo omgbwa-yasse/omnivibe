@@ -18,7 +18,5 @@ class MaintenanceConfig(OmniModuleConfig):
         install_indicators()  # dashboards (module 37)
         from omni.imports import register as register_import
 
-        from .ai_tools import register_tools
         from .importer import IMPORTER
-        register_tools()                 # module 8
         register_import(IMPORTER)        # module 123

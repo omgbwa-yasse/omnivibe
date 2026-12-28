@@ -1,0 +1,20 @@
+# Add-on of module communication: bulle de discussion à poser sur un site : les visiteurs écrivent, la conversation arrive dans la boîte de réception unifiée et les réponses repartent dans la bulle.
+name: communication_webchat_widget
+label: Web chat widget
+kind: addon
+parent: communication
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [communication]
+permissions:
+  actions:
+    communication_webchat_widget.view: Consulter les données de l'add-on
+    communication_webchat_widget.manage: Créer et modifier les fiches de l'add-on
+    communication_webchat_widget.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []
+settings:
+  - { key: per_minute, code: P01, type: integer, default: 10, scope: [organisation, entity], section: addons, editable_by: communication_webchat_widget.manage, label: Messages maximum par visiteur et par minute }

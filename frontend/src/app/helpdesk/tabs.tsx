@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AddonLink } from "@/components/addon-link";
+
 import { getT } from "@/i18n/server";
 
 const TABS = [
@@ -26,6 +28,9 @@ export async function HelpdeskTabs({ current }: { current: (typeof TABS)[number]
           {t(`helpdesk.tabs.${tab.key}`)}
         </Link>
       ))}
+      <span className="ms-auto flex flex-wrap gap-1">
+        <AddonLink addon="helpdesk_discovery" href="/apps/helpdesk_discovery" label="Découverte réseau" />
+      </span>
     </nav>
   );
 }

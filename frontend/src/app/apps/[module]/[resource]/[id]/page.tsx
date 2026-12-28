@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { RecordAddons } from "@/components/module-addons";
 import { ApiErrorState, ControlPanel, StatButtons, StatusBar } from "@/components/ui";
 import { getT } from "@/i18n/server";
 import {
@@ -117,6 +118,7 @@ export default async function RecordPage({ params }: { params: Params }) {
           { label: r.label_plural, href: base },
           { label: title },
         ]}
+        actions={<RecordAddons module={module} resource={resource} id={String(id)} />}
       />
       <div className="flex flex-col gap-4 p-4">
         <div className="flex min-w-0 flex-col gap-4">
@@ -145,7 +147,7 @@ export default async function RecordPage({ params }: { params: Params }) {
             <div className="flex flex-wrap items-start gap-2" role="toolbar" aria-label={text.actions}>
               {s.rights.operate &&
                 actions.map((a) => {
-                  const label = actionLabel(a.name, locale);
+                  const label = actionLabel(a.name, locale, module);
                   const form = (
                     <OperationForm
                       key={a.name}

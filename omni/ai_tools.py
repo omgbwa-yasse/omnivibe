@@ -1,6 +1,9 @@
 """Tools the AI assistant (module 8) and the MCP gateways may call.
 
-A module registers its tools in AppConfig.ready():
+Tools are registered by the AI core (modules/ai_assistant/module_tools, ai_shell, ai_skills): business modules
+hold no AI code — the gateway (module 140) reaches every module through its own routes.
+
+    register(...) is called like this:
 
     register(Tool(name="create_task", module="tasks", access="write", description="…",
                   parameters={...JSON Schema...}, handler=create_task_tool))

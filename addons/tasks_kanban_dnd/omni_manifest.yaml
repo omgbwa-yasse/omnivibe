@@ -1,0 +1,18 @@
+# Add-on of module tasks: tableau Kanban des tâches par glisser-déposer : colonnes par statut, ordre des cartes, changements passés par les services des tâches.
+name: tasks_kanban_dnd
+label: Kanban board
+kind: addon
+parent: tasks
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [tasks]
+permissions:
+  actions:
+    tasks_kanban_dnd.view: Consulter les données de l'add-on
+    tasks_kanban_dnd.manage: Créer et modifier les fiches de l'add-on
+    tasks_kanban_dnd.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []

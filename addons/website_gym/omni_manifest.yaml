@@ -1,0 +1,16 @@
+# Add-on of module website: planning des cours collectifs et réservation par les abonnés.
+name: website_gym
+label: Planning des cours sur le site
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, gym, contacts]
+permissions:
+  actions:
+    website_gym.view: Consulter les données de l'add-on
+events:
+  emits: []
+  consumes: []

@@ -116,3 +116,8 @@ def report_view(request, code: str):
 urlpatterns = [u for r in R for u in r.urls()] + [path(f"{M}/reports/<slug:code>", report_view)]
 
 from . import dashboard  # noqa: E402,F401  (registers the indicators of /apps/money_transfer)
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("money_transfer", "transfers", "exchanges", "floats", create="transfers")

@@ -190,7 +190,7 @@ export default async function PlanningPage({ searchParams }: { searchParams: Pro
             <p className="text-sm text-muted">{t("shifts.noEmployee")}</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[800px] border-collapse text-sm">
+              <table data-keep className="w-full min-w-[800px] border-collapse text-sm">
                 <thead className="text-left text-muted">
                   <tr>
                     <th className="p-1.5">{t("shifts.employee")}</th>

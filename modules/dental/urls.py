@@ -28,3 +28,8 @@ items = VResource(model=TreatmentItem, endpoint=f"{M}/items", module=M, label="S
 urlpatterns = patients.urls() + teeth.urls() + plans.urls() + items.urls()
 
 from . import dashboard  # noqa: E402,F401
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("dental", "patients", "items", "plans")

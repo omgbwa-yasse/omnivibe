@@ -316,8 +316,67 @@ const ACTIONS_FR: Record<string, string> = {
   "write-off": "Passer en perte",
 };
 
-export const actionLabel = (name: string, locale: string) =>
-  locale === "en" ? name.replace(/-/g, " ") : (ACTIONS_FR[name] ?? name);
+/** Labels that differ for one module (key: module prefix), checked before the common table. */
+const MODULE_ACTIONS_FR: Record<string, Record<string, string>> = {
+  hr_disciplinary: { convene: "Convoquer à l'entretien", decide: "Décider de la sanction", drop: "Abandonner" },
+  hr_documents: { issue: "Délivrer", refuse: "Refuser" },
+  payroll_loans: { approve: "Accorder", cancel: "Annuler", schedule: "Échéancier" },
+  attendance_workflow: { approve: "Approuver", refuse: "Refuser" },
+  shifts_auto: { fill: "Remplir le planning" },
+  shifts_marketplace: { claim: "Reprendre ce créneau", approve: "Valider", refuse: "Refuser", withdraw: "Retirer" },
+  ohs_medical: { record: "Enregistrer l'aptitude", cancel: "Annuler" },
+  ohs_chemicals: { review_sds: "Mettre à jour la FDS", withdraw: "Retirer de l'usage" },
+  ohs_lockout: { isolate: "Isoler les énergies", verify: "Vérifier l'absence d'énergie", release: "Déconsigner", remove: "Retirer le cadenas" },
+  training_elearning: { enroll_all: "Inscrire les participants au cours" },
+  training_fund: { submit: "Déposer la demande", approve: "Enregistrer l'accord", receive: "Enregistrer un versement", refuse: "Refus du financeur" },
+  accounting_consolidation: { compute: "Consolider" },
+  accounting_ifrs_ledger: { compute: "Calculer l'état IFRS" },
+  accounting_einvoice_archive: { check: "Vérifier l'intégrité" },
+  tax_withholding: { withhold: "Retenir et délivrer l'attestation", cancel: "Annuler", gather: "Rassembler le mois", file: "Déposer", pay: "Marquer payée" },
+  tax_einvoicing: { send: "Envoyer à l'administration" },
+  treasury_forecast: { compute: "Calculer la prévision" },
+  budgets_public_sector: { visa: "Viser (contrôle financier)", liquidate: "Liquider (service fait)", order: "Ordonnancer", pay: "Payer (comptable public)", reject: "Rejeter" },
+  budgets_projects: { refresh: "Actualiser le réalisé" },
+  analytic_allocation_keys: { compute: "Calculer les pourcentages", apply: "Appliquer à la règle" },
+  collections_legal: { advance: "Passer à l'étape suivante", record: "Enregistrer frais ou encaissement" },
+  billing_partners: { gather: "Rassembler les commissions", pay: "Marquer payé" },
+  billing_einvoicing: { send: "Envoyer à l'administration" },
+  maintenance_iot: { rotate: "Générer un nouveau jeton" },
+  maintenance_contractors: { quote: "Enregistrer le devis", order: "Commander", arrived: "Arrivé sur site", done: "Terminé (facture)", cancel: "Annuler" },
+  fleet_optimizer: { optimize: "Optimiser l'ordre de passage" },
+  field_service_contracts: { recompute: "Recalculer la couverture" },
+  helpdesk_discovery: { rotate: "Générer un nouveau jeton" },
+  legal_corporate: { hold: "Tenir la séance", sign_minutes: "Signer le procès-verbal", cancel: "Annuler" },
+  legal_accounting: { retry: "Relancer l'écriture" },
+  privacy_consents: { withdraw: "Retirer le consentement" },
+  privacy_vendors: { approve: "Agréer", suspend: "Suspendre", end: "Mettre fin" },
+  quality_8d: { advance: "Valider l'étape" },
+  quality_suppliers: { approve: "Agréer", block: "Bloquer" },
+  quality_documents: { check: "Vérifier", approve: "Approuver", reject: "Refuser", read: "J'en ai pris connaissance", reviewed: "Revue faite" },
+  visitors: { checkout: "Enregistrer le départ", deny: "Refuser l'accès", cancel: "Annuler la saisie", deactivate: "Désactiver", reactivate: "Réactiver" },
+  visitors_preregistration: { arrive: "Enregistrer l'arrivée", cancel: "Annuler" },
+  calendar_rooms: { confirm: "Confirmer", refuse: "Refuser", cancel: "Annuler" },
+  calendar_recurrence: { generate: "Créer les occurrences", end_series: "Arrêter la série" },
+  tasks_time_tracking: { stop: "Arrêter le chronomètre" },
+  projects_client_portal: { submit: "Soumettre au client" },
+  products_variants: { generate: "Créer les variantes" },
+  marketing_social_publish: { publish_now: "Publier maintenant", cancel: "Annuler" },
+  marketing_landing_pages: { publish: "Mettre en ligne", unpublish: "Retirer" },
+  garage_insurance: { assess: "Enregistrer l'expertise", agree: "Accord de l'assureur", refuse: "Refus de l'assureur", settle: "Facturer l'assureur", cancel: "Annuler" },
+  rental_gps: { rotate: "Nouveau jeton", handle: "Traitée" },
+  passenger_fleet: { link_all: "Relier tous les cars" },
+  documents_html_pdf: { preview: "Aperçu PDF" },
+  dashboards_export: { send_now: "Envoyer maintenant" },
+  dashboards_studio: { preview: "Calculer" },
+  bulk_scanning: { close: "Clore le lot" },
+  historical_archives_digitization: { start: "Démarrer", close: "Clore", scanned: "Passer au contrôle", approve: "Valider et verser", reject: "Refuser" },
+  training_reviews: { answer: "Répondre (salarié)", manager: "Répondre (manager)" },
+};
+
+export const actionLabel = (name: string, locale: string, module?: string) =>
+  locale === "en"
+    ? name.replace(/-/g, " ")
+    : ((module && MODULE_ACTIONS_FR[module]?.[name]) ?? ACTIONS_FR[name] ?? name);
 
 /** Parameter names in French (action forms). */
 const PARAMS_FR: Record<string, string> = {

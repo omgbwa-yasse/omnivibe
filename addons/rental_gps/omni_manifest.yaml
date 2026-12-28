@@ -1,0 +1,26 @@
+# Add-on of module vehicle_rental: traceurs GPS des véhicules de location : positions, vitesse, sortie de zone et déplacement hors contrat signalés.
+name: rental_gps
+label: Rental GPS trackers
+kind: addon
+parent: vehicle_rental
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [vehicle_rental]
+permissions:
+  actions:
+    rental_gps.view: Consulter les données de l'add-on
+    rental_gps.manage: Créer et modifier les fiches de l'add-on
+    rental_gps.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [rental_gps.alert]
+  consumes: []
+settings:
+  - { key: max_speed, code: P01, type: integer, default: 120, scope: [organisation, entity], section: addons, editable_by: rental_gps.manage, label: Vitesse maximale (km/h) }
+  - { key: zone_lat, code: P02, type: decimal, default: "4.05", scope: [organisation, entity], section: addons, editable_by: rental_gps.manage, label: Centre de la zone (latitude) }
+  - { key: zone_lon, code: P03, type: decimal, default: "9.7", scope: [organisation, entity], section: addons, editable_by: rental_gps.manage, label: Centre de la zone (longitude) }
+  - { key: zone_km, code: P04, type: integer, default: 0, scope: [organisation, entity], section: addons, editable_by: rental_gps.manage, label: Rayon de la zone autorisée (km, 0 = aucune) }
+  - { key: keep_days, code: P05, type: integer, default: 90, scope: [organisation, entity], section: addons, editable_by: rental_gps.manage, label: Conservation des positions (jours) }
+scheduled_tasks:
+  - { name: rental_gps_purge, command: rental_gps_purge, schedule: "40 3 * * *" }

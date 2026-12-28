@@ -1,0 +1,18 @@
+# Add-on of module passenger_transport: lien entre les cars du transport de voyageurs et la flotte : kilométrage repris, car indisponible en flotte refusé sur un voyage, documents suivis.
+name: passenger_fleet
+label: Buses in the fleet
+kind: addon
+parent: passenger_transport
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [passenger_transport, fleet]
+permissions:
+  actions:
+    passenger_fleet.view: Consulter les données de l'add-on
+    passenger_fleet.manage: Créer et modifier les fiches de l'add-on
+    passenger_fleet.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []

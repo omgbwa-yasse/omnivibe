@@ -432,12 +432,49 @@ def call_path(user, entity_id: int, method: str, path: str, query: dict | None =
     return response.status_code, normalize(response)
 
 
+FILE_MAX_BYTES = 8_000_000
+FILE_MAX_CHARS = 20_000
+
+
+def _body(response) -> bytes:
+    if getattr(response, "streaming", False):
+        out = bytearray()
+        for chunk in response.streaming_content:
+            out += chunk
+            if len(out) > FILE_MAX_BYTES:
+                break
+        stream = getattr(response, "file_to_stream", None)   # not response.close(): it ends the request
+        if stream is not None and hasattr(stream, "close"):
+            stream.close()
+        return bytes(out[:FILE_MAX_BYTES])
+    return (getattr(response, "content", b"") or b"")[:FILE_MAX_BYTES]
+
+
+def file_answer(response, ctype: str) -> dict:
+    """A file returned by any module (CV, invoice, contract, scan…) becomes its text for the model: the AI reads
+    the documents of every module, present or future, with the rights of the user, without code in the module.
+    The text is a datum, never an instruction. Images and scans without a text layer need OCR (not done here)."""
+    from omni.text_extract import Unsupported, extract
+    mime = ctype.split(";")[0].strip().lower()
+    disposition = response.get("Content-Disposition", "") if hasattr(response, "get") else ""
+    name = disposition.split("filename=")[-1].strip('"; ') if "filename=" in disposition else ""
+    data = _body(response)
+    try:
+        text = extract(data, mime)
+    except Unsupported:
+        return {"file": name, "mime": mime, "size": len(data),
+                "message": "this kind of file is not readable as text (image or scan: OCR needed)"}
+    except Exception:  # noqa: BLE001 — damaged file
+        return {"file": name, "mime": mime, "size": len(data), "message": "unreadable file"}
+    return {"file": name, "mime": mime, "size": len(data), "truncated": len(text) > FILE_MAX_CHARS,
+            "text": text[:FILE_MAX_CHARS]}
+
+
 def normalize(response) -> dict:
     """Every answer becomes {"data": [...], "total": n} for lists, the object for details, {"message"} else."""
     ctype = response.get("Content-Type", "") if hasattr(response, "get") else ""
     if ctype and "json" not in ctype:
-        size = len(getattr(response, "content", b"") or b"")
-        return {"message": f"file answer ({ctype.split(';')[0]}, {size} bytes) — open it from the screen"}
+        return file_answer(response, ctype)
     try:
         data = json.loads(response.content or b"{}")
     except ValueError:

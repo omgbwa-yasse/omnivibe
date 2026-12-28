@@ -18,3 +18,16 @@ export async function readAll() {
   await request("POST", "/notifications/read-all");
   refresh();
 }
+
+/** Add-on notifications_push: keep or drop this device's Web Push subscription. */
+export async function savePushSubscription(subscription: unknown) {
+  await request("POST", "/notifications_push/subscription", subscription);
+}
+
+export async function dropPushSubscription(endpoint: string) {
+  await request("DELETE", "/notifications_push/subscription", { endpoint });
+}
+
+export async function testPush() {
+  return request<{ sent: number }>("POST", "/notifications_push/test");
+}

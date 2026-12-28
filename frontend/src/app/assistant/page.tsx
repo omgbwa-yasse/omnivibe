@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
 
+import { MobileFold } from "@/components/mobile-fold";
 import { ApiErrorState, ControlPanel, EmptyState } from "@/components/ui";
 import { getT } from "@/i18n/server";
 import { aiConversation, aiConversations, type AiConversation } from "@/lib/api";
@@ -50,25 +51,27 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
       />
       <AiTabs current="chat" lang={locale} />
       <div className="grid gap-4 p-4 md:grid-cols-[240px_1fr]">
-        <nav aria-label={t("ai.history")} className="card h-fit p-2 text-sm">
-          {list.length === 0 ? (
-            <p className="p-2 text-muted">{t("ai.none")}</p>
-          ) : (
-            <ul>
-              {list.map((c) => (
-                <li key={c.id}>
-                  <Link
-                    href={`/assistant?c=${c.id}`}
-                    aria-current={current?.id === c.id ? "page" : undefined}
-                    className={`block truncate rounded px-2 py-1.5 ${current?.id === c.id ? "bg-brand-subtle text-brand" : "hover:underline"}`}
-                  >
-                    {c.title || t("ai.untitled")}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </nav>
+        <MobileFold below="md" label={t("ai.history")}>
+          <nav aria-label={t("ai.history")} className="card h-fit p-2 text-sm">
+            {list.length === 0 ? (
+              <p className="p-2 text-muted">{t("ai.none")}</p>
+            ) : (
+              <ul>
+                {list.map((c) => (
+                  <li key={c.id}>
+                    <Link
+                      href={`/assistant?c=${c.id}`}
+                      aria-current={current?.id === c.id ? "page" : undefined}
+                      className={`block truncate rounded px-2 py-1.5 ${current?.id === c.id ? "bg-brand-subtle text-brand" : "hover:underline"}`}
+                    >
+                      {c.title || t("ai.untitled")}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </nav>
+        </MobileFold>
         <section className="card p-4">
           {current ? (
             <>

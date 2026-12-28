@@ -46,6 +46,9 @@ export default async function DashboardPage({ params }: { params: Promise<{ id: 
     <>
       <ControlPanel crumbs={[{ label: t("dashboards.title"), href: "/dashboards?list=1" }, { label: d.name }]}>
         <AddonLink addon="dashboards_share" href={`/dashboards/${d.id}/share`} label="Partager par lien" />
+        <AddonLink addon="dashboards_export" href={`/dashboards/${d.id}/export/pptx`} label="PowerPoint" />
+        <AddonLink addon="dashboards_export" href={`/dashboards/${d.id}/export/xlsx`} label="Excel" />
+        <AddonLink addon="dashboards_studio" href={`/dashboards/${d.id}/studio`} label="Studio" />
       </ControlPanel>
       <DashboardTabs current={null} />
       {others.length > 1 && (

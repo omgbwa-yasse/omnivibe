@@ -1,0 +1,25 @@
+# Add-on of module garage: prise de rendez-vous atelier en ligne depuis le portail : créneaux libres, véhicule du client, rappel la veille.
+name: garage_appointments
+label: Online garage appointments
+kind: addon
+parent: garage
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [garage, portal]
+permissions:
+  actions:
+    garage_appointments.view: Consulter les données de l'add-on
+    garage_appointments.manage: Créer et modifier les fiches de l'add-on
+    garage_appointments.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [garage_appointments.booked, garage_appointments.reminder]
+  consumes: []
+settings:
+  - { key: hours, code: P01, type: text, default: "08:00-17:00", scope: [organisation, entity], section: addons, editable_by: garage_appointments.manage, label: Heures d ouverture de l atelier }
+  - { key: slot_minutes, code: P02, type: integer, default: 60, scope: [organisation, entity], section: addons, editable_by: garage_appointments.manage, label: Durée d un créneau (minutes) }
+  - { key: max_days, code: P03, type: integer, default: 30, scope: [organisation, entity], section: addons, editable_by: garage_appointments.manage, label: Réservation possible jusqu à (jours) }
+  - { key: capacity, code: P04, type: integer, default: 0, scope: [organisation, entity], section: addons, editable_by: garage_appointments.manage, label: Rendez-vous simultanés (0 = nombre de baies) }
+scheduled_tasks:
+  - { name: garage_appointments_remind, command: garage_appointments_remind, schedule: "0 17 * * *" }

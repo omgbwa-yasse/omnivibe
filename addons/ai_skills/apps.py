@@ -12,3 +12,8 @@ class AiSkillsConfig(OmniModuleConfig):
         from .ai_tools import register_tools
 
         register_tools()
+        from modules.ai_assistant import skills
+
+        from .library import provider
+
+        skills.register_provider(provider)

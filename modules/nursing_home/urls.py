@@ -37,3 +37,8 @@ bills = VResource(model=MonthlyBill, endpoint=f"{M}/bills", module=M, label="Fac
 urlpatterns = rooms.urls() + residents.urls() + care.urls() + meds.urls() + doses.urls() + bills.urls()
 
 from . import dashboard  # noqa: E402,F401
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("nursing_home", "residents", "care-plan", "administrations")

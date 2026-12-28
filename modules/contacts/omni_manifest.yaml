@@ -14,7 +14,7 @@ requires:
   packs: []
 addons:
   mandatory: [deduplication]            # intégré : détection à la saisie, fusion
-  optional: [contacts_enrichment, business_card_scan]
+  optional: [contacts_enrichment, contacts_consent]
   conditional:
     - addon: contacts_consent
       becomes_mandatory_when: { country_pack_has: personal_data_law }

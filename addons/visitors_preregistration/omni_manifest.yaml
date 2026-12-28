@@ -1,0 +1,22 @@
+# Add-on of module visitors: préinscription des visiteurs par l'hôte : invitation avec QR, arrivée en un geste à l'accueil, liste des visiteurs attendus.
+name: visitors_preregistration
+label: Visitor preregistration
+kind: addon
+parent: visitors
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [visitors]
+permissions:
+  actions:
+    visitors_preregistration.view: Consulter les données de l'add-on
+    visitors_preregistration.manage: Créer et modifier les fiches de l'add-on
+    visitors_preregistration.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [visitors_preregistration.invited]
+  consumes: []
+settings:
+  - { key: tolerance_days, code: P01, type: integer, default: 0, scope: [organisation, entity], section: addons, editable_by: visitors_preregistration.manage, label: Jours de tolérance autour de la date prévue }
+scheduled_tasks:
+  - { name: visitors_preregistration_expire, command: visitors_preregistration_expire, schedule: "5 0 * * *" }

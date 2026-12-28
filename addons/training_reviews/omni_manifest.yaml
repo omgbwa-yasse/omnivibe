@@ -1,0 +1,22 @@
+# Add-on of module training: évaluation à froid : questionnaire envoyé N jours après la session, réponses du salarié et du manager.
+name: training_reviews
+label: Delayed training review
+kind: addon
+parent: training
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [training]
+permissions:
+  actions:
+    training_reviews.view: Consulter les données de l'add-on
+    training_reviews.manage: Créer et modifier les fiches de l'add-on
+    training_reviews.operate: Exécuter les opérations de l'add-on
+settings:
+  - { key: delay_days, code: P01, type: integer, default: 90, min: 7, max: 365, scope: [organisation, entity], editable_by: training_reviews.manage, section: addons, label: Délai de l'évaluation à froid (jours) }
+events:
+  emits: [training_reviews.due]
+  consumes: [training.session_closed]
+scheduled_tasks:
+  - { name: training_reviews_open, command: training_reviews_open, schedule: "0 6 * * *" }

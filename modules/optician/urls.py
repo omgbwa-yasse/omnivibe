@@ -30,3 +30,8 @@ lines = VResource(model=OrderLine, endpoint=f"{M}/order-lines", module=M, label=
 urlpatterns = prescriptions.urls() + orders.urls() + lines.urls()
 
 from . import dashboard  # noqa: E402,F401
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("optician", "orders", "prescriptions")

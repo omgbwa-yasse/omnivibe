@@ -1,0 +1,20 @@
+# Add-on of module contacts: préférences de contact par canal (courriel, SMS, WhatsApp, appel, courrier) : accord, refus, preuve et historique ; vérifiées avant tout envoi.
+name: contacts_consent
+label: Contact channel preferences
+kind: addon
+parent: contacts
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [contacts]
+permissions:
+  actions:
+    contacts_consent.view: Consulter les données de l'add-on
+    contacts_consent.manage: Créer et modifier les fiches de l'add-on
+    contacts_consent.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [contacts_consent.changed]
+  consumes: []
+settings:
+  - { key: marketing_opt_in, code: P01, type: boolean, default: true, scope: [organisation, entity], section: addons, editable_by: contacts_consent.manage, label: Accord explicite exigé pour la prospection }

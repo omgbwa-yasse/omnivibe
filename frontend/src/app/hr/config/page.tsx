@@ -4,6 +4,7 @@ import { Settings2, Trash2 } from "lucide-react";
 
 import { Field, Select } from "@/components/form";
 import { SubmitForm } from "@/components/submit-form";
+import { MobileFold } from "@/components/mobile-fold";
 import { ApiErrorState, Badge, ControlPanel, EmptyState } from "@/components/ui";
 import { getT } from "@/i18n/server";
 import { Unit, allRows, entityMembers, type UnitRow } from "@/lib/api";
@@ -81,30 +82,32 @@ export default async function HrConfigPage({ searchParams }: { searchParams: Pro
       />
       <HrTabs current="/hr/config" />
       <div className="grid gap-4 p-4 md:grid-cols-[14rem_1fr]">
-        <nav aria-label={t("hr.lists")} className="flex flex-col gap-0.5">
-          {LISTS.map(({ prefix }) => (
+        <MobileFold below="md" label={t("hr.lists")}>
+          <nav aria-label={t("hr.lists")} className="flex flex-col gap-0.5">
+            {LISTS.map(({ prefix }) => (
+              <Link
+                key={prefix}
+                href={`/hr/config?list=${prefix}`}
+                aria-current={!isScopes && prefix === spec.prefix ? "page" : undefined}
+                className={linkClass(!isScopes && prefix === spec.prefix)}
+              >
+                {t(`hr.lists_.${prefix}`)}
+              </Link>
+            ))}
             <Link
-              key={prefix}
-              href={`/hr/config?list=${prefix}`}
-              aria-current={!isScopes && prefix === spec.prefix ? "page" : undefined}
-              className={linkClass(!isScopes && prefix === spec.prefix)}
+              href="/hr/config?list=scopes"
+              aria-current={isScopes ? "page" : undefined}
+              className={`mt-2 ${linkClass(isScopes)}`}
             >
-              {t(`hr.lists_.${prefix}`)}
+              {t("hr.scopes")}
             </Link>
-          ))}
-          <Link
-            href="/hr/config?list=scopes"
-            aria-current={isScopes ? "page" : undefined}
-            className={`mt-2 ${linkClass(isScopes)}`}
-          >
-            {t("hr.scopes")}
-          </Link>
-          <div className="mt-4">
-            <SubmitForm action={installDefaults} label={t("hr.installDefaults")} tone="secondary">
-              <input type="hidden" name="entity_id" value={entity.id} />
-            </SubmitForm>
-          </div>
-        </nav>
+            <div className="mt-4">
+              <SubmitForm action={installDefaults} label={t("hr.installDefaults")} tone="secondary">
+                <input type="hidden" name="entity_id" value={entity.id} />
+              </SubmitForm>
+            </div>
+          </nav>
+        </MobileFold>
 
         {isScopes ? (
           <section aria-labelledby="scopes-title" className="card p-4">

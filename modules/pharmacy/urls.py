@@ -49,3 +49,8 @@ urlpatterns = (medicines.urls() + prescriptions.urls() + prescription_lines.urls
                + dispensation_lines.urls() + register.urls())
 
 from . import dashboard  # noqa: E402,F401  (registers the indicators of /apps/pharmacy)
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("pharmacy", "dispensations", "prescriptions", "medicines")

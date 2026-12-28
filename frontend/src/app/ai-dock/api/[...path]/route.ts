@@ -4,7 +4,7 @@ import { API_URL, authHeaders } from "@/lib/api";
 
 /** Server relay of the AI side panel: the browser never holds the token. Only the assistant routes pass. */
 const PATHS: Record<string, RegExp> = {
-  GET: /^(conversations|conversations\/\d+|memories|mentions)$/,
+  GET: /^(conversations|conversations\/\d+|memories|mentions|voice)$/,
   POST: /^(conversations|conversations\/\d+\/(messages|close)|tool-calls\/\d+\/decide)$/,
   PATCH: /^conversations\/\d+$/,
   DELETE: /^(conversations\/\d+|memories\/\d+)$/,

@@ -1,0 +1,18 @@
+# Add-on of module garage: sinistres pris en charge par un assureur : expertise, accord, franchise ; à la livraison, avoir au client et facture à l'assureur pour sa part.
+name: garage_insurance
+label: Insurance claims
+kind: addon
+parent: garage
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [garage, sales]
+permissions:
+  actions:
+    garage_insurance.view: Consulter les données de l'add-on
+    garage_insurance.manage: Créer et modifier les fiches de l'add-on
+    garage_insurance.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [garage_insurance.settled]
+  consumes: [garage.order.delivered]

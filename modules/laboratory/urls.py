@@ -32,3 +32,8 @@ results = VResource(model=LabResult, endpoint=f"{M}/results", module=M, label="R
 urlpatterns = tests.urls() + requests.urls() + results.urls()
 
 from . import dashboard  # noqa: E402,F401  (registers the indicators of /apps/laboratory)
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("laboratory", "requests", "results")

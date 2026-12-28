@@ -1,0 +1,69 @@
+# Add-on « Librairie-papeterie » : catalogue des livres (ISBN contrôlé, auteurs, éditeurs, collections, genres,
+# niveaux scolaires, dépôt-vente) et listes de fournitures scolaires par établissement et par classe, vendues
+# en kit en une fois. Les prix, le stock et la vente restent ceux des Produits et des Ventes (add-on Commerce de
+# détail pour les conditionnements, le crédit et les précommandes).
+name: bookstore
+label: Librairie-papeterie
+kind: addon
+parent: sales
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [sales, products, stock, contacts]
+  addons: [sales_retail]
+  configured: []
+settings: []
+reference_data: [Genre, SchoolLevel]
+reports: {R01: list_total}
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Genre:
+      actions:
+        view_genre: Consulter (Genres)
+        add_genre: Créer (Genres)
+        change_genre: Modifier, archiver (Genres)
+    SchoolLevel:
+      actions:
+        view_schoollevel: Consulter (Classes)
+        add_schoollevel: Créer (Classes)
+        change_schoollevel: Modifier, archiver (Classes)
+    Book:
+      actions:
+        view_book: Consulter (Livres)
+        add_book: Créer (Livres)
+        change_book: Modifier, archiver (Livres)
+    BookAuthor:
+      actions:
+        view_bookauthor: Consulter (Auteurs des livres)
+        add_bookauthor: Créer (Auteurs des livres)
+        change_bookauthor: Modifier, archiver (Auteurs des livres)
+    Author:
+      actions:
+        view_author: Consulter (Auteurs)
+        add_author: Créer (Auteurs)
+        change_author: Modifier, archiver (Auteurs)
+    Publisher:
+      actions:
+        view_publisher: Consulter (Éditeurs)
+        add_publisher: Créer (Éditeurs)
+        change_publisher: Modifier, archiver (Éditeurs)
+    SchoolList:
+      actions:
+        view_schoollist: Consulter (Listes scolaires)
+        add_schoollist: Créer (Listes scolaires)
+        change_schoollist: Modifier, archiver (Listes scolaires)
+    SchoolListItem:
+      actions:
+        view_schoollistitem: Consulter (Articles des listes)
+        add_schoollistitem: Créer (Articles des listes)
+        change_schoollistitem: Modifier, archiver (Articles des listes)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - bookstore.list.published
+  consumes: []

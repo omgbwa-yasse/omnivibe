@@ -1,0 +1,18 @@
+# Add-on of module calendar: salles et matériel réservables depuis l'agenda : capacité, équipements, aucune double réservation, validation pour les ressources protégées.
+name: calendar_rooms
+label: Rooms and equipment
+kind: addon
+parent: calendar
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [calendar]
+permissions:
+  actions:
+    calendar_rooms.view: Consulter les données de l'add-on
+    calendar_rooms.manage: Créer et modifier les fiches de l'add-on
+    calendar_rooms.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [calendar_rooms.confirmed, calendar_rooms.refused, calendar_rooms.conflict]
+  consumes: [calendar.event_cancelled, calendar.event_updated]

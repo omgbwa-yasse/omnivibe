@@ -31,7 +31,7 @@ export default async function InterventionPage({ params }: { params: Promise<{ i
       ? `https://www.openstreetmap.org/?mlat=${i.site.latitude}&mlon=${i.site.longitude}#map=17/${i.site.latitude}/${i.site.longitude}`
       : null;
   const row = (label: string, value: React.ReactNode) => (
-    <div className="grid grid-cols-[10rem_1fr] gap-2 py-1 text-sm">
+    <div className="grid gap-y-0.5 sm:grid-cols-[10rem_1fr] gap-2 py-1 text-sm">
       <dt className="text-muted">{label}</dt>
       <dd>{value}</dd>
     </div>

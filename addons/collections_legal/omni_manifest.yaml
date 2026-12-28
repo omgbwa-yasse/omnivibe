@@ -1,0 +1,20 @@
+# Add-on of module collections: recouvrement contentieux : mise en demeure, injonction de payer, huissier, jugement, exécution, frais et sommes recouvrées.
+name: collections_legal
+label: Legal recovery
+kind: addon
+parent: collections
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [collections]
+permissions:
+  actions:
+    collections_legal.view: Consulter les données de l'add-on
+    collections_legal.manage: Créer et modifier les fiches de l'add-on
+    collections_legal.operate: Exécuter les opérations de l'add-on
+settings:
+  - { key: notice_days, code: P01, type: integer, default: 8, min: 1, max: 90, scope: [organisation, entity], section: addons, editable_by: collections_legal.manage, label: Délai laissé par la mise en demeure (jours) }
+events:
+  emits: [collections_legal.closed]
+  consumes: [collections.case_escalated]

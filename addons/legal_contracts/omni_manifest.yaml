@@ -1,0 +1,18 @@
+# Add-on of module legal: lien entre dossiers juridiques et contrats : contrats en litige, contrat à l'origine d'un dossier.
+name: legal_contracts
+label: Contracts in matters
+kind: addon
+parent: legal
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [legal, contracts]
+permissions:
+  actions:
+    legal_contracts.view: Consulter les données de l'add-on
+    legal_contracts.manage: Créer et modifier les fiches de l'add-on
+    legal_contracts.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [legal_contracts.disputed]
+  consumes: []

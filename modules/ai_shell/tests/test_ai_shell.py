@@ -71,7 +71,7 @@ def test_parser():
 # ── Discovery (RG03) ──────────────────────────────────────────────────────────────────────────
 def test_help_is_progressive_and_short(w):
     top = run(w, w.alice, "help")["output"]
-    names = top.splitlines()[1].split()
+    names = [n.split("+")[0].rstrip("*") for n in top.splitlines()[1].split()]
     assert "chat" in names and "ai_shell" not in top and len(top) < 1500
     mod = run(w, w.alice, "help chat")["output"]
     assert "messages [rw]" in mod and "channels" in mod

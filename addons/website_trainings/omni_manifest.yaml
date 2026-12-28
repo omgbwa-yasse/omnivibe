@@ -1,0 +1,16 @@
+# Add-on of module website: catalogue des sessions ouvertes et inscription en ligne (liste d'attente si complet).
+name: website_trainings
+label: Formations sur le site
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, training_center, contacts]
+permissions:
+  actions:
+    website_trainings.view: Consulter les données de l'add-on
+events:
+  emits: []
+  consumes: []

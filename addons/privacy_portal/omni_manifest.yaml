@@ -1,0 +1,20 @@
+# Add-on of module privacy: demandes des personnes en ligne (accès, rectification, effacement…) depuis le portail, suivi de leur réponse.
+name: privacy_portal
+label: Data requests online
+kind: addon
+parent: privacy
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [privacy, portal]
+permissions:
+  actions:
+    privacy_portal.view: Consulter les données de l'add-on
+    privacy_portal.manage: Créer et modifier les fiches de l'add-on
+    privacy_portal.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []
+settings:
+  - { key: max_open, code: P01, type: integer, default: 3, scope: [organisation, entity], section: addons, editable_by: privacy_portal.manage, label: Demandes en cours maximum par personne }

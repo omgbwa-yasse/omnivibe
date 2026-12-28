@@ -1,0 +1,21 @@
+# Add-on of module visitors: badge visiteur imprimable avec QR code : nom, société, hôte, site, validité ; le QR permet d'enregistrer le départ.
+name: visitors_badges
+label: Visitor badges
+kind: addon
+parent: visitors
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [visitors]
+permissions:
+  actions:
+    visitors_badges.view: Consulter les données de l'add-on
+    visitors_badges.manage: Créer et modifier les fiches de l'add-on
+    visitors_badges.operate: Exécuter les opérations de l'add-on
+events:
+  emits: []
+  consumes: []
+settings:
+  - { key: prefix, code: P01, type: text, default: "V-", scope: [organisation, entity], section: addons, editable_by: visitors_badges.manage, label: Préfixe des numéros de badge }
+  - { key: valid_hours, code: P02, type: integer, default: 0, scope: [organisation, entity], section: addons, editable_by: visitors_badges.manage, label: Validité du badge en heures (0 = fin de journée) }

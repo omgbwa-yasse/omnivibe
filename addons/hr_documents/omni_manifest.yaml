@@ -1,0 +1,18 @@
+# Add-on of module hr: attestations et certificats RH numérotés (travail, emploi, salaire), générés depuis le dossier.
+name: hr_documents
+label: HR certificates
+kind: addon
+parent: hr
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [hr, payroll]
+permissions:
+  actions:
+    hr_documents.view: Consulter les données de l'add-on
+    hr_documents.manage: Créer et modifier les fiches de l'add-on
+    hr_documents.operate: Exécuter les opérations de l'add-on
+events:
+  emits: [hr_documents.issued]
+  consumes: []

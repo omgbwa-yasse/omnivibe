@@ -170,7 +170,7 @@ export function ProfileMatrix({
               </span>
             </summary>
             <div className="overflow-x-auto border-t border-line">
-              <table className="w-full text-sm">
+              <table data-keep className="w-full text-sm">
                 <thead className="bg-canvas text-muted">
                   <tr>
                     <th className="px-3 py-2 text-start">{T("Droit", "Right")}</th>

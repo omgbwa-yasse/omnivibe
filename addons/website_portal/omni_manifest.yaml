@@ -1,0 +1,17 @@
+# Add-on of module website: espace client sur le site — bloc d'accès au portail (connexion par code, sans mot de
+# passe) ; les commandes de la boutique et du restaurant y deviennent payables en ligne.
+name: website_portal
+label: Espace client sur le site
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, portal]
+permissions:
+  actions:
+    website_portal.view: Consulter les données de l'add-on
+events:
+  emits: []
+  consumes: []

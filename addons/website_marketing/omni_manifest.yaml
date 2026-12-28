@@ -1,0 +1,16 @@
+# Add-on of module website: inscription à la newsletter (listes de diffusion du module Marketing, consentement daté).
+name: website_marketing
+label: Newsletter sur le site
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, marketing]
+permissions:
+  actions:
+    website_marketing.view: Consulter les données de l'add-on
+events:
+  emits: []
+  consumes: []

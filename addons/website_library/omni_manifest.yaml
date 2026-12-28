@@ -1,0 +1,16 @@
+# Add-on of module website: recherche dans le catalogue public (OPAC) avec disponibilité des exemplaires.
+name: website_library
+label: Catalogue de bibliothèque sur le site
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, library]
+permissions:
+  actions:
+    website_library.view: Consulter les données de l'add-on
+events:
+  emits: []
+  consumes: []

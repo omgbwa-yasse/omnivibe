@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+
+import { AddonLink } from "@/components/addon-link";
 import { Download } from "lucide-react";
 
 import { Field, Select } from "@/components/form";
@@ -83,6 +85,9 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
         <Link href="/accounting/accounts" className="text-brand hover:underline">
           {t("accounting.chart")}
         </Link>
+        <AddonLink addon="accounting_consolidation" href="/apps/accounting_consolidation" label="Consolidation" />
+        <AddonLink addon="accounting_ifrs_ledger" href="/apps/accounting_ifrs_ledger" label="Retraitement IFRS" />
+        <AddonLink addon="accounting_einvoice_archive" href="/apps/accounting_einvoice_archive" label="Archive des factures" />
       </nav>
     </ControlPanel>
   );

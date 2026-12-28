@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AddonLink } from "@/components/addon-link";
+
 import { getT } from "@/i18n/server";
 
 const TABS = [
@@ -26,6 +28,10 @@ export async function MaintenanceTabs({ current }: { current: (typeof TABS)[numb
           {t(`maintenance.tabs.${tab.key}`)}
         </Link>
       ))}
+      <span className="ms-auto flex flex-wrap gap-1">
+        <AddonLink addon="maintenance_iot" href="/apps/maintenance_iot" label="Capteurs" />
+        <AddonLink addon="maintenance_contractors" href="/apps/maintenance_contractors" label="Sous-traitants" />
+      </span>
     </nav>
   );
 }

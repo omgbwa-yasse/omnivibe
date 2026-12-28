@@ -6,7 +6,7 @@ import datetime as dt
 import pytest
 from django.core.exceptions import ValidationError
 
-from modules.maintenance.ai_tools import maintenance_find_equipment, maintenance_open_work_orders
+from modules.ai_assistant.module_tools.maintenance import maintenance_find_equipment, maintenance_open_work_orders
 from modules.maintenance.importer import create_row
 from modules.maintenance.models import Equipment, WorkOrder
 from modules.maintenance.services import alerts, work

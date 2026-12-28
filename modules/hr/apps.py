@@ -11,8 +11,6 @@ class HrConfig(OmniModuleConfig):
         super().ready()
         from . import guards, settings  # noqa: F401 — usage locks and configuration checks
         guards.connect()                # T6: deletion guards on every path
-        from .ai_tools import register_tools
-        register_tools()                # module 8
         from omni.imports import register as register_import
 
         from .importer import IMPORTER

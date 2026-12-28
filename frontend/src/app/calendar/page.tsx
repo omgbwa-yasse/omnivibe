@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AddonLink } from "@/components/addon-link";
 import { BarChart3, Bell, CalendarCog, ChevronLeft, ChevronRight, Download, Lock, Plus } from "lucide-react";
 
 import { ApiErrorState, ControlPanel, EmptyState } from "@/components/ui";
@@ -105,11 +106,16 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       <ControlPanel
         crumbs={[{ label: t("calendar.title") }]}
         actions={
-          canAdd ? (
-            <Link href={`/calendar/new?date=${date}`} className="btn-primary">
-              <Plus className="size-4" aria-hidden /> {t("calendar.new")}
-            </Link>
-          ) : undefined
+          <>
+            <AddonLink addon="calendar_rooms" href="/apps/calendar_rooms" label="Salles et matériel" />
+            <AddonLink addon="calendar_video" href="/apps/calendar_video" label="Visioconférences" />
+            <AddonLink addon="calendar_recurrence" href="/apps/calendar_recurrence" label="Récurrences" />
+            {canAdd ? (
+              <Link href={`/calendar/new?date=${date}`} className="btn-primary">
+                <Plus className="size-4" aria-hidden /> {t("calendar.new")}
+              </Link>
+            ) : undefined}
+          </>
         }
       >
         <nav aria-label={t("calendar.navigation")} className="flex items-center gap-1">

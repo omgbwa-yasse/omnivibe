@@ -1,0 +1,16 @@
+# Add-on of module website: bloc « Formulaire » relié au module 143 (réponses numérotées, anti-spam, consentement).
+name: website_forms
+label: Formulaires sur le site
+kind: addon
+parent: website
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [website, forms]
+permissions:
+  actions:
+    website_forms.view: Consulter les données de l'add-on
+events:
+  emits: []
+  consumes: []

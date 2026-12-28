@@ -173,3 +173,8 @@ assert [r.endpoint for r in REGISTRY[M]] == [r.endpoint for r in R]
 from omni.vertical import show_in_menu  # noqa: E402
 
 show_in_menu(M, "requests")
+
+# Side menu (docs/menu-lateral.md): the daily lists first.
+from omni.vertical import side_menu  # noqa: E402
+
+side_menu("workplaces", "workplaces", "activity", "documents", "conversations")
