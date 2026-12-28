@@ -19,6 +19,7 @@ BLOCKS = (
     ("modules.manufacturing", "manufacturing"),
     ("modules.hospital", "hospital_care"),
     ("modules.church", "church"),
+    ("modules.associations", "associations"),
     ("addons.accounting_analysis", "accounting_analysis"),
     ("addons.accounting_sycebnl", "accounting_sycebnl"),
     ("addons.budgets_control", "budgets_control"),
@@ -550,6 +551,301 @@ class Command(SectorCommand):
         )
 
     # ── Analyse financière ────────────────────────────────────────────────────────────────
+    # ── 146 Associations ─────────────────────────────────────────────────────────────────────
+    def associations(self):
+        if self.has("associations.Association"):
+            return False
+
+        import datetime as dt
+        from decimal import Decimal as D
+
+        from modules.associations import services as s
+        from modules.associations.models import (
+            Activity,
+            Association,
+            AidKind,
+            AssociationType,
+            Candidacy,
+            CashEntry,
+            DuesScale,
+            DuesCall,
+            Election,
+            LegalFiling,
+            Mandate,
+            Meeting,
+            MeetingAttendance,
+            Member,
+            MemberCategory,
+            Office,
+            Organ,
+            Payment,
+            Resolution,
+            Remittance,
+            Section,
+            SolidarityRequest,
+            Statute,
+            TontineLink,
+        )
+        from modules.associations.workflows import (
+            activity_flow,
+            aid_flow,
+            association_flow,
+            call_flow,
+            election_flow,
+            filing_flow,
+            meeting_flow,
+            member_flow,
+            payment_flow,
+            statute_flow,
+        )
+        from django.apps import apps as django_apps
+        from django.utils import timezone as dj_timezone
+
+        types = {
+            c: AssociationType.objects.get(entity=self.e, code=c)
+            for c in ("quartier", "amicale", "ressortissants")
+        }
+        cat_active = MemberCategory.objects.get(entity=self.e, code="actif")
+        cat_founder = MemberCategory.objects.get(entity=self.e, code="fondateur")
+        cat_honorary = MemberCategory.objects.get(entity=self.e, code="honoraire")
+        offices = {c: Office.objects.get(entity=self.e, code=c) for c in (
+            "president", "sg", "tresorier", "commissaire",
+        )}
+
+        cdq = Association.objects.create(
+            entity=self.e, code="CDQ-BONAM", name="Cadre de quartier Bonamoussadi",
+            acronym="CDQ Bonamoussadi", type=types["quartier"], legal_form="declared",
+            purpose="Développement, sécurité, salubrité et solidarité du quartier de Bonamoussadi.",
+            founded_on=dt.date(2018, 3, 12), declared_on=dt.date(2018, 4, 3),
+            receipt_number="RCP-2018-CQ-00418", authority="Préfecture du Wouri",
+            headquarters="Mairie annexe de Douala 1er, Bonamoussadi", currency="XAF",
+        )
+        association_flow.run(cdq, "activate", actor=self.u)
+        statute = Statute.objects.create(
+            entity=self.e, association=cdq, kind="statutes", version="2026",
+            text="Statuts adoptés pour l'organisation du quartier, les adhésions, la gouvernance, "
+                 "les cotisations, les réunions, la solidarité et les projets communautaires.",
+        )
+        statute_flow.run(statute, "adopt", actor=self.u)
+
+        root = Section.objects.create(
+            entity=self.e, association=cdq, code="NAT", name="Bureau central",
+            level="national", city="Douala", currency="XAF",
+        )
+        bloc_a = Section.objects.create(
+            entity=self.e, association=cdq, parent=root, code="BLOC-A",
+            name="Bloc A — Bonamoussadi nord", level="local", city="Douala",
+            currency="XAF", remittance_rate=D("20"),
+        )
+        bloc_b = Section.objects.create(
+            entity=self.e, association=cdq, parent=root, code="BLOC-B",
+            name="Bloc B — Bonamoussadi sud", level="local", city="Douala",
+            currency="XAF", remittance_rate=D("20"),
+        )
+
+        ag = Organ.objects.create(entity=self.e, association=cdq, kind="assembly", name="Assemblée générale")
+        board = Organ.objects.create(
+            entity=self.e, association=cdq, kind="board", name="Bureau exécutif",
+            quorum_percent=D("50"),
+        )
+        audit = Organ.objects.create(
+            entity=self.e, association=cdq, kind="audit", name="Commission aux comptes",
+        )
+
+        names = [
+            ("Nadia Mbarga", "Enseignante", "Bloc A"),
+            ("Paul Essomba", "Commerçant", "Bloc A"),
+            ("Clarisse Ngo", "Infirmière", "Bloc A"),
+            ("Roger Kamga", "Architecte", "Bloc A"),
+            ("Alice Tchoungui", "Banquier", "Bloc B"),
+            ("Samuel Fotso", "Informaticien", "Bloc B"),
+            ("Estelle Minka", "Avocate", "Bloc B"),
+            ("David Nkou", "Ingénieur", "Bloc B"),
+            ("Sophie Bella", "Entrepreneur", "Bloc B"),
+        ]
+        members = []
+        for i, (name, profession, section_name) in enumerate(names):
+            contact = self.c(name)
+            member = Member(
+                entity=self.e, association=cdq,
+                section=bloc_a if section_name == "Bloc A" else bloc_b,
+                contact=contact,
+                category=cat_founder if i == 0 else cat_active,
+                applied_on=self.today - dt.timedelta(days=420 - i * 12),
+                area="Bonamoussadi", block=f"Bloc {chr(65 + i % 2)}",
+                street=f"Rue {i + 3}, Bonamoussadi",
+                profession=profession,
+            )
+            s.validate_member(member)
+            member.save()
+            member = member_flow.run(member, "admit", actor=self.u)
+            Member.objects.filter(pk=member.pk).update(
+                admitted_on=self.today - dt.timedelta(days=400 - i * 10)
+            )
+            member.refresh_from_db()
+            members.append(member)
+
+        DuesScale.objects.create(
+            entity=self.e, association=cdq, category=cat_active, period="yearly",
+            amount=D("24000"), currency="XAF", valid_from=self.today.replace(month=1, day=1),
+            created_by=self.u,
+        )
+        call = DuesCall.objects.create(
+            entity=self.e, association=cdq, period="yearly",
+            label=f"Cotisations annuelles {self.today.year}",
+            period_start=self.today.replace(month=1, day=1),
+            due_date=self.today + dt.timedelta(days=45),
+            created_by=self.u,
+        )
+        call_flow.run(call, "issue", actor=self.u)
+        paid_count = 0
+        for line in call.lines.select_related("member").order_by("id"):
+            if paid_count < 7:
+                payment = Payment(
+                    entity=self.e, member=line.member, line=line, association=cdq,
+                    section=line.member.section, kind="dues",
+                    date=self.today - dt.timedelta(days=paid_count * 3),
+                    amount=line.amount, currency="XAF", method="mobile",
+                    reference=f"OM{self.today.year}{paid_count + 100}", created_by=self.u,
+                )
+                s.validate_payment(payment)
+                payment.save()
+                payment_flow.run(payment, "cancel", actor=self.u) if False else None
+            paid_count += 1
+
+        Remittance.objects.create(
+            entity=self.e, section=bloc_a, parent=root,
+            period_start=self.today.replace(month=1, day=1),
+            period_end=self.today.replace(month=12, day=31),
+            base=D("168000"), rate=D("20"), amount=D("33600"),
+            status="due", created_by=self.u,
+        )
+
+        if django_apps.is_installed("modules.tontines"):
+            TontineLink.objects.create(
+                entity=self.e, association=cdq, section=bloc_a,
+                tontine_ref="TONT-DEMO-CDQ-001",
+                label="Tontine solidarité Bonamoussadi",
+                created_by=self.u,
+            )
+
+        meeting = Meeting.objects.create(
+            entity=self.e, association=cdq, organ=ag, kind="ordinary",
+            title=f"Assemblée générale ordinaire {self.today.year}",
+            starts_at=dj_timezone.now() + dt.timedelta(days=30),
+            place="Salle polyvalente de Bonamoussadi",
+            agenda="1. Rapport moral\n2. Rapport financier\n3. Projet de salubrité\n4. Élections du bureau",
+            created_by=self.u,
+        )
+        for member in members[:7]:
+            MeetingAttendance.objects.create(
+                entity=self.e, meeting=meeting, member=member, created_by=self.u,
+            )
+        meeting = meeting_flow.run(meeting, "convene", actor=self.u)
+        meeting = meeting_flow.run(meeting, "open", actor=self.u)
+        Resolution.objects.create(
+            entity=self.e, meeting=meeting, order=1,
+            title="Approbation du rapport moral", majority="simple",
+            votes_for=6, votes_against=0, abstentions=1, created_by=self.u,
+        )
+        Resolution.objects.create(
+            entity=self.e, meeting=meeting, order=2,
+            title="Campagne annuelle de salubrité", majority="simple",
+            votes_for=7, votes_against=0, abstentions=0, created_by=self.u,
+        )
+        meeting.minutes = "Assemblée tenue à Bonamoussadi. Les deux résolutions ont été approuvées."
+        meeting.save()
+        meeting = meeting_flow.run(meeting, "close", actor=self.u)
+
+        election = Election.objects.create(
+            entity=self.e, association=cdq, organ=board,
+            title=f"Élection du bureau exécutif {self.today.year}",
+            date=self.today - dt.timedelta(days=20), created_by=self.u,
+        )
+        Candidacy.objects.create(
+            entity=self.e, election=election, office=offices["president"],
+            member=members[0], votes=6, created_by=self.u,
+        )
+        Candidacy.objects.create(
+            entity=self.e, election=election, office=offices["sg"],
+            member=members[1], votes=5, created_by=self.u,
+        )
+        Candidacy.objects.create(
+            entity=self.e, election=election, office=offices["tresorier"],
+            member=members[2], votes=7, created_by=self.u,
+        )
+        Candidacy.objects.create(
+            entity=self.e, election=election, office=offices["commissaire"],
+            member=members[5], votes=4, created_by=self.u,
+        )
+        election = election_flow.run(election, "start_vote", actor=self.u)
+        election = election_flow.run(election, "proclaim", actor=self.u)
+
+        aid_kind = AidKind.objects.get(entity=self.e, code="maladie")
+        aid = SolidarityRequest.objects.create(
+            entity=self.e, member=members[3], kind=aid_kind,
+            event_date=self.today - dt.timedelta(days=12),
+            beneficiary=members[3].contact.name,
+            description="Prise en charge partielle des frais d'hospitalisation.",
+            created_by=self.u,
+        )
+        aid = aid_flow.run(aid, "approve", actor=self.u, data={"amount": D("30000")})
+        aid = aid_flow.run(aid, "pay", actor=self.u)
+
+        activity = Activity.objects.create(
+            entity=self.e, association=cdq, section=bloc_a, kind="project",
+            title="Opération quartier propre",
+            description="Salubrité des rues, collecte des déchets et sensibilisation des ménages.",
+            place="Bonamoussadi", start=self.today - dt.timedelta(days=25),
+            end=self.today - dt.timedelta(days=20), budget=D("750000"),
+            participants=42, created_by=self.u,
+        )
+        activity = activity_flow.run(activity, "start", actor=self.u)
+        activity = activity_flow.run(activity, "finish", actor=self.u)
+        CashEntry.objects.create(
+            entity=self.e, association=cdq, section=bloc_a,
+            date=self.today - dt.timedelta(days=22), kind="expense",
+            category="Matériel", label="Gants, sacs et équipements de salubrité",
+            amount=D("180000"), currency="XAF", activity=activity, created_by=self.u,
+        )
+
+        filing = LegalFiling.objects.create(
+            entity=self.e, association=cdq, kind="annual_report",
+            authority="Préfecture du Wouri",
+            due_on=self.today + dt.timedelta(days=60),
+            notes="Rapport moral et financier annuel à déposer.",
+            created_by=self.u,
+        )
+        filing_flow.run(filing, "file", actor=self.u)
+
+        alumni = Association.objects.create(
+            entity=self.e, code="AMICALE-IAI", name="Amicale des anciens de l'IAI",
+            acronym="AIAI", type=types["amicale"], legal_form="declared",
+            purpose="Entraide, réseautage professionnel et soutien aux promotions.",
+            founded_on=dt.date(2012, 6, 8), declared_on=dt.date(2012, 7, 14),
+            receipt_number="RCP-2012-IAI-012", authority="Préfecture du Wouri",
+            headquarters="Douala, campus de l'IAI", currency="XAF",
+        )
+        association_flow.run(alumni, "activate", actor=self.u)
+        alumni_section = Section.objects.create(
+            entity=self.e, association=alumni, code="DOUALA",
+            name="Section de Douala", level="local", city="Douala", currency="XAF",
+        )
+        for i, name in enumerate(("Alice Ngono", "Bruno Etoa", "Carine Ayissi", "Didier Nse"), 1):
+            member = Member(
+                entity=self.e, association=alumni, section=alumni_section,
+                contact=self.c(name), category=cat_honorary if i == 4 else cat_active,
+                applied_on=self.today - dt.timedelta(days=300 - i * 20),
+            )
+            s.validate_member(member)
+            member.save()
+            member = member_flow.run(member, "admit", actor=self.u)
+            Member.objects.filter(pk=member.pk).update(
+                admitted_on=self.today - dt.timedelta(days=280 - i * 20)
+            )
+
+        return True
+
     def accounting_analysis(self):
         if self.has("accounting_analysis.BalanceImport"):
             return False
