@@ -10,6 +10,7 @@ R = [
     VResource(model=CommissionMember, endpoint=f"{M}/members", module=M, label="Membres des commissions",
               group="Gouvernance", fields=["id","entity_id","commission_id","member_id","role","active"],
               writable=["commission_id","member_id","role","active"],
-              filters={"commission_id","member_id","active"}, ordering="commission"),
+              filters={"commission_id","member_id","active"}, association_filter="commission__association_id",
+              ordering="commission"),
 ]
 urlpatterns = [u for r in R for u in r.urls()]

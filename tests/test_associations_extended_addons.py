@@ -12,10 +12,22 @@ from addons.associations_forum.models import ForumTopic
 from addons.associations_funding.models import FundingCampaign
 from addons.associations_mobile.models import MobileRegistration
 from addons.associations_partners.models import Partner
+from addons.associations_party.models import PartyMandate, PartyRepresentation
+from addons.associations_party_forum.models import PartyForumTopic
 from addons.associations_portal.models import PortalAccount
+from addons.associations_projects.models import AssociationProject
 from addons.associations_rules.models import LocalRuleSet
+from addons.associations_tasks.models import AssociationTask
 from addons.associations_volunteers.models import Volunteer
-from modules.associations.models import Association, AssociationType, Election, Member, MemberCategory, Organ
+from modules.associations.models import (
+    Association,
+    AssociationType,
+    Election,
+    Member,
+    MemberCategory,
+    Organ,
+    Section,
+)
 from omni.testing import contact
 from omni.vertical_testing import world
 
@@ -115,3 +127,108 @@ def test_extended_addon_records_can_be_created(w):
         member=w.member,
         platform="android",
     )
+
+
+@pytest.mark.django_db
+def test_associations_demo_seed_covers_all_addons():
+    w = world("associations", "projects", "tasks", "chat")
+    today = timezone.localdate()
+    association = Association.objects.create(
+        entity=w.a,
+        code="CDQ-BONAM",
+        name="Cadre de quartier Bonamoussadi",
+        type=AssociationType.objects.get(entity=w.a, code="quartier"),
+        legal_form="de_facto",
+    )
+    section = Section.objects.create(
+        entity=w.a, association=association, code="BLOC-A", name="Bloc A", level="local",
+    )
+    member = Member.objects.create(
+        entity=w.a,
+        association=association,
+        section=section,
+        contact=contact(w.a, "Nadia Mbarga"),
+        category=MemberCategory.objects.get(entity=w.a, code="actif"),
+        applied_on=today,
+        status="active",
+    )
+    organ = Organ.objects.create(entity=w.a, association=association, kind="assembly", name="Assemblée générale")
+    Election.objects.create(
+        entity=w.a, association=association, organ=organ, title="Élection du bureau", date=today,
+    )
+
+    from omni.core.management.commands.seed_lot_demo import Command as SeedCommand
+
+    seed = SeedCommand()
+    w.manager.is_superuser = True
+    seed.e, seed.u, seed.today = w.a, w.manager, today
+    assert seed.associations_extensions() is True
+
+    assert PortalAccount.objects.filter(entity=w.a, member=member).exists()
+    assert OnlineBallot.objects.filter(entity=w.a).exists()
+    assert ForumTopic.objects.filter(entity=w.a, association=association).exists()
+    assert Commission.objects.filter(entity=w.a, association=association).exists()
+    assert AssociationDocument.objects.filter(entity=w.a, association=association).exists()
+    assert FundingCampaign.objects.filter(entity=w.a, association=association).exists()
+    assert MemberInteraction.objects.filter(entity=w.a, member=member).exists()
+    assert Volunteer.objects.filter(entity=w.a, member=member).exists()
+    assert Partner.objects.filter(entity=w.a, association=association).exists()
+    assert LocalRuleSet.objects.filter(entity=w.a).exists()
+    assert AssociationMetric.objects.filter(entity=w.a, association=association).exists()
+    assert MobileRegistration.objects.filter(entity=w.a, member=member).exists()
+    assert PartyRepresentation.objects.filter(entity=w.a).count() >= 4
+    assert PartyMandate.objects.filter(entity=w.a).exists()
+    assert PartyForumTopic.objects.filter(entity=w.a).exists()
+    assert AssociationProject.objects.filter(entity=w.a, association=association).exists()
+    assert AssociationTask.objects.filter(entity=w.a, association=association).exists()
+    assert seed.associations_extensions() is False
+
+
+@pytest.mark.django_db
+def test_association_context_filters_indirect_addon_records():
+    w = world("associations", "associations_crm")
+    w.manager.is_superuser = True
+    w.manager.save(update_fields=["is_superuser"])
+    w.api.force_authenticate(user=w.manager)
+    association_type = AssociationType.objects.get(entity=w.a, code="quartier")
+    selected = Association.objects.create(
+        entity=w.a, code="CTX-ONE", name="Association sélectionnée", type=association_type,
+    )
+    other = Association.objects.create(
+        entity=w.a, code="CTX-TWO", name="Autre association", type=association_type,
+    )
+    category = MemberCategory.objects.get(entity=w.a, code="actif")
+    members = []
+    for association, name in ((selected, "Membre sélectionné"), (other, "Autre membre")):
+        members.append(Member.objects.create(
+            entity=w.a,
+            association=association,
+            contact=contact(w.a, name),
+            category=category,
+            applied_on=timezone.localdate(),
+            status="active",
+        ))
+    for member in members:
+        MemberInteraction.objects.create(
+            entity=w.a, member=member, kind="call", subject="Suivi de démonstration",
+        )
+
+    schema = w.api.get("/api/v1/associations_crm/_schema").json()
+    assert schema["resources"][0]["association_filter"] == "member__association_id"
+    response = w.api.get(
+        f"/api/v1/associations_crm/interactions?entity={w.a.pk}&member__association_id={selected.pk}"
+    )
+    assert response.status_code == 200
+    assert response.json()["total"] == 1
+    assert response.json()["data"][0]["member_id"] == members[0].pk
+
+    association_schema = w.api.get("/api/v1/associations/_schema").json()
+    association_list = next(
+        resource for resource in association_schema["resources"] if resource["slug"] == "associations"
+    )
+    assert association_list["association_filter"] == "id"
+    direct_response = w.api.get(
+        f"/api/v1/associations/associations?entity={w.a.pk}&id={selected.pk}"
+    )
+    assert direct_response.status_code == 200
+    assert direct_response.json()["total"] == 1

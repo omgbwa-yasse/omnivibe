@@ -38,6 +38,7 @@ R = [
         writable=["representation_id", "member_id", "role", "start", "end"],
         validate=validate_mandate,
         filters={"representation_id", "member_id"},
+        association_filter="representation__association_id",
         ordering="-start",
     ),
 ]

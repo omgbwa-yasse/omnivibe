@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, CalendarDays, Columns3, Layers, List, 
 import { notFound } from "next/navigation";
 
 import { ApiErrorState, ControlPanel, EmptyState, Pager } from "@/components/ui";
+import { AssociationSwitcher } from "@/components/association-switcher";
 import { getT } from "@/i18n/server";
 import {
   list,
@@ -20,6 +21,7 @@ import {
 import { appOf } from "@/lib/apps-catalog";
 import { actionLabel, appsText } from "@/lib/apps-text";
 import { NoEntity, currentEntity } from "@/lib/entity";
+import { associationContext } from "@/lib/association-context";
 
 import { RecordForm } from "../../record-form";
 import { FormDialog } from "@/components/form-dialog";
@@ -91,10 +93,12 @@ export default async function ResourceList({ params, searchParams }: { params: P
   const bounds = monthBounds(monthParam);
   let sf: string | undefined;
   let s: ModuleSchema, r, rows: Page, options;
+  let associationScope: Awaited<ReturnType<typeof associationContext>> | null = null;
   try {
     s = await schema(module);
     r = resourceOf(s, resource);
     if (!r) notFound();
+    if (r.association_filter) associationScope = await associationContext(entity.id);
     multi = r.fields.some((f) => f.searchable);
     kanban = view === "kanban" && Boolean(r.has_state);
     calField = calendarField(r.fields, r.calendar);
@@ -106,6 +110,9 @@ export default async function ResourceList({ params, searchParams }: { params: P
     const stateKey = r.fields.find((f) => f.field === "state" || f.field === "status")?.field ?? "state";
     rows = await list(r.endpoint, {
       entity: entity.id,
+      ...(associationScope?.selectedId && r.association_filter
+        ? { [r.association_filter]: associationScope.selectedId }
+        : {}),
       limit: wide ? 200 : PER_PAGE,
       offset: wide ? 0 : (page - 1) * PER_PAGE,
       ordering: calendar
@@ -189,7 +196,17 @@ export default async function ResourceList({ params, searchParams }: { params: P
       <ControlPanel
         favorites
         crumbs={[{ label: locale === "en" ? app.en : app.fr, href: `/apps/${module}` }, { label: r.label_plural }]}
-        actions={<ModuleAddons module={module} />}
+        actions={
+          <>
+            {associationScope && (
+              <AssociationSwitcher
+                associations={associationScope.associations}
+                selectedId={associationScope.selectedId}
+              />
+            )}
+            <ModuleAddons module={module} />
+          </>
+        }
       />
       <div className="flex flex-col gap-4 p-4">
         <section className="flex min-w-0 flex-col gap-3">

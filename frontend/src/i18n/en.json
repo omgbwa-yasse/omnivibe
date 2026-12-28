@@ -4,6 +4,10 @@
     "skip": "Skip to content",
     "description": "Open source modular ERP"
   },
+  "associations": {
+    "scope": "Association",
+    "all": "All associations"
+  },
   "nav": {
     "main": "Main navigation",
     "mail": "Correspondence",

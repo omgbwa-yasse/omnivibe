@@ -339,11 +339,30 @@ class VResource(Resource):
     pin: int = 0                                 # side menu (docs/menu-lateral.md): rank among the 5 pinned entries, 0 = not
     create: bool = False                         # side menu: carries the one highlighted « New … » button of the module
     count: str = ""                              # side menu: query string of the work queue counted (e.g. "status=submitted")
+    association_filter: str = ""                 # ORM filter path for the association-context selector
 
     def __post_init__(self) -> None:
         REGISTRY.setdefault(self.module, []).append(self)
         if "status" in self.writable:
             raise ValueError("status changes go through the workflow")
+        if not self.association_filter:
+            if self.model._meta.label_lower == "omni_associations.association":
+                self.association_filter = "id"
+            else:
+                association_fk = next(
+                    (
+                        f
+                        for f in self.model._meta.concrete_fields
+                        if f.is_relation
+                        and f.many_to_one
+                        and f.related_model._meta.label_lower == "omni_associations.association"
+                    ),
+                    None,
+                )
+                if association_fk:
+                    self.association_filter = association_fk.attname
+        if "__" in self.association_filter:
+            self.filters = set(self.filters) | {self.association_filter.split("__", 1)[0]}
         for extra in ("allowed_actions",):
             self.extra.setdefault(extra, lambda o: [])
         # The generic screens filter children by their link (?lease_id=…) and search by label (?name__icontains=…)
@@ -795,12 +814,29 @@ def screens_describe(module: str) -> dict:
             actions.append(item)
         actions += [{"name": "archive", "params": [], "free": False}]
         slug = r.endpoint.split("/", 1)[1]
-        out.append({"model": r.model.__name__, "endpoint": r.endpoint, "slug": slug, "label": r.label or slug,
-                    "label_plural": r.label or slug,
-                    # An ungrouped reference list is set-up data: « Configuration » menu ( ).
-                    "group": r.group or (_("Configuration") if issubclass(r.model, VReference) else None), "icon": r.icon, "short": r.short, "pin": r.pin or None, "create": r.create or None, "count": r.count or None, "fields": fields, "children": children, "part_of": part_of, "calendar": r.calendar or None,
-                    "actions": actions,
-                    "has_state": "status" in r.fields, "deletable": False})
+        out.append(
+            {
+                "model": r.model.__name__,
+                "endpoint": r.endpoint,
+                "slug": slug,
+                "label": r.label or slug,
+                "label_plural": r.label or slug,
+                "group": r.group or (_("Configuration") if issubclass(r.model, VReference) else None),
+                "icon": r.icon,
+                "short": r.short,
+                "pin": r.pin or None,
+                "create": r.create or None,
+                "count": r.count or None,
+                "fields": fields,
+                "children": children,
+                "part_of": part_of,
+                "calendar": r.calendar or None,
+                "actions": actions,
+                "has_state": "status" in r.fields,
+                "deletable": False,
+                "association_filter": r.association_filter or None,
+            }
+        )
     return {"module": module, "number": None, "label": module, "resources": out}
 
 

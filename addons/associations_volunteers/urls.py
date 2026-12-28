@@ -6,7 +6,7 @@ R = [
     VResource(model=Volunteer, endpoint=f"{M}/volunteers", module=M, label="Bénévoles",
               group="Bénévolat", fields=["id","entity_id","member_id","skills","availability","active"],
               writable=["member_id","skills","availability","active"],
-              filters={"member_id","active"}, ordering="member"),
+              filters={"member_id","active"}, association_filter="member__association_id", ordering="member"),
     VResource(model=VolunteerMission, endpoint=f"{M}/missions", module=M, label="Missions bénévoles",
               group="Bénévolat", fields=["id","entity_id","association_id","title","place","starts_on","ends_on","seats","status"],
               writable=["association_id","title","place","starts_on","ends_on","seats"],

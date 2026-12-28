@@ -93,22 +93,25 @@ res(["association_id", "section_id", "kind", "name", "quorum_percent"],
     label="Organes", group=GOV)
 res(["organ_id", "office_id", "member_id", "start", "end", "election_id", "ended_on"],
     ["organ_id", "office_id", "member_id", "start", "end", "ended_on"], model=Mandate, endpoint=f"{M}/mandates",
-    label="Bureau et mandats", group=GOV, filters={"organ_id", "member_id"}, ordering="-start")
+    label="Bureau et mandats", group=GOV, filters={"organ_id", "member_id"},
+    association_filter="organ__association_id", ordering="-start")
 MEET_W = ["association_id", "organ_id", "kind", "title", "starts_at", "place", "agenda", "second_call", "minutes"]
 res(MEET_W + ["convened_on", "voters", "represented", "quorum_met", "status", "status_reason"], MEET_W,
     model=Meeting, endpoint=f"{M}/meetings", label="Réunions et AG", group=GOV, workflow=meeting_flow,
     validate=s.validate_meeting, ordering="-starts_at", calendar="starts_at",
     actions={"attendance_sheet": s.attendance_sheet})
 res(["meeting_id", "member_id", "proxy_id"], ["meeting_id", "member_id", "proxy_id"], model=MeetingAttendance,
-    endpoint=f"{M}/attendance", label="Présences et procurations", validate=s.validate_attendance)
+    endpoint=f"{M}/attendance", label="Présences et procurations", validate=s.validate_attendance,
+    association_filter="meeting__association_id")
 RES_W = ["meeting_id", "order", "title", "text", "majority", "votes_for", "votes_against", "abstentions"]
 res(RES_W + ["adopted"], RES_W, model=Resolution, endpoint=f"{M}/resolutions", label="Résolutions",
-    validate=s.validate_resolution, ordering="order")
+    validate=s.validate_resolution, association_filter="meeting__association_id", ordering="order")
 res(["association_id", "organ_id", "meeting_id", "title", "date", "status", "status_reason"],
     ["association_id", "organ_id", "meeting_id", "title", "date"], model=Election, endpoint=f"{M}/elections",
     label="Élections internes", group=GOV, workflow=election_flow, ordering="-date")
 res(["election_id", "office_id", "member_id", "votes", "elected"], ["election_id", "office_id", "member_id", "votes"],
-    model=Candidacy, endpoint=f"{M}/candidacies", label="Candidatures", validate=s.validate_candidacy)
+    model=Candidacy, endpoint=f"{M}/candidacies", label="Candidatures", validate=s.validate_candidacy,
+    association_filter="election__association_id")
 res(["association_id", "kind", "authority", "due_on", "filed_on", "reference", "notes", "status"],
     ["association_id", "kind", "authority", "due_on", "reference", "notes"], model=LegalFiling,
     endpoint=f"{M}/filings", label="Formalités légales", group=GOV, workflow=filing_flow, ordering="due_on")
@@ -123,7 +126,8 @@ res(["number"] + MEMBER_W + ["admitted_on", "card_valid_until", "status", "statu
     actions={"card": s.membership_card, "renew_card": s.renew_card, "transfer": s.transfer, "arrears": s.arrears},
     action_states={"card": ["active"], "renew_card": ["active"], "transfer": ["applicant", "active", "suspended"]})
 res(["member_id", "from_section_id", "to_section_id", "date", "reason"], [], model=MemberTransfer,
-    endpoint=f"{M}/transfers", label="Transferts de section", ordering="-date")
+    endpoint=f"{M}/transfers", label="Transferts de section", association_filter="member__association_id",
+    ordering="-date")
 
 # Finances
 SCALE_W = ["association_id", "category_id", "section_id", "period", "amount", "currency", "valid_from"]
@@ -133,7 +137,8 @@ CALL_W = ["association_id", "section_id", "period", "label", "period_start", "du
 res(CALL_W + ["expected", "collected", "status"], CALL_W, model=DuesCall, endpoint=f"{M}/calls",
     label="Appels de cotisation", group=MONEY, workflow=call_flow, ordering="-due_date")
 res(["call_id", "member_id", "amount", "paid", "due_date", "status"], [], model=DuesLine, endpoint=f"{M}/dues",
-    label="Cotisations dues", filters={"member_id", "call_id"}, actions={"waive": s.waive_line},
+    label="Cotisations dues", filters={"member_id", "call_id"}, association_filter="member__association_id",
+    actions={"waive": s.waive_line},
     action_states={"waive": ["open"]}, extra={"balance": lambda o: str(o.balance)})
 PAY_W = ["member_id", "payer", "line_id", "association_id", "section_id", "kind", "date", "amount", "currency",
          "method", "reference"]
@@ -145,7 +150,7 @@ res(CASH_W + ["payment_id"], CASH_W, model=CashEntry, endpoint=f"{M}/cash", labe
     validate=s.validate_cash, filters={"section_id", "kind"}, ordering="-date")
 res(["section_id", "parent_id", "period_start", "period_end", "base", "rate", "amount", "paid_on", "status"], [],
     model=Remittance, endpoint=f"{M}/remittances", label="Quotes-parts", group=MONEY, workflow=remittance_flow,
-    ordering="-period_end")
+    association_filter="section__association_id", ordering="-period_end")
 res(["association_id", "section_id", "tontine_ref", "label"], ["association_id", "section_id", "tontine_ref", "label"],
     model=TontineLink, endpoint=f"{M}/tontines", label="Tontines rattachées", validate=s.validate_tontine)
 
@@ -157,7 +162,7 @@ res(ACT_W + ["spent", "status"], ACT_W, model=Activity, endpoint=f"{M}/activitie
 AID_W = ["member_id", "kind_id", "event_date", "beneficiary", "description"]
 res(["number"] + AID_W + ["amount_granted", "paid_on", "status", "status_reason"], AID_W, model=SolidarityRequest,
     endpoint=f"{M}/aids", label="Solidarité", group=LIFE, workflow=aid_flow, validate=s.validate_aid,
-    filters={"number"}, ordering="-event_date")
+    filters={"number"}, association_filter="member__association_id", ordering="-event_date")
 INV_W = ["association_id", "member_id", "ballot", "year", "constituency", "list_position", "running_mate",
          "primary_votes"]
 res(INV_W + ["status", "status_reason"], INV_W, model=Investiture, endpoint=f"{M}/investitures",
@@ -165,7 +170,8 @@ res(INV_W + ["status", "status_reason"], INV_W, model=Investiture, endpoint=f"{M
     filters={"ballot", "year"}, ordering="-year")
 res(["member_id", "investiture_id", "office", "body", "start", "end"],
     ["member_id", "investiture_id", "office", "body", "start", "end"], model=ElectedOfficial,
-    endpoint=f"{M}/elected", label="Élus", group=LIFE, ordering="-start")
+    endpoint=f"{M}/elected", label="Élus", group=LIFE, association_filter="member__association_id",
+    ordering="-start")
 
 urlpatterns = [u for r in R for u in r.urls()]
 

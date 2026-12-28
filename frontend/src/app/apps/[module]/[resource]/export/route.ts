@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { list, listColumns, resourceOf, schema, type FieldMeta, type Row } from "@/lib/apps";
 import { currentEntity } from "@/lib/entity";
+import { associationContext } from "@/lib/association-context";
 
 const MAX_ROWS = 5000;
 
@@ -24,10 +25,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ modu
   const q = req.nextUrl.searchParams;
   const ids = (q.get("ids") ?? "").split(",").filter((v) => /^\d+$/.test(v));
   const stateKey = r.fields.find((f) => f.field === "state" || f.field === "status")?.field ?? "state";
+  const associationScope = r.association_filter ? await associationContext(entity.id) : null;
   const rows: Row[] = [];
   for (let offset = 0; offset < MAX_ROWS; offset += 200) {
     const page = await list(r.endpoint, {
       entity: entity.id,
+      ...(associationScope?.selectedId && r.association_filter
+        ? { [r.association_filter]: associationScope.selectedId }
+        : {}),
       limit: 200,
       offset,
       ordering: q.get("ordering") || "-id",

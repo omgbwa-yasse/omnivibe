@@ -55,6 +55,8 @@ export type ResourceMeta = {
   label_plural: string;
   /** Optional sub-domain heading of the module page (empty: one flat list). */
   group?: string;
+  /** ORM filter path used by the Associations scope switcher, when applicable. */
+  association_filter?: string | null;
   /** Optional Lucide icon and short menu label chosen by the module (else guessed on screen). */
   icon?: string;
   short?: string;

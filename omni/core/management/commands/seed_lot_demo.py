@@ -20,7 +20,7 @@ BLOCKS = (
     ("modules.hospital", "hospital_care"),
     ("modules.church", "church"),
     ("modules.associations", "associations"),
-    ("addons.associations_portal", "associations_extensions"),
+    ("modules.associations", "associations_extensions"),
     ("addons.accounting_analysis", "accounting_analysis"),
     ("addons.accounting_sycebnl", "accounting_sycebnl"),
     ("addons.budgets_control", "budgets_control"),
@@ -861,6 +861,191 @@ class Command(SectorCommand):
         election = Election.objects.filter(entity=self.e, association=association).first()
         done = False
 
+        if django_apps.is_installed("addons.associations_party"):
+            from addons.associations_party.defaults import install as install_party_defaults
+            from addons.associations_party.models import PartyMandate, PartyRepresentation, RepresentationLevel
+            from addons.associations_party.services import validate_representation
+            from modules.associations.models import AssociationType, MemberCategory
+            from modules.associations.workflows import association_flow, member_flow
+
+            install_party_defaults(self.e)
+            party_type = AssociationType.objects.get(entity=self.e, code="parti")
+            party, party_created = Association.objects.get_or_create(
+                entity=self.e,
+                code="PARTI-DEMO",
+                defaults={
+                    "name": "Parti du renouveau citoyen",
+                    "acronym": "PRC",
+                    "type": party_type,
+                    "legal_form": "party",
+                    "purpose": "Mobilisation citoyenne, participation démocratique et développement local.",
+                    "founded_on": self.today - dt.timedelta(days=365 * 8),
+                    "declared_on": self.today - dt.timedelta(days=365 * 8 - 30),
+                    "receipt_number": "DEMO-PARTI-2018-001",
+                    "authority": "Préfecture du Wouri",
+                    "headquarters": "Douala",
+                    "currency": "XAF",
+                    "created_by": self.u,
+                },
+            )
+            done |= party_created
+            if party.status != "active":
+                party = association_flow.run(party, "activate", actor=self.u)
+                done = True
+
+            party_member = Member.objects.filter(
+                entity=self.e, association=party, contact__name="Aïcha Ebongue"
+            ).first()
+            if party_member is None:
+                party_member = Member(
+                    entity=self.e,
+                    association=party,
+                    contact=self.c("Aïcha Ebongue"),
+                    category=MemberCategory.objects.get(entity=self.e, code="militant"),
+                    applied_on=self.today - dt.timedelta(days=180),
+                    created_by=self.u,
+                )
+                from modules.associations import services as association_services
+
+                association_services.validate_member(party_member)
+                party_member.save()
+                party_member = member_flow.run(party_member, "admit", actor=self.u)
+                done = True
+
+            levels = {
+                code: RepresentationLevel.objects.get(entity=self.e, code=code)
+                for code in ("national", "regional", "base", "cell")
+            }
+
+            def representation(code, name, level, parent=None, city="", constituency=""):
+                rep = PartyRepresentation.objects.filter(
+                    entity=self.e, association=party, code=code
+                ).first()
+                if rep:
+                    return rep
+                rep = PartyRepresentation(
+                    entity=self.e,
+                    association=party,
+                    parent=parent,
+                    level=levels[level],
+                    code=code,
+                    name=name,
+                    country="CM",
+                    city=city,
+                    constituency=constituency,
+                    created_by=self.u,
+                )
+                validate_representation(rep)
+                rep.save()
+                nonlocal done
+                done = True
+                return rep
+
+            national = representation("NAT", "Comité national", "national", city="Douala")
+            littoral = representation(
+                "LITTORAL", "Comité régional du Littoral", "regional", parent=national,
+                city="Douala", constituency="Région du Littoral",
+            )
+            base = representation(
+                "BASE-BONAM", "Comité de base de Bonamoussadi", "base", parent=littoral,
+                city="Douala", constituency="Wouri",
+            )
+            representation(
+                "CELL-BONAM-1", "Cellule Bonamoussadi 1", "cell", parent=base,
+                city="Douala", constituency="Bonamoussadi",
+            )
+            if not PartyMandate.objects.filter(
+                entity=self.e, representation=national, member=party_member, role="Secrétaire national"
+            ).exists():
+                PartyMandate.objects.create(
+                    entity=self.e,
+                    representation=national,
+                    member=party_member,
+                    role="Secrétaire national",
+                    start=self.today - dt.timedelta(days=30),
+                    created_by=self.u,
+                )
+                done = True
+
+            if django_apps.is_installed("addons.associations_party_forum"):
+                from addons.associations_party_forum.models import PartyForumTopic
+                from addons.associations_party_forum.services import create_topic
+
+                title = "Priorités du comité régional du Littoral"
+                if not PartyForumTopic.objects.filter(
+                    entity=self.e, association=party, title=title
+                ).exists():
+                    create_topic(
+                        actor=self.u,
+                        entity_id=self.e.pk,
+                        party=party,
+                        representation=littoral,
+                        title=title,
+                        body="Propositions pour la concertation citoyenne et les prochaines actions locales.",
+                    )
+                    done = True
+
+        if django_apps.is_installed("addons.associations_projects"):
+            from addons.associations_projects.models import AssociationProject
+            from modules.projects.services import project as project_services
+            from modules.projects.models import Project
+
+            project_name = "Réhabilitation du centre communautaire"
+            project = Project.objects.filter(entity=self.e, name=project_name).first()
+            if project is None:
+                project = project_services.create_project(
+                    actor=self.u,
+                    entity_id=self.e.pk,
+                    name=project_name,
+                    description="Rénover la salle communautaire et améliorer son accessibilité.",
+                    start_date=self.today,
+                    end_date=self.today + dt.timedelta(days=90),
+                    budget_amount="2500000",
+                    currency="XAF",
+                )
+                done = True
+            _link, linked = AssociationProject.objects.get_or_create(
+                entity=self.e,
+                association=association,
+                project=project,
+                defaults={
+                    "section": member.section if member else None,
+                    "role": "Porteur associatif",
+                    "notes": "Projet de démonstration du quartier.",
+                },
+            )
+            done |= linked
+
+        if django_apps.is_installed("addons.associations_tasks"):
+            from addons.associations_tasks.models import AssociationTask
+            from modules.tasks.services import task as task_services
+            from modules.tasks.models import Task
+
+            task_title = "Préparer la prochaine journée de salubrité"
+            task = Task.objects.filter(entity=self.e, title=task_title).first()
+            if task is None:
+                task = task_services.create_task(
+                    actor=self.u,
+                    entity_id=self.e.pk,
+                    title=task_title,
+                    description="Confirmer les bénévoles, le matériel et le point de rassemblement.",
+                    priority="high",
+                    due_on=self.today + dt.timedelta(days=14),
+                    system=True,
+                )
+                done = True
+            _link, linked = AssociationTask.objects.get_or_create(
+                entity=self.e,
+                association=association,
+                task=task,
+                defaults={
+                    "section": member.section if member else None,
+                    "role": "Coordination",
+                    "notes": "Tâche liée à l'activité de salubrité.",
+                },
+            )
+            done |= linked
+
         if django_apps.is_installed("addons.associations_portal"):
             from addons.associations_portal.models import PortalAccount
             if member and not PortalAccount.objects.filter(entity=self.e, member=member).exists():
@@ -893,11 +1078,12 @@ class Command(SectorCommand):
 
         if django_apps.is_installed("addons.associations_commissions"):
             from addons.associations_commissions.models import Commission, CommissionMember
-            commission, _ = Commission.objects.get_or_create(
+            commission, commission_created = Commission.objects.get_or_create(
                 entity=self.e, association=association, name="Commission environnement",
                 defaults={"starts_on": self.today, "mandate": "Salubrité, environnement et sécurité du quartier",
                           "active": True, "created_by": self.u},
             )
+            done |= commission_created
             if member and not CommissionMember.objects.filter(entity=self.e, commission=commission, member=member).exists():
                 CommissionMember.objects.create(
                     entity=self.e, commission=commission, member=member,
@@ -990,7 +1176,7 @@ class Command(SectorCommand):
         if django_apps.is_installed("addons.associations_analytics"):
             from addons.associations_analytics.models import AssociationMetric
             period = self.today.strftime("%Y-%m")
-            AssociationMetric.objects.update_or_create(
+            _metric, metric_created = AssociationMetric.objects.update_or_create(
                 entity=self.e, association=association, period=period,
                 defaults={
                     "member_count": association.members.filter(status="active").count(),
@@ -1001,6 +1187,7 @@ class Command(SectorCommand):
                     "created_by": self.u,
                 },
             )
+            done |= metric_created
 
         if django_apps.is_installed("addons.associations_mobile") and member:
             from addons.associations_mobile.models import MobileRegistration
