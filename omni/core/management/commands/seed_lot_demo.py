@@ -20,6 +20,7 @@ BLOCKS = (
     ("modules.hospital", "hospital_care"),
     ("modules.church", "church"),
     ("modules.associations", "associations"),
+    ("addons.associations_portal", "associations_extensions"),
     ("addons.accounting_analysis", "accounting_analysis"),
     ("addons.accounting_sycebnl", "accounting_sycebnl"),
     ("addons.budgets_control", "budgets_control"),
@@ -845,6 +846,173 @@ class Command(SectorCommand):
             )
 
         return True
+
+    # ── Extensions Associations ───────────────────────────────────────────────────────────
+    def associations_extensions(self):
+        from django.apps import apps as django_apps
+        from django.utils import timezone
+
+        from modules.associations.models import Association, Election, Member
+
+        association = Association.objects.filter(entity=self.e, code="CDQ-BONAM").first()
+        member = Member.objects.filter(entity=self.e, association=association).first() if association else None
+        if association is None:
+            return False
+        election = Election.objects.filter(entity=self.e, association=association).first()
+        done = False
+
+        if django_apps.is_installed("addons.associations_portal"):
+            from addons.associations_portal.models import PortalAccount
+            if member and not PortalAccount.objects.filter(entity=self.e, member=member).exists():
+                PortalAccount.objects.create(
+                    entity=self.e, member=member, email="nadia.mbarga@example.cm",
+                    status="active", last_login=timezone.now(), created_by=self.u,
+                )
+                done = True
+
+        if django_apps.is_installed("addons.associations_elections") and election:
+            from addons.associations_elections.models import OnlineBallot
+            if not OnlineBallot.objects.filter(entity=self.e, election=election).exists():
+                OnlineBallot.objects.create(
+                    entity=self.e, election=election,
+                    starts_at=timezone.now() - dt.timedelta(days=1),
+                    ends_at=timezone.now() + dt.timedelta(days=5),
+                    secret=True, two_factor=True, status="open", created_by=self.u,
+                )
+                done = True
+
+        if django_apps.is_installed("addons.associations_forum"):
+            from addons.associations_forum.models import ForumTopic
+            if not ForumTopic.objects.filter(entity=self.e, association=association, title="Projet de salubrité").exists():
+                ForumTopic.objects.create(
+                    entity=self.e, association=association, title="Projet de salubrité",
+                    body="Échangez vos propositions sur les prochaines journées de salubrité.",
+                    pinned=True, status="open", created_by=self.u,
+                )
+                done = True
+
+        if django_apps.is_installed("addons.associations_commissions"):
+            from addons.associations_commissions.models import Commission, CommissionMember
+            commission, _ = Commission.objects.get_or_create(
+                entity=self.e, association=association, name="Commission environnement",
+                defaults={"starts_on": self.today, "mandate": "Salubrité, environnement et sécurité du quartier",
+                          "active": True, "created_by": self.u},
+            )
+            if member and not CommissionMember.objects.filter(entity=self.e, commission=commission, member=member).exists():
+                CommissionMember.objects.create(
+                    entity=self.e, commission=commission, member=member,
+                    role="Présidente", active=True, created_by=self.u,
+                )
+                done = True
+
+        if django_apps.is_installed("addons.associations_documents"):
+            from addons.associations_documents.models import AssociationDocument
+            if not AssociationDocument.objects.filter(entity=self.e, association=association, title="Règlement intérieur").exists():
+                AssociationDocument.objects.create(
+                    entity=self.e, association=association, kind="statute",
+                    title="Règlement intérieur", version="2026", public=True,
+                    approved=True, created_by=self.u,
+                )
+                done = True
+
+        if django_apps.is_installed("addons.associations_funding"):
+            from addons.associations_funding.models import FundingCampaign, Donation
+            campaign, _ = FundingCampaign.objects.get_or_create(
+                entity=self.e, association=association, title="Fond de construction communautaire",
+                defaults={"goal": D("5000000"), "collected": D("1750000"), "currency": "XAF",
+                          "starts_on": self.today - dt.timedelta(days=30),
+                          "ends_on": self.today + dt.timedelta(days=90), "status": "running",
+                          "created_by": self.u},
+            )
+            if not Donation.objects.filter(entity=self.e, campaign=campaign).exists():
+                Donation.objects.create(
+                    entity=self.e, campaign=campaign, donor_name="Boutique Mbarga",
+                    amount=D("500000"), currency="XAF",
+                    donated_on=self.today - dt.timedelta(days=10),
+                    method="mobile", status="recorded", receipt_number="DON-2026-001",
+                    created_by=self.u,
+                )
+                done = True
+
+        if django_apps.is_installed("addons.associations_crm"):
+            from addons.associations_crm.models import MemberInteraction
+            if member and not MemberInteraction.objects.filter(entity=self.e, member=member).exists():
+                MemberInteraction.objects.create(
+                    entity=self.e, member=member, kind="call",
+                    subject="Confirmation de participation",
+                    outcome="Engagé",
+                    note="Adhérent disponible pour la prochaine campagne de quartier.",
+                    next_action_on=self.today + dt.timedelta(days=7),
+                    created_by=self.u,
+                )
+                done = True
+
+        if django_apps.is_installed("addons.associations_volunteers"):
+            from addons.associations_volunteers.models import Volunteer, VolunteerMission
+            if member and not Volunteer.objects.filter(entity=self.e, member=member).exists():
+                Volunteer.objects.create(
+                    entity=self.e, member=member,
+                    skills=["animation", "logistique", "communication"],
+                    availability="Samedis et jours fériés", active=True, created_by=self.u,
+                )
+            if not VolunteerMission.objects.filter(entity=self.e, association=association).exists():
+                VolunteerMission.objects.create(
+                    entity=self.e, association=association,
+                    title="Grande journée de salubrité",
+                    place="Bonamoussadi", starts_on=self.today + dt.timedelta(days=15),
+                    ends_on=self.today + dt.timedelta(days=15),
+                    seats=40, status="open", created_by=self.u,
+                )
+                done = True
+
+        if django_apps.is_installed("addons.associations_partners"):
+            from addons.associations_partners.models import Partner
+            partner_contact = self.c("Entreprise partenaire Bonamoussadi")
+            if not Partner.objects.filter(entity=self.e, association=association, contact=partner_contact).exists():
+                Partner.objects.create(
+                    entity=self.e, association=association, contact=partner_contact,
+                    kind="sponsor", commitment="Fourniture de matériels de salubrité",
+                    contribution=D("300000"), active=True, created_by=self.u,
+                )
+                done = True
+
+        if django_apps.is_installed("addons.associations_rules"):
+            from addons.associations_rules.models import LocalRuleSet
+            if not LocalRuleSet.objects.filter(entity=self.e, country="CM").exists():
+                LocalRuleSet.objects.create(
+                    entity=self.e, country="CM",
+                    legal_reference="Lois camerounaises 90/053 et 90/056",
+                    notice_days=15, max_proxies=1, membership_currency="XAF",
+                    active=True, created_by=self.u,
+                )
+                done = True
+
+        if django_apps.is_installed("addons.associations_analytics"):
+            from addons.associations_analytics.models import AssociationMetric
+            period = self.today.strftime("%Y-%m")
+            AssociationMetric.objects.update_or_create(
+                entity=self.e, association=association, period=period,
+                defaults={
+                    "member_count": association.members.filter(status="active").count(),
+                    "dues_up_to_date": 7,
+                    "meeting_participation": D("78.50"),
+                    "solidarity_paid": D("30000"),
+                    "project_spent": D("180000"),
+                    "created_by": self.u,
+                },
+            )
+
+        if django_apps.is_installed("addons.associations_mobile") and member:
+            from addons.associations_mobile.models import MobileRegistration
+            if not MobileRegistration.objects.filter(entity=self.e, member=member).exists():
+                MobileRegistration.objects.create(
+                    entity=self.e, member=member, platform="android",
+                    push_token="DEMO-TOKEN-ANDROID", enabled=True,
+                    last_seen=timezone.now(), created_by=self.u,
+                )
+                done = True
+
+        return done
 
     def accounting_analysis(self):
         if self.has("accounting_analysis.BalanceImport"):

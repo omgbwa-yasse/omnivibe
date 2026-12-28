@@ -1,0 +1,10 @@
+name: associations_forum
+label: General association forum
+kind: addon
+parent: associations
+status: optional
+version: 0.1.0
+edition: community
+requires:
+  modules: [associations, chat]
+own_tables: [omni_associations_forum_forumtopic]

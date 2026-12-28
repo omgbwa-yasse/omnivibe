@@ -1,0 +1,10 @@
+name: associations_mobile
+label: Association mobile app
+kind: addon
+parent: associations
+status: optional
+version: 0.1.0
+edition: community
+requires:
+  modules: [associations]
+own_tables: [omni_associations_mobile_mobileregistration]

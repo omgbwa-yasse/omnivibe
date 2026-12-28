@@ -1,0 +1,10 @@
+name: associations_crm
+label: Association member CRM
+kind: addon
+parent: associations
+status: optional
+version: 0.1.0
+edition: community
+requires:
+  modules: [associations, contacts]
+own_tables: [omni_associations_crm_memberinteraction]

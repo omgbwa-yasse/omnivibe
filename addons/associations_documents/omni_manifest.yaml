@@ -1,0 +1,10 @@
+name: associations_documents
+label: Association document library
+kind: addon
+parent: associations
+status: optional
+version: 0.1.0
+edition: community
+requires:
+  modules: [associations, documents]
+own_tables: [omni_associations_documents_associationdocument]

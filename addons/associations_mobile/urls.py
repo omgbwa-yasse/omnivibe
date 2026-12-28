@@ -1,0 +1,9 @@
+from omni.vertical import VResource
+from .models import MobileRegistration
+
+M = "associations_mobile"
+R = [VResource(model=MobileRegistration, endpoint=f"{M}/registrations", module=M, label="Enregistrements mobiles",
+               group="Application mobile", fields=["id","entity_id","member_id","platform","push_token","enabled","last_seen"],
+               writable=["member_id","platform","push_token","enabled"],
+               filters={"member_id","platform","enabled"}, ordering="member")]
+urlpatterns = [u for r in R for u in r.urls()]

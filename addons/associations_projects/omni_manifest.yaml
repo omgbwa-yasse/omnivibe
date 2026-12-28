@@ -1,0 +1,13 @@
+name: associations_projects
+label: Association projects
+kind: addon
+parent: associations
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [associations, projects, tasks]
+settings: []
+extension_points:
+  adds_endpoints: ["GET|POST /api/v1/associations_projects/links"]
+own_tables: [omni_associations_projects_associationproject]

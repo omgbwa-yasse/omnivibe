@@ -1,0 +1,13 @@
+name: associations_tasks
+label: Association tasks
+kind: addon
+parent: associations
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [associations, tasks]
+settings: []
+extension_points:
+  adds_endpoints: ["GET|POST /api/v1/associations_tasks/links"]
+own_tables: [omni_associations_tasks_associationtask]

@@ -1,0 +1,15 @@
+name: associations_party_forum
+label: Political party forum
+kind: addon
+parent: associations
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [associations, chat]
+  addons: [associations_party]
+settings: []
+extension_points:
+  uses_services: [chat.post, chat.channel_member]
+  adds_endpoints: ["GET /api/v1/associations_party_forum/topics", "POST /api/v1/associations_party_forum/topics/create", "GET|POST /api/v1/associations_party_forum/topics/<id>/messages"]
+own_tables: [omni_associations_party_forum_partyforumtopic]

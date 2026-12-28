@@ -1,0 +1,11 @@
+name: associations_party
+label: Political party representations
+kind: addon
+parent: associations
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [associations]
+settings: []
+own_tables: [omni_associations_party_representationlevel, omni_associations_party_partyrepresentation, omni_associations_party_partymandate]

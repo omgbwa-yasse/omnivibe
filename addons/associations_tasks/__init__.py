@@ -1,0 +1,1 @@
+"""Association tasks add-on."""

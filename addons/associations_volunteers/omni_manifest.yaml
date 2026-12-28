@@ -1,0 +1,10 @@
+name: associations_volunteers
+label: Association volunteers
+kind: addon
+parent: associations
+status: optional
+version: 0.1.0
+edition: community
+requires:
+  modules: [associations]
+own_tables: [omni_associations_volunteers_volunteer, omni_associations_volunteers_volunteermission]

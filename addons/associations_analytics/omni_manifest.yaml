@@ -1,0 +1,10 @@
+name: associations_analytics
+label: Advanced association analytics
+kind: addon
+parent: associations
+status: optional
+version: 0.1.0
+edition: community
+requires:
+  modules: [associations, analytic, dashboards]
+own_tables: [omni_associations_analytics_associationmetric]

@@ -1,0 +1,10 @@
+name: associations_funding
+label: Association funding
+kind: addon
+parent: associations
+status: optional
+version: 0.1.0
+edition: community
+requires:
+  modules: [associations]
+own_tables: [omni_associations_funding_fundingcampaign, omni_associations_funding_donation]

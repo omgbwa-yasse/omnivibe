@@ -1,0 +1,10 @@
+name: associations_rules
+label: Local association rules
+kind: addon
+parent: associations
+status: optional
+version: 0.1.0
+edition: community
+requires:
+  modules: [associations]
+own_tables: [omni_associations_rules_localruleset]

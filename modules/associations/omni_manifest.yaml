@@ -14,7 +14,10 @@ requires:
   packs: []
 addons:
   mandatory: []
-  optional: [member_cards]
+  optional: [member_cards, associations_projects, associations_tasks, associations_party, associations_party_forum,
+             associations_portal, associations_elections, associations_forum, associations_commissions,
+             associations_documents, associations_funding, associations_crm, associations_volunteers,
+             associations_partners, associations_rules, associations_analytics, associations_mobile]
   conditional: []
 incompatible_with: []
 settings:
