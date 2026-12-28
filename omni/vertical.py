@@ -645,7 +645,11 @@ def modules_view(request):
 
 LABEL_FIELDS = ("number", "inventory_number", "name", "full_name", "title", "plate", "code", "sku", "tag",
                 "barcode", "card_number", "registration", "label", "description")
-EXTERNAL_LINKS = {"omni_contacts.contact": ("contacts", "name"), "omni_products.product": ("products/items", "name")}
+EXTERNAL_LINKS = {
+    "auth.user": ("associations_portal/users", "name"),
+    "omni_contacts.contact": ("contacts", "name"),
+    "omni_products.product": ("products/items", "name"),
+}
 TEXT_TYPES = {"CharField", "SlugField", "TextField", "EmailField"}
 _SCREEN_TYPES = {
     "CharField": "text", "SlugField": "text", "TextField": "textarea", "EmailField": "email", "URLField": "url",

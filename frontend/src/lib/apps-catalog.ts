@@ -2,6 +2,15 @@
  * Business modules built on omni/sector.py, grouped by sector for the /apps hub.
  * Shared by server and client code (no secrets): names, numbers and labels only.
  */
+import { ADDON_NAMES } from "./addon-names";
+
+const ASSOCIATION_SCREEN_ADDONS = new Set([
+  "associations_forum",
+  "associations_portal",
+  "associations_projects",
+  "associations_tasks",
+]);
+
 export type AppGroup =
   | "base"
   | "collaboration"
@@ -423,4 +432,18 @@ export const APPS: AppModule[] = [
   },
 ];
 
-export const appOf = (module: string) => APPS.find((a) => a.module === module);
+export const appOf = (module: string) => {
+  const app = APPS.find((item) => item.module === module);
+  if (app) return app;
+  const names = ASSOCIATION_SCREEN_ADDONS.has(module) ? ADDON_NAMES[module] : undefined;
+  return names
+    ? {
+        module,
+        number: 0,
+        fr: names[0],
+        en: names[1],
+        group: "collaboration" as const,
+        icon: "puzzle",
+      }
+    : undefined;
+};

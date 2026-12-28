@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, CalendarDays, Columns3, Layers, List, Plus } from "lucide-react";
-import { notFound } from "next/navigation";
+import { ArrowDown, ArrowUp, ArrowUpDown, CalendarDays, Columns3, IdCard, Layers, List, Plus } from "lucide-react";
+import { notFound, redirect } from "next/navigation";
 
 import { ApiErrorState, ControlPanel, EmptyState, Pager } from "@/components/ui";
 import { AssociationSwitcher } from "@/components/association-switcher";
 import { getT } from "@/i18n/server";
+import { menuResources } from "@/app/apps/menu-action";
+import { ApiForbiddenError } from "@/lib/outlet";
 import {
   list,
   listColumns,
@@ -82,6 +84,16 @@ export default async function ResourceList({ params, searchParams }: { params: P
   const text = appsText(locale);
   const page = Math.max(1, Number(p) || 1);
   const base = `/apps/${module}/${resource}`;
+  let associationSchema: ModuleSchema | undefined;
+  if (/^associations(?:_|$)/.test(module)) {
+    try {
+      associationSchema = await schema(module);
+    } catch (error) {
+      if (error instanceof ApiForbiddenError) redirect("/member/association");
+      return <ApiErrorState error={error} />;
+    }
+    if (!associationSchema.rights.manage) redirect("/member/association");
+  }
 
   const entity = await currentEntity().catch(() => null);
   if (!entity) return <ApiErrorState error={new NoEntity()} />;
@@ -95,7 +107,7 @@ export default async function ResourceList({ params, searchParams }: { params: P
   let s: ModuleSchema, r, rows: Page, options;
   let associationScope: Awaited<ReturnType<typeof associationContext>> | null = null;
   try {
-    s = await schema(module);
+    s = associationSchema ?? (await schema(module));
     r = resourceOf(s, resource);
     if (!r) notFound();
     if (r.association_filter) associationScope = await associationContext(entity.id);
@@ -134,9 +146,13 @@ export default async function ResourceList({ params, searchParams }: { params: P
     });
     options = s.rights.manage ? await relationOptions(r.fields, entity.id) : {};
   } catch (error) {
+    if (/^associations(?:_|$)/.test(module) && error instanceof ApiForbiddenError) redirect("/member/association");
     return <ApiErrorState error={error} />;
   }
+  if (/^associations(?:_|$)/.test(module) && !s.rights.manage) redirect("/member/association");
   const cols = listColumns(r);
+  const { config: configResources } = await menuResources(s);
+  const showConfigTabs = configResources.length > 1 && configResources.some((item) => item.slug === resource);
   const stateField = r.fields.find((f) => f.field === "state" || f.field === "status");
   const pages = Math.max(1, Math.ceil(rows.total / PER_PAGE));
   const query = (over: Record<string, string>) => {
@@ -204,11 +220,41 @@ export default async function ResourceList({ params, searchParams }: { params: P
                 selectedId={associationScope.selectedId}
               />
             )}
+            {/^associations(?:_|$)/.test(module) && (
+              <Link href="/member/association" className="btn-secondary whitespace-nowrap">
+                <IdCard className="size-4" aria-hidden />
+                {locale === "en" ? "Member space" : "Espace adhérent"}
+              </Link>
+            )}
             <ModuleAddons module={module} />
           </>
         }
       />
       <div className="flex flex-col gap-4 p-4">
+        {showConfigTabs && (
+          <nav
+            className="flex gap-1 overflow-x-auto border-b border-line"
+            aria-label={locale === "en" ? "Configuration sections" : "Sections de configuration"}
+          >
+            {configResources.map((item) => {
+              const active = item.slug === resource;
+              return (
+                <Link
+                  key={item.slug}
+                  href={`/apps/${module}/${item.slug}`}
+                  aria-current={active ? "page" : undefined}
+                  className={`-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-medium ${
+                    active
+                      ? "border-brand text-brand"
+                      : "border-transparent text-muted hover:border-line hover:text-fg"
+                  }`}
+                >
+                  {item.label_plural}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
         <section className="flex min-w-0 flex-col gap-3">
           {/* One toolbar line (  control panel): create, state, search, export / bulk actions, then pager,
               grouping and view switch on the right. */}

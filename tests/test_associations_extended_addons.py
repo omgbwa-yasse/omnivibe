@@ -1,6 +1,7 @@
 import datetime as dt
 
 import pytest
+from django.contrib.auth import get_user_model
 from django.utils import timezone
 
 from addons.associations_analytics.models import AssociationMetric
@@ -15,6 +16,7 @@ from addons.associations_partners.models import Partner
 from addons.associations_party.models import PartyMandate, PartyRepresentation
 from addons.associations_party_forum.models import PartyForumTopic
 from addons.associations_portal.models import PortalAccount
+from addons.associations_portal.services import validate_account
 from addons.associations_projects.models import AssociationProject
 from addons.associations_rules.models import LocalRuleSet
 from addons.associations_tasks.models import AssociationTask
@@ -29,12 +31,16 @@ from modules.associations.models import (
     Section,
 )
 from omni.testing import contact
-from omni.vertical_testing import world
+from omni.vertical_testing import client, world
 
 
 @pytest.fixture
 def w(db):
-    w = world("associations")
+    w = world(
+        "associations",
+        "associations_portal",
+        extra=("associations_portal.add_portalaccount", "associations_portal.change_portalaccount"),
+    )
     w.today = dt.date.today()
     w.association = Association.objects.create(
         entity=w.a,
@@ -232,3 +238,64 @@ def test_association_context_filters_indirect_addon_records():
     )
     assert direct_response.status_code == 200
     assert direct_response.json()["total"] == 1
+
+
+@pytest.mark.django_db
+def test_member_portal_requires_explicit_link_and_returns_only_own_associations(w):
+    user_model = get_user_model()
+    linked_user = user_model.objects.create_user(
+        username="member-portal",
+        password="test-password",
+        email="member@example.test",
+    )
+    w.member.contact.email = linked_user.email
+    w.member.contact.save(update_fields=["email"])
+    other_user = user_model.objects.create_user(
+        username="other-member",
+        password="test-password",
+        email="other@example.test",
+    )
+    portal_account = PortalAccount.objects.create(
+        entity=w.a,
+        member=w.member,
+        user=linked_user,
+        email="old@example.test",
+        status=PortalAccount.Status.INVITED,
+    )
+    validate_account(portal_account)
+    portal_account.save()
+    other_association = Association.objects.create(
+        entity=w.a,
+        code="ASS-PORTAL-OTHER",
+        name="Autre association",
+        type=w.association.type,
+    )
+    other_member = Member.objects.create(
+        entity=w.a,
+        association=other_association,
+        contact=contact(w.a, "Autre adhérent"),
+        category=w.member.category,
+        applied_on=w.today,
+    )
+    PortalAccount.objects.create(
+        entity=w.a,
+        member=other_member,
+        user=other_user,
+        email=other_user.email,
+        status=PortalAccount.Status.ACTIVE,
+    )
+
+    eligible_response = w.api.get(f"/api/v1/associations_portal/users?entity={w.a.pk}")
+    forbidden_response = w.api_nobody.get(f"/api/v1/associations_portal/users?entity={w.a.pk}")
+    response = client(linked_user).get("/api/v1/associations_portal/me")
+
+    assert eligible_response.status_code == 200
+    assert {user["id"] for user in eligible_response.json()["data"]} == {linked_user.pk, other_user.pk}
+    assert forbidden_response.status_code == 403
+    assert response.status_code == 200
+    data = response.json()["accounts"]
+    assert len(data) == 1
+    assert data[0]["association"]["id"] == w.association.pk
+    assert data[0]["membership"]["number"] == w.member.number
+    assert portal_account.status == PortalAccount.Status.ACTIVE
+    assert portal_account.email == linked_user.email

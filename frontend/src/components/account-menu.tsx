@@ -59,6 +59,13 @@ export function AccountMenu({ name }: { name: string }) {
         >
           <IdCard className="size-4" aria-hidden /> Mon espace
         </Link>
+        <Link
+          href="/member/association"
+          onClick={close}
+          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
+        >
+          <IdCard className="size-4" aria-hidden /> {t("nav.myAssociation")}
+        </Link>
         <nav className="border-t border-line py-1 md:hidden" aria-label={t("nav.account")}>
           {[
             { href: "/entities", label: t("nav.entities"), icon: Building2 },

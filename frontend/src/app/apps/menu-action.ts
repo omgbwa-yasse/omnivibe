@@ -62,7 +62,6 @@ export async function appMenu(module: string): Promise<MenuItem[]> {
         en: "Configuration",
         slug: "settings",
         icon: "settings",
-        children: config.map(entry),
       });
     out.push({ href: `/statistics?module=${module}`, fr: "Statistiques", en: "Statistics", slug: "statistics" });
     return out.slice(0, MAX_MENU + 4);
