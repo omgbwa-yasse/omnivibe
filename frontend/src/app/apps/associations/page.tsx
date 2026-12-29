@@ -197,7 +197,10 @@ export default async function AssociationsHome() {
             <section className="card p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">{en ? "Recent activities" : "Activités récentes"}</h2>
-                <Link href="/apps/associations/activities" className="text-sm text-brand hover:underline">
+                <Link
+                  href="/apps/associations/activities"
+                  className="inline-flex min-h-9 items-center rounded-md px-2.5 py-1 text-sm font-medium text-brand hover:bg-brand/10 hover:underline"
+                >
                   {en ? "View activities" : "Voir les activités"}
                 </Link>
               </div>
@@ -224,7 +227,10 @@ export default async function AssociationsHome() {
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">{en ? "Association forum" : "Forum associatif"}</h2>
                 {forumEnabled && (
-                  <Link href={forumHref} className="text-sm text-brand hover:underline">
+                  <Link
+                    href={forumHref}
+                    className="inline-flex min-h-9 items-center rounded-md px-2.5 py-1 text-sm font-medium text-brand hover:bg-brand/10 hover:underline"
+                  >
                     {en ? "Open forum" : "Ouvrir le forum"}
                   </Link>
                 )}
@@ -252,7 +258,10 @@ export default async function AssociationsHome() {
               ) : (
                 <p className="py-4 text-sm text-muted">{en ? "No discussions yet." : "Aucune discussion pour le moment."}</p>
               )}
-              <Link href="/chat" className="mt-3 inline-flex items-center gap-2 border-t border-line pt-3 text-sm text-brand hover:underline">
+              <Link
+                href="/chat"
+                className="mt-3 inline-flex min-h-9 items-center gap-2 border-t border-line pt-3 text-sm font-medium text-brand hover:underline"
+              >
                 <MessageCircle className="size-4" aria-hidden />
                 {en ? "Open organization-wide chat" : "Ouvrir la messagerie de l’entité"}
               </Link>
