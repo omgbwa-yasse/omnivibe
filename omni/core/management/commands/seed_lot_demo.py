@@ -29,9 +29,37 @@ BLOCKS = (
     ("addons.bookstore", "bookstore"),
 )
 
+ASSOCIATION_ADDONS = (
+    "member_cards",
+    "associations_projects",
+    "associations_tasks",
+    "associations_party",
+    "associations_party_forum",
+    "associations_portal",
+    "associations_elections",
+    "associations_forum",
+    "associations_commissions",
+    "associations_documents",
+    "associations_funding",
+    "associations_crm",
+    "associations_volunteers",
+    "associations_partners",
+    "associations_rules",
+    "associations_analytics",
+    "associations_mobile",
+)
+
 
 class Command(SectorCommand):
     help = "Seed the modules and add-ons of the 27/12 lot with realistic data (entity 1)."
+
+    def add_arguments(self, parser):
+        super().add_arguments(parser)
+        parser.add_argument(
+            "--associations-only",
+            action="store_true",
+            help="Seed only Associations and its add-ons.",
+        )
 
     def handle(self, *args, entity: int = 1, **opts):
         from django.contrib.auth import get_user_model
@@ -42,7 +70,17 @@ class Command(SectorCommand):
         self.e = Entity.objects.get(pk=entity)
         self.u = get_user_model().objects.filter(is_superuser=True).order_by("pk").first()
         self.today = timezone.localdate()
+        if opts.get("associations_only") and self.e.enabled_modules:
+            from omni.core.activation import set_enabled_modules
+
+            set_enabled_modules(
+                actor=self.u,
+                entity=self.e,
+                modules=list(set(self.e.enabled_modules) | set(ASSOCIATION_ADDONS)),
+            )
         for app, name in BLOCKS:
+            if opts.get("associations_only") and name not in {"associations", "associations_extensions"}:
+                continue
             if not apps.is_installed(app):
                 continue
             try:
@@ -852,14 +890,88 @@ class Command(SectorCommand):
         from django.apps import apps as django_apps
         from django.utils import timezone
 
-        from modules.associations.models import Association, Election, Member
+        from modules.associations.models import (
+            Activity,
+            Association,
+            AidKind,
+            DuesCall,
+            DuesScale,
+            Election,
+            Meeting,
+            Member,
+            Organ,
+            SolidarityRequest,
+        )
+        from modules.associations.services import guard_issue_call, validate_aid
+        from modules.associations.workflows import aid_flow, call_flow
 
         association = Association.objects.filter(entity=self.e, code="CDQ-BONAM").first()
-        member = Member.objects.filter(entity=self.e, association=association).first() if association else None
+        member = None
+        if association:
+            member = Member.objects.filter(
+                entity=self.e, association=association, contact__name="Nadia Mbarga"
+            ).first() or Member.objects.filter(entity=self.e, association=association).first()
         if association is None:
             return False
         election = Election.objects.filter(entity=self.e, association=association).first()
         done = False
+
+        if member and member.category.pays_dues:
+            DuesScale.objects.get_or_create(
+                entity=self.e,
+                association=association,
+                category=member.category,
+                section=None,
+                period="yearly",
+                valid_from=self.today.replace(month=1, day=1),
+                defaults={
+                    "amount": D("12000"),
+                    "currency": association.currency,
+                    "created_by": self.u,
+                },
+            )
+            call_label = f"Cotisations annuelles {self.today.year}"
+            dues_call = DuesCall.objects.filter(
+                entity=self.e, association=association, label=call_label
+            ).first()
+            if dues_call is None:
+                dues_call = DuesCall.objects.create(
+                    entity=self.e,
+                    association=association,
+                    section=member.section,
+                    period="yearly",
+                    label=call_label,
+                    period_start=self.today.replace(month=1, day=1),
+                    due_date=self.today + dt.timedelta(days=45),
+                    created_by=self.u,
+                )
+                dues_call = call_flow.run(dues_call, "issue", actor=self.u)
+                done = True
+            elif dues_call.status == DuesCall.Status.ISSUED:
+                lines_before = dues_call.lines.count()
+                guard_issue_call(dues_call, self.u, {})
+                dues_call.refresh_from_db(fields=["expected"])
+                dues_call.save(update_fields=["expected", "updated_at"])
+                done |= dues_call.lines.count() > lines_before
+
+        if member and member.admitted_on:
+            aid_kind = AidKind.objects.filter(entity=self.e, code="maladie").first()
+            aid_date = self.today - dt.timedelta(days=14)
+            if aid_kind and not SolidarityRequest.objects.filter(
+                entity=self.e, member=member, kind=aid_kind, event_date=aid_date
+            ).exists():
+                aid = SolidarityRequest(
+                    entity=self.e,
+                    member=member,
+                    kind=aid_kind,
+                    event_date=aid_date,
+                    beneficiary=member.contact.name,
+                    description="Demande de démonstration à suivre dans le portail adhérent.",
+                    created_by=self.u,
+                )
+                validate_aid(aid)
+                aid.save()
+                done = True
 
         if django_apps.is_installed("addons.associations_party"):
             from addons.associations_party.defaults import install as install_party_defaults
@@ -1046,14 +1158,118 @@ class Command(SectorCommand):
             )
             done |= linked
 
-        if django_apps.is_installed("addons.associations_portal"):
-            from addons.associations_portal.models import PortalAccount
-            if member and not PortalAccount.objects.filter(entity=self.e, member=member).exists():
-                PortalAccount.objects.create(
-                    entity=self.e, member=member, email="nadia.mbarga@example.cm",
-                    status="active", last_login=timezone.now(), created_by=self.u,
+        if member:
+            activity_title = "Préparer la journée communautaire de Bonamoussadi"
+            if not Activity.objects.filter(
+                entity=self.e, association=association, title=activity_title
+            ).exists():
+                Activity.objects.create(
+                    entity=self.e,
+                    association=association,
+                    section=member.section,
+                    kind=Activity.Kind.EVENT,
+                    title=activity_title,
+                    description="Rendez-vous des adhérents pour organiser les actions du quartier.",
+                    place="Salle polyvalente de Bonamoussadi",
+                    start=self.today + dt.timedelta(days=7),
+                    end=self.today + dt.timedelta(days=7),
+                    created_by=self.u,
                 )
                 done = True
+
+            organ = Organ.objects.filter(
+                entity=self.e, association=association, kind="assembly"
+            ).first()
+            if organ is None:
+                organ = Organ.objects.create(
+                    entity=self.e,
+                    association=association,
+                    kind="assembly",
+                    name="Assemblée générale",
+                    created_by=self.u,
+                )
+            meeting_title = "Réunion des adhérents de Bonamoussadi"
+            if not Meeting.objects.filter(
+                entity=self.e, association=association, title=meeting_title
+            ).exists():
+                Meeting.objects.create(
+                    entity=self.e,
+                    association=association,
+                    organ=organ,
+                    kind=Meeting.Kind.ORDINARY,
+                    title=meeting_title,
+                    starts_at=timezone.now() + dt.timedelta(days=14),
+                    place="Salle polyvalente de Bonamoussadi",
+                    agenda="Préparation de la journée communautaire et échanges entre adhérents.",
+                    created_by=self.u,
+                )
+                done = True
+
+        if django_apps.is_installed("addons.member_cards") and member:
+            from addons.member_cards import services as card_services
+            from addons.member_cards.defaults import install as install_card_defaults
+            from addons.member_cards.models import Card
+
+            install_card_defaults(self.e)
+            template = self.m("member_cards.CardTemplate").objects.get(
+                entity=self.e, code="association"
+            )
+            has_valid_card = Card.objects.filter(
+                entity=self.e,
+                template=template,
+                record_ref=str(member.pk),
+                status=Card.Status.ISSUED,
+            ).exists()
+            if not has_valid_card:
+                card_services.issue(template=template, record_ref=member.pk, actor=self.u)
+                done = True
+
+        if django_apps.is_installed("addons.associations_portal"):
+            from django.contrib.auth import get_user_model
+
+            from addons.associations_portal.models import PortalAccount
+            from addons.associations_portal.services import validate_account
+
+            if member:
+                demo_email = "nadia.mbarga@example.test"
+                demo_user, user_created = get_user_model().objects.get_or_create(
+                    username="nadia.demo",
+                    defaults={
+                        "email": demo_email,
+                        "first_name": "Nadia",
+                        "last_name": "Mbarga",
+                        "is_active": True,
+                    },
+                )
+                if user_created:
+                    demo_user.set_password("omni-demo")
+                    demo_user.save(update_fields=["password"])
+                    done = True
+                elif demo_user.email != demo_email or not demo_user.is_active:
+                    raise ValueError(
+                        "The reserved demo account 'nadia.demo' exists with conflicting details."
+                    )
+
+                account, account_created = PortalAccount.objects.get_or_create(
+                    entity=self.e,
+                    member=member,
+                    defaults={"email": demo_email, "created_by": self.u},
+                )
+                if account.user_id not in (None, demo_user.pk):
+                    raise ValueError(
+                        f"Portal account for {member} is already linked to another user."
+                    )
+                if (
+                    account_created
+                    or account.user_id != demo_user.pk
+                    or account.email != demo_email
+                    or account.status != "active"
+                ):
+                    account.user = demo_user
+                    validate_account(account)
+                    account.last_login = None
+                    account.save()
+                    done = True
 
         if django_apps.is_installed("addons.associations_elections") and election:
             from addons.associations_elections.models import OnlineBallot

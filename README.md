@@ -42,6 +42,8 @@ cd frontend && npm install && npm run dev           # interface : http://localho
 ```
 
 Comptes de démonstration : `sg` (secrétaire général, tous les droits), `agent`, `technique`, `etatcivil`, `maire`, `admin`.
+Pour tester les associations et leurs add-ons sans lancer les autres démos : `python manage.py seed_lot_demo --entity 1 --associations-only` (active aussi les 17 add-ons associatifs pour cette entité).
+Le portail adhérent est accessible avec `nadia.demo` / `omni-demo` après ce seed.
 
 Contrôles : `omni check-deps`, `pytest`, `ruff check .`, `mypy modules/correspondence omni/core`,
 et côté front `npm run lint`, `npx tsc --noEmit`, `npm run format:check`.

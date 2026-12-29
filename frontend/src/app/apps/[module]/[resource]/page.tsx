@@ -24,10 +24,12 @@ import { appOf } from "@/lib/apps-catalog";
 import { actionLabel, appsText } from "@/lib/apps-text";
 import { NoEntity, currentEntity } from "@/lib/entity";
 import { associationContext } from "@/lib/association-context";
+import { isAssociationPortalSlug } from "@/lib/association-portal-slug";
 
 import { RecordForm } from "../../record-form";
 import { FormDialog } from "@/components/form-dialog";
 import { ModuleAddons } from "@/components/module-addons";
+import { AssociationMemberPortal } from "@/components/association-member-portal";
 
 import { StateSelect } from "../../state-select";
 import { Value } from "../../value";
@@ -68,6 +70,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 /** List of one kind of record: search, filter by state, pages, and the creation form. */
 export default async function ResourceList({ params, searchParams }: { params: Params; searchParams: Search }) {
   const { module, resource } = await params;
+  if (module === "associations" && isAssociationPortalSlug(resource)) {
+    return <AssociationMemberPortal slug={resource} />;
+  }
   const {
     page: p,
     q = "",

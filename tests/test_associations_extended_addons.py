@@ -21,7 +21,9 @@ from addons.associations_projects.models import AssociationProject
 from addons.associations_rules.models import LocalRuleSet
 from addons.associations_tasks.models import AssociationTask
 from addons.associations_volunteers.models import Volunteer
+from addons.member_cards.models import Card
 from modules.associations.models import (
+    AidKind,
     Association,
     AssociationType,
     Election,
@@ -30,6 +32,7 @@ from modules.associations.models import (
     Organ,
     Section,
 )
+from omni.core.activation import is_enabled
 from omni.testing import contact
 from omni.vertical_testing import client, world
 
@@ -156,6 +159,7 @@ def test_associations_demo_seed_covers_all_addons():
         contact=contact(w.a, "Nadia Mbarga"),
         category=MemberCategory.objects.get(entity=w.a, code="actif"),
         applied_on=today,
+        admitted_on=today - dt.timedelta(days=180),
         status="active",
     )
     organ = Organ.objects.create(entity=w.a, association=association, kind="assembly", name="Assemblée générale")
@@ -170,7 +174,28 @@ def test_associations_demo_seed_covers_all_addons():
     seed.e, seed.u, seed.today = w.a, w.manager, today
     assert seed.associations_extensions() is True
 
-    assert PortalAccount.objects.filter(entity=w.a, member=member).exists()
+    portal_account = PortalAccount.objects.get(entity=w.a, member=member)
+    assert portal_account.user.username == "nadia.demo"
+    assert portal_account.email == "nadia.mbarga@example.test"
+    assert portal_account.status == PortalAccount.Status.ACTIVE
+    assert portal_account.user.check_password("omni-demo")
+    portal_response = client(portal_account.user).get("/api/v1/associations_portal/me")
+    assert portal_response.status_code == 200
+    portal_data = portal_response.json()["accounts"][0]
+    assert portal_data["association"]["id"] == association.pk
+    assert portal_data["activities"]
+    assert portal_data["meetings"]
+    assert portal_data["elections"]
+    assert portal_data["dues"]
+    assert portal_data["solidarity_requests"]
+    assert portal_data["volunteer_missions"]
+    assert portal_data["documents"]
+    assert portal_data["cards"]
+    assert "dues" in portal_data
+    assert "solidarity_requests" in portal_data
+    assert Card.objects.filter(
+        entity=w.a, template__code="association", record_ref=str(member.pk), status=Card.Status.ISSUED,
+    ).exists()
     assert OnlineBallot.objects.filter(entity=w.a).exists()
     assert ForumTopic.objects.filter(entity=w.a, association=association).exists()
     assert Commission.objects.filter(entity=w.a, association=association).exists()
@@ -188,6 +213,34 @@ def test_associations_demo_seed_covers_all_addons():
     assert AssociationProject.objects.filter(entity=w.a, association=association).exists()
     assert AssociationTask.objects.filter(entity=w.a, association=association).exists()
     assert seed.associations_extensions() is False
+
+    w.a.enabled_modules = ["associations"]
+    w.a.save(update_fields=["enabled_modules"])
+    w.manager.is_superuser = True
+    w.manager.save(update_fields=["is_superuser"])
+    seed.handle(entity=w.a.pk, associations_only=True)
+    assert all(
+        is_enabled(module, w.a.pk)
+        for module in (
+            "member_cards",
+            "associations_projects",
+            "associations_tasks",
+            "associations_party",
+            "associations_party_forum",
+            "associations_portal",
+            "associations_elections",
+            "associations_forum",
+            "associations_commissions",
+            "associations_documents",
+            "associations_funding",
+            "associations_crm",
+            "associations_volunteers",
+            "associations_partners",
+            "associations_rules",
+            "associations_analytics",
+            "associations_mobile",
+        )
+    )
 
 
 @pytest.mark.django_db
@@ -299,3 +352,52 @@ def test_member_portal_requires_explicit_link_and_returns_only_own_associations(
     assert data[0]["membership"]["number"] == w.member.number
     assert portal_account.status == PortalAccount.Status.ACTIVE
     assert portal_account.email == linked_user.email
+
+
+@pytest.mark.django_db
+def test_member_portal_actions_are_scoped_to_the_linked_member(w):
+    w.member.status = "active"
+    w.member.admitted_on = w.today - dt.timedelta(days=180)
+    w.member.save(update_fields=["status", "admitted_on"])
+    linked_user = get_user_model().objects.create_user(
+        username="portal-actions",
+        password="test-password",
+        email="portal-actions@example.test",
+    )
+    PortalAccount.objects.create(
+        entity=w.a,
+        member=w.member,
+        user=linked_user,
+        email=linked_user.email,
+        status=PortalAccount.Status.ACTIVE,
+    )
+    api = client(linked_user)
+    topic_response = api.post(
+        "/api/v1/associations_portal/forum-topics",
+        {"member_id": w.member.pk, "title": "Prochaine rencontre", "body": "Proposons une date."},
+        format="json",
+    )
+    aid_response = api.post(
+        "/api/v1/associations_portal/aids",
+        {
+            "member_id": w.member.pk,
+            "kind_id": AidKind.objects.get(entity=w.a, code="maladie").pk,
+            "event_date": (w.today - dt.timedelta(days=120)).isoformat(),
+            "beneficiary": "Adhérent étendu",
+            "description": "Demande déposée depuis le portail.",
+        },
+        format="json",
+    )
+    outsider = get_user_model().objects.create_user(username="portal-outsider", password="test-password")
+    denied_response = client(outsider).post(
+        "/api/v1/associations_portal/forum-topics",
+        {"member_id": w.member.pk, "title": "Accès indu", "body": ""},
+        format="json",
+    )
+
+    assert topic_response.status_code == 201
+    assert aid_response.status_code == 201
+    assert denied_response.status_code == 404
+    assert ForumTopic.objects.filter(pk=topic_response.json()["id"], association=w.association).exists()
+    assert w.member.aids.filter(pk=aid_response.json()["id"]).exists()
+    assert not ForumTopic.objects.filter(title="Accès indu").exists()
