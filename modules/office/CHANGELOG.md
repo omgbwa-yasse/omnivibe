@@ -2,6 +2,14 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVer](https://semver.org/lang/fr/).
 
+## [0.3.0] — 2026-12-30
+
+### Affichages, vignettes et PDF/A
+- Quatre affichages : mosaïque ou liste, avec ou sans vignettes. Le choix est retenu.
+- Tuile « Dossier » à côté des nouveaux documents.
+- Téléchargement de chaque document en PDF/A, le format de conservation.
+- Add-on « Archivage des documents du Bureau » disponible.
+
 ## [0.2.0] — 2026-12-30
 
 ### Mosaïque de notes et rappels

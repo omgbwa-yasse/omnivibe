@@ -119,6 +119,7 @@ export const APP_ICONS = new Set<string>([
   "office_sheets",
   "office_slides",
   "office_workplaces",
+  "office_archives",
   "public_tenders",
   "public_tenders_office",
   "public_tenders_projects",

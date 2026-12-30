@@ -4,7 +4,7 @@ import type { DocumentRow } from "@/lib/api";
 
 /** The latest readable version shown as it is: PDF, image, sound, video or plain text. */
 export function Preview({ doc, canDownload }: { doc: DocumentRow; canDownload: boolean }) {
-  const v = [...doc.versions].reverse().find((x) => x.available);
+  const v = doc.versions.find((x) => x.available); // newest first
   const box = "card flex min-h-[50vh] items-center justify-center p-6 text-center text-sm text-muted";
   if (doc.masked || !canDownload)
     return (

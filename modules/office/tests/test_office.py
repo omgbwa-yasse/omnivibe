@@ -6,6 +6,7 @@ import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 
+from modules.office import convert
 from modules.office import richtext as rt
 from modules.office import services as s
 from modules.office.models import Comment, Document, Folder, Share, ShareLink, Update, Version
@@ -448,3 +449,60 @@ def test_f17_a_quick_note_receives_its_picture(w):
     assert board(w, w.alice_api)[0]["picture"] == src and board(w, w.alice_api)[0]["lines"][0]["t"] == "Mur"
     Document.objects.filter(pk=r["id"]).update(seeded=True)
     assert w.alice_api.post(url, {"content": content}, format="json").status_code == 422
+
+
+# ── F15: PDF/A, thumbnails ────────────────────────────────────────────────────────────────────────
+def photo(fmt="PNG", size=(300, 200), **kw):
+    import io
+
+    from PIL import Image
+    out = io.BytesIO()
+    Image.new("RGB", size, "#c2410c").save(out, fmt, **kw)
+    return out.getvalue()
+
+
+def sent(w, name, data):
+    return s.receive(actor=w.alice, entity_id=w.a.pk, file=SimpleUploadedFile(name, data), convert=False)
+
+
+def pages(data):
+    import pypdfium2 as pdfium
+    return len(pdfium.PdfDocument(data))
+
+
+def test_f15_a_note_is_exported_as_pdfa_with_its_text(w):
+    import pypdfium2 as pdfium
+    r = w.alice_api.get(f"{A}/doc/{note(w, md='Budget de Kribi : **12 %**').pk}/export/pdf")
+    assert r.status_code == 200 and r["Content-Type"] == "application/pdf"
+    assert b"pdfaid:part" in r.content
+    assert "Budget de Kribi" in pdfium.PdfDocument(r.content)[0].get_textpage().get_text_range()
+
+
+def test_f15_files_become_pdfa(w):
+    plain, _lost = convert.to_pdfa(sent(w, "a.txt", "Première ligne\nSeconde".encode()))
+    assert pages(plain) == 1
+    two = photo("TIFF", save_all=True, append_images=[__import__("PIL.Image").Image.new("RGB", (100, 300))])
+    assert pages(convert.to_pdfa(sent(w, "scan.tif", two))[0]) == 2
+    assert convert.to_pdfa(sent(w, "deja.pdf", plain))[0] == plain                  # already PDF/A: untouched
+    ordinary = plain.replace(b"pdfaid:part", b"pdfxid:part")
+    again, _lost = convert.to_pdfa(sent(w, "simple.pdf", ordinary))
+    assert again != ordinary and b"pdfaid:part" in again
+    import pypdfium2 as pdfium
+    assert "Seconde" in pdfium.PdfDocument(again)[0].get_textpage().get_text_range()
+
+
+def test_rg18_refused_conversions(w, monkeypatch):
+    with refuse("RG18"):
+        convert.to_pdfa(sent(w, "son.mp3", b"ID3\x03" + b"0" * 60))
+    monkeypatch.setattr("modules.office.pdf.MAX_PAGES", 1)
+    with refuse("RG18"):
+        convert.to_pdfa(note(w, md="Une ligne\n\n" * 300))
+
+
+def test_f16_thumbnails(w):
+    d = note(w, md="# Bonjour")
+    r = w.alice_api.get(f"{A}/doc/{d.pk}/thumb")
+    assert r.status_code == 200 and r["Content-Type"] == "image/webp" and r.content[8:12] == b"WEBP"
+    assert w.bob_api.get(f"{A}/doc/{d.pk}/thumb").status_code in (403, 404)
+    assert w.alice_api.get(f"{A}/doc/{sent(w, 'photo.png', photo()).pk}/thumb").status_code == 200
+    assert w.alice_api.get(f"{A}/doc/{sent(w, 'son.mp3', b'ID3' + b'0' * 60).pk}/thumb").status_code == 404

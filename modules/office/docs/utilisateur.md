@@ -3,6 +3,17 @@
 ## Créer ou déposer un document
 Dans **Mes documents**, choisissez Note, Document Word, Feuille de calcul ou Présentation, puis un document vide ou un modèle. Pour un fichier existant, utilisez **Importer des fichiers** ou faites-le glisser dans la page. Le fichier d'origine reste disponible dans le menu **…**.
 
+## Ranger et afficher
+La tuile **Dossier** crée un dossier à l'endroit où vous êtes. Le menu **Affichage** propose une mosaïque ou une liste, avec ou sans vignettes ; votre choix est retenu sur cet appareil. Une vignette montre la première page du document.
+
+## Archiver
+Si l'add-on est installé et que vous avez le droit de classer, **Archiver…** apparaît dans le menu **…** d'un document ou d'un dossier. Choisissez la rubrique et le format :
+- **PDF/A** pour conserver un texte cherchable ;
+- **TIFF** pour une image par page ;
+- **Format d'origine** pour déposer le fichier tel quel.
+
+Le document reste dans le Bureau, avec un repère vert. Après une modification, archivez-le de nouveau : la même fiche reçoit une nouvelle version.
+
 ## Écrire à plusieurs
 Le propriétaire clique sur **Partager**, choisit une personne, une unité ou toute l'entité, puis le droit : consulter, commenter ou modifier. Les pastilles en haut montrent qui est là ; le curseur de chacun apparaît dans le texte. Il n'y a pas de bouton Enregistrer : attendez « Enregistré » avant de fermer.
 

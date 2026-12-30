@@ -87,6 +87,10 @@ Généré depuis `models.py`.
 | document | ForeignKey | oui |  | omni_office.Document | document  |
 | starred | BooleanField | non | False |  | favourite  |
 | opened_at | DateTimeField | non |  |  | opened at  |
+| pinned | BooleanField | non | False |  | pinned  |
+| put_away_at | DateTimeField | non |  |  | put away at  |
+| remind_at | DateTimeField | non |  |  | reminder  |
+| repeat | CharField | non |  |  | repeated  |
 
 Contrainte `uniq_office_mark`.
 

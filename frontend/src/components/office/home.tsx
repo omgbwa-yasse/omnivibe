@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Archive,
   ArrowUpFromLine,
   Clock,
   Copy,
@@ -8,10 +9,11 @@ import {
   Ellipsis,
   Folder,
   FolderInput,
-  FolderPlus,
   Grid2x2,
+  LayoutGrid,
   LayoutList,
   Lightbulb,
+  List,
   Palette,
   Pencil,
   Plus,
@@ -31,7 +33,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 
 import { call, OfficeError, saveFile } from "./api";
+import { ArchiveDialog } from "./archive-dialog";
 import { Dialog } from "./dialog";
+import { DISPLAYS, type Display } from "./display";
 import { KIND } from "./kinds";
 import { HandOver } from "./hand-over";
 import { ShareDialog } from "./share-dialog";
@@ -49,6 +53,13 @@ const VIEWS: { id: View; icon: LucideIcon }[] = [
   { id: "shared", icon: Users },
   { id: "trash", icon: Trash2 },
 ];
+const LOOK: Record<Display, { icon: LucideIcon; label: "mosaicThumbs" | "mosaicPlain" | "listThumbs" | "listPlain" }> =
+  {
+    "mosaic-thumbs": { icon: LayoutGrid, label: "mosaicThumbs" },
+    mosaic: { icon: Grid2x2, label: "mosaicPlain" },
+    "list-thumbs": { icon: LayoutList, label: "listThumbs" },
+    list: { icon: List, label: "listPlain" },
+  };
 type Ask =
   | { do: "folder" }
   | { do: "rename"; doc?: DocCard; folder?: FolderCard }
@@ -56,17 +67,20 @@ type Ask =
   | { do: "tags"; doc: DocCard }
   | { do: "share"; doc?: DocCard; folder?: FolderCard }
   | { do: "new"; kind: Kind }
+  | { do: "archive"; doc?: DocCard; folder?: FolderCard }
   | { do: "handover" };
 
 /** The person's office: folders, recent, favourites, shared, trash, search, import by drag and drop. */
-export function OfficeHome({ initial, entity, grid }: { initial: Home; entity: number; grid: boolean }) {
+export function OfficeHome({ initial, entity, display: kept }: { initial: Home; entity: number; display: Display }) {
   const { locale } = useT();
   const w = wordsOf(locale);
   const router = useRouter();
   const [home, setHome] = useState(initial);
   const [shownInitial, setShownInitial] = useState(initial);
   const [q, setQ] = useState("");
-  const [cards, setCards] = useState(grid);
+  const [display, setDisplay] = useState(kept);
+  const cards = display.startsWith("mosaic");
+  const thumbs = display.endsWith("thumbs");
   const [ask, setAsk] = useState<Ask | null>(null);
   const [error, setError] = useState("");
   const [sending, setSending] = useState<string[]>([]);
@@ -136,6 +150,7 @@ export function OfficeHome({ initial, entity, grid }: { initial: Home; entity: n
     });
   const label = (k: { label: string; label_en: string }) => (locale === "en" ? k.label_en : k.label);
   const canAdd = home.can_add && view !== "trash" && view !== "shared";
+  const archives = home.extras.includes("archive");
   const empty = !home.documents.length && !home.folders.length;
 
   const docMenu = (d: DocCard) => (
@@ -188,6 +203,16 @@ export function OfficeHome({ initial, entity, grid }: { initial: Home; entity: n
             <MenuItem icon={Copy} onClick={act2("duplicate")}>
               {w.duplicate}
             </MenuItem>
+            {archives && (
+              <MenuItem icon={Archive} onClick={then(() => setAsk({ do: "archive", doc: d }))}>
+                {w.archiveMore}
+              </MenuItem>
+            )}
+            {d.extras.archive?.href && (
+              <MenuItem icon={Archive} onClick={then(() => router.push(d.extras.archive!.href))}>
+                {w.seeArchive}
+              </MenuItem>
+            )}
             {d.filename && (
               <MenuItem icon={Download} onClick={then(() => saveFile(`/office/files/${d.id}/original`))}>
                 {w.original}
@@ -222,6 +247,11 @@ export function OfficeHome({ initial, entity, grid }: { initial: Home; entity: n
               <MenuItem icon={FolderInput} onClick={then(() => setAsk({ do: "move", folder: f }))}>
                 {w.move}
               </MenuItem>
+              {archives && (
+                <MenuItem icon={Archive} onClick={then(() => setAsk({ do: "archive", folder: f }))}>
+                  {w.archiveMore}
+                </MenuItem>
+              )}
               <MenuItem
                 icon={Trash2}
                 danger
@@ -316,18 +346,24 @@ export function OfficeHome({ initial, entity, grid }: { initial: Home; entity: n
               }}
             />
           </div>
-          <button
-            type="button"
-            className="btn-secondary"
-            aria-label={cards ? w.list : w.grid}
-            title={cards ? w.list : w.grid}
-            onClick={() => {
-              setCards(!cards);
-              document.cookie = `omni_office_grid=${cards ? 0 : 1}; path=/; max-age=31536000; samesite=lax`;
-            }}
-          >
-            {cards ? <LayoutList className="size-4" aria-hidden /> : <Grid2x2 className="size-4" aria-hidden />}
-          </button>
+          <Menu icon={LOOK[display].icon} label={w.display} text={<span className="max-sm:sr-only">{w.display}</span>}>
+            {(close) =>
+              DISPLAYS.map((d) => (
+                <MenuItem
+                  key={d}
+                  icon={LOOK[d].icon}
+                  active={d === display}
+                  onClick={() => {
+                    close();
+                    setDisplay(d);
+                    document.cookie = `omni_office_display=${d}; path=/; max-age=31536000; samesite=lax`;
+                  }}
+                >
+                  {w[LOOK[d].label]}
+                </MenuItem>
+              ))
+            }
+          </Menu>
           {home.can_transfer && (
             <button
               type="button"
@@ -341,10 +377,6 @@ export function OfficeHome({ initial, entity, grid }: { initial: Home; entity: n
           )}
           {canAdd && (
             <>
-              <button type="button" className="btn-secondary" onClick={() => setAsk({ do: "folder" })}>
-                <FolderPlus className="size-4" aria-hidden />
-                <span className="max-lg:sr-only">{w.newFolder}</span>
-              </button>
               <button type="button" className="btn-secondary" onClick={() => file.current?.click()}>
                 <ArrowUpFromLine className="size-4" aria-hidden />
                 <span className="max-lg:sr-only">{w.upload}</span>
@@ -379,6 +411,11 @@ export function OfficeHome({ initial, entity, grid }: { initial: Home; entity: n
 
         {canAdd && !q && (
           <div className="mb-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            <button type="button" title={w.newFolder} onClick={() => setAsk({ do: "folder" })} className={CREATE}>
+              <Folder className="size-5 text-muted" aria-hidden />
+              {w.folder}
+              <Plus className="size-4 text-muted" aria-label={w.new} />
+            </button>
             {home.kinds.map((k) => {
               const { icon: Icon, color } = KIND[k.code];
               return (
@@ -390,7 +427,7 @@ export function OfficeHome({ initial, entity, grid }: { initial: Home; entity: n
                       ? setAsk({ do: "new", kind: k.code })
                       : void create({ kind: k.code })
                   }
-                  className="flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 font-medium hover:border-brand pointer-coarse:py-3"
+                  className={CREATE}
                 >
                   <Icon className={`size-5 ${color}`} aria-hidden />
                   {label(k)}
@@ -417,41 +454,66 @@ export function OfficeHome({ initial, entity, grid }: { initial: Home; entity: n
             {canAdd && !q && <p className="mt-1 text-sm text-muted">{w.emptyHint}</p>}
           </div>
         ) : cards ? (
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
-            {home.folders.map((f) => (
-              <li key={`f${f.id}`} className="card flex items-center gap-2 p-3">
-                <Folder className="size-5 shrink-0" style={{ color: f.color || undefined }} aria-hidden />
-                <Link href={`/office?folder=${f.id}`} className="min-w-0 flex-1 truncate font-medium hover:underline">
-                  {f.name}
-                </Link>
-                {folderMenu(f)}
-              </li>
-            ))}
-            {home.documents.map((d) => {
-              const { icon: Icon, color } = KIND[d.kind] ?? KIND.file;
-              return (
-                <li key={d.id} className="card flex flex-col overflow-hidden">
-                  <Link
-                    href={`/office/${d.id}`}
-                    aria-label={d.name}
-                    style={{ background: d.color || undefined, color: d.color ? "#17202e" : undefined }}
-                    className="block h-28 overflow-hidden border-b border-line bg-canvas p-3 text-xs whitespace-pre-wrap text-muted"
-                  >
-                    {d.excerpt || <Icon className={`mx-auto mt-5 size-10 ${color}`} aria-hidden strokeWidth={1.25} />}
-                  </Link>
-                  <div className="flex items-center gap-2 p-2">
-                    <Icon className={`size-4 shrink-0 ${color}`} aria-hidden />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{d.name}</span>
-                      <span className="block truncate text-xs text-muted">{dateText(d.edited_at, locale)}</span>
-                    </span>
-                    {d.starred && <Star className="size-3.5 fill-current text-amber-500" aria-label={w.starred} />}
-                    {docMenu(d)}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <>
+            {home.folders.length > 0 && (
+              <ul className={`${TILES} mb-3`}>
+                {home.folders.map((f) => (
+                  <li key={`f${f.id}`} className="card flex items-center gap-2 p-3">
+                    <Folder className="size-5 shrink-0" style={{ color: f.color || undefined }} aria-hidden />
+                    <Link
+                      href={`/office?folder=${f.id}`}
+                      className="min-w-0 flex-1 truncate font-medium hover:underline"
+                    >
+                      {f.name}
+                    </Link>
+                    {folderMenu(f)}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <ul className={TILES}>
+              {home.documents.map((d) => {
+                const { icon: Icon, color } = KIND[d.kind] ?? KIND.file;
+                if (!thumbs)
+                  return (
+                    <li key={d.id} className="card flex items-center gap-2 p-3">
+                      <Icon className={`size-5 shrink-0 ${color}`} aria-hidden />
+                      <Link href={`/office/${d.id}`} title={d.name} className="min-w-0 flex-1 hover:underline">
+                        <span className="block truncate font-medium">{d.name}</span>
+                        <span className="block truncate text-xs text-muted">{dateText(d.edited_at, locale)}</span>
+                      </Link>
+                      <Filed d={d} w={w} locale={locale} />
+                      {d.starred && (
+                        <Star className="size-3.5 shrink-0 fill-current text-amber-500" aria-label={w.starred} />
+                      )}
+                      {docMenu(d)}
+                    </li>
+                  );
+                return (
+                  <li key={d.id} className="card flex flex-col overflow-hidden">
+                    <Link
+                      href={`/office/${d.id}`}
+                      aria-label={d.name}
+                      style={{ background: d.color || undefined }}
+                      className="block h-36 overflow-hidden border-b border-line bg-canvas px-3 pt-3"
+                    >
+                      <Thumb key={d.edited_at} d={d} />
+                    </Link>
+                    <div className="flex items-center gap-2 p-2">
+                      <Icon className={`size-4 shrink-0 ${color}`} aria-hidden />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium">{d.name}</span>
+                        <span className="block truncate text-xs text-muted">{dateText(d.edited_at, locale)}</span>
+                      </span>
+                      <Filed d={d} w={w} locale={locale} />
+                      {d.starred && <Star className="size-3.5 fill-current text-amber-500" aria-label={w.starred} />}
+                      {docMenu(d)}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         ) : (
           <div className="card overflow-hidden">
             <div
@@ -481,13 +543,20 @@ export function OfficeHome({ initial, entity, grid }: { initial: Home; entity: n
                 return (
                   <li key={d.id} className={ROW}>
                     <Link href={`/office/${d.id}`} className="flex min-w-0 items-center gap-2">
-                      <Icon className={`size-5 shrink-0 ${color}`} aria-hidden />
+                      {thumbs ? (
+                        <span className="h-12 w-16 shrink-0 overflow-hidden rounded border border-line bg-canvas">
+                          <Thumb key={d.edited_at} d={d} small />
+                        </span>
+                      ) : (
+                        <Icon className={`size-5 shrink-0 ${color}`} aria-hidden />
+                      )}
                       <span className="min-w-0">
                         <span className="flex items-center gap-1.5">
                           <span className="truncate font-medium hover:underline">{d.name}</span>
                           {d.starred && (
                             <Star className="size-3.5 shrink-0 fill-current text-amber-500" aria-label={w.starred} />
                           )}
+                          <Filed d={d} w={w} locale={locale} />
                           {d.shared && <Users className="size-3.5 shrink-0 text-muted" aria-label={w.share} />}
                         </span>
                         {(d.tags.length > 0 || q) && (
@@ -544,6 +613,13 @@ export function OfficeHome({ initial, entity, grid }: { initial: Home; entity: n
             void load(q).catch(fail);
           }}
         />
+      ) : ask?.do === "archive" ? (
+        <ArchiveDialog
+          target={ask.doc ? { doc: ask.doc.id } : { folder: ask.folder!.id }}
+          entity={entity}
+          onFiled={() => void load(q).catch(fail)}
+          onClose={() => setAsk(null)}
+        />
       ) : ask?.do === "share" ? (
         <ShareDialog
           target={ask.doc ? "doc" : "folder"}
@@ -577,6 +653,41 @@ export function OfficeHome({ initial, entity, grid }: { initial: Home; entity: n
   );
 }
 
+const TILES = "grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3";
+const CREATE =
+  "flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-start font-medium hover:border-brand pointer-coarse:py-3";
+/** First page of the document, or its icon while there is none. */
+function Thumb({ d, small }: { d: DocCard; small?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  const { icon: Icon, color } = KIND[d.kind] ?? KIND.file;
+  if (failed)
+    return (
+      <span className="grid size-full place-items-center">
+        <Icon className={`${small ? "size-5" : "size-10"} ${color}`} aria-hidden strokeWidth={small ? 2 : 1.25} />
+      </span>
+    );
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- private picture served by a relay
+    <img
+      src={`/office/files/${d.id}/thumb?v=${encodeURIComponent(d.edited_at ?? "")}`}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+      className="w-full"
+    />
+  );
+}
+
+function Filed({ d, w, locale }: { d: DocCard; w: Words; locale: string }) {
+  if (!d.extras.archive) return null;
+  return (
+    <span title={fill(w.archivedOn, { n: dateText(d.extras.archive.at, locale) })} className="shrink-0">
+      <Archive className="size-3.5 text-green-700 dark:text-green-400" aria-label={w.archived} />
+    </span>
+  );
+}
+
 const ROW =
   "grid grid-cols-[1fr_auto] items-center gap-3 border-b border-line px-3 py-2 last:border-b-0 hover:bg-gray-50 dark:hover:bg-gray-900 md:grid-cols-[1fr_10rem_9rem_5rem_2rem]";
 
@@ -589,7 +700,7 @@ function AskDialog({
   onCreate,
   onSave,
 }: {
-  ask: Exclude<Ask, { do: "share" }>;
+  ask: Exclude<Ask, { do: "share" | "archive" }>;
   w: Words;
   home: Home;
   entity: number;

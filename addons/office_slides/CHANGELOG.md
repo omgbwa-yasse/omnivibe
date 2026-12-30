@@ -2,6 +2,11 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVer](https://semver.org/lang/fr/).
 
+## [0.3.0] — 2026-12-30
+
+### Export PDF/A
+- Téléchargement de la présentation en PDF/A, une page par diapositive, sans les animations.
+
 ## [0.2.0] — 2026-12-30
 
 ### Fonctions courantes de présentation

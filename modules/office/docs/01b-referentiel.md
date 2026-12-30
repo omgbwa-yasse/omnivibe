@@ -8,6 +8,7 @@
 | .pptx (ISO/IEC 29500) | Oui | Oui | Textes, formes, images, tableaux, graphiques, notes. Pas d'animations, de vidéos ni de diagrammes SmartArt |
 | .csv | Oui | Oui | Les formules reçues sont neutralisées (elles deviennent du texte) |
 | Markdown, texte | Non | Oui | |
+| PDF/A-2b (ISO 19005-2) | Non | Oui | Polices libres incorporées, proches de celles d'origine. Emojis et écritures non latines non garantis. Les pages d'un PDF ordinaire deviennent des images avec un texte cherchable |
 
 ## Glossaire
 | Terme | Nom technique |

@@ -228,9 +228,11 @@ def home(request):
                 .annotate(shared=Count("shares", distinct=True))[:300])
     marks = {m.document_id: m for m in PersonalMark.objects.filter(user=user, document__in=rows)}
     on = kinds.enabled(eid)
+    names, found = s.extras([d.pk for d in rows], user, eid)
     return {
-        "view": view, "total": total,
-        "documents": [card(d, user, marks) | (rt.preview(d.content) if board and d.kind == "note" else {})
+        "view": view, "total": total, "extras": names,
+        "documents": [card(d, user, marks) | {"extras": found.get(d.pk, {})}
+                      | (rt.preview(d.content) if board and d.kind == "note" else {})
                       for d in rows],
         "folders": [folder_card(f, user) for f in folders.select_related("owner").order_by("name")[:300]],
         "folder": folder_card(here, user) if here else None, "trail": trail,
@@ -309,7 +311,9 @@ def detail(d: Document, user, r: int) -> dict:
     ext = s.extension(d.filename)
     writes = bool(permissions_in(user, d.entity_id, [f"{M}.change_document"]))
     level = s.LEVEL[r]
+    names, found = s.extras([d.pk], user, d.entity_id)
     return {**card(d, user, {d.pk: PersonalMark.objects.filter(document=d, user=user).first()}),
+            "offers": names, "extras": found.get(d.pk, {}),
             "description": d.description, "entity_id": d.entity_id, "source": d.source,
             "origin": src.origin(d) if (src := s.source_of(d)) and src.origin else None,
             "can_publish": bool(src and src.publish and r >= RANK["edit"]),
@@ -608,6 +612,14 @@ def original(request, pk: int):
 
 
 @api("GET")
+def thumb(request, pk: int):
+    """First page of the document; the address changes with the document, so the browser may keep the picture."""
+    from . import convert
+    data = convert.thumbnail(_doc(request, pk))
+    return _send(data, "image/webp", "apercu.webp", True) if data else HttpResponse(status=404)
+
+
+@api("GET")
 def export(request, pk: int, ext: str):
     d = _doc(request, pk)
     data, mime = s.export(d, ext)
@@ -707,7 +719,8 @@ urlpatterns = [
     path(D, doc), path(f"{D}/do/<slug:action>", act), path(f"{D}/sync", sync), path(f"{D}/seed", seed),
     path(f"{D}/snapshot", snapshot), path(f"{D}/versions", versions), path(f"{D}/versions/<int:number>", version),
     path(f"{D}/comments", comments), path(f"{D}/comments/<int:cid>", comment), path(f"{D}/shares", doc_shares),
-    path(f"{D}/original", original), path(f"{D}/export/<slug:ext>", export), path(f"{D}/assets", assets),
+    path(f"{D}/original", original), path(f"{D}/thumb", thumb), path(f"{D}/export/<slug:ext>", export),
+    path(f"{D}/assets", assets),
     path(f"{D}/assets/<int:aid>", asset),
     path(f"{M}/public/<str:token>", public), path(f"{M}/public/<str:token>/assets/<int:aid>", public_asset),
     path(f"{M}/public/<str:token>/file/<slug:ext>", public_file),

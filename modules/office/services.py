@@ -63,6 +63,26 @@ class Source:
 SOURCES: dict[str, Source] = {}
 
 
+@dataclass(frozen=True)
+class Extra:
+    """Something an add-on brings to the lists of documents, e.g. filing in the archives."""
+    offered: Callable                     # (user, entity id) -> is it proposed to this person
+    cards: Callable                       # (document ids, user) -> {document id: what the screens show of it}
+
+
+EXTRAS: dict[str, Extra] = {}
+
+
+def extras(ids: list[int], user, entity_id: int) -> tuple[list[str], dict[int, dict]]:
+    """(names proposed to the person, {document id: {name: value}})."""
+    on = [name for name, x in EXTRAS.items() if x.offered(user, entity_id)]
+    found: dict[int, dict] = {}
+    for name in on:
+        for pk, value in EXTRAS[name].cards(ids, user).items():
+            found.setdefault(pk, {})[name] = value
+    return on, found
+
+
 def source_of(d: Document) -> Source | None:
     return SOURCES.get(d.source.split(":", 1)[0]) if d.source else None
 

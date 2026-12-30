@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Archive,
   ArrowLeft,
   Copy,
   Download,
@@ -23,12 +24,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useT } from "@/i18n/client";
 
 import { call, OfficeError, saveFile } from "./api";
+import { ArchiveDialog } from "./archive-dialog";
 import { Assistant } from "./assistant";
 import { CommentsPanel } from "./comments-panel";
 import { codecOf, KIND } from "./kinds";
 import { Live } from "./live";
 import { Avatar, ShareDialog } from "./share-dialog";
-import { fill, sizeText, wordsOf } from "./text";
+import { dateText, fill, sizeText, wordsOf } from "./text";
 import { TagsField } from "./tags-field";
 import { Menu, MenuItem, Tool } from "./toolbar";
 import type { Comment, DocCard, DocInfo, EditorHandle, Person, Selection } from "./types";
@@ -42,6 +44,7 @@ type Handle = EditorHandle & { print(): void };
 type Panel = "comments" | "versions" | "assistant" | null;
 
 const EXPORTS: Record<string, string> = {
+  pdf: "PDF/A (.pdf)",
   docx: "Word (.docx)",
   xlsx: "Excel (.xlsx)",
   pptx: "PowerPoint (.pptx)",
@@ -94,6 +97,8 @@ function Session({ info, me, reload }: { info: DocInfo; me: Person; reload: () =
   const [tags, setTags] = useState(info.tags);
   const [panel, setPanel] = useState<Panel>(null);
   const [sharing, setSharing] = useState(false);
+  const [filing, setFiling] = useState(false);
+  const [filed, setFiled] = useState(info.extras.archive);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [origin, setOrigin] = useState(info.origin);
@@ -235,6 +240,18 @@ function Session({ info, me, reload }: { info: DocInfo; me: Person; reload: () =
             {origin.label}
           </Link>
         )}
+        {filed && (
+          <span className="flex shrink-0 items-center gap-1 text-xs text-green-700 max-md:hidden dark:text-green-400">
+            <Archive className="size-3.5" aria-hidden />
+            {filed.href ? (
+              <Link href={filed.href} className="hover:underline">
+                {fill(w.archivedOn, { n: dateText(filed.at, locale) })}
+              </Link>
+            ) : (
+              fill(w.archivedOn, { n: dateText(filed.at, locale) })
+            )}
+          </span>
+        )}
         <span className="me-auto text-xs text-muted" role="status">
           {notice || status}
         </span>
@@ -271,6 +288,11 @@ function Session({ info, me, reload }: { info: DocInfo; me: Person; reload: () =
               {info.editor && (
                 <MenuItem icon={Printer} onClick={() => (handle.current?.print(), close())}>
                   {w.print}
+                </MenuItem>
+              )}
+              {info.offers.includes("archive") && canEdit && !info.trashed_at && (
+                <MenuItem icon={Archive} onClick={() => (setFiling(true), close())}>
+                  {w.archiveMore}
                 </MenuItem>
               )}
               {info.can_publish && (
@@ -457,6 +479,18 @@ function Session({ info, me, reload }: { info: DocInfo; me: Person; reload: () =
           </aside>
         )}
       </div>
+      {filing && (
+        <ArchiveDialog
+          target={{ doc: info.id }}
+          entity={info.entity_id}
+          before={flush}
+          onFiled={() => {
+            void act(async () => setFiled((await call<DocInfo>("GET", `doc/${info.id}`)).extras.archive));
+            router.refresh();
+          }}
+          onClose={() => setFiling(false)}
+        />
+      )}
       {sharing && (
         <ShareDialog
           target="doc"

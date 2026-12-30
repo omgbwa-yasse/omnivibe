@@ -33,12 +33,16 @@ export type DocCard = {
   pinned: boolean;
   away: boolean;
   remind_at: string | null;
+  /** What the add-ons know of the document, by name. */
+  extras: { archive?: { at: string; format: string; href: string } };
   repeat: string;
 };
 
 export type Home = {
   view: string;
   total: number;
+  /** Actions brought by add-ons and open to this person (« archive »). */
+  extras: string[];
   documents: DocCard[];
   folders: FolderCard[];
   folder: FolderCard | null;
@@ -68,6 +72,8 @@ export type DocInfo = DocCard & {
   original: boolean;
   openable: boolean;
   exports: string[];
+  /** Same as `extras` of the home screen. */
+  offers: string[];
   content: unknown;
   text: string;
   epoch: number;

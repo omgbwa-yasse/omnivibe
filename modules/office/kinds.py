@@ -39,6 +39,14 @@ class Kind:
     formats: list[Format] = field(default_factory=list)
     validate: Callable[[Any], None] | None = None    # raises ValueError on an unusable content
     from_markdown: Callable[[str], Any] | None = None
+    # (content, context, title, pages) → (PDF/A, characters that could not be drawn); `pages`: stop after so many
+    pdf: Callable[[Any, Context, str, int | None], tuple[bytes, set[str]]] | None = None
+
+    def __post_init__(self) -> None:
+        if self.pdf:
+            draw = self.pdf
+            self.formats.append(Format("pdf", "application/pdf",
+                                       dump=lambda content, ctx, title: draw(content, ctx, title, None)[0]))
 
     def importer(self, ext: str) -> Format | None:
         return next((f for f in self.formats if f.ext == ext and f.load), None)

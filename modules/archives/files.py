@@ -21,6 +21,7 @@ SIGNATURES: list[tuple[bytes, str]] = [
 ]
 OFFICE_EXTENSIONS = {"docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                      "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                     "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
                      "odt": "application/vnd.oasis.opendocument.text",
                      "ods": "application/vnd.oasis.opendocument.spreadsheet"}
 TEXT_EXTENSIONS = {"txt", "csv", "md"}

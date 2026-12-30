@@ -13,9 +13,11 @@
 | F09 | Versions automatiques et nommées, comparaison, restauration |
 | F10 | Commentaires, réponses, mentions @, suggestions à accepter ou refuser |
 | F11 | Assistant dans l'éditeur : corriger, reformuler, traduire, résumer, proposer une formule ou un plan de diapositives |
-| F12 | Exporter, imprimer ou enregistrer en PDF |
+| F12 | Exporter (dont PDF/A), imprimer |
 | F13 | Transférer les documents d'une personne qui part |
 | F14 | Notes en mosaïque : saisie rapide, liste à cocher, couleur, image, dessin, épingle, archive, étiquettes, rappel |
+| F15 | Convertir en PDF/A un document, un PDF, une image ou un texte |
+| F16 | Quatre affichages retenus : mosaïque ou liste, avec ou sans vignettes de la première page |
 
 ## Règles de gestion
 | Règle | Énoncé |
@@ -37,6 +39,7 @@
 | RG15 | L'auteur seul modifie son commentaire ; un fil est fermé par son auteur ou un éditeur ; une suggestion est tranchée par un éditeur. |
 | RG16 | L'administrateur transfère les documents d'une personne à une autre sans les lire. |
 | RG17 | L'épingle, l'archive et le rappel d'une note sont personnels : les autres personnes ne les voient pas. Un rappel répété est reporté à la prochaine date à venir. |
+| RG18 | Un document se convertit en PDF/A s'il a un éditeur, ou s'il est un PDF, une image ou un texte, dans la limite de 1 000 pages. Un fichier déjà déclaré PDF/A est gardé tel quel. |
 
 ## Notifications
 | Code | Événement | Destinataires |

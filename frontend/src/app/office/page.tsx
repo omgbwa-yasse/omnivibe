@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 
+import { displayOf } from "@/components/office/display";
 import { OfficeHome } from "@/components/office/home";
 import { NotesBoard } from "@/components/office/notes-board";
 import type { Home } from "@/components/office/types";
@@ -38,6 +39,6 @@ export default async function OfficePage({
     return <ApiErrorState error={error instanceof NoEntity ? "No entity" : error} />;
   }
   if (home.view === "notes") return <NotesBoard initial={home} entity={entityId} box={boxed} />;
-  const grid = (await cookies()).get("omni_office_grid")?.value === "1";
-  return <OfficeHome initial={home} entity={entityId} grid={grid} />;
+  const display = displayOf((await cookies()).get("omni_office_display")?.value);
+  return <OfficeHome initial={home} entity={entityId} display={display} />;
 }

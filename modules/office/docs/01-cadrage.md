@@ -14,6 +14,7 @@ Validé le 29/12/2026.
 | `office_sheets` | Feuilles de calcul, .xlsx et .csv |
 | `office_slides` | Présentations, .pptx |
 | `office_workplaces` | Documents des espaces de travail (137) ouverts dans ces éditeurs |
+| `office_archives` | Archivage (14) des documents en PDF/A ou TIFF |
 
 ## Décisions
 - Éditeurs intégrés à Omni, sans serveur OnlyOffice ni Collabora à installer.

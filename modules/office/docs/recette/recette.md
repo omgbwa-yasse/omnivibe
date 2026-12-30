@@ -24,3 +24,6 @@ Deux comptes d'une même entité, Léa et Paul, dans deux navigateurs.
 | R18 | Partager une note, l'archiver chez Léa | Elle reste visible chez Paul | |
 | R19 | Créer un tableau croisé à partir de trois colonnes | Une nouvelle feuille donne les totaux exacts | |
 | R20 | Présenter avec la fenêtre de l'orateur | Les deux écrans avancent ensemble ; la fenêtre se ferme à la fin | |
+| R21 | Choisir chacun des quatre affichages, puis recharger la page | Le dernier choix est gardé ; les vignettes montrent la première page | |
+| R22 | Archiver un dossier de deux documents en PDF/A | Deux fiches dans la rubrique choisie, repère vert dans le Bureau | |
+| R23 | Archiver de nouveau sans changement, puis après une modification | Refus, puis version 2 sur la même fiche | |

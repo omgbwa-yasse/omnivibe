@@ -1,0 +1,21 @@
+# Add-on « Archivage des documents du Bureau » : un document du Bureau (147), ou tout un dossier, est classé dans une
+# rubrique de 14 Archivage en PDF/A, en TIFF ou dans son format d'origine. Requiert 14 Archivage *configuré*.
+name: office_archives
+label: Filing of Office documents
+kind: addon
+parent: office
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [office, archives]
+  configured: [archives]
+settings:
+  - {key: archive_format, code: P20, type: choice, default: pdfa, choices: [pdfa, tiff, original], scope: [organisation, entity], editable_by: office.admin, section: addons, label: Format d'archivage proposé (PDF/A, TIFF ou format d'origine)}
+  - {key: archive_keep_source, code: P21, type: boolean, default: false, scope: [organisation, entity], editable_by: office.admin, section: addons, label: Garder aussi le fichier modifiable, comme version précédente}
+  - {key: archive_tiff_dpi, code: P22, type: integer, default: 300, min: 100, max: 600, scope: [organisation, entity], editable_by: office.admin, section: addons, label: Finesse des fichiers TIFF (points par pouce)}
+  - {key: archive_tiff_color, code: P23, type: boolean, default: true, scope: [organisation, entity], editable_by: office.admin, section: addons, label: TIFF en couleur (sinon en niveaux de gris)}
+extension_points:
+  uses_services: [office.EXTRAS, office.convert, archives.file_document, archives.add_version]
+  adds_endpoints: ["GET /api/v1/office/archive", "POST /api/v1/office/archive"]
+own_tables: [omni_office_archives_archivedcopy]

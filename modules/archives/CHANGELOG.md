@@ -4,6 +4,10 @@
 
 ### Ajouté
 - **Bordereau d'élimination** : en-tête et mentions obligatoires de l'entité (module 121) ; le générateur PDF est désormais celui du moteur de documents.
+- Les fichiers PowerPoint (.pptx) sont acceptés.
+
+### Corrigé
+- L'aperçu d'une fiche montre la dernière version, et non la première.
 
 ## [0.2.1] — 2026-11-29
 

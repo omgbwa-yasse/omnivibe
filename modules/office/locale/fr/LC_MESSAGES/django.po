@@ -213,3 +213,10 @@ msgstr "Ce document ne peut pas être converti dans ce type."
 
 msgid "This document is already open for edition."
 msgstr "Ce document est déjà ouvert en modification."
+
+msgid "This type of file cannot be converted to PDF/A."
+msgstr "Ce type de fichier ne se convertit pas en PDF/A."
+
+#, python-format
+msgid "This document exceeds %(n)s pages: keep its original file instead."
+msgstr "Ce document dépasse %(n)s pages : gardez plutôt son fichier d'origine."

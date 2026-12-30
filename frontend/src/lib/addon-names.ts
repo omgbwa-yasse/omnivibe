@@ -25,6 +25,7 @@ export const ADDON_NAMES: Record<string, [string, string]> = {
   office_sheets: ["Excel", "Excel"],
   office_slides: ["PowerPoint", "PowerPoint"],
   office_workplaces: ["Espaces de travail dans Bureau", "Workplaces in Office"],
+  office_archives: ["Archivage des documents du Bureau", "Filing of Office documents"],
   viewer: ["Lecteur intégré (PDF, images, vidéos)", "Integrated file viewer"],
   chat_workplaces: ["Espaces de travail dans la messagerie", "Workplaces in chat"],
   notifications_sms_whatsapp: ["Notifications par SMS et WhatsApp", "SMS and WhatsApp notifications"],

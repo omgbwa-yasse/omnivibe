@@ -4,7 +4,7 @@ import { API_URL, authHeaders } from "@/lib/api";
 
 /** Server relay of the office screens: the browser never holds the token. Only the office routes pass. */
 const PATHS =
-  /^(home|tree|new|upload|people|hand-over|folder(\/\d+(\/shares)?)?|share\/\d+|link\/\d+|doc\/\d+(\/(do\/[a-z-]+|sync|seed|snapshot|versions(\/\d+)?|comments(\/\d+)?|shares|assets))?)$/;
+  /^(home|tree|new|archive|upload|people|hand-over|folder(\/\d+(\/shares)?)?|share\/\d+|link\/\d+|doc\/\d+(\/(do\/[a-z-]+|sync|seed|snapshot|versions(\/\d+)?|comments(\/\d+)?|shares|assets))?)$/;
 
 async function relay(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const path = (await params).path.join("/");

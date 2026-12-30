@@ -15,5 +15,7 @@ Tests : `modules/office/tests/test_office.py`, sauf mention contraire.
 | F11 | | Socle IA ; `frontend/src/components/office/assistant.tsx` | |
 | F12 | RG06 | `export` | `doc/<id>/export/<format>` |
 | F13 | RG16 | `hand_over` | `hand-over` |
+| F15 | RG18 | `convert.to_pdfa`, `convert.to_tiff` | `doc/<id>/export/pdf` |
+| F16 | | `convert.thumbnail` | `doc/<id>/thumb` |
 
 Éditeurs : tests de lecture et d'écriture dans `addons/office_*/tests` ; calcul des formules et modèles de l'éditeur dans `frontend` (`npm run test:office`).
