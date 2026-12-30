@@ -30,7 +30,8 @@ export function sideMenuOf(items: MenuItem[]): SideMenu {
   const create = rest.find((m) => m.create) ?? rest.find(isCreate);
   const flat = rest.filter((m) => !m.children && m !== create);
   const sections = rest.filter((m) => m.children);
-  const room = MAX_PINNED - (create ? 1 : 0);
+  let room = MAX_PINNED - (create ? 1 : 0);
+  if (flat.length === room + 1) room += 1; // a section « Autres » holding one button would only hide it
   const pinned = flat.slice(0, room);
   const groups = sections.map((s) => ({ label: s, items: s.children! }));
   const extra = flat.slice(room);

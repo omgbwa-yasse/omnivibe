@@ -6,6 +6,7 @@ import {
   createElement,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -16,8 +17,9 @@ import { ChevronDown, House, Menu as MenuIcon, Plus, Search } from "lucide-react
 import { drawerStore } from "@/lib/drawer";
 import { sideMenuOf } from "@/lib/side-menu";
 import { appMenu } from "@/app/apps/menu-action";
+import { enabledAddons } from "@/app/enabled-addons-action";
 import { ASSOCIATION_ADMIN_MENU, ASSOCIATIONS_HOME, isAssociationApp } from "@/lib/association-admin";
-import { menuOf, type MenuItem } from "@/lib/module-menus";
+import { hasAddons, menuOf, withAddons, type MenuItem } from "@/lib/module-menus";
 import { APP_ICONS } from "@/lib/app-icons";
 import { AppLogo } from "./app-logo";
 import { moduleIcon, recordIcon, shortLabel } from "@/lib/record-icons";
@@ -146,10 +148,25 @@ export function useModuleMenu(pathname: string): MenuItem[] | null {
       live = false;
     };
   }, [app, loaded?.app]);
+  const base = opened ? undefined : menuOf(pathname);
+  const asks = !!base && hasAddons(base.items);
+  const [addons, setAddons] = useState<string[]>([]);
+  useEffect(() => {
+    if (!asks) return;
+    let live = true;
+    // Same list: same array, so the menu is not rebuilt on every page.
+    enabledAddons().then((on) => live && setAddons((was) => (was.join() === on.join() ? was : on)));
+    return () => {
+      live = false;
+    };
+  }, [asks, pathname]);
+  const menu = useMemo(
+    () => (base ? (asks ? withAddons(withStats(base), addons) : withStats(base)) : null),
+    [base, asks, addons],
+  );
   if (association) return pathname === ASSOCIATIONS_HOME ? null : ASSOCIATION_ADMIN_MENU;
   if (app) return loaded?.app === app && loaded.items.length ? loaded.items : null;
-  const menu = menuOf(pathname);
-  return menu ? withStats(menu) : null;
+  return menu;
 }
 
 /** Static menu of a base module + « Statistiques » (cached: the same array on every render). */

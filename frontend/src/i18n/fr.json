@@ -1845,7 +1845,32 @@
     },
     "balanced": "Écriture équilibrée",
     "gap": "Écart",
-    "closeYearConfirm": "Clôturer l’exercice {{name}} ? Plus aucune écriture ne pourra y être passée."
+    "closeYearConfirm": "Clôturer l’exercice {{name}} ? Plus aucune écriture ne pourra y être passée.",
+    "notSetUpHint": "L'installation crée le plan de comptes, les journaux et l'exercice en cours. Balance, états financiers et TVA s'affichent ensuite ici.",
+    "notSetUpAskAdmin": "Demandez à un administrateur de la comptabilité de l'installer.",
+    "noEntriesHint": "Saisissez une première écriture ou laissez les ventes, les achats et la paie en créer.",
+    "noMatchHint": "Aucun résultat pour cette recherche : modifiez ou effacez les filtres.",
+    "noMovement": "Aucune écriture validée sur cette période.",
+    "noMovementHint": "Les brouillons ne sont pas comptés. Changez les dates ou validez des écritures.",
+    "noTax": "Aucune TVA sur cette période.",
+    "noTaxHint": "Le tableau reprend les lignes d'écritures validées qui portent un code de taxe.",
+    "noAccounts": "Aucun compte.",
+    "noAccountsHint": "Le pays de cette entité n'a pas de plan fourni : ajoutez vos comptes un par un.",
+    "noYear": "Aucun exercice ouvert.",
+    "journals": "Journaux",
+    "addJournal": "Ajouter un journal",
+    "code": "Code",
+    "defaultAccount": "Compte par défaut",
+    "noJournal": "Aucun journal actif.",
+    "noJournalHint": "Ajoutez un journal avant de saisir une écriture.",
+    "journalKinds": {
+      "sale": "Ventes",
+      "purchase": "Achats",
+      "bank": "Banque",
+      "cash": "Caisse",
+      "general": "Opérations diverses",
+      "opening": "À-nouveaux"
+    }
   },
   "taxes": {
     "title": "Taxes",

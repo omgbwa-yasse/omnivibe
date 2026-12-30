@@ -98,6 +98,13 @@ export async function openFiscalYear(_prev: FormState, form: FormData): Promise<
   return run(() => request("POST", "/accounting/fiscal-years", formObject(form, ["entity_id", "start", "months"])));
 }
 
+/** F01 — a journal added by hand (country without a pack, or an extra bank journal). */
+export async function saveJournal(_prev: FormState, form: FormData): Promise<FormState> {
+  return run(() =>
+    request("POST", "/accounting/journals", formObject(form, ["entity_id", "code", "name", "kind", "default_account"])),
+  );
+}
+
 export async function setRate(_prev: FormState, form: FormData): Promise<FormState> {
   return run(() => request("POST", "/accounting/rates", formObject(form, ["entity_id", "currency", "date", "rate"])));
 }

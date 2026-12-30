@@ -41,7 +41,7 @@ export default async function PostingsPage() {
       <ControlPanel
         crumbs={[
           { label: "Applications", href: "/" },
-          { label: "Comptabilité", href: "/apps/accounting" },
+          { label: "Comptabilité", href: "/accounting" },
           { label: "Écritures automatiques" },
         ]}
       />

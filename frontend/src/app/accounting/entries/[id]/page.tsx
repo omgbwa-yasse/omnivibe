@@ -80,13 +80,13 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
         </table>
         <div className="flex flex-wrap gap-4">
           {e.state === "draft" && can("post_entries") && (
-            <SubmitForm action={entryAction} label={t("accounting.post")}>
+            <SubmitForm action={entryAction} label={t("accounting.post")} inline>
               <input type="hidden" name="id" value={e.id} />
               <input type="hidden" name="action" value="post" />
             </SubmitForm>
           )}
           {e.state === "draft" && can("enter_entries") && (
-            <SubmitForm action={deleteDraft} label={t("accounting.deleteDraft")} tone="secondary">
+            <SubmitForm action={deleteDraft} label={t("accounting.deleteDraft")} tone="secondary" inline>
               <input type="hidden" name="id" value={e.id} />
             </SubmitForm>
           )}

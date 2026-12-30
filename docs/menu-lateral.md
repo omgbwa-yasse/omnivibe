@@ -43,7 +43,7 @@ Quand le mode est actif :
 
 | Règle | Valeur | Loi UX |
 |---|---|---|
-| Boutons épinglés | 5 au plus, création incluse | Hick : peu de choix au premier regard |
+| Boutons épinglés | 5 au plus, création incluse (6 si le dernier serait seul dans « Autres ») | Hick : peu de choix au premier regard |
 | Catégories | 4 au plus | Miller : des blocs faciles à garder en tête |
 | Boutons par catégorie | 7 au plus, sinon on scinde | Miller |
 | Création | un seul bouton « Nouveau … » de couleur pleine, le seul de ce style | Von Restorff : ce qui compte se voit |
@@ -156,7 +156,7 @@ Notation : **Épinglés** (★ = bouton de création mis en avant) · **Catégor
 
 | Module | Épinglés | Catégories | Pied |
 |---|---|---|---|
-| Comptabilité `/accounting` | Écritures · Écritures automatiques · États financiers et DSF | **Écritures liées** : Paie, Stock · **Référentiels** : Plan comptable | S · C |
+| Comptabilité `/accounting` | Écritures · Balance · États financiers · TVA · Plan de comptes · ★ Nouvelle écriture | **Écritures liées** (add-ons actifs) : Ventes et achats, Paie, Stock · **Compléments** (add-ons actifs) : États SYSCOHADA et DSF, Consolidation, Retraitement IFRS, Archive des factures | S · Exercices et clôtures |
 | Analytique `/analytic` | Résultat par section · À ventiler · Lignes analytiques | — | S · C (Axes et règles) |
 | Budgets `/budgets` | Budgets et exécution · Engagements des achats | — | S |
 | Immobilisations `/fixed-assets` | Biens · Registre et dotations · Inventaires | — | S · C (Catégories) |

@@ -1845,7 +1845,32 @@
     },
     "balanced": "Entry balanced",
     "gap": "Difference",
-    "closeYearConfirm": "Close fiscal year {{name}}? No entry can be posted to it afterwards."
+    "closeYearConfirm": "Close fiscal year {{name}}? No entry can be posted to it afterwards.",
+    "notSetUpHint": "Installing creates the chart of accounts, the journals and the current fiscal year. The trial balance, statements and VAT then appear here.",
+    "notSetUpAskAdmin": "Ask an accounting administrator to install it.",
+    "noEntriesHint": "Enter a first entry, or let sales, purchases and payroll create them.",
+    "noMatchHint": "Nothing matches this search: change or clear the filters.",
+    "noMovement": "No posted entry in this period.",
+    "noMovementHint": "Drafts are not counted. Change the dates or post entries.",
+    "noTax": "No VAT in this period.",
+    "noTaxHint": "The table lists posted entry lines that carry a tax code.",
+    "noAccounts": "No accounts.",
+    "noAccountsHint": "This entity's country has no ready-made chart: add your accounts one by one.",
+    "noYear": "No open fiscal year.",
+    "journals": "Journals",
+    "addJournal": "Add a journal",
+    "code": "Code",
+    "defaultAccount": "Default account",
+    "noJournal": "No active journal.",
+    "noJournalHint": "Add a journal before entering an entry.",
+    "journalKinds": {
+      "sale": "Sales",
+      "purchase": "Purchases",
+      "bank": "Bank",
+      "cash": "Cash",
+      "general": "Miscellaneous operations",
+      "opening": "Opening balances"
+    }
   },
   "taxes": {
     "title": "Taxes",

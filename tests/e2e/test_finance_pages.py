@@ -33,7 +33,7 @@ def _install_if_needed(page, label: str) -> None:
 def test_accounting_installs_and_posts_an_entry(page):
     _visit(page, "/accounting")
     _install_if_needed(page, "Installer le plan et les journaux du pack pays")
-    _visit(page, "/accounting?tab=new")
+    _visit(page, "/accounting/new")
     form = page.locator("form", has=page.locator("input[name=account_0]"))
     _choose(form.locator("select[name=journal]"), r"^VT")
     form.locator("input[name=date]").fill("2026-12-15")
@@ -55,7 +55,7 @@ def test_accounting_installs_and_posts_an_entry(page):
 
 
 def test_accounting_unbalanced_entry_is_refused(page):
-    _visit(page, "/accounting?tab=new")
+    _visit(page, "/accounting/new")
     form = page.locator("form", has=page.locator("input[name=account_0]"))
     form.locator("input[name=date]").fill("2026-12-15")
     form.locator("input[name=label]").fill("Déséquilibrée")
@@ -72,10 +72,10 @@ def test_accounting_unbalanced_entry_is_refused(page):
 def test_accounting_reports_and_ledger(page):
     for tab, heading in (("balance", None), ("statements", "Bilan"), ("taxes", "TVA collectée"),
                          ("settings", "Clôturer l'exercice")):
-        _visit(page, f"/accounting?tab={tab}&start=2026-01-01&end=2026-12-31")
+        _visit(page, f"/accounting/{tab}?start=2026-01-01&end=2026-12-31")
         if heading:
             expect(page.get_by_text(heading).first).to_be_visible()
-    _visit(page, "/accounting?tab=balance&start=2026-01-01&end=2026-12-31")
+    _visit(page, "/accounting/balance?start=2026-01-01&end=2026-12-31")
     expect(page.get_by_role("row", name=re.compile(r"^411 Clients ")).first).to_be_visible()
     page.get_by_role("link", name="411", exact=True).first.click()
     page.wait_for_url(re.compile(r"/accounting/accounts\?account=411$"))

@@ -8,6 +8,7 @@ import { currentEntity } from "@/lib/entity";
 import { accountingReport, accountingSetup, accountsOf } from "@/lib/finance";
 
 import { createAccount, toggleAccount } from "../actions";
+import { NotSetUp } from "../not-set-up";
 import { ConfirmButton } from "@/components/confirm-button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -46,8 +47,11 @@ export default async function AccountsPage({
   const entity = await currentEntity().catch(() => null);
   if (!entity) return <EmptyState title={t("org.noEntity")} />;
   const load = async () => {
-    const [setup, list] = await Promise.all([accountingSetup(entity.id), accountsOf(entity.id, sp.q)]);
+    const setup = await accountingSetup(entity.id);
     const admin = setup.can.includes("accounting.admin");
+    // Without a ledger the API refuses the list of accounts: the page offers the installation instead.
+    if (setup.ledgers.length === 0) return { setup, list: { data: [] }, admin, gl: null };
+    const list = await accountsOf(entity.id, sp.q);
     const gl = sp.account
       ? await accountingReport<Ledger>(
           "general-ledger",
@@ -62,12 +66,20 @@ export default async function AccountsPage({
   } catch (error) {
     return <ApiErrorState error={error} />;
   }
-  const { list, admin, gl } = loaded;
+  const { setup, list, admin, gl } = loaded;
+  const header = (
+    <ControlPanel crumbs={[{ label: t("accounting.title"), href: "/accounting" }, { label: t("accounting.chart") }]} />
+  );
+  if (setup.ledgers.length === 0)
+    return (
+      <>
+        {header}
+        <NotSetUp entity={entity.id} admin={admin} />
+      </>
+    );
   return (
     <>
-      <ControlPanel
-        crumbs={[{ label: t("accounting.title"), href: "/accounting" }, { label: t("accounting.chart") }]}
-      />
+      {header}
       <div className="flex flex-col gap-4 p-4">
         {gl && (
           <section aria-label={t("accounting.generalLedger")}>
@@ -127,49 +139,60 @@ export default async function AccountsPage({
             <Field name="parent_code" label={t("accounting.parent")} />
           </SubmitForm>
         )}
-        <table className="w-full rounded border border-line bg-surface text-sm">
-          <thead className="text-muted">
-            <tr>
-              <th className="p-2 text-start">{t("accounting.account")}</th>
-              <th className="p-2 text-start">{t("accounting.name")}</th>
-              <th className="p-2 text-start">{t("accounting.kind")}</th>
-              <th className="p-2 text-start">{t("accounting.nature")}</th>
-              <th className="p-2 text-start">{t("accounting.state")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.data.map((a) => (
-              <tr key={a.id} className="border-t border-line">
-                <td className="p-2" style={{ paddingInlineStart: `${0.5 + Math.max(a.code.length - 1, 0) * 0.5}rem` }}>
-                  <a
-                    href={`/accounting/accounts?account=${encodeURIComponent(a.code)}`}
-                    className="text-brand hover:underline"
-                  >
-                    {a.code}
-                  </a>
-                </td>
-                <td className="p-2">{a.name}</td>
-                <td className="p-2">{t(`accounting.kinds.${a.kind}`)}</td>
-                <td className="p-2">{t(`accounting.natures.${a.nature}`)}</td>
-                <td className="p-2">
-                  <Badge tone={a.is_active ? "success" : "info"}>
-                    {a.is_active ? t("finance.active") : t("finance.inactive")}
-                  </Badge>
-                  {admin && (
-                    <SubmitForm
-                      action={toggleAccount}
-                      label={a.is_active ? t("finance.deactivate") : t("finance.activate")}
-                      tone="secondary"
-                    >
-                      <input type="hidden" name="id" value={a.id} />
-                      <input type="hidden" name="active" value={a.is_active ? "false" : "true"} />
-                    </SubmitForm>
-                  )}
-                </td>
+        {list.data.length === 0 ? (
+          <EmptyState
+            title={t("accounting.noAccounts")}
+            hint={sp.q ? t("accounting.noMatchHint") : t("accounting.noAccountsHint")}
+          />
+        ) : (
+          <table className="w-full rounded border border-line bg-surface text-sm">
+            <thead className="text-muted">
+              <tr>
+                <th className="p-2 text-start">{t("accounting.account")}</th>
+                <th className="p-2 text-start">{t("accounting.name")}</th>
+                <th className="p-2 text-start">{t("accounting.kind")}</th>
+                <th className="p-2 text-start">{t("accounting.nature")}</th>
+                <th className="p-2 text-start">{t("accounting.state")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {list.data.map((a) => (
+                <tr key={a.id} className="border-t border-line">
+                  <td
+                    className="p-2"
+                    style={{ paddingInlineStart: `${0.5 + Math.max(a.code.length - 1, 0) * 0.5}rem` }}
+                  >
+                    <a
+                      href={`/accounting/accounts?account=${encodeURIComponent(a.code)}`}
+                      className="text-brand hover:underline"
+                    >
+                      {a.code}
+                    </a>
+                  </td>
+                  <td className="p-2">{a.name}</td>
+                  <td className="p-2">{t(`accounting.kinds.${a.kind}`)}</td>
+                  <td className="p-2">{t(`accounting.natures.${a.nature}`)}</td>
+                  <td className="p-2">
+                    <Badge tone={a.is_active ? "success" : "info"}>
+                      {a.is_active ? t("finance.active") : t("finance.inactive")}
+                    </Badge>
+                    {admin && (
+                      <SubmitForm
+                        action={toggleAccount}
+                        label={a.is_active ? t("finance.deactivate") : t("finance.activate")}
+                        tone="secondary"
+                        inline
+                      >
+                        <input type="hidden" name="id" value={a.id} />
+                        <input type="hidden" name="active" value={a.is_active ? "false" : "true"} />
+                      </SubmitForm>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </>
   );

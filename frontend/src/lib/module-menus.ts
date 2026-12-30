@@ -16,6 +16,8 @@ export type MenuItem = {
   create?: boolean;
   /** Side menu counter: API list query whose `total` is shown (work queues only, never reference lists). */
   count?: string;
+  /** Screen of an add-on: shown only when this add-on is enabled for the current entity. */
+  addon?: string;
 };
 export type ModuleMenu = { prefix: string; fr: string; en: string; items: MenuItem[] };
 
@@ -308,7 +310,44 @@ export const MODULE_MENUS: ModuleMenu[] = [
     prefix: "/accounting",
     fr: "Comptabilité",
     en: "Accounting",
-    items: [i("/accounting", "Écritures", "Entries"), i("/accounting/accounts", "Plan comptable", "Chart of accounts")],
+    items: [
+      i("/accounting", "Écritures", "Entries"),
+      i("/accounting/new", "Nouvelle écriture", "New entry"),
+      i("/accounting/balance", "Balance", "Trial balance"),
+      { ...i("/accounting/statements", "États financiers", "Financial statements"), short: "États financiers" },
+      i("/accounting/taxes", "TVA", "VAT"),
+      { ...i("/accounting/accounts", "Plan de comptes", "Chart of accounts"), short: "Plan de comptes" },
+      {
+        ...i("/accounting/postings", "Écritures liées", "Linked entries"),
+        children: [
+          {
+            ...i("/accounting/postings", "Ventes et achats", "Sales and purchases"),
+            addon: "accounting_sales_purchases",
+          },
+          { ...i("/accounting/payroll", "Paie", "Payroll"), addon: "accounting_payroll" },
+          { ...i("/accounting/stock", "Stock", "Stock"), addon: "stock_valuation_accounting" },
+        ],
+      },
+      {
+        ...i("/accounting/dsf", "Compléments", "Extras"),
+        children: [
+          { ...i("/accounting/dsf", "États SYSCOHADA et DSF", "SYSCOHADA and DSF"), addon: "accounting_dsf_cm" },
+          {
+            ...i("/apps/accounting_consolidation", "Consolidation", "Consolidation"),
+            addon: "accounting_consolidation",
+          },
+          { ...i("/apps/accounting_ifrs_ledger", "Retraitement IFRS", "IFRS ledger"), addon: "accounting_ifrs_ledger" },
+          {
+            ...i("/apps/accounting_einvoice_archive", "Archive des factures", "Invoice archive"),
+            addon: "accounting_einvoice_archive",
+          },
+        ],
+      },
+      {
+        ...i("/accounting/settings", "Exercices et clôtures", "Fiscal years and closing"),
+        short: "Exercices et clôtures",
+      },
+    ],
   },
   {
     prefix: "/analytic",
@@ -400,3 +439,17 @@ export const MODULE_MENUS: ModuleMenu[] = [
 /** Menu of the module open at `pathname`, if it has one. */
 export const menuOf = (pathname: string) =>
   MODULE_MENUS.find((m) => pathname === m.prefix || pathname.startsWith(`${m.prefix}/`));
+
+/** Does this menu hold add-on screens (whose activation must be asked)? */
+export const hasAddons = (items: MenuItem[]): boolean =>
+  items.some((m) => !!m.addon || (!!m.children && hasAddons(m.children)));
+
+/** Menu without the screens of the add-ons that are off; a section left empty disappears. */
+export function withAddons(items: MenuItem[], enabled: string[]): MenuItem[] {
+  return items.flatMap((m) => {
+    if (m.addon && !enabled.includes(m.addon)) return [];
+    if (!m.children) return [m];
+    const children = withAddons(m.children, enabled);
+    return children.length ? [{ ...m, href: children[0].href, children }] : [];
+  });
+}
