@@ -2728,10 +2728,33 @@
     }
   },
   "attendance": {
+    "sheet": {
+      "title": "Attendance sheet",
+      "date": "Day",
+      "show": "Show",
+      "expected": "Expected",
+      "arrival": "Arrival",
+      "departure": "Departure",
+      "present": "Present",
+      "presentFor": "Present: {name}",
+      "allPresent": "Everyone present",
+      "save": "Save the sheet",
+      "rest": "Rest day",
+      "leave": "On leave",
+      "several": "Several punches: correct them one by one",
+      "self": "You cannot fill in your own line",
+      "closed": "The period is closed: the sheet can no longer be changed.",
+      "reason": "Reason (required to change a recorded time)",
+      "empty": "No employee in this unit on that day.",
+      "help": "“Present” uses the expected times. Leave empty for someone absent.",
+      "previous": "Previous day",
+      "next": "Next day"
+    },
     "title": "Time and leave",
     "saved": "Saved.",
     "noFile": "No employee file is linked to your account.",
     "tabs": {
+      "sheet": "Attendance sheet",
       "me": "My time",
       "approvals": "To handle",
       "team": "Team",

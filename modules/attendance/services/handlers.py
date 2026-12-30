@@ -54,7 +54,32 @@ def on_exit(event: str, payload: dict) -> None:
                 balances=final)
 
 
+def _recompute(entity_id, employee_ids: set[str], start: dt.date, end: dt.date) -> None:
+    from .compute import recompute_after
+    if not is_enabled("attendance", entity_id):
+        return
+    for e in Employee.objects.filter(pk__in=employee_ids, entity_id=entity_id):
+        recompute_after(e, start, end)
+
+
+def on_roster_published(event: str, payload: dict) -> None:
+    """RG05 — the past days of a roster published late follow its shifts."""
+    _recompute(payload["entity_id"], {s["employee_id"] for s in payload.get("shifts", [])},
+               dt.date.fromisoformat(payload["starts_on"]), dt.date.fromisoformat(payload["ends_on"]))
+
+
+def on_shift_changed(event: str, payload: dict) -> None:
+    """RG05 — a published shift moved, cancelled or swapped: both employees and both days."""
+    states = [x for x in (payload.get("before"), payload.get("after")) if x]
+    days = {dt.date.fromisoformat(x["date"]) for x in states if x.get("date")}
+    people = {x["employee_id"] for x in states if x.get("employee_id")} | {payload["employee_id"]}
+    for day in days:
+        _recompute(payload["entity_id"], people, day, day)
+
+
 def subscribe() -> None:
+    bus.subscribe("shifts.published", on_roster_published)
+    bus.subscribe("shifts.changed", on_shift_changed)
     bus.subscribe("hr.contract_suspended", on_suspension)
     bus.subscribe("hr.contract_resumed", on_suspension)
     bus.subscribe("hr.exit_confirmed", on_exit)

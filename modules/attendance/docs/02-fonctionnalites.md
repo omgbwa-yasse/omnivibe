@@ -246,6 +246,7 @@ Voir §6. Tableau de bord : présents aujourd'hui, absents, en retard, demandes 
 | RG28 | Ajustement > P13 jours : approuvé par une seconde personne | P13 | F08 |
 | RG29 | Heures sup. non approuvées non transmises à la paie | — | F14 |
 | RG30 | Pas d'acquisition après la sortie ni pendant une suspension non assimilée | — | F22 |
+| RG31 | Pause prévue déduite du réalisé quand elle n'est pas pointée (une arrivée, un départ), sans descendre sous le prévu | — | F04 |
 
 **Séparation des tâches** : SoD1 — un employé ne corrige pas ses propres pointages ; SoD2 — nul n'approuve sa propre demande ; SoD3 — l'auteur d'un ajustement > P13 ne l'approuve pas.
 

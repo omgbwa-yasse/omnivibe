@@ -6,6 +6,7 @@ import { getT } from "@/i18n/server";
 
 const TABS = [
   ["/attendance", "attendance.tabs.me"],
+  ["/attendance/sheet", "attendance.tabs.sheet"],
   ["/attendance/approvals", "attendance.tabs.approvals"],
   ["/attendance/team", "attendance.tabs.team"],
   ["/attendance/periods", "attendance.tabs.periods"],

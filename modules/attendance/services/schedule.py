@@ -6,11 +6,13 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from modules.hr import interface as hr
 from modules.hr.models import Employee
 from omni.core import audit
+from omni.core.activation import is_enabled
 
 from .. import events
 from .. import permissions as perms
@@ -56,21 +58,57 @@ def slots_on(schedule: WorkSchedule, day: dt.date) -> list[ScheduleSlot]:
     return [s for s in schedule.slots.all() if s.week == week and s.weekday == day.weekday()]
 
 
+def shifts_of(employee: Employee, start: dt.date, end: dt.date) -> dict[dt.date, list]:
+    """RG05 — days ruled by a published roster of module 78 (empty when it is not installed or not enabled)."""
+    if not is_enabled("shifts", employee.entity_id):
+        return {}
+    from modules.shifts.interface import work_shifts
+    return work_shifts(employee, start, end)
+
+
+def minutes_from(day: dt.date, at: dt.datetime) -> int:
+    """Minutes between midnight of `day` and `at`, local time (above 1440 the next day)."""
+    local = timezone.localtime(at).replace(tzinfo=None) if timezone.is_aware(at) else at
+    return int((local - dt.datetime.combine(day, dt.time(0))).total_seconds() // 60)
+
+
+def _slots_window(slots: list[ScheduleSlot]) -> tuple[int, int] | None:
+    if not slots:
+        return None
+    first = slots[0].starts_at.hour * 60 + slots[0].starts_at.minute
+    last = slots[-1].ends_at.hour * 60 + slots[-1].ends_at.minute
+    return first, last if last > first else last + 1440
+
+
 def planned(employee: Employee, day: dt.date, weekly_hours: Decimal | None = None) -> dict:
-    """Planned slots and minutes of `day` (0 on rest days and public holidays, half on half holidays)."""
+    """Planned time of `day` (0 on rest days and public holidays, half on half holidays).
+
+    `window` is the expected arrival and departure, in minutes from midnight of the day. RG05: a published roster
+    of module 78 replaces the schedule, its days without shift are rest days."""
     schedule, assigned = schedule_of(employee, day)
+    holiday = holiday_on(employee.entity_id, day)
+    shifts = shifts_of(employee, day, day).get(day)
+    if shifts is not None:
+        minutes = sum(s.minutes for s in shifts)
+        window = (minutes_from(day, shifts[0].starts_at),
+                  max(minutes_from(day, s.ends_at) for s in shifts)) if shifts else None
+        if holiday:
+            minutes = minutes // 2 if holiday.half_day else 0
+        return {"minutes": minutes, "window": window, "holiday": holiday, "schedule": schedule, "shifts": shifts,
+                "break": sum(s.break_minutes for s in shifts)}
     if schedule is None:
-        return {"minutes": 0, "slots": [], "holiday": None, "schedule": None}
+        return {"minutes": 0, "window": None, "holiday": None, "schedule": None, "shifts": None,
+                "break": 0}
     slots = slots_on(schedule, day)
     minutes = sum(s.minutes for s in slots)
     if not assigned and weekly_hours and minutes:        # RG04: default schedule adjusted to the contract
         week = weekly_minutes(schedule)
         if week:
             minutes = round(minutes * float(weekly_hours) * 60 / week)
-    holiday = holiday_on(employee.entity_id, day)
     if holiday:
         minutes = minutes // 2 if holiday.half_day else 0
-    return {"minutes": minutes, "slots": slots, "holiday": holiday, "schedule": schedule}
+    return {"minutes": minutes, "window": _slots_window(slots), "holiday": holiday, "schedule": schedule,
+            "shifts": None, "break": sum(s.break_minutes for s in slots)}
 
 
 # ── Schedules ───────────────────────────────────────────────────────────────────────────────

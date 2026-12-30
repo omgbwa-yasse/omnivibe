@@ -24,6 +24,7 @@ urlpatterns = [
     path("attendance/delegations", views.delegations, name="attendance-delegations"),
     path("attendance/team", views.team, name="attendance-team"),
     path("attendance/reports/<str:name>", views.report, name="attendance-report"),
+    path("attendance/sheet", views.sheet, name="attendance-sheet"),
     path("attendance/export", views.export, name="attendance-export"),
     path("attendance/import/<str:kind>", views.import_file, name="attendance-import"),
     path("attendance/config/defaults", views.install_defaults, name="attendance-config-defaults"),

@@ -12,7 +12,7 @@ from modules.hr.models import Employee
 
 from ..models import AbsenceType, Anomaly, AttendanceDay, LeaveRequest, OvertimeEntry, OvertimeRule, Punch
 from ..settings import as_int, setting
-from .schedule import planned
+from .schedule import minutes_from, planned
 
 ACTIVE_LEAVE = (LeaveRequest.Status.APPROVED, LeaveRequest.Status.CANCEL_REQUESTED)
 
@@ -97,12 +97,10 @@ def compute_day(employee: Employee, day: dt.date, *, situation: dict | None = No
     exempt = {c.strip().upper() for c in str(setting("punch.exempt_types", entity_id) or "").split(",") if c.strip()}
     punches = list(Punch.objects.filter(employee=employee, day=day, cancelled_at__isnull=True).order_by("at"))
     rounding = max(1, as_int("compute.rounding_minutes", entity_id))
-    base = dt.datetime.combine(day, dt.time(0))
     pairs: list[tuple[int, int]] = []
     open_in: int | None = None
     for p in punches:
-        local = timezone.localtime(p.at).replace(tzinfo=None) if timezone.is_aware(p.at) else p.at
-        m = int((local - base).total_seconds() // 60)
+        m = minutes_from(day, p.at)
         if p.direction == Punch.Direction.IN:
             open_in = m if open_in is None else open_in
         elif open_in is not None:
@@ -110,6 +108,10 @@ def compute_day(employee: Employee, day: dt.date, *, situation: dict | None = No
             open_in = None
     incomplete = open_in is not None or (punches and punches[0].direction == Punch.Direction.OUT)
     worked = sum(b - a for a, b in pairs)
+    # RG31 — one arrival and one departure: the planned break was not punched, and it is not work. Deducting it
+    # never makes the day shorter than planned.
+    if len(punches) == 2 and len(pairs) == 1:
+        worked -= min(plan["break"], max(0, worked - planned_minutes))
     worked = (worked // rounding) * rounding
 
     if employee.employee_type.code.upper() in exempt:
@@ -120,13 +122,10 @@ def compute_day(employee: Employee, day: dt.date, *, situation: dict | None = No
     tolerance = as_int("punch.late_tolerance", entity_id)
     if plan["schedule"] and plan["schedule"].late_tolerance is not None:
         tolerance = plan["schedule"].late_tolerance
-    slots = plan["slots"]
+    window = plan["window"]
     partial_leave = 0 < absence < planned_minutes     # half-day or hourly leave: arrival times are not checked
-    if pairs and slots and due and not values["is_holiday"] and not partial_leave:
-        first = slots[0].starts_at.hour * 60 + slots[0].starts_at.minute
-        last = slots[-1].ends_at.hour * 60 + slots[-1].ends_at.minute
-        if last <= first:
-            last += 1440
+    if pairs and window and due and not values["is_holiday"] and not partial_leave:
+        first, last = window
         if pairs[0][0] - first > tolerance:                           # RG12
             values["late_minutes"] = pairs[0][0] - first
         if last - pairs[-1][1] > tolerance:
@@ -136,12 +135,15 @@ def compute_day(employee: Employee, day: dt.date, *, situation: dict | None = No
     if over > threshold:
         values["overtime_minutes"] = over
 
-    past = day < today
+    # A night shift is still running after midnight: neither absent nor missing a punch before its end.
+    running = bool(plan["shifts"]) and window is not None and minutes_from(day, timezone.now()) < window[1]
+    past = day < today and not running
     if day > today:
         status = AttendanceDay.Status.FUTURE
     elif incomplete:
         status = AttendanceDay.Status.INCOMPLETE
-        kinds.add(Anomaly.Kind.MISSING_PUNCH)
+        if not running:
+            kinds.add(Anomaly.Kind.MISSING_PUNCH)
     elif absence and absence >= planned_minutes and planned_minutes:
         status = AttendanceDay.Status.ABSENT_JUSTIFIED
     elif planned_minutes == 0 and not worked:

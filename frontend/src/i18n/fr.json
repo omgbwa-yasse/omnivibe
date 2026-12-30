@@ -2728,10 +2728,33 @@
     }
   },
   "attendance": {
+    "sheet": {
+      "title": "Feuille de présence",
+      "date": "Jour",
+      "show": "Afficher",
+      "expected": "Prévu",
+      "arrival": "Arrivée",
+      "departure": "Départ",
+      "present": "Présent",
+      "presentFor": "Présent : {name}",
+      "allPresent": "Tout le monde présent",
+      "save": "Enregistrer la feuille",
+      "rest": "Repos",
+      "leave": "En congé",
+      "several": "Plusieurs pointages : à corriger un par un",
+      "self": "Vous ne pouvez pas remplir votre propre ligne",
+      "closed": "La période est clôturée : la feuille ne peut plus être modifiée.",
+      "reason": "Motif (obligatoire pour changer une heure déjà enregistrée)",
+      "empty": "Aucun employé dans cette unité ce jour-là.",
+      "help": "« Présent » reprend les heures prévues. Laissez vide pour une personne absente.",
+      "previous": "Jour précédent",
+      "next": "Jour suivant"
+    },
     "title": "Présences et congés",
     "saved": "Enregistré.",
     "noFile": "Aucun dossier salarié n'est lié à votre compte.",
     "tabs": {
+      "sheet": "Feuille de présence",
       "me": "Mon temps",
       "approvals": "À traiter",
       "team": "Équipe",

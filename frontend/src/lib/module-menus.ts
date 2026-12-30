@@ -114,6 +114,7 @@ export const MODULE_MENUS: ModuleMenu[] = [
     en: "Time and leave",
     items: [
       i("/attendance", "Mon temps", "My time"),
+      i("/attendance/sheet", "Feuille de présence", "Attendance sheet"),
       i("/attendance/team", "Mon équipe", "My team"),
       i("/attendance/approvals", "Validations", "Approvals"),
       i("/attendance/periods", "Périodes", "Periods"),

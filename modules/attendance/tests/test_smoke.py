@@ -56,7 +56,7 @@ def test_f01_punch_and_day(company):
     punch.punch(actor=company.manager, employee=company.alice, at=start + dt.timedelta(hours=9), direction="out")
     compute.compute_day(company.alice, day)
     d = AttendanceDay.objects.get(employee=company.alice, date=day)
-    assert d.worked_minutes == 540
+    assert (d.worked_minutes, d.overtime_minutes) == (480, 0)      # RG31: 9 h of presence, 1 h of planned break
 
 
 def test_f09_leave_two_levels_and_balance(company):

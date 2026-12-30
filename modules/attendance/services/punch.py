@@ -18,11 +18,31 @@ from .. import permissions as perms
 from ..models import Anomaly, AttendanceDay, Correction, Punch
 from ..settings import as_int
 from .common import actor_or_none, ensure_open, is_self, not_self, require
+from .schedule import shifts_of
+
+
+def _shift_day(employee: Employee, at: dt.datetime, direction: str, local: dt.date) -> dt.date | None:
+    """RG05 — with a published roster of module 78, a punch belongs to the day its shift starts: an arrival at
+    23:50 for a shift at midnight, a departure at 06:00 after a night. None: the ordinary rule applies."""
+    near = [s for shifts in shifts_of(employee, local - dt.timedelta(days=1), local + dt.timedelta(days=1)).values()
+            for s in shifts]
+    if direction == Punch.Direction.IN:
+        near = [s for s in near if s.starts_at - dt.timedelta(hours=3) <= at < s.ends_at]
+        return min(near, key=lambda s: abs(s.starts_at - at)).date if near else None
+    near = [s for s in near if s.starts_at < at <= s.ends_at + dt.timedelta(hours=6)]
+    if not near:
+        return None
+    last = Punch.objects.filter(employee=employee, cancelled_at__isnull=True, at__lt=at).order_by("at").last()
+    if last and last.direction == Punch.Direction.IN and at - last.at < dt.timedelta(hours=16):
+        return last.day
+    return min(near, key=lambda s: abs(s.ends_at - at)).date
 
 
 def _day_of(employee: Employee, at: dt.datetime, direction: str) -> dt.date:
     """A night out before noon belongs to the previous day when that day has an open entry."""
     local = timezone.localtime(at).date() if timezone.is_aware(at) else at.date()
+    if (day := _shift_day(employee, at, direction, local)) is not None:
+        return day
     if direction == Punch.Direction.OUT and (timezone.localtime(at) if timezone.is_aware(at) else at).hour < 12:
         prev = local - dt.timedelta(days=1)
         last = Punch.objects.filter(employee=employee, day=prev, cancelled_at__isnull=True).order_by("at").last()
@@ -34,8 +54,10 @@ def _day_of(employee: Employee, at: dt.datetime, direction: str) -> dt.date:
 
 @transaction.atomic
 def punch(*, actor, employee: Employee, at: dt.datetime | None = None, direction: str = "",
-          source: str = Punch.Source.WEB, note: str = "", system: bool = False) -> Punch | None:
-    """F03 — the server time is kept for a web punch; any other entry needs a reason (RG10)."""
+          source: str = Punch.Source.WEB, note: str = "", system: bool = False,
+          day: dt.date | None = None) -> Punch | None:
+    """F03 — the server time is kept for a web punch; any other entry needs a reason (RG10).
+    `day` is given by the attendance sheet, which already knows the day it fills."""
     own = is_self(actor, employee) and source == Punch.Source.WEB and at is None
     if not own:
         require(actor, perms.MANAGE_PUNCHES, employee, system=system)
@@ -55,7 +77,7 @@ def punch(*, actor, employee: Employee, at: dt.datetime | None = None, direction
             at - last.at < dt.timedelta(hours=16) else Punch.Direction.IN
     if direction not in Punch.Direction.values:
         raise ValidationError({"direction": [_("In or out.")]})
-    day = _day_of(employee, at, direction)
+    day = (None if own else day) or _day_of(employee, at, direction)
     ensure_open(employee, day)
     window = dt.timedelta(minutes=as_int("punch.duplicate_minutes", employee.entity_id))
     if Punch.objects.filter(employee=employee, cancelled_at__isnull=True, direction=direction,

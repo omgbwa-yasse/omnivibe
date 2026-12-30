@@ -256,3 +256,19 @@ export async function createAbsenceType(_p: FormState, form: FormData): Promise<
     }),
   );
 }
+
+/** F25 — attendance sheet: only the times that changed are written by the API. */
+export async function saveSheet(_p: FormState, form: FormData): Promise<FormState> {
+  const rows = form.getAll("employee").map((e) => ({
+    employee_id: String(e),
+    in: s(form, `in_${e}`),
+    out: s(form, `out_${e}`),
+  }));
+  return run(() =>
+    request("POST", `/attendance/sheet?entity=${encodeURIComponent(s(form, "entity_id"))}`, {
+      date: s(form, "date"),
+      note: s(form, "note"),
+      rows,
+    }),
+  );
+}

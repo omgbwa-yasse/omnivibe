@@ -24,6 +24,12 @@ La demande est refusée si elle chevauche une autre absence, si votre solde est 
 - **Heures supplémentaires** : approuvez, refusez ou mettez au compteur (banque d'heures).
 - **Corrections de solde** : une correction importante faite par un collègue attend votre validation.
 
+## Feuille de présence (chef d'équipe)
+
+Onglet **Feuille de présence** : choisissez le jour et l'unité. « Présent » reprend les heures prévues par l'horaire ou par le quart publié ; corrigez-les si besoin, puis enregistrez. Une ligne vide signifie que la personne n'a pas pointé. Changer une heure déjà enregistrée demande un motif. Vous ne pouvez pas remplir votre propre ligne.
+
+Pour les personnes planifiées par quarts, les retards et les heures supplémentaires suivent le quart publié ; un jour sans quart est un jour de repos.
+
 ## Équipe
 
 Le calendrier du mois montre les absences de votre équipe. Les absences en attente sont en couleur pâle. Un jour en rouge signale qu'une trop grande part de l'équipe est absente. Les absences confidentielles apparaissent comme « Absent », sans motif.

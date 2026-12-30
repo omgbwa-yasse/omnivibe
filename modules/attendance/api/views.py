@@ -23,6 +23,7 @@ from .. import permissions as perms
 from ..guards import is_used
 from ..selectors import visible_employees
 from ..services import balance, compute, leave, overtime, period, punch, reports, schedule
+from ..services import sheet as sheets
 from ..services.common import require, require_entity
 from ..settings import as_int
 from . import serializers as s
@@ -30,6 +31,12 @@ from . import serializers as s
 
 def _input(serializer_class, request, **kw):
     ser = serializer_class(data=request.data, **kw)
+    ser.is_valid(raise_exception=True)
+    return ser.validated_data
+
+
+def _input_query(serializer_class, request):
+    ser = serializer_class(data=request.query_params)
     ser.is_valid(raise_exception=True)
     return ser.validated_data
 
@@ -563,6 +570,20 @@ def team(request):
     start, end = _range(request)
     return Response(reports.team_calendar(emps, start, end, request.user,
                                           as_int("team.absence_alert_percent", entity_id)))
+
+
+@api_view(["GET", "POST"])
+def sheet(request):
+    """F25 — attendance sheet of a unit for one day: read it, or save the arrivals and departures typed."""
+    entity_id = _entity(request)
+    if request.method == "POST":
+        data = _input(s.SheetInputSerializer, request)
+        n = sheets.save(actor=request.user, entity_id=entity_id, day=data["date"], rows=data["rows"],
+                        note=data["note"])
+        return Response({"saved": n})
+    query = _input_query(s.SheetQuerySerializer, request)
+    return Response(sheets.read(actor=request.user, entity_id=entity_id,
+                                day=query.get("date") or timezone.localdate(), unit_id=query.get("unit")))
 
 
 @api_view(["GET"])

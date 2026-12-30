@@ -136,6 +136,7 @@ events:
   emits: [attendance.punched, attendance.leave_requested, attendance.leave_approved, attendance.leave_rejected,
           attendance.leave_cancelled, attendance.balance_changed, attendance.holiday_changed,
           attendance.period_closed, attendance.period_reopened, attendance.final_balance, attendance.alert]
-  consumes: [hr.employee_hired, hr.contract_suspended, hr.contract_resumed, hr.exit_confirmed]
+  consumes: [hr.employee_hired, hr.contract_suspended, hr.contract_resumed, hr.exit_confirmed,
+             shifts.published, shifts.changed]
 mcp_tools: []
 migrations: true

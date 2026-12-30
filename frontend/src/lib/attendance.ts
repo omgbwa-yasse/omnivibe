@@ -168,3 +168,31 @@ export const minutes = (m: number | string | undefined) => {
   const n = Number(m ?? 0);
   return `${Math.floor(n / 60)} h ${String(n % 60).padStart(2, "0")}`;
 };
+
+/** F25 — attendance sheet of a unit for one day. */
+export type SheetRow = {
+  employee_id: string;
+  name: string;
+  number: string;
+  planned_in: string;
+  planned_out: string;
+  started: boolean;
+  ended: boolean;
+  shift: string;
+  source: "schedule" | "shift";
+  holiday: string;
+  on_leave: boolean;
+  in: string;
+  out: string;
+  punches: { at: string; direction: "in" | "out" }[];
+  status: string;
+  locked: "" | "closed" | "self" | "several";
+};
+export type Sheet = {
+  date: string;
+  unit_id: number;
+  units: { id: number; name: string }[];
+  closed: boolean;
+  rows: SheetRow[];
+};
+export const sheet = (entity: number, date?: string, unit?: string) => get<Sheet>("sheet", { entity, date, unit });

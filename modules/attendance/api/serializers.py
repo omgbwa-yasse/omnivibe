@@ -166,3 +166,23 @@ def reference_serializer(model_cls):
         read_only_fields = ["is_system"] if hasattr(model_cls, "is_system") else []
 
     return type(f"{model_cls.__name__}Serializer", (serializers.ModelSerializer,), {"Meta": Meta})
+
+
+class SheetQuerySerializer(serializers.Serializer):
+    date = serializers.DateField(required=False)
+    unit = serializers.IntegerField(required=False)
+
+
+class SheetRowSerializer(serializers.Serializer):
+    employee_id = serializers.CharField(max_length=40)
+    # `in` is a Python keyword: declared through get_fields
+    out = serializers.CharField(max_length=8, allow_blank=True, default="")
+
+    def get_fields(self):
+        return {**super().get_fields(), "in": serializers.CharField(max_length=8, allow_blank=True, default="")}
+
+
+class SheetInputSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    note = serializers.CharField(max_length=255, allow_blank=True, default="")
+    rows = SheetRowSerializer(many=True, max_length=500)
