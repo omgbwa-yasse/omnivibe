@@ -626,7 +626,7 @@ export function OfficeHome({ initial, entity, display: kept }: { initial: Home; 
           id={(ask.doc ?? ask.folder)!.id}
           entity={entity}
           name={(ask.doc ?? ask.folder)!.name}
-          links={!!ask.doc}
+          links={!!ask.doc && home.can_link}
           maxDays={30}
           onClose={() => {
             setAsk(null);

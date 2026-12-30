@@ -49,6 +49,7 @@ export type Home = {
   trail: FolderCard[];
   can_add: boolean;
   can_transfer: boolean;
+  can_link: boolean;
   used: number;
   quota: number;
   max_file: number;

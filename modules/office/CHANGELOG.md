@@ -2,6 +2,11 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVer](https://semver.org/lang/fr/).
 
+## [0.3.1] — 2026-12-30
+
+### Corrigé
+- Créer un lien de partage demande son propre droit (`office.add_sharelink`), en plus du partage entre collègues.
+
 ## [0.3.0] — 2026-12-30
 
 ### Affichages, vignettes et PDF/A

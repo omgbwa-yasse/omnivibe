@@ -32,7 +32,7 @@
 | RG08 | Un document jeté disparaît chez tous les autres ; il est supprimé après P03 jours. |
 | RG09 | Le fichier d'origine est gardé. Un fichier abîmé, protégé ou anormalement gros une fois décompressé reste un simple fichier à télécharger. |
 | RG10 | Un partage vise une seule cible et une personne de l'entité, une seule fois ; il peut avoir une date de fin. |
-| RG11 | Un lien dure au plus P07 jours, son jeton n'est montré qu'une fois et il est révocable. Sans compte Omni, il ne donne que la lecture (P08). |
+| RG11 | Créer un lien demande son propre droit, en plus de celui de partager. Un lien dure au plus P07 jours, son jeton n'est montré qu'une fois et il est révocable. Sans compte Omni, il ne donne que la lecture (P08). |
 | RG12 | Les modifications simultanées sont fusionnées. Quand le serveur remplace le contenu, chaque éditeur ouvert le recharge. |
 | RG13 | L'enregistrement est automatique ; l'écran indique « Enregistré » une fois le contenu écrit. |
 | RG14 | Une version n'est créée que si le contenu a changé, au plus toutes les P04 minutes ; P05 versions automatiques sont gardées, les versions nommées toujours. |

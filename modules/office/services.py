@@ -648,12 +648,20 @@ def unshare(s: Share, actor, data=None) -> dict:
     return {"removed": True}
 
 
+def may_link(actor, entity_id: int) -> bool:
+    """RG11: a link opens without an account, so it has its own right, on top of sharing with colleagues."""
+    return (setting("links_enabled", entity_id) and has_perm(actor, P + "share_document", entity_id=entity_id)
+            and has_perm(actor, P + "add_sharelink", entity_id=entity_id))
+
+
 def make_link(d: Document, actor, data: dict) -> dict:
     """RG11: dated link, at most P07 days; the token is shown once."""
     require(not d.source, "RG10", _("The rights of this document come from another application."))
     if rank(d, actor) < RANK["owner"] or not has_perm(actor, P + "share_document", entity_id=d.entity_id):
         raise PermissionDenied(P + "share_document")
     require(setting("links_enabled", d.entity_id), "RG11", _("Links are not allowed in this entity."))
+    if not may_link(actor, d.entity_id):
+        raise PermissionDenied(P + "add_sharelink")
     longest = setting("link_max_days", d.entity_id)
     try:
         days = int(data.get("days") or min(7, longest))

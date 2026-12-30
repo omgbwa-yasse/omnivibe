@@ -249,6 +249,19 @@ def test_rg11_links(w):
 
 
 # ── Live edition ──────────────────────────────────────────────────────────────────────────────
+def test_rg11_links_need_their_own_right(w):
+    perms = [p for p in module_perms(M) if p not in ("office.admin", "office.transfer_document")
+             and not p.endswith("_sharelink")]
+    dan = holder(PositionFactory(unit=w.unit, title="dan"), *perms)
+    d = note(w, by=dan)
+    assert s.share(actor=dan, document=d, user_id=w.bob.pk).pk
+    with pytest.raises(PermissionDenied):
+        s.make_link(d, dan, {"days": 3})
+    assert client(dan).get(f"{A}/doc/{d.pk}").json()["links_enabled"] is False
+    assert client(dan).get(f"{A}/home?entity={w.a.pk}").json()["can_link"] is False
+    assert w.alice_api.get(f"{A}/home?entity={w.a.pk}").json()["can_link"] is True
+
+
 def test_rg12_seed_once_then_exchange(w):
     d = note(w)
     s.share(actor=w.alice, document=d, user_id=w.bob.pk, level="edit")
