@@ -1,4 +1,4 @@
-/** Apps that have a generated launcher icon in /public/app-icons/<name>.webp. */
+/** Apps that have a generated launcher icon in /public/icons/realistic/<name>.webp. */
 export const APP_ICONS = new Set<string>([
   "historical_archives_portal",
   "ai_shell",

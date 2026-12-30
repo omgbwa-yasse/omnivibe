@@ -17,12 +17,12 @@ export function AppLogo({
   const chosen = useIconStyle();
   const style = forced ?? chosen;
   if (style === "realistic" || style === "flat") {
-    const dir = style === "flat" ? "app-icons-flat" : "app-icons";
+    const dir = style === "flat" ? "icons/flat" : "icons/realistic";
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={`/${dir}/${name}.webp`} alt="" className={`${className} shrink-0 rounded-[22%] object-contain`} />;
   }
   const c = APP_COLORS[name] ?? "#585858";
-  const glyph = `url(/app-icons-glyph/${name}.webp)`;
+  const glyph = `url(/icons/glyph/${name}.webp)`;
   const tile: Record<Exclude<IconStyle, "realistic" | "flat">, CSSProperties> = {
     pastel: {
       background: `color-mix(in srgb, ${c} 16%, #fff)`,

@@ -1,5 +1,5 @@
 /** Main colour of each app logo (its square): the top bar takes it when the module is open. Generated from
- *  public/app-icons/*.webp. */
+ *  public/icons/flat/*.webp. */
 export const APP_COLORS: Record<string, string> = {
   ai_gateway: "#7c3aed",
   ai_shell: "#334155",
