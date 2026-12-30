@@ -80,3 +80,10 @@ def test_plain_text_and_blocks():
     blocks = _blocks("Un **texte**\nsur [deux](x.md) lignes.\n\n- `a`\n- b\n  suite\n\n| t | u |\n")
     assert blocks == [{"kind": "p", "text": "Un texte sur deux lignes."}, {"kind": "list", "items": ["a", "b suite"]}]
     assert _blocks("1. *un*\n2. deux\n") == [{"kind": "steps", "items": ["un", "deux"]}]
+
+
+def test_every_app_has_a_history():
+    from omni.app_sheet import changelog
+    from omni.core.activation import optional_modules
+    missing = [n for n in optional_modules() if not changelog(n)]
+    assert not missing, f"Add a CHANGELOG.md to: {missing}"

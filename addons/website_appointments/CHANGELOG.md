@@ -1,0 +1,8 @@
+# Changelog — website_appointments
+
+Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVer](https://semver.org/lang/fr/).
+
+## [0.1.0] — 2026-12-28
+
+### Première version publiée
+- Bloc de rendez-vous : choix du service, du prestataire et d'un créneau libre.
