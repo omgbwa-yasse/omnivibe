@@ -6,13 +6,21 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 
 from addons.associations_elections.models import BallotChoice, BallotVoter, OnlineBallot
-from addons.associations_portal.models import ActivityRegistration, MeetingReply, PortalAccount
+from addons.associations_portal.models import (
+    ActivityRegistration,
+    DuesPledge,
+    MeetingReply,
+    MemberRight,
+    PortalAccount,
+    PortalProfile,
+)
 from addons.associations_volunteers.models import MissionApplication, VolunteerMission
 from modules.associations.models import (
     Activity,
     Association,
     AssociationType,
     Candidacy,
+    DuesLine,
     Election,
     Meeting,
     MeetingAttendance,
@@ -241,3 +249,64 @@ def test_portal_off_or_add_on_off_for_the_association(w):
     w.asso.save()
     assert me(w)["elections"] == []
     assert post(w.me, "elections/vote", w.member, ballot_id=b.pk, choices=choices).status_code == 422
+
+
+SOON = dt.date.today() + dt.timedelta(days=20)
+PLEDGE = {"label": "Trimestre 1", "period": "quarterly", "amount": "5000", "due_date": SOON.isoformat()}
+
+
+def _treasurer(w):
+    m, api = w.join("Tresor")
+    MemberRight.objects.create(entity=w.a, member=m, profile=PortalProfile.objects.get(entity=w.a, code="tresorier"))
+    return api, f"{P}/manage/{w.asso.pk}/pledges"
+
+
+def test_a_promise_is_owed_only_once_the_treasurer_accepts_it(w):
+    api, url = _treasurer(w)
+    assert post(w.me, "dues/engage", w.member, **PLEDGE).status_code == 201
+    assert post(w.me, "dues/engage", w.member, **PLEDGE).status_code == 422          # double click
+    seen = me(w)
+    assert seen["dues"] == [] and [p["status"] for p in seen["dues_pledges"]] == ["pending"]
+    pk = DuesPledge.objects.get().pk
+    assert w.me.get(url).status_code == 403                                          # not a treasurer
+    assert w.me.post(f"{url}/{pk}/accept", {}, format="json").status_code == 403
+    assert [r["id"] for r in api.get(url).json()["data"]] == [pk]
+    r = api.post(f"{url}/{pk}/accept", {}, format="json")
+    assert r.status_code == 200, r.content
+    line = DuesLine.objects.get()
+    assert (line.member, line.amount, line.due_date, line.call.expected) == (w.member, 5000, SOON, 5000)
+    seen = me(w)
+    assert (seen["dues"][0]["balance"], seen["dues_pledges"]) == ("5000.00", [])
+    assert api.post(f"{url}/{pk}/accept", {}, format="json").status_code == 409      # one due only
+    paid = api.post(f"{P}/manage/{w.asso.pk}/payments", {
+        "member_id": w.member.pk, "line_id": line.pk, "kind": "dues", "date": dt.date.today().isoformat(),
+        "amount": "5000", "currency": "XAF", "method": "cash"}, format="json")
+    assert paid.status_code == 201, paid.content
+    line.refresh_from_db()
+    assert line.status == "paid" and me(w)["dues"] == []
+
+
+def test_a_promise_is_declined_with_a_reason_or_withdrawn(w):
+    api, url = _treasurer(w)
+    post(w.me, "dues/engage", w.member, **PLEDGE)
+    pk = DuesPledge.objects.get().pk
+    assert api.post(f"{url}/{pk}/decline", {}, format="json").status_code == 422
+    assert api.post(f"{url}/{pk}/decline", {"reason": "Déjà réglé"}, format="json").status_code == 200
+    assert me(w)["dues_pledges"][0]["reason"] == "Déjà réglé"
+    assert post(w.me, "dues/engage", w.member, pledge_id=pk, cancel=True).status_code == 422
+    second = post(w.me, "dues/engage", w.member, **PLEDGE).json()["id"]
+    assert post(w.you, "dues/engage", w.second, pledge_id=second, cancel=True).status_code == 422
+    assert post(w.me, "dues/engage", w.member, pledge_id=second, cancel=True).status_code == 201
+    assert api.post(f"{url}/{second}/accept", {}, format="json").status_code == 409
+    assert not DuesLine.objects.exists()
+
+
+def test_promises_refused(w):
+    past = (dt.date.today() - dt.timedelta(days=1)).isoformat()
+    for bad in ({"label": " "}, {"amount": "0"}, {"amount": "-5"}, {"amount": "NaN"}, {"amount": "Infinity"},
+                {"amount": "1" * 30}, {"amount": "abc"}, {"due_date": past}, {"due_date": "demain"},
+                {"period": "entry"}, {"period": None}, {"label": "x" * 121}):
+        assert post(w.me, "dues/engage", w.member, **{**PLEDGE, **bad}).status_code == 422, bad
+    Member.objects.filter(pk=w.member.pk).update(status="suspended")
+    assert post(w.me, "dues/engage", w.member, **PLEDGE).status_code == 422
+    assert not DuesPledge.objects.exists()

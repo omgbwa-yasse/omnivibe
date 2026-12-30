@@ -1,6 +1,9 @@
 """What a member does from the portal: answer a meeting, register for an activity, volunteer, vote."""
 from __future__ import annotations
 
+import datetime as dt
+from decimal import Decimal, InvalidOperation
+
 from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -10,7 +13,7 @@ from django.utils.translation import gettext as _
 from modules.associations.addons import addon_on
 from omni.core import audit
 
-from .models import ActivityRegistration, MeetingReply
+from .models import ActivityRegistration, DuesPledge, MeetingReply
 
 UPCOMING_ACTIVITY = ("planned", "running")
 UPCOMING_MEETING = ("planned", "convened")
@@ -68,6 +71,54 @@ def register_activity(*, account, activity_id, cancel: bool = False) -> Activity
                  values={"status": "cancelled" if cancel else "registered"})
 
 
+PLEDGE_PERIODS = ("monthly", "quarterly", "yearly")
+
+
+@transaction.atomic
+def pledge_dues(*, account, data) -> DuesPledge:
+    """The member promises an amount; the treasurer accepts or declines it."""
+    member = type(account.member).objects.select_for_update().get(pk=account.member_id)   # no double click
+    check_member(member)
+    label = str(data.get("label") or "").strip()
+    if not label:
+        raise ValidationError({"label": [_("Say what the promise is for.")]})
+    if data.get("period") not in PLEDGE_PERIODS:
+        raise ValidationError({"period": [_("Choose monthly, quarterly or yearly.")]})
+    try:
+        amount = Decimal(str(data.get("amount") or "").strip())
+    except InvalidOperation:
+        amount = Decimal("0")
+    if not amount.is_finite() or amount <= 0:
+        raise ValidationError({"amount": [_("The amount must be positive.")]})
+    try:
+        due_date = dt.date.fromisoformat(str(data.get("due_date") or ""))
+    except ValueError:
+        raise ValidationError({"due_date": [_("Enter a valid date.")]}) from None
+    if due_date < timezone.localdate():
+        raise ValidationError({"due_date": [_("The date is in the past.")]})
+    if DuesPledge.objects.filter(member=member, status="pending", label__iexact=label,
+                                 archived_at__isnull=True).exists():
+        raise ValidationError({"label": [_("This promise is already waiting for the treasurer.")]})
+    row = DuesPledge(entity_id=account.entity_id, member=member, label=label, period=data["period"], amount=amount,
+                     due_date=due_date, created_by=account.user, updated_by=account.user)
+    row.full_clean()
+    row.save()
+    audit.log(actor=account.user, action="pledge", obj=row, data={"amount": str(amount), "label": label})
+    return row
+
+
+@transaction.atomic
+def withdraw_pledge(*, account, pledge_id) -> DuesPledge:
+    row = DuesPledge.objects.select_for_update().filter(
+        pk=_number(pledge_id), member_id=account.member_id, status="pending", archived_at__isnull=True).first()
+    if row is None:
+        raise ValidationError(_("This promise can no longer be withdrawn."))
+    row.status, row.updated_by = "withdrawn", account.user
+    row.save(update_fields=["status", "updated_by", "updated_at"])
+    audit.log(actor=account.user, action="withdraw", obj=row)
+    return row
+
+
 def _addon(name: str, member):
     """Services of a sister add-on, when it is installed and on for this association."""
     if not apps.is_installed(f"addons.{name}") or not addon_on(name, member.association):
@@ -90,6 +141,14 @@ def vote(*, account, ballot_id, choices, code: str = ""):
 
 
 # ── State shown in the portal ────────────────────────────────────────────────────────────────
+def pledges(member) -> list[dict]:
+    """Promises not turned into dues; the accepted ones are shown among the dues."""
+    return [{"id": p.pk, "label": p.label, "amount": str(p.amount), "due_date": p.due_date.isoformat(),
+             "status": p.status, "reason": p.status_reason}
+            for p in DuesPledge.objects.filter(member=member, status__in=("pending", "declined"),
+                                               archived_at__isnull=True)[:10]]
+
+
 def replies(member, meetings) -> dict[int, str]:
     return dict(MeetingReply.objects.filter(member=member, meeting__in=meetings).values_list("meeting_id", "intention"))
 

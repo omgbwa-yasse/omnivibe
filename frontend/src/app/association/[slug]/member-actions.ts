@@ -12,6 +12,7 @@ const PATHS = {
   vote: "elections/vote",
   profile: "profile",
   aid: "aids",
+  pledge: "dues/engage",
 } as const;
 
 /** What a member does in the portal, saved by Django for the member linked to the signed-in person. */

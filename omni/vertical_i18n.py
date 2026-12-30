@@ -2411,3 +2411,6 @@ FR_VERTICAL.update({
 })
 
 FR_VERTICAL.update({"topic": "sujet", "forum message": "message du forum", "forum messages": "messages du forum"})
+
+FR_VERTICAL.update({"dues line": "cotisation due", "dues pledge": "promesse de cotisation",
+                    "dues pledges": "promesses de cotisation"})

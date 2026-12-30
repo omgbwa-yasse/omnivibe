@@ -9,6 +9,7 @@ Préfixe `/api/v1/`. Liste : `GET` (filtres, `ordering`, `limit`, `offset`, `arc
 | Droits d'accès | `associations_portal/rights` | entity_id, id, member, member_id, profile_id, valid_until | — | — |
 | Réponses aux réunions | `associations_portal/replies` | entity_id, id, intention, meeting_id, member, member_id | — | — |
 | Inscriptions aux activités | `associations_portal/registrations` | activity_id, entity_id, id, member, member_id, status | — | — |
+| Promesses de cotisation | `associations_portal/pledges` | due_date, entity_id, id, label, member, member_id, status | accept, decline | — |
 
 ## Événements émis
 

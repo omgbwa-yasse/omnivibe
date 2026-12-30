@@ -105,3 +105,22 @@ def revoke(*, account, delegation) -> None:
     delegation.archived_at, delegation.updated_by = timezone.now(), account.user
     delegation.save(update_fields=["archived_at", "updated_by", "updated_at"])
     audit.log(actor=account.user, action="revoke", obj=delegation, data={"area": delegation.area})
+
+
+# ── Promises of dues ─────────────────────────────────────────────────────────────────────────
+def guard_accept_pledge(pledge, actor, data) -> None:
+    """The accepted promise becomes a due of this member alone, paid and followed like any other."""
+    from modules.associations.models import DuesCall, DuesLine
+
+    member = pledge.member
+    if member.status != "active":
+        raise ValidationError(_("Only an active member can do this."))
+    today = timezone.localdate()
+    due_date = max(pledge.due_date, today)                        # never late on the day it is accepted
+    call = DuesCall.objects.create(
+        entity_id=pledge.entity_id, association_id=member.association_id, section_id=member.section_id,
+        period=pledge.period, label=pledge.label, period_start=today, due_date=due_date, expected=pledge.amount,
+        status=DuesCall.Status.ISSUED, created_by=actor, updated_by=actor)
+    pledge.line = DuesLine.objects.create(
+        entity_id=pledge.entity_id, call=call, member=member, amount=pledge.amount, due_date=due_date,
+        created_by=actor, updated_by=actor)

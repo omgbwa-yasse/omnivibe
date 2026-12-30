@@ -9,7 +9,8 @@ requires:
   modules: [associations]
 own_tables: [omni_associations_portal_portalaccount, omni_associations_portal_portalprofile,
              omni_associations_portal_memberright, omni_associations_portal_delegation,
-             omni_associations_portal_meetingreply, omni_associations_portal_activityregistration]
+             omni_associations_portal_meetingreply, omni_associations_portal_activityregistration,
+             omni_associations_portal_duespledge]
 # ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
 permissions:
   objects:
@@ -38,6 +39,11 @@ permissions:
         view_activityregistration: Consulter (Inscriptions aux activités)
         add_activityregistration: Créer (Inscriptions aux activités)
         change_activityregistration: Modifier, archiver (Inscriptions aux activités)
+    DuesPledge:
+      actions:
+        view_duespledge: Consulter (Promesses de cotisation)
+        add_duespledge: Créer (Promesses de cotisation)
+        change_duespledge: Modifier, archiver (Promesses de cotisation)
     Module:
       actions:
         admin: Administrer la configuration

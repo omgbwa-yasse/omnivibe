@@ -17,8 +17,9 @@ from omni.core.permissions import has_perm
 from omni.vertical import VResource, _error, side_menu
 
 from . import manage, member_actions
-from .models import ActivityRegistration, Area, MeetingReply, MemberRight, PortalAccount, PortalProfile
+from .models import ActivityRegistration, Area, DuesPledge, MeetingReply, MemberRight, PortalAccount, PortalProfile
 from .services import areas_of, own_areas, validate_account, validate_right
+from .workflows import pledge_flow
 
 M = "associations_portal"
 R = [VResource(model=PortalAccount, endpoint=f"{M}/accounts", module=M, label="Comptes adhérents",
@@ -41,8 +42,13 @@ R += [
               group="Vie associative", fields=["id", "entity_id", "activity_id", "member_id", "status"], writable=[],
               filters={"activity_id", "member_id", "status"}, association_filter="member__association_id",
               ordering="-id"),
+    VResource(model=DuesPledge, endpoint=f"{M}/pledges", module=M, label="Promesses de cotisation", group="Finances",
+              fields=["id", "entity_id", "member_id", "label", "period", "amount", "due_date", "status",
+                      "status_reason", "line_id"],
+              writable=[], workflow=pledge_flow, filters={"member_id", "status"},
+              association_filter="member__association_id", ordering="-id", in_menu=True),
 ]
-side_menu(M, "accounts", "rights")
+side_menu(M, "accounts", "rights", "pledges", counts={"pledges": "status=pending"})
 
 
 @api_view(["GET"])
@@ -396,6 +402,7 @@ def member_home(request):
                 ],
                 "forum_enabled": bool(forum_model is not None and addon_on("associations_forum", account.member.association)),
                 "dues": dues,
+                "dues_pledges": member_actions.pledges(member),
                 "elections": ballots,
                 "solidarity_requests": aid_requests,
                 "aid_kinds": aid_kinds,
@@ -408,36 +415,6 @@ def member_home(request):
         account.save(update_fields=["last_login", "updated_at"])
 
     return Response({"accounts": result})
-
-
-@api_view(["POST"])
-@permission_classes([IsAuthenticated])
-def engage_due(request):
-    account, error = _linked_account(request.user, request.data)
-    if error:
-        return error
-    label = str(request.data.get("label", "")).strip() or "Cotisation périodique"
-    amount = str(request.data.get("amount", "")).strip()
-    due_date = str(request.data.get("due_date", "")).strip() or str(timezone.localdate())
-    try:
-        from decimal import Decimal
-        amt = Decimal(amount)
-        if amt <= 0:
-            raise ValueError()
-    except Exception:
-        return Response({"message": "Enter a valid positive amount."}, status=400)
-    due_model = apps.get_model("omni_associations", "DueLine")
-    due = due_model.objects.create(
-        entity_id=account.entity_id,
-        association=account.member.association,
-        member=account.member,
-        label=label[:160],
-        amount=amt,
-        paid=Decimal("0"),
-        balance=amt,
-        due_date=due_date,
-    )
-    return Response({"id": due.pk, "label": due.label, "amount": str(due.amount)}, status=201)
 
 
 @api_view(["POST"])
@@ -471,6 +448,18 @@ def _member_action(request, act, answer):
     except ValidationError as exc:
         return _error(exc)
     return Response(answer(row), status=201)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def engage_due(request):
+    return _member_action(
+        request,
+        lambda account, data: (
+            member_actions.withdraw_pledge(account=account, pledge_id=data.get("pledge_id"))
+            if data.get("cancel") is True else member_actions.pledge_dues(account=account, data=data)),
+        lambda row: {"id": row.pk, "status": row.status},
+    )
 
 
 @api_view(["POST"])

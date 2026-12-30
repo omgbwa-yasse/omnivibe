@@ -326,3 +326,38 @@ msgstr "Cette activité n'accepte plus d'inscriptions."
 
 msgid "You are not registered for this activity."
 msgstr "Vous n'êtes pas inscrit à cette activité."
+
+msgid "Say what the promise is for."
+msgstr "Indiquez l'objet de la promesse."
+
+msgid "Choose monthly, quarterly or yearly."
+msgstr "Choisissez une période mensuelle, trimestrielle ou annuelle."
+
+msgid "This promise is already waiting for the treasurer."
+msgstr "Cette promesse attend déjà la validation du trésorier."
+
+msgid "This promise can no longer be withdrawn."
+msgstr "Cette promesse ne peut plus être retirée."
+
+#, python-format
+msgid "%(v)s is not a time."
+msgstr "%(v)s n'est pas une heure."
+
+msgid "Several punches this day: correct them one by one."
+msgstr "Plusieurs pointages ce jour-là : corrigez-les un par un."
+
+msgid "Give a reason to change a recorded time."
+msgstr "Donnez un motif pour changer une heure déjà enregistrée."
+
+msgid "Check the times: the departure must follow the arrival, within 16 hours."
+msgstr "Vérifiez les heures : le départ doit suivre l'arrivée, dans les 16 heures."
+
+#, python-format
+msgid "%(t)s has not happened yet."
+msgstr "%(t)s n'est pas encore passé."
+
+msgid "Attendance sheet"
+msgstr "Feuille de présence"
+
+msgid "This time is already recorded for another day."
+msgstr "Cette heure est déjà enregistrée pour un autre jour."

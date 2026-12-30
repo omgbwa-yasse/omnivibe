@@ -37,7 +37,7 @@ A = "associations"
 AREAS: dict[str, list[tuple[str, str, str]]] = {
     Area.MEMBERS: [("members", A, "members"), ("transfers", A, "transfers"),
                    ("interactions", "associations_crm", "interactions")],
-    Area.FINANCES: [("payments", A, "payments"), ("calls", A, "calls"), ("dues", A, "dues"),
+    Area.FINANCES: [("payments", A, "payments"), ("pledges", M, "pledges"), ("calls", A, "calls"), ("dues", A, "dues"),
                     ("cash", A, "cash"), ("scales", A, "scales"), ("remittances", A, "remittances"),
                     ("campaigns", "associations_funding", "campaigns"),
                     ("donations", "associations_funding", "donations")],

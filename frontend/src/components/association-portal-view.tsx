@@ -49,6 +49,15 @@ export type AssociationMembership = {
   /** Parts of the association this member manages (profiles and delegations). */
   management?: { areas: string[]; can_delegate: boolean };
   dues: { id: number; label: string; amount: string; paid: string; balance: string; due_date: string }[];
+  /** Promises waiting for the treasurer, or declined; the accepted ones are among the dues. */
+  dues_pledges: {
+    id: number;
+    label: string;
+    amount: string;
+    due_date: string;
+    status: "pending" | "declined";
+    reason: string;
+  }[];
   elections: Ballot[];
   aid_kinds: { id: number; name: string }[];
   solidarity_requests: {
@@ -125,7 +134,7 @@ export function AssociationPortalView({
   const [dueLabel, setDueLabel] = useState("");
   const [dueAmount, setDueAmount] = useState("");
   const [dueDate, setDueDate] = useState("");
-  const [dueSaving, setDueSaving] = useState(false);
+  const [duePeriod, setDuePeriod] = useState("monthly");
 
   const [profilePhone, setProfilePhone] = useState("");
   const [profileEmail, setProfileEmail] = useState("");
@@ -141,32 +150,6 @@ export function AssociationPortalView({
 
   const selectedTopic =
     account?.forum_topics.find((t) => t.id === selectedTopicId) ?? account?.forum_topics[0] ?? null;
-
-  async function handleEngageDue(e: React.FormEvent) {
-    e.preventDefault();
-    setDueSaving(true);
-    try {
-      const res = await fetch("/api/v1/associations_portal/dues/engage", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          association_id: account.association.id,
-          label: dueLabel.trim() || (en ? "Periodic due" : "Cotisation périodique"),
-          amount: dueAmount,
-          due_date: dueDate || undefined,
-        }),
-      });
-      if (res.ok) {
-        setDueLabel("");
-        setDueAmount("");
-        setDueDate("");
-        setShowEngageDue(false);
-        router.refresh();
-      }
-    } finally {
-      setDueSaving(false);
-    }
-  }
 
   /** Saves an action of the member; the page is then re-read, so the screen shows what is stored. */
   function act(
@@ -217,6 +200,21 @@ export function AssociationPortalView({
       cancel
         ? en ? "Application withdrawn." : "Candidature retirée."
         : en ? "Application submitted." : "Candidature envoyée.",
+    );
+  }
+
+  function handlePledge(e: React.FormEvent) {
+    e.preventDefault();
+    act(
+      "pledge",
+      { label: dueLabel, period: duePeriod, amount: dueAmount, due_date: dueDate },
+      en ? "Promise sent to the treasurer." : "Promesse envoyée au trésorier.",
+      () => {
+        setDueLabel("");
+        setDueAmount("");
+        setDueDate("");
+        setShowEngageDue(false);
+      },
     );
   }
 
@@ -427,42 +425,113 @@ export function AssociationPortalView({
                     ? "Cancel"
                     : "Annuler"
                   : en
-                    ? "+ Engage a due"
-                    : "+ Engager une cotisation"}
+                    ? "+ Promise dues"
+                    : "+ Promettre une cotisation"}
               </button>
             </div>
             {showEngageDue && (
-              <form onSubmit={handleEngageDue} className="mb-5 grid gap-3 rounded-lg border border-line p-4 sm:grid-cols-3">
-                <input
-                  type="text"
-                  required
-                  value={dueLabel}
-                  onChange={(e) => setDueLabel(e.target.value)}
-                  placeholder={en ? "Period (e.g. Q1 2027)" : "Période (ex: Trimestre 1 2027)"}
-                  className="rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-brand focus:outline-none"
-                />
-                <input
-                  type="number"
-                  required
-                  min="1"
-                  step="any"
-                  value={dueAmount}
-                  onChange={(e) => setDueAmount(e.target.value)}
-                  placeholder={en ? "Amount" : "Montant"}
-                  className="rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-brand focus:outline-none"
-                />
-                <div className="flex gap-2">
+              <form onSubmit={handlePledge} className="mb-5 grid gap-3 rounded-lg border border-line p-4 sm:grid-cols-2">
+                <label className="flex flex-col gap-1 text-sm">
+                  {en ? "What for" : "Objet"}
+                  <input
+                    type="text"
+                    required
+                    maxLength={120}
+                    value={dueLabel}
+                    onChange={(e) => setDueLabel(e.target.value)}
+                    placeholder={en ? "e.g. Dues Q1 2027" : "ex. : Cotisation 1er trimestre 2027"}
+                    className="w-full rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-brand focus:outline-none"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-sm">
+                  {en ? "Period" : "Période"}
+                  <select
+                    value={duePeriod}
+                    onChange={(e) => setDuePeriod(e.target.value)}
+                    className="w-full rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-brand focus:outline-none"
+                  >
+                    <option value="monthly">{en ? "Monthly" : "Mensuelle"}</option>
+                    <option value="quarterly">{en ? "Quarterly" : "Trimestrielle"}</option>
+                    <option value="yearly">{en ? "Yearly" : "Annuelle"}</option>
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1 text-sm">
+                  {en ? "Amount" : "Montant"}
+                  <input
+                    type="number"
+                    required
+                    min="0.01"
+                    step="0.01"
+                    value={dueAmount}
+                    onChange={(e) => setDueAmount(e.target.value)}
+                    className="w-full rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-brand focus:outline-none"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-sm">
+                  {en ? "I will pay before" : "Je paierai avant le"}
                   <input
                     type="date"
+                    required
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="min-w-0 flex-1 rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-brand focus:outline-none"
+                    className="w-full rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-brand focus:outline-none"
                   />
-                  <button type="submit" disabled={dueSaving} className="btn-primary shrink-0">
-                    {dueSaving ? "..." : en ? "Save" : "Valider"}
-                  </button>
-                </div>
+                </label>
+                <p className="text-xs text-muted">
+                  {en
+                    ? "The treasurer checks your promise. It becomes a due only once accepted."
+                    : "Le trésorier vérifie votre promesse. Elle devient une cotisation à payer seulement une fois acceptée."}
+                </p>
+                <button type="submit" disabled={acting} className="btn-primary justify-self-end">
+                  {acting ? "..." : en ? "Send the promise" : "Envoyer la promesse"}
+                </button>
               </form>
+            )}
+            {account.dues_pledges.length > 0 && (
+              <div className="mb-5">
+                <h4 className="text-sm font-semibold">{en ? "My promises" : "Mes promesses"}</h4>
+                <ul className="divide-y divide-line">
+                  {account.dues_pledges.map((pledge) => (
+                    <li key={pledge.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-medium">{pledge.label}</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                              pledge.status === "pending" ? "bg-warning/15 text-warning" : "bg-danger/15 text-danger"
+                            }`}
+                          >
+                            {pledge.status === "pending"
+                              ? en ? "Waiting for the treasurer" : "En attente du trésorier"
+                              : en ? "Declined" : "Refusée"}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-muted">
+                          {en ? "Before" : "Avant le"} {dateLabel(pledge.due_date, locale)}
+                          {pledge.reason && ` · ${en ? "Reason:" : "Motif :"} ${pledge.reason}`}
+                        </p>
+                      </div>
+                      <span className="font-semibold tabular-nums">{pledge.amount}</span>
+                      {pledge.status === "pending" && (
+                        <button
+                          type="button"
+                          disabled={acting}
+                          onClick={() =>
+                            act(
+                              "pledge",
+                              { pledge_id: pledge.id, cancel: true },
+                              en ? "Promise withdrawn." : "Promesse retirée.",
+                            )
+                          }
+                          className="btn-secondary text-xs"
+                        >
+                          {en ? "Withdraw" : "Retirer"}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
             {account.dues.length ? (
               <div className="flex flex-col gap-4">

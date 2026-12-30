@@ -3,7 +3,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
-from omni.vertical import VModel, VReference, unique_code
+from modules.associations.models import DuesScale
+from omni.vertical import VModel, VReference, money, unique_code
 
 
 class PortalAccount(VModel):
@@ -125,3 +126,33 @@ class ActivityRegistration(VModel):
     class Meta:
         ordering = ["activity", "member"]
         constraints = [models.UniqueConstraint(fields=["activity", "member"], name="assoc_activity_registration_once")]
+
+
+class DuesPledge(VModel):
+    """A member promises to pay dues. Nothing is owed until the treasurer accepts: only then is a dues line created."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", _("Pending")
+        ACCEPTED = "accepted", _("Accepted")
+        DECLINED = "declined", _("Declined")
+        WITHDRAWN = "withdrawn", _("Withdrawn")
+
+    member = models.ForeignKey("omni_associations.Member", on_delete=models.CASCADE, related_name="+",
+                               verbose_name=_("member"))
+    label = models.CharField(_("label"), max_length=120)
+    period = models.CharField(_("period"), max_length=10, choices=DuesScale.Period.choices,
+                              default=DuesScale.Period.MONTHLY)
+    amount = money("amount")
+    due_date = models.DateField(_("due date"))
+    status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.PENDING,
+                              editable=False)
+    status_reason = models.TextField(_("reason"), blank=True, editable=False)
+    line = models.OneToOneField("omni_associations.DuesLine", null=True, blank=True, editable=False,
+                                on_delete=models.SET_NULL, related_name="+", verbose_name=_("dues line"))
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="assoc_dues_pledge_positive")]
+
+    def __str__(self) -> str:
+        return self.label

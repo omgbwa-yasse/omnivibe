@@ -116,3 +116,25 @@ Contrainte `assoc_meeting_reply_once`.
 | status | CharField | non | registered |  | statut  |
 
 Contrainte `assoc_activity_registration_once`.
+
+## DuesPledge — dues pledge
+
+| Champ | Type | Obligatoire | Défaut | Relation | Description |
+|---|---|---|---|---|---|
+| id | BigAutoField | non |  |  | ID  |
+| entity | ForeignKey | oui |  | omni_core.Entity | entity  |
+| created_at | DateTimeField | non |  |  | created at  |
+| updated_at | DateTimeField | non |  |  | updated at  |
+| created_by | ForeignKey | non |  | auth.User | created by  |
+| updated_by | ForeignKey | non |  | auth.User | updated by  |
+| archived_at | DateTimeField | non |  |  | archivé le  |
+| member | ForeignKey | oui |  | omni_associations.Member | adhérent  |
+| label | CharField | oui |  |  | libellé  |
+| period | CharField | non | monthly |  | période  |
+| amount | DecimalField | non | 0 |  | montant  |
+| due_date | DateField | oui |  |  | échéance  |
+| status | CharField | non | pending |  | statut  |
+| status_reason | TextField | non |  |  | motif  |
+| line | OneToOneField | non |  | omni_associations.DuesLine | dues line  |
+
+Contrainte `assoc_dues_pledge_positive`.
