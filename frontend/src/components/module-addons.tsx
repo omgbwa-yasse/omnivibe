@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ADDON_HOME, ADDON_NAMES } from "@/lib/addon-names";
 import { modulesFor } from "@/lib/api";
 import { isAssociationAddon } from "@/lib/association-addons";
+import { isSiteAddon } from "@/lib/site-addons";
 import { currentEntity } from "@/lib/entity";
 import { getT } from "@/i18n/server";
 
@@ -12,8 +13,14 @@ export async function ModuleAddons({ module }: { module: string }) {
   if (!entity) return null;
   const { locale } = await getT();
   const rows = (await modulesFor(entity.id).catch(() => [])).filter(
-    // The add-ons of an association open from the association itself, not from the module.
-    (m) => m.kind === "addon" && m.parent === module && !isAssociationAddon(m.name) && m.enabled !== false && ADDON_HOME[m.name] !== null,
+    // The add-ons of an association or of a site are chosen there, not shown on every page of the module.
+    (m) =>
+      m.kind === "addon" &&
+      m.parent === module &&
+      !isAssociationAddon(m.name) &&
+      !isSiteAddon(m.name) &&
+      m.enabled !== false &&
+      ADDON_HOME[m.name] !== null,
   );
   if (!rows.length) return null;
   return (
@@ -37,7 +44,9 @@ export async function RecordAddons({ module, resource, id }: { module: string; r
   if (!wanted.length) return null;
   const entity = await currentEntity().catch(() => null);
   if (!entity) return null;
-  const on = new Set((await modulesFor(entity.id).catch(() => [])).filter((m) => m.enabled !== false).map((m) => m.name));
+  const on = new Set(
+    (await modulesFor(entity.id).catch(() => [])).filter((m) => m.enabled !== false).map((m) => m.name),
+  );
   const shown = wanted.filter((r) => on.has(r.addon));
   if (!shown.length) return null;
   return (

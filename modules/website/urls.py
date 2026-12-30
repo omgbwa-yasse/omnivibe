@@ -10,13 +10,18 @@ GET  /api/v1/website/host/<domain>/...    the same, found by the site's own doma
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import HttpResponse, HttpResponsePermanentRedirect, HttpResponseRedirect
+from django.shortcuts import get_object_or_404
 from django.urls import path, re_path
 from django.views.decorators.csrf import csrf_exempt
+from rest_framework.decorators import api_view
+from rest_framework.exceptions import ValidationError as BadRequest
+from rest_framework.response import Response
 
+from omni.core.permissions import accessible_entities, ensure_perm, has_perm
 from omni.vertical import VResource, side_menu
 
+from . import addons, render
 from . import blocks as B
-from . import render
 from . import services as s
 from .models import (
     Component,
@@ -136,7 +141,7 @@ res(
     [*PAGE_W, "path", "version", "status", "published_at", "updated_at"],
     PAGE_W,
     workflow=page_flow,
-    validate=s.prepare_page,
+    validate=s.validate_page,
     clean_exclude=("path",),  # path is computed by prepare_page (RG01), after full_clean
     filters={"site_id", "language", "path"},
     ordering="order",
@@ -353,17 +358,20 @@ def _target_page(site, ctx, request):
 
 def _do(request, site, name, ctx):
     fn = B.ACTIONS.get(name)
-    if fn is None:
+    if fn is None or not addons.code_on(fn, site):
         return _html(render.message_page(site, ctx, "Action inconnue.", "Erreur"), 404)
     page = _target_page(site, ctx, request)
     if B.honeypot_filled(request):
         out = {"message": "Merci."}
     else:
+        token = B.current_site.set(site)
         try:
             with transaction.atomic():
                 out = fn(site, request, ctx) or {}
         except ValidationError as e:
             out = {"error": " ".join(e.messages), "errors": e.message_dict if hasattr(e, "error_dict") else {}}
+        finally:
+            B.current_site.reset(token)
     if out.get("redirect"):
         r = HttpResponseRedirect(out["redirect"])
         _cookies(r, out)
@@ -407,20 +415,52 @@ def by_host(request, host, path=""):
 
 
 def block_catalog(request):
-    """GET website/blocks — the block library (core and installed add-ons), for the editor and the AI."""
+    """GET website/blocks[?site=<id>] — the block library, for the editor and the AI; with `site`, only the blocks
+    of the add-ons that are on for this site."""
     from django.http import JsonResponse
 
     from omni.api import _auth
 
     if denied := _auth(request):
         return denied
+    library = B.catalog()
+    if ref := request.GET.get("site"):
+        site = _sites(request).filter(pk=int(ref) if ref.isdecimal() else 0).first()
+        if site is None or not has_perm(request.user, f"{M}.view_site", entity_id=site.entity_id):
+            return JsonResponse({"message": "Not found"}, status=404)
+        library = addons.catalog(site)
     return JsonResponse(
-        {"blocks": B.catalog(), "style": {k: (list(v) if isinstance(v, tuple) else v) for k, v in B.STYLE.items()}}
+        {"blocks": library, "style": {k: (list(v) if isinstance(v, tuple) else v) for k, v in B.STYLE.items()}}
+    )
+
+
+def _sites(request):
+    return Site.objects.filter(entity__in=accessible_entities(request.user), archived_at__isnull=True)
+
+
+@api_view(["GET", "POST"])
+def site_addons(request, pk: int):
+    """Add-ons of one site. POST {"addon": name, "enabled": bool} switches one on or off."""
+    site = get_object_or_404(_sites(request), pk=pk)
+    ensure_perm(request.user, f"{M}.view_site", entity_id=site.entity_id)
+    if request.method == "POST":
+        name, enabled = request.data.get("addon"), request.data.get("enabled")
+        if not isinstance(name, str) or not isinstance(enabled, bool):
+            raise BadRequest({"addon": ["Expected {addon: name, enabled: true or false}."]})
+        site = addons.set_addon(site, name, enabled, actor=request.user)
+    return Response(
+        {
+            "site": {"id": site.pk, "name": site.name, "slug": site.slug, "entity_id": site.entity_id},
+            "can_manage": has_perm(request.user, f"{M}.change_site", entity_id=site.entity_id),
+            "addons": addons.describe(site),
+        }
     )
 
 
 urlpatterns = [
     path("website/blocks", block_catalog),
+    # Before the resources: `<pk>/<action>` would take « addons » for a transition.
+    path("website/sites/<int:pk>/addons", site_addons),
     path("s/<slug:slug>", by_slug),
     path("s/<slug:slug>/", by_slug),
     re_path(r"^s/(?P<slug>[\w-]+)/(?P<path>.+)$", by_slug),

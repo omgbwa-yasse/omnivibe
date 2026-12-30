@@ -14,7 +14,11 @@ type Site = { id: number; name: string; slug: string; status: string };
 type List<T> = { data: T[] };
 
 /** Module 130 — live editor: page outline, draft preview and the AI editor (module 8 with the website-editor skill). */
-export default async function WebsiteEditorPage({ searchParams }: { searchParams: Promise<{ site?: string; page?: string }> }) {
+export default async function WebsiteEditorPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ site?: string; page?: string }>;
+}) {
   const sp = await searchParams;
   let entityId: number;
   let sites: Site[];
@@ -33,14 +37,18 @@ export default async function WebsiteEditorPage({ searchParams }: { searchParams
         <ControlPanel crumbs={[{ label: "Site web", href: "/apps/website" }, { label: "Éditeur" }]} />
         <EmptyState
           title="Aucun site"
-          action={<Link className="underline" href="/apps/website/sites?new=1">Créer un site</Link>}
+          action={
+            <Link className="underline" href="/apps/website/sites?new=1">
+              Créer un site
+            </Link>
+          }
         />
       </>
     );
   }
   const pages = (await request<List<PageRow>>("GET", `/website/pages?site_id=${site.id}&limit=200`)).data;
   const page = pages.find((p) => String(p.id) === sp.page) ?? pages.find((p) => p.path === "") ?? pages[0];
-  const catalog = (await request<{ blocks: BlockType[] }>("GET", "/website/blocks")).blocks;
+  const catalog = (await request<{ blocks: BlockType[] }>("GET", `/website/blocks?site=${site.id}`)).blocks;
   const token = await previewToken(site.id);
   return (
     <>
@@ -56,7 +64,12 @@ export default async function WebsiteEditorPage({ searchParams }: { searchParams
               ))}
             </select>
             <button className="rounded border border-line px-2 py-1 text-sm">Ouvrir</button>
-            <a className="rounded border border-line px-2 py-1 text-sm" href={`/s/${site.slug}/`} target="_blank" rel="noreferrer">
+            <a
+              className="rounded border border-line px-2 py-1 text-sm"
+              href={`/s/${site.slug}/`}
+              target="_blank"
+              rel="noreferrer"
+            >
               Voir le site public
             </a>
           </form>
@@ -75,7 +88,11 @@ export default async function WebsiteEditorPage({ searchParams }: { searchParams
       ) : (
         <EmptyState
           title="Ce site n'a pas encore de page"
-          action={<Link className="underline" href={`/apps/website/sites/${site.id}`}>Créer les pages de départ (action « starter »)</Link>}
+          action={
+            <Link className="underline" href={`/apps/website/sites/${site.id}`}>
+              Créer les pages de départ (action « starter »)
+            </Link>
+          }
         />
       )}
     </>

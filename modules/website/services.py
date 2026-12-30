@@ -26,6 +26,7 @@ from django.utils.translation import gettext as _
 from omni.core.settings import get_setting
 from omni.vertical import BusinessRuleError, declare, emit, payload, require
 
+from . import addons
 from . import blocks as B
 from .models import MenuItem, Page, PageRevision, PageView, Post, Redirect, Site, Theme
 
@@ -147,6 +148,17 @@ def prepare_page(page: Page) -> None:
         require(page.translation_of.site_id == page.site_id, "RG01", _("Translation of a page of another site."))
 
 
+def validate_page(page: Page) -> None:
+    """validate hook of the resource: also refuses the new blocks of an add-on that is off for the site."""
+    prepare_page(page)
+    _check_addons(page.site, page)
+
+
+def _check_addons(site: Site, obj) -> None:
+    before = type(obj).objects.filter(pk=obj.pk).values_list("blocks", flat=True).first() if obj.pk else None
+    addons.check_new_blocks(site, obj.blocks, before)
+
+
 def _revision(page: Page, *, actor, note: str, by_ai: bool = False) -> None:
     page.version += 1
     PageRevision.objects.create(
@@ -234,6 +246,7 @@ def add_block(page: Page, actor, data) -> dict:
         pos = max(0, min(int(data["position"]), len(page.blocks)))
     else:
         pos = len(page.blocks)
+    addons.check_new_blocks(page.site, [*page.blocks, block], page.blocks)
     page.blocks.insert(pos, block)
     out = _save_draft(page, actor, data.get("note") or f"Ajout du bloc {block['type']}", data)
     out["block_id"] = block["id"]
@@ -252,6 +265,7 @@ def update_block(page: Page, actor, data) -> dict:
     page.blocks[i] = B.clean_block(
         {"id": b["id"], "type": data.get("type") or b["type"], "data": merged, "style": {**b.get("style", {}), **style}}
     )
+    addons.check_new_blocks(page.site, [page.blocks[i]], [b])
     return _save_draft(page, actor, data.get("note") or f"Modification du bloc {b['type']}", data)
 
 
@@ -291,7 +305,8 @@ def set_blocks(page: Page, actor, data) -> dict:
         import json
 
         raw = json.loads(raw)
-    page.blocks = B.clean_blocks(raw)
+    before, page.blocks = page.blocks, B.clean_blocks(raw)
+    addons.check_new_blocks(page.site, page.blocks, before)
     return _save_draft(page, actor, data.get("note") or "Remplacement du contenu", data)
 
 
@@ -469,7 +484,8 @@ def create_starter(site: Site, actor=None, data=None) -> dict:
     for order, (title, slug, blocks) in enumerate(STARTER.values()):
         if Page.objects.filter(site=site, language=site.default_language, path=slug).exists():
             continue
-        blocks = [b for b in blocks if b["type"] in B.TYPES]  # e.g. « form » needs website_forms
+        # e.g. « form » needs website_forms
+        blocks = [b for b in blocks if b["type"] in B.TYPES and addons.block_on(b, site)]
         filled = [
             {
                 **b,
@@ -518,7 +534,7 @@ def set_theme(site: Site, actor, data) -> dict:
 
 
 def block_library(site: Site, actor=None, data=None) -> dict:
-    return {"blocks": B.catalog()}
+    return {"blocks": addons.catalog(site)}
 
 
 # ── Visits and redirects (RG08) ───────────────────────────────────────────────────────────────
@@ -574,6 +590,7 @@ def check_post(p: Post) -> None:
     require(not clash.exists(), "RG01", _("Another post already has this address."), "slug")
     check_post_tags(p)
     p.blocks = B.clean_blocks(p.blocks or [])
+    _check_addons(p.site, p)
     require(B.safe_url(p.cover_url), "RG04", _("Links start with https:// or /."), "cover_url")
 
 
@@ -660,6 +677,7 @@ def check_component(c) -> None:
     """RG04 the blocks are valid; a component never contains another component (no loop)."""
     c.code = slugify(c.code or c.name)[:40]
     c.blocks = B.clean_blocks(c.blocks or [])
+    _check_addons(c.site, c)
     require(
         all(b.get("type") != "component" for b in c.blocks),
         "RG04",

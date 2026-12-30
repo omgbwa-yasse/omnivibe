@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 import secrets
 from collections.abc import Callable
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import quote
@@ -42,12 +43,18 @@ TYPES: dict[str, BlockType] = {}
 ACTIONS: dict[str, Callable[..., Any]] = {}
 # After an online order (shop, restaurant…): add-ons add a line to the thank-you message (e.g. « Pay now »).
 ORDER_HOOKS: list[Callable[..., str]] = []
+# The site whose form is being handled, for the event handlers of the add-ons (None outside a public site).
+current_site: ContextVar[Any] = ContextVar("website_current_site", default=None)
 
 
 def after_order(kind: str, obj, amount, ctx: dict) -> str:
     """Markdown lines the add-ons add after an order of `kind` (website_shop.order, website_restaurant.order…)."""
+    from .addons import code_on
+
     out = []
     for hook in ORDER_HOOKS:
+        if not code_on(hook, ctx["site"]):
+            continue
         try:
             if line := hook(kind, obj, amount, ctx):
                 out.append(line)

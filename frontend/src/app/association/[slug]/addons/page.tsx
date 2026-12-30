@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { AddonSwitch } from "@/components/addon-switch";
 import { ControlPanel } from "@/components/ui";
 import { getT } from "@/i18n/server";
 import { addonSlug, addonText } from "@/lib/association-addons";
 import { associationAdmin } from "@/lib/association-scope";
 
-import { AddonSwitch } from "./addon-switch";
+import { switchAddon } from "./actions";
 
 export const metadata: Metadata = { title: "Add-ons" };
 
@@ -63,7 +64,8 @@ export default async function AssociationAddonsPage({ params }: { params: Promis
                   </Link>
                 )}
                 <AddonSwitch
-                  association={data.association.id}
+                  action={switchAddon}
+                  record={data.association.id}
                   slug={slug}
                   addon={a.name}
                   label={a.text.name}

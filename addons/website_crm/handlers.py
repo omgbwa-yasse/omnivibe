@@ -33,6 +33,12 @@ def on_received(event: str, payload: dict) -> None:
     )
     if not wanted or sub.linked_ref.startswith("crm/"):
         return
+    from modules.website.addons import addon_on
+    from modules.website.blocks import current_site
+
+    site = current_site.get()
+    if site is not None and not addon_on("website_crm", site):       # off for the site the answer comes from
+        return
     from modules.crm.services import create_lead
 
     m = mapped(sub)

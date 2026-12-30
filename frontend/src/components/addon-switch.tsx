@@ -4,28 +4,28 @@ import { useActionState } from "react";
 
 import type { FormState } from "@/components/form";
 
-import { switchAddon } from "./actions";
-
-/** On/off switch of one add-on, saved at once. */
+/** On/off switch of one add-on of a record (association, site), saved at once. */
 export function AddonSwitch({
-  association,
-  slug,
+  action,
+  record,
+  slug = "",
   addon,
   label,
   enabled,
   disabled,
 }: {
-  association: number;
-  slug: string;
+  action: (prev: FormState, form: FormData) => Promise<FormState>;
+  record: number;
+  slug?: string;
   addon: string;
   label: string;
   enabled: boolean;
   disabled: boolean;
 }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(switchAddon, {});
+  const [state, run, pending] = useActionState<FormState, FormData>(action, {});
   return (
-    <form action={action} className="flex shrink-0 flex-col items-end gap-1">
-      <input type="hidden" name="association" value={association} />
+    <form action={run} className="flex shrink-0 flex-col items-end gap-1">
+      <input type="hidden" name="record" value={record} />
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="addon" value={addon} />
       <input type="hidden" name="enabled" value={String(!enabled)} />

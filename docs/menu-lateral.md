@@ -290,7 +290,7 @@ Notation : **Épinglés** (★ = bouton de création mis en avant) · **Catégor
 | Gestion locative `/apps/property_rental` | Baux · Appels de loyer · Encaissements · Relances | **Patrimoine** : Biens, Équipements · **Baux** : Garanties, Révisions, États des lieux, Retenues · **Propriétaires** : Mandats, Relevés de gérance · **Travaux et charges** : Incidents, Dépenses, Régularisations | S · C |
 | Copropriété `/apps/condominium` | Appels de fonds · Dépenses · Assemblées générales | **Copropriété** : Copropriétés, Lots, Clés et tantièmes · **Budget** : Budgets prévisionnels · **Assemblée** : Résolutions, Votes, Travaux | S |
 | Formulaires `/apps/forms` | Réponses (compteur : reçues) · Formulaires · **Nouveau formulaire** | **Formulaires** : Formulaires, Champs · **Réponses** : Réponses · Configuration : Catégories | S |
-| Site web `/apps/website` | Pages · Sites · Articles · **Nouvelle page** | **Sites** : Sites, Redirections, Visites · **Contenu** : Pages, Révisions, Menus, Médiathèque · **Blog** : Articles · Configuration : Thèmes, Catégories d'articles | S |
+| Site web `/apps/website` | Pages · Sites · Articles · **Nouvelle page** | **Sites** : Sites, Redirections, Visites · **Contenu** : Pages, Révisions, Menus, Médiathèque · **Blog** : Articles · Configuration : Thèmes, Catégories d'articles · **Add-ons des sites** (`/apps/website/addons`, choix par site) | S |
 | Agence immobilière `/apps/real_estate_agency` | Mandats · Visites · Prospects · Offres | **Ventes** : Ventes conclues, Commissions · **Biens** : Biens proposés | S |
 
 ### 4.13 Administration de la plateforme

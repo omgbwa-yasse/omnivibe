@@ -269,4 +269,11 @@ export const RECORD_ADDONS: {
     label: "Éditeur visuel",
     href: (id) => `/workflows/editor/${id}`,
   },
+  {
+    addon: "website",
+    module: "website",
+    resource: "sites",
+    label: "Add-ons",
+    href: (id) => `/apps/website/addons/${id}`,
+  },
 ];

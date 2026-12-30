@@ -4,11 +4,16 @@
  */
 import { ADDON_NAMES } from "./addon-names";
 
-const ASSOCIATION_SCREEN_ADDONS = new Set([
+/** Add-ons whose records open in the generic screens. */
+const SCREEN_ADDONS = new Set([
   "associations_forum",
   "associations_portal",
   "associations_projects",
   "associations_tasks",
+  "website_cinema",
+  "website_payments",
+  "website_restaurant",
+  "website_shop",
 ]);
 
 export type AppGroup =
@@ -437,7 +442,7 @@ export const APPS: AppModule[] = [
 export const appOf = (module: string) => {
   const app = APPS.find((item) => item.module === module);
   if (app) return app;
-  const names = ASSOCIATION_SCREEN_ADDONS.has(module) ? ADDON_NAMES[module] : undefined;
+  const names = SCREEN_ADDONS.has(module) ? ADDON_NAMES[module] : undefined;
   return names
     ? {
         module,

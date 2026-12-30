@@ -7,7 +7,7 @@ import { toFormState } from "@/lib/actions";
 import { request } from "@/lib/api";
 
 export async function switchAddon(_prev: FormState, form: FormData): Promise<FormState> {
-  const association = String(form.get("association") ?? "");
+  const association = String(form.get("record") ?? "");
   const slug = String(form.get("slug") ?? "");
   if (!/^\d+$/.test(association)) return { error: "Invalid association" };
   try {

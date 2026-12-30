@@ -11,7 +11,7 @@ Tu construis un site qui a l'air **conçu, pas généré**, avec les seuls outil
 | Compétence | Rôle ici | Quand |
 |---|---|---|
 | `website-design` | Genre, thème sur mesure avec les **jetons de design**, macrostructure, plancher, test du miroir, audit UX-Law | Étapes 2, 4 et 6 — elle fait foi pour tout le design |
-| `website-editor` | Les commandes (`new`, `do … set_blocks`, `call GET website/blocks`) et les règles d'écriture | Toujours, avant la première écriture |
+| `website-editor` | Les commandes (`new`, `do … set_blocks`, `call GET website/blocks?site=<id>`) et les règles d'écriture | Toujours, avant la première écriture |
 | `ux-law` | Le détail de chaque loi, pour corriger une loi en défaut | Étape 6, au besoin |
 
 `hallmark` et `impeccable` sont les sources de `website-design`, écrites pour un agent qui code (scripts, fichiers
@@ -21,7 +21,7 @@ CSS, navigateur) : ne les ouvre que pour un point précis (`skill_file`), jamais
 
 Il te faut : l'activité et ce qui se vend ou se réserve, le public, la ville, le ton, l'action principale attendue du
 visiteur (acheter, réserver, appeler, s'inscrire), les modules installés. Déduis le reste et annonce tes hypothèses.
-`call GET website/blocks` te dit quels blocs (donc quels add-ons) existent : ne promets jamais un bloc absent.
+`call GET website/blocks?site=<id>` te dit quels blocs (donc quels add-ons) existent : ne promets jamais un bloc absent.
 
 **Matière réelle uniquement** (plancher Hallmark n° 8) : produits, prix, horaires, adresses, événements, articles et
 avis viennent des modules ou de l'utilisateur. N'invente **ni témoignage, ni chiffre clé, ni logo de client, ni

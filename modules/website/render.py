@@ -6,6 +6,7 @@ from django.utils.html import escape
 
 from . import blocks as B
 from . import blocks_more  # noqa: F401 — registers the extra blocks
+from .addons import block_on
 from .design import DESIGN_CSS, font_vars, token_css
 from .models import MenuItem, Page, Post, Site
 
@@ -220,7 +221,7 @@ def _announcement(site: Site, ctx: dict) -> str:
     inner = "".join(
         B.TYPES[b["type"]].render(b.get("data") or {}, ctx)
         for b in c.blocks
-        if b.get("type") in B.TYPES and b.get("type") != "component"
+        if b.get("type") in B.TYPES and b.get("type") != "component" and block_on(b, site)
     )
     return f'<div class="announce" role="note"><div class="wrap">{inner}</div></div>'
 
@@ -231,6 +232,15 @@ def render_blocks(blocks: list, ctx: dict) -> str:
         bt = B.TYPES.get(b.get("type"))
         style = b.get("style") or {}
         if bt is None or style.get("hidden"):
+            continue
+        if not block_on(b, ctx["site"]):
+            if not ctx.get("preview"):
+                continue
+            text = f"Bloc « {escape(bt.label)} » non affiché : son add-on est désactivé pour ce site."
+            inner = f'<p class="muted">{text}</p>'
+            out.append(
+                f'<section class="block" data-block="{escape(b.get("id"))}"><div class="wrap">{inner}</div></section>'
+            )
             continue
         try:
             inner = bt.render(b.get("data") or {}, ctx)

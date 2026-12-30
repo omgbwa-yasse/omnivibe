@@ -20,9 +20,9 @@ Aucun code d'IA n'existe dans le module Site web : tu passes par les outils `omn
    - `get website/pages <id> -f title,path,version,status,blocks` : les blocs dans l'ordre, avec leur `id`, leur
      `type` et leurs données. Fais-le **avant chaque série de modifications** : les identifiants de blocs
      (`b1a2c3`) ne se devinent pas.
-   - `call GET website/blocks` : la bibliothèque des types de blocs, leurs champs, un exemple et les clés de style.
+   - `call GET website/blocks?site=<id>` : la bibliothèque des types de blocs, leurs champs, un exemple et les clés de style.
      Consulte-la avant d'utiliser un type que tu ne connais pas. Les types des add-ons (produits, carte du restaurant,
-     rendez-vous, événements, newsletter, formulaire) n'existent que si l'add-on est installé.
+     rendez-vous, événements, newsletter, formulaire) n'existent que si l'add-on est activé pour ce site.
 2. **Modifier** (outil `omni_write`, une commande par ligne, plusieurs lignes possibles) :
    - Ajouter : `do website/pages <id> add_block type=hero after=<block_id> data='{"title": "…", "subtitle": "…"}' by_ai=true`
      (`position=0` pour le mettre en premier ; sans `after` ni `position` : à la fin).
@@ -70,7 +70,7 @@ Ajoute toujours `by_ai=true` à tes modifications de blocs : la révision est ma
 - **Agence de voyage** : `hero`, `travel_packages`, `newsletter`.
 - **Bibliothèque, mairie, ONG** : `library_catalog`, `job_openings`, `support_request`, `donation`.
 - **Espace client** : `customer_area` (accès au portail) et `pay_order` (payer une commande du site).
-- Ces blocs n'existent que si l'add-on du module est installé : vérifie `call GET website/blocks` avant de les poser.
+- Ces blocs n'existent que si l'add-on est activé pour ce site : vérifie `call GET website/blocks?site=<id>` avant de les poser.
 - **Cinéma** : `hero`, `cinema_program` (`days: 7`), `newsletter`.
 
 ## Composants et blocs de navigation
