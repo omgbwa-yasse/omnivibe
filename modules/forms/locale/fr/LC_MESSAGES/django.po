@@ -1,0 +1,228 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "public address"
+msgstr "adresse publique"
+
+msgid "Public address: /f/<address>"
+msgstr "Adresse publique : /f/<adresse>"
+
+msgid "submit button"
+msgstr "texte du bouton d'envoi"
+
+msgid "redirect after sending"
+msgstr "page affichée après l'envoi"
+
+msgid "notify (emails, comma separated)"
+msgstr "prévenir (adresses e-mail séparées par des virgules)"
+
+msgid "maximum answers (0 = no limit)"
+msgstr "nombre maximal de réponses (0 = sans limite)"
+
+msgid "closes at"
+msgstr "ferme le"
+
+msgid "one answer per email"
+msgstr "une seule réponse par adresse e-mail"
+
+msgid "ask personal-data consent"
+msgstr "demander le consentement (données personnelles)"
+
+msgid "consent text"
+msgstr "texte du consentement"
+
+msgid "keep answers (days, 0 = module default)"
+msgstr "conserver les réponses (jours, 0 = réglage du module)"
+
+msgid "send answers to"
+msgstr "envoyer les réponses vers"
+
+msgid "Filled by the add-ons: crm, contacts, workflows…"
+msgstr "Rempli par les add-ons : crm, contacts, workflows…"
+
+msgid "target reference"
+msgstr "référence de destination"
+
+msgid "e.g. the code of the workflow or of the CRM source"
+msgstr "par ex. le code du circuit ou de la source CRM"
+
+msgid "technical name"
+msgstr "nom technique"
+
+msgid "Short text"
+msgstr "Texte court"
+
+msgid "Whole number"
+msgstr "Nombre entier"
+
+msgid "Web address"
+msgstr "Adresse web"
+
+msgid "Drop-down list"
+msgstr "Liste déroulante"
+
+msgid "Single choice"
+msgstr "Choix unique"
+
+msgid "Yes / no box"
+msgstr "Case oui / non"
+
+msgid "Rating (1–5 stars)"
+msgstr "Note (1 à 5 étoiles)"
+
+msgid "Scale (0–10)"
+msgstr "Échelle (0 à 10)"
+
+msgid "Hidden field"
+msgstr "Champ masqué"
+
+msgid "Heading (display only)"
+msgstr "Titre (affichage seul)"
+
+msgid "Paragraph (display only)"
+msgstr "Paragraphe (affichage seul)"
+
+msgid "placeholder"
+msgstr "exemple dans le champ"
+
+msgid "help"
+msgstr "aide"
+
+msgid "default value"
+msgstr "valeur par défaut"
+
+msgid "maximum length"
+msgstr "longueur maximale"
+
+msgid "pattern (regular expression)"
+msgstr "format imposé (expression régulière)"
+
+msgid "Full"
+msgstr "Pleine"
+
+msgid "Half"
+msgstr "Moitié"
+
+msgid "shown only if"
+msgstr "affiché seulement si"
+
+msgid "maps to"
+msgstr "correspond à"
+
+msgid ""
+"Contact or lead field filled by this answer: name, email, phone, company…"
+msgstr ""
+"Champ du contact ou de la piste rempli par cette réponse : name, email, "
+"phone, company…"
+
+msgid "Public page"
+msgstr "Page publique"
+
+msgid "Typed in"
+msgstr "Saisie manuelle"
+
+msgid "consent given"
+msgstr "consentement donné"
+
+msgid "handled by"
+msgstr "traitée par"
+
+msgid "created record"
+msgstr "fiche créée"
+
+msgid "Set by the add-ons, e.g. crm/leads/12"
+msgstr "Rempli par les add-ons, par ex. crm/leads/12"
+
+msgid "anonymized at"
+msgstr "anonymisée le"
+
+msgid "Published form"
+msgstr "Formulaire publié"
+
+msgid "Publish at least one form."
+msgstr "Publiez au moins un formulaire."
+
+msgid "Retention period"
+msgstr "Durée de conservation"
+
+msgid "Set how long answers are kept (personal data)."
+msgstr ""
+"Indiquez combien de temps les réponses sont conservées (données "
+"personnelles)."
+
+msgid "The minimum is above the maximum."
+msgstr "Le minimum dépasse le maximum."
+
+msgid "Invalid pattern."
+msgstr "Format imposé invalide."
+
+msgid "The condition needs a field."
+msgstr "La condition doit indiquer un champ."
+
+msgid "Add at least one field before publishing."
+msgstr "Ajoutez au moins un champ avant de publier."
+
+msgid "Two fields share the same technical name."
+msgstr "Deux champs portent le même nom technique."
+
+msgid "Choose among the proposed answers."
+msgstr "Choisissez parmi les réponses proposées."
+
+#, python-format
+msgid "At most %(n)s characters."
+msgstr "%(n)s caractères au maximum."
+
+msgid "Answer too long."
+msgstr "Réponse trop longue."
+
+msgid "Enter a valid phone number."
+msgstr "Saisissez un numéro de téléphone valide."
+
+msgid "Enter an address starting with http:// or https://."
+msgstr "Saisissez une adresse commençant par http:// ou https://."
+
+#, python-format
+msgid "At least %(n)s."
+msgstr "Au moins %(n)s."
+
+#, python-format
+msgid "At most %(n)s."
+msgstr "Au plus %(n)s."
+
+msgid "Enter a date (YYYY-MM-DD)."
+msgstr "Saisissez une date (AAAA-MM-JJ)."
+
+msgid "Enter a time (HH:MM)."
+msgstr "Saisissez une heure (HH:MM)."
+
+msgid "Enter a date and a time."
+msgstr "Saisissez une date et une heure."
+
+msgid "Enter a country code (2 letters)."
+msgstr "Saisissez un code pays (2 lettres)."
+
+msgid "The answer does not have the expected format."
+msgstr "La réponse n'a pas le format attendu."
+
+msgid "This form is not accepting answers."
+msgstr "Ce formulaire n'accepte pas de réponses."
+
+msgid "This website may not send answers to this form."
+msgstr "Ce site n'est pas autorisé à envoyer des réponses à ce formulaire."
+
+msgid "Too many answers sent; try again later."
+msgstr "Trop de réponses envoyées ; réessayez plus tard."
+
+msgid "Please accept the use of your data."
+msgstr "Veuillez accepter l'utilisation de vos données."
+
+msgid "An answer has already been sent with this email."
+msgstr "Une réponse a déjà été envoyée avec cette adresse e-mail."
+
+msgid "This form is closed."
+msgstr "Ce formulaire est fermé."

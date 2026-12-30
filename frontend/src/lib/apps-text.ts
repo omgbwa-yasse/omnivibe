@@ -318,6 +318,11 @@ const ACTIONS_FR: Record<string, string> = {
 
 /** Labels that differ for one module (key: module prefix), checked before the common table. */
 const MODULE_ACTIONS_FR: Record<string, Record<string, string>> = {
+  forms: {
+    publish: "Publier", close: "Clôturer", reopen: "Remettre en brouillon", duplicate: "Dupliquer",
+    summary: "Synthèse des réponses", start: "Prendre en charge", done: "Marquer comme traitée", reject: "Refuser",
+    spam: "Signaler comme indésirable", restore: "Restaurer",
+  },
   associations: {
     admit: "Admettre", reinstate: "Réintégrer", resign: "Enregistrer la démission", exclude: "Exclure",
     decease: "Déclarer le décès", card: "Carte d'adhérent", "renew-card": "Renouveler la carte",

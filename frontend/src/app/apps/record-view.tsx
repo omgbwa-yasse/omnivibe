@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect, unstable_rethrow } from "next/navigation";
 
 import { RecordAddons } from "@/components/module-addons";
+import { PublicLink } from "@/components/public-link";
 import { ApiErrorState, ControlPanel, StatButtons, StatusBar } from "@/components/ui";
 import { getT } from "@/i18n/server";
 import {
@@ -131,7 +132,18 @@ export async function RecordView({
           ...(r.label_plural === (locale === "en" ? app.en : app.fr) ? [] : [{ label: r.label_plural, href: base }]),
           { label: title },
         ]}
-        actions={<RecordAddons module={module} resource={resource} id={String(id)} />}
+        actions={
+          <>
+            {module === "forms" && resource === "forms" && statusValue === "published" && row.slug ? (
+              <PublicLink
+                path={`/f/${encodeURIComponent(String(row.slug))}`}
+                openLabel={locale === "en" ? "View form" : "Voir le formulaire"}
+                en={locale === "en"}
+              />
+            ) : null}
+            <RecordAddons module={module} resource={resource} id={String(id)} />
+          </>
+        }
       />
       <div className="flex flex-col gap-4 p-4">
         <div className="flex min-w-0 flex-col gap-4">
