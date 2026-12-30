@@ -1,3 +1,5 @@
+"use client";
+
 import type { CSSProperties } from "react";
 
 import { APP_COLORS } from "@/lib/app-colors";
