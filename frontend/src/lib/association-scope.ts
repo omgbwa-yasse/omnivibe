@@ -61,7 +61,7 @@ export async function associationScope(slug: string, feature: string, rest = "")
     base: `${home}/${feature}`,
     crumbs: [
       { label: "Associations", href: "/apps/associations" },
-      { label: admin.association.name, href: home },
+      { label: admin.association.name, href: admin.can_manage ? `${home}/addons` : home },
     ],
   };
 }

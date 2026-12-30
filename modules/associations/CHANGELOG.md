@@ -6,6 +6,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [Sem
 
 ### Modifié
 - Depuis la fiche d'une association, seules ses propres données sont affichées.
+- Les add-ons ne s'affichent plus dans l'espace de l'association : l'administrateur les choisit depuis le menu « Add-ons », association par association.
 
 ## [0.1.0] — 2026-12-28
 

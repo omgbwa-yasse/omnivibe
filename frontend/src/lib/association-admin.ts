@@ -27,6 +27,7 @@ export const ASSOCIATION_ADMIN_MENU: MenuItem[] = [
     slug: "rules",
     short: "Accès",
   },
+  { href: "/apps/associations/addons", fr: "Add-ons", en: "Add-ons", slug: "addons", icon: "settings" },
   { href: "/apps/associations/types", fr: "Configuration", en: "Configuration", slug: "settings", icon: "settings" },
 ];
 

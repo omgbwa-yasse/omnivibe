@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ControlPanel } from "@/components/ui";
 import { getT } from "@/i18n/server";
-import { addonText } from "@/lib/association-addons";
+import { addonSlug, addonText } from "@/lib/association-addons";
 import { associationAdmin } from "@/lib/association-scope";
 
 import { AddonSwitch } from "./addon-switch";
@@ -33,8 +34,8 @@ export default async function AssociationAddonsPage({ params }: { params: Promis
       <ControlPanel
         crumbs={[
           { label: "Associations", href: "/apps/associations" },
-          { label: data.association.name, href: home },
-          { label: "Add-ons" },
+          { label: "Add-ons", href: "/apps/associations/addons" },
+          { label: data.association.name },
         ]}
       />
       <main className="flex flex-col gap-3 p-4">
@@ -51,14 +52,25 @@ export default async function AssociationAddonsPage({ params }: { params: Promis
                 <p className="text-sm text-muted">{a.text.hint}</p>
                 {note(a) && <p className="mt-0.5 text-xs text-muted">{note(a)}</p>}
               </div>
-              <AddonSwitch
-                association={data.association.id}
-                slug={slug}
-                addon={a.name}
-                label={a.text.name}
-                enabled={a.enabled}
-                disabled={a.blocked !== ""}
-              />
+              <div className="flex shrink-0 items-center gap-3">
+                {a.enabled && (
+                  <Link
+                    href={`${home}/${addonSlug(a.name)}`}
+                    className="btn-secondary"
+                    aria-label={`${en ? "Open" : "Ouvrir"} ${a.text.name}`}
+                  >
+                    {en ? "Open" : "Ouvrir"}
+                  </Link>
+                )}
+                <AddonSwitch
+                  association={data.association.id}
+                  slug={slug}
+                  addon={a.name}
+                  label={a.text.name}
+                  enabled={a.enabled}
+                  disabled={a.blocked !== ""}
+                />
+              </div>
             </li>
           ))}
         </ul>

@@ -14,11 +14,11 @@ type MemberHome = { accounts: AssociationMembership[] };
 
 export async function AssociationMemberPortal({
   slug,
-  admin,
+  adminHome,
 }: {
   slug?: string;
-  /** Administrator view of this association (its add-ons), shown above his own member space. */
-  admin?: { name: string; content: React.ReactNode };
+  /** Where an administrator who is not a member of this association is sent. */
+  adminHome?: string;
 }) {
   const { locale } = await getT();
   const en = locale === "en";
@@ -58,13 +58,7 @@ export async function AssociationMemberPortal({
         (account) => associationPortalSlug(account.association.name, account.association.id) === slug,
       )
     : undefined;
-  if (slug && admin && !selected)
-    return (
-      <>
-        <ControlPanel crumbs={[{ label: "Associations", href: "/apps/associations" }, { label: admin.name }]} />
-        <main className="p-4">{admin.content}</main>
-      </>
-    );
+  if (slug && adminHome && !selected) redirect(adminHome);
   if (slug && !portalNotInstalled && !selected) notFound();
   const accounts = selected ? [selected] : (home?.accounts ?? []);
   const primary = selected ?? accounts[0];
@@ -89,7 +83,6 @@ export async function AssociationMemberPortal({
         }
       />
       <main className="flex w-full flex-col gap-5 p-4">
-        {admin?.content}
         {portalNotInstalled ? (
           <EmptyState
             title={en ? "The member portal is not enabled" : "Le portail adhérent n’est pas activé"}
