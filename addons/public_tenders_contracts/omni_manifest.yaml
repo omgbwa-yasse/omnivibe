@@ -1,0 +1,15 @@
+# Add-on « Marchés publics et contrats » : le marché obtenu entre dans le registre des contrats (19), avenants compris.
+name: public_tenders_contracts
+label: Public tenders and contracts
+kind: addon
+parent: public_tenders
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [public_tenders, contracts]
+settings: []
+extension_points:
+  uses_services: [contracts.sign, contracts.amend]
+  adds_actions: [public_tenders.contracts.register_contract]
+own_tables: [ContractLink]

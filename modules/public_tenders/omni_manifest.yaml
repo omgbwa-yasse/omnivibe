@@ -1,0 +1,208 @@
+# Manifeste du module 148 Marchés publics (v0.1.0 : l'entreprise suit les avis et répond aux appels d'offres).
+# Pour un acheteur qui lance ses propres appels d'offres : add-on purchases_tender. docs/01 à 07.
+name: public_tenders
+number: 148
+label: Public tenders
+kind: module
+category: commercial
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: [contacts]
+  configured: []
+  addons: []
+  packs: []
+addons:
+  optional: [public_tenders_office, public_tenders_projects, public_tenders_sales, public_tenders_contracts]
+settings:
+  - {key: numbering.notice, code: P01, type: template, default: "AVI-{YYYY}-{SEQ:4}", scope: [entity], editable_by: public_tenders.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Format du numéro d'un avis}
+  - {key: numbering.bid, code: P02, type: template, default: "REP-{YYYY}-{SEQ:4}", scope: [entity], editable_by: public_tenders.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Format du numéro d'une réponse}
+  - {key: numbering.contract, code: P03, type: template, default: "MAR-{YYYY}-{SEQ:4}", scope: [entity], editable_by: public_tenders.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Format du numéro d'un marché}
+  - {key: numbering.statement, code: P04, type: template, default: "DEC-{YYYY}-{SEQ:4}", scope: [entity], editable_by: public_tenders.admin, lock_after_use: true, requires_tokens: [SEQ], section: numbering, label: Format du numéro d'un décompte}
+  - {key: decision.min_score, code: P05, type: integer, default: 60, min: 0, max: 100, scope: [organisation, entity], editable_by: public_tenders.admin, section: decision, label: Note minimale pour répondre sans justification (sur 100)}
+  - {key: decision.four_eyes, code: P06, type: boolean, default: true, scope: [organisation, entity], editable_by: public_tenders.admin, section: decision, label: La personne qui demande la décision ne la prend pas}
+  - {key: file.four_eyes, code: P07, type: boolean, default: true, scope: [organisation, entity], editable_by: public_tenders.admin, section: file, label: La personne qui prépare une pièce ne la contrôle pas}
+  - {key: submission.proof, code: P08, type: boolean, default: true, scope: [organisation, entity], editable_by: public_tenders.admin, section: file, label: Preuve de dépôt jointe obligatoire}
+  - {key: pricing.tax_rate, code: P09, type: decimal, default: "19.25", min: 0, max: 100, scope: [organisation, entity], editable_by: public_tenders.admin, section: pricing, label: Taux de taxe proposé (%)}
+  - {key: pricing.min_margin, code: P10, type: decimal, default: "10", min: 0, max: 99, scope: [organisation, entity], editable_by: public_tenders.admin, section: pricing, label: Marge minimale sans justification (%)}
+  - {key: alerts.days, code: P11, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity], editable_by: public_tenders.admin, section: deadlines, label: Alerte avant l'expiration d'un document ou d'une caution (jours)}
+  - {key: working_days, code: P12, type: choice, default: careful, choices: [careful, mon_fri, mon_sat], scope: [organisation, entity], editable_by: public_tenders.admin, section: deadlines, label: "Jours ouvrables : prudent (la date la plus tôt), lundi à vendredi, lundi à samedi"}
+reference_data: [RuleSet, PublicHoliday, PieceType, Criterion, LossReason]
+sequences:
+  - {name: notice, setting: numbering.notice, reset: yearly, gapless: true}
+  - {name: bid, setting: numbering.bid, reset: yearly, gapless: true}
+  - {name: contract, setting: numbering.contract, reset: yearly, gapless: true}
+  - {name: statement, setting: numbering.statement, reset: yearly, gapless: true}
+configuration_checks: [C01, C02, C03, C04]
+reports: {R01: dashboard}
+notifications: [N01, N02, N03, N04, N05, N06, N07, N08]
+scheduled_tasks:
+  - {name: public_tenders_daily, command: public_tenders_daily, schedule: "0 6 * * *"}
+default_positions: [bid_writer, bid_manager, decision_maker, contract_manager, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Notice:
+      actions:
+        view_notice: Consulter (Avis)
+        add_notice: Créer (Avis)
+        change_notice: Modifier, archiver (Avis)
+    Lot:
+      actions:
+        view_lot: Consulter (Lots)
+        add_lot: Créer (Lots)
+        change_lot: Modifier, archiver (Lots)
+    Buyer:
+      actions:
+        view_buyer: Consulter (Acheteurs)
+        add_buyer: Créer (Acheteurs)
+        change_buyer: Modifier, archiver (Acheteurs)
+    Watch:
+      actions:
+        view_watch: Consulter (Alertes)
+        add_watch: Créer (Alertes)
+        change_watch: Modifier, archiver (Alertes)
+    Bid:
+      actions:
+        view_bid: Consulter (Réponses)
+        add_bid: Créer (Réponses)
+        change_bid: Modifier, archiver (Réponses)
+        decide_bid: Transition « go »
+        submit_bid: Transition « submit »
+    Assessment:
+      actions:
+        view_assessment: Consulter (Grille de décision)
+        add_assessment: Créer (Grille de décision)
+        change_assessment: Modifier, archiver (Grille de décision)
+    Piece:
+      actions:
+        view_piece: Consulter (Pièces du dossier)
+        add_piece: Créer (Pièces du dossier)
+        change_piece: Modifier, archiver (Pièces du dossier)
+        check_piece: Transition « approve »
+    BidLot:
+      actions:
+        view_bidlot: Consulter (Lots répondus)
+        add_bidlot: Créer (Lots répondus)
+        change_bidlot: Modifier, archiver (Lots répondus)
+    PriceLine:
+      actions:
+        view_priceline: Consulter (Bordereau des prix)
+        add_priceline: Créer (Bordereau des prix)
+        change_priceline: Modifier, archiver (Bordereau des prix)
+    Partner:
+      actions:
+        view_partner: Consulter (Groupement et sous-traitants)
+        add_partner: Créer (Groupement et sous-traitants)
+        change_partner: Modifier, archiver (Groupement et sous-traitants)
+    Question:
+      actions:
+        view_question: Consulter (Questions à l'acheteur)
+        add_question: Créer (Questions à l'acheteur)
+        change_question: Modifier, archiver (Questions à l'acheteur)
+    Competitor:
+      actions:
+        view_competitor: Consulter (Ouverture des plis)
+        add_competitor: Créer (Ouverture des plis)
+        change_competitor: Modifier, archiver (Ouverture des plis)
+    Appeal:
+      actions:
+        view_appeal: Consulter (Recours)
+        add_appeal: Créer (Recours)
+        change_appeal: Modifier, archiver (Recours)
+        submit_bid: Transition « send »
+    VaultDocument:
+      actions:
+        view_vaultdocument: Consulter (Documents du coffre)
+        add_vaultdocument: Créer (Documents du coffre)
+        change_vaultdocument: Modifier, archiver (Documents du coffre)
+    PastProject:
+      actions:
+        view_pastproject: Consulter (Références)
+        add_pastproject: Créer (Références)
+        change_pastproject: Modifier, archiver (Références)
+    KeyPerson:
+      actions:
+        view_keyperson: Consulter (Personnel clé)
+        add_keyperson: Créer (Personnel clé)
+        change_keyperson: Modifier, archiver (Personnel clé)
+    Guarantee:
+      actions:
+        view_guarantee: Consulter (Cautions et garanties)
+        add_guarantee: Créer (Cautions et garanties)
+        change_guarantee: Modifier, archiver (Cautions et garanties)
+    Contract:
+      actions:
+        view_contract: Consulter (Marchés)
+        add_contract: Créer (Marchés)
+        change_contract: Modifier, archiver (Marchés)
+        decide_bid: Transition « terminate »
+    ServiceOrder:
+      actions:
+        view_serviceorder: Consulter (Ordres de service)
+        add_serviceorder: Créer (Ordres de service)
+        change_serviceorder: Modifier, archiver (Ordres de service)
+    Amendment:
+      actions:
+        view_amendment: Consulter (Avenants)
+        add_amendment: Créer (Avenants)
+        change_amendment: Modifier, archiver (Avenants)
+    Statement:
+      actions:
+        view_statement: Consulter (Décomptes)
+        add_statement: Créer (Décomptes)
+        change_statement: Modifier, archiver (Décomptes)
+    Acceptance:
+      actions:
+        view_acceptance: Consulter (Réceptions)
+        add_acceptance: Créer (Réceptions)
+        change_acceptance: Modifier, archiver (Réceptions)
+    PieceType:
+      actions:
+        view_piecetype: Consulter (Types de pièces)
+        add_piecetype: Créer (Types de pièces)
+        change_piecetype: Modifier, archiver (Types de pièces)
+    Criterion:
+      actions:
+        view_criterion: Consulter (Critères de décision)
+        add_criterion: Créer (Critères de décision)
+        change_criterion: Modifier, archiver (Critères de décision)
+    LossReason:
+      actions:
+        view_lossreason: Consulter (Motifs de perte)
+        add_lossreason: Créer (Motifs de perte)
+        change_lossreason: Modifier, archiver (Motifs de perte)
+    RuleSet:
+      actions:
+        view_ruleset: Consulter (Règles des pays)
+        add_ruleset: Créer (Règles des pays)
+        change_ruleset: Modifier, archiver (Règles des pays)
+    PublicHoliday:
+      actions:
+        view_publicholiday: Consulter (Jours fériés)
+        add_publicholiday: Créer (Jours fériés)
+        change_publicholiday: Modifier, archiver (Jours fériés)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - public_tenders.appeal.sent
+  - public_tenders.bid.cancelled
+  - public_tenders.bid.decision_asked
+  - public_tenders.bid.go
+  - public_tenders.bid.lost
+  - public_tenders.bid.no_go
+  - public_tenders.bid.submitted
+  - public_tenders.bid.won
+  - public_tenders.contract.moved
+  - public_tenders.contract.terminated
+  - public_tenders.guarantee.called
+  - public_tenders.guarantee.released
+  - public_tenders.notice.cancelled
+  - public_tenders.statement.approved
+  - public_tenders.statement.paid
+  - public_tenders.statement.sent
+  consumes: []

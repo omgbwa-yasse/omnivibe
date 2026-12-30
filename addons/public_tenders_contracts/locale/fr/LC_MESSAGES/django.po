@@ -1,0 +1,13 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Give the buyer a contact first: it is the other party."
+msgstr "Indiquez d'abord le contact de l'acheteur : c'est l'autre partie."
+
+msgid "This application is not enabled."
+msgstr "Cette application n'est pas activée."

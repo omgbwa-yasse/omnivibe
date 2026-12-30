@@ -1,0 +1,256 @@
+/* Editors of the office (module 147). Colours come from the theme tokens, in light and dark mode. */
+.office-text .ProseMirror {
+  outline: none;
+  min-height: 60vh;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.office-text .ProseMirror > * + * {
+  margin-top: 0.6em;
+}
+.office-text h1 {
+  font-size: 1.75em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.office-text h2 {
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.office-text h3 {
+  font-size: 1.12em;
+  font-weight: 700;
+}
+.office-text h4 {
+  font-weight: 700;
+}
+.office-text :is(h1, h2, h3, h4):not(:first-child) {
+  margin-top: 1.1em;
+}
+.office-text ul:not([data-type="taskList"]) {
+  list-style: disc;
+  padding-inline-start: 1.5em;
+}
+.office-text ol {
+  list-style: decimal;
+  padding-inline-start: 1.7em;
+}
+.office-text ul[data-type="taskList"] li {
+  display: flex;
+  gap: 0.5em;
+}
+.office-text ul[data-type="taskList"] li > label {
+  padding-top: 0.15em;
+}
+.office-text ul[data-type="taskList"] li > div {
+  flex: 1;
+  min-width: 0;
+}
+.office-text ul[data-type="taskList"] li[data-checked="true"] > div > p {
+  color: var(--office-muted, var(--color-muted));
+  text-decoration: line-through;
+}
+.office-text blockquote {
+  padding-inline-start: 1em;
+  border-inline-start: 3px solid currentColor;
+  opacity: 0.85;
+}
+.office-text a {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+.office-text pre,
+.office-text :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: rgb(120 130 150 / 0.15);
+  border-radius: 4px;
+}
+.office-text pre {
+  padding: 0.7em 0.9em;
+  white-space: pre-wrap;
+}
+.office-text :not(pre) > code {
+  padding: 0.1em 0.3em;
+}
+.office-text hr {
+  margin-block: 1.2em;
+  border-top: 1px solid currentColor;
+  opacity: 0.35;
+}
+.office-text img {
+  max-width: 100%;
+  height: auto;
+}
+.office-text .ProseMirror-selectednode {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+.office-text .tableWrapper {
+  overflow-x: auto;
+}
+.office-text table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.office-text :is(td, th) {
+  position: relative;
+  padding: 0.35em 0.5em;
+  border: 1px solid #9aa4b5;
+  text-align: start;
+  vertical-align: top;
+}
+.office-text th {
+  font-weight: 700;
+  background: rgb(120 130 150 / 0.14);
+}
+.office-text .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-brand);
+  opacity: 0.15;
+  pointer-events: none;
+}
+.office-text .column-resize-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -2px;
+  width: 4px;
+  background: var(--color-brand);
+}
+.office-text [data-page-break] {
+  position: relative;
+  height: 1.5rem;
+  border-bottom: 1px dashed #9aa4b5;
+}
+.office-text .ProseMirror > p.is-empty:only-child::before {
+  content: attr(data-placeholder);
+}
+.office-text [data-resize-handle] {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-brand);
+  border: 2px solid #fff;
+}
+.office-caret {
+  position: relative;
+  margin-inline: -1px;
+  border-inline-start: 2px solid var(--caret);
+}
+.office-caret > span {
+  position: absolute;
+  top: -1.35em;
+  inset-inline-start: -2px;
+  padding: 0 0.35em;
+  border-radius: 3px 3px 3px 0;
+  background: var(--caret);
+  color: #fff;
+  font: 600 11px/1.5 var(--font-sans);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+.office-commented {
+  background: rgb(245 158 11 / 0.28);
+  cursor: pointer;
+}
+.office-suggested {
+  background: rgb(22 163 74 / 0.22);
+  border-bottom: 2px dotted #16a34a;
+  cursor: pointer;
+}
+/* A page is always white paper, whatever the theme of the screen. */
+.office-page {
+  background: #fff;
+  color: #17202e;
+  color-scheme: light;
+  --office-muted: #5b6678;
+  box-shadow: var(--shadow-md);
+}
+
+@media print {
+  body.office-printing > *:not(.office-print-root) {
+    display: none !important;
+  }
+  body.office-printing {
+    background: #fff;
+  }
+  .office-print-root {
+    color: #000;
+    font-size: 11pt;
+  }
+  .office-print-root [data-page-break] {
+    height: 0;
+    border: 0;
+    break-after: page;
+  }
+  .office-print-root :is(h1, h2, h3, h4) {
+    break-after: avoid;
+  }
+  .office-print-root :is(tr, img) {
+    break-inside: avoid;
+  }
+}
+.office-print-root {
+  display: none;
+}
+@media print {
+  .office-print-root {
+    display: block;
+  }
+}
+
+/* Slides: a fixed 1280 × 720 drawing, enlarged or reduced as a whole. */
+.office-slide {
+  position: relative;
+  overflow: hidden;
+  color-scheme: light;
+  --office-muted: inherit;
+}
+.office-box {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  position: relative;
+}
+.office-box .ProseMirror {
+  min-height: 0;
+  line-height: inherit;
+}
+.office-box-shape :is(p, h3) {
+  text-align: center;
+}
+.office-box :is(ul, ol) > li + li,
+.office-box > * + *,
+.office-box .ProseMirror > * + * {
+  margin-top: 0.4em;
+}
+.office-box a {
+  color: inherit;
+}
+.office-box ul:not([data-type="taskList"]) {
+  list-style: disc;
+  padding-inline-start: 1.2em;
+}
+.office-box > *,
+.office-box .ProseMirror {
+  flex: none;
+}
+.office-print-root .office-slide {
+  break-after: page;
+  print-color-adjust: exact;
+}
+@keyframes office-fade {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,14 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#, python-format
+msgid "Public contract %(n)s, %(b)s"
+msgstr "Marché public %(n)s, %(b)s"
+
+msgid "This application is not enabled."
+msgstr "Cette application n'est pas activée."

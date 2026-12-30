@@ -1,0 +1,32 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Give the buyer a contact first: it is the customer."
+msgstr "Indiquez d'abord le contact de l'acheteur : c'est le client."
+
+msgid "Nothing to invoice."
+msgstr "Rien à facturer."
+
+msgid "Only an approved statement is invoiced."
+msgstr "Seul un décompte approuvé se facture."
+
+msgid "Advance"
+msgstr "Avance de démarrage"
+
+#, python-format
+msgid "Work done until %(d)s"
+msgstr "Travaux exécutés jusqu'au %(d)s"
+
+msgid "The retention is claimed after the final acceptance."
+msgstr "La retenue se réclame après la réception définitive."
+
+msgid "Release of the retention"
+msgstr "Restitution de la retenue de garantie"
+
+msgid "This application is not enabled."
+msgstr "Cette application n'est pas activée."

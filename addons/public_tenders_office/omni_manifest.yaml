@@ -1,0 +1,16 @@
+# Add-on « Marchés publics dans Bureau » : une pièce du dossier s'écrit dans Word ou Notes, le bordereau des prix s'ouvre
+# dans Excel. Les droits restent ceux de la réponse.
+name: public_tenders_office
+label: Public tenders in Office
+kind: addon
+parent: public_tenders
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [public_tenders, office]
+settings: []
+extension_points:
+  uses_services: [office.SOURCES, public_tenders.PIECE_FILES, public_tenders.read_prices]
+  adds_actions: [public_tenders.pieces.write_online, public_tenders.bids.open_prices]
+own_tables: []

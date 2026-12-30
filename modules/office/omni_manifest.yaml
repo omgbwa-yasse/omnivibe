@@ -1,0 +1,84 @@
+# Manifeste du module 147 Bureau (v0.1.0 : documents personnels, dossiers, partage, édition à plusieurs, commentaires,
+# suggestions, versions). Les éditeurs sont des add-ons : Notes, Word, Excel, PowerPoint. docs/01 à 07.
+name: office
+number: 147
+label: Office
+kind: module
+category: collaboration
+version: 0.1.0
+edition: community
+license: LGPL-3.0-or-later
+requires:
+  modules: []
+  configured: []
+  addons: []
+  packs: []
+addons:
+  optional: [office_notes, office_word, office_sheets, office_slides, office_workplaces]
+settings:
+  - {key: quota_mb, code: P01, type: integer, default: 2048, min: 10, max: 1048576, scope: [organisation, entity], editable_by: office.admin, section: quotas, label: Stockage par personne (Mo)}
+  - {key: max_file_mb, code: P02, type: integer, default: 50, min: 1, max: 2048, scope: [organisation, entity], editable_by: office.admin, section: quotas, label: Taille maximale d'un fichier (Mo)}
+  - {key: trash_days, code: P03, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity], editable_by: office.admin, section: general, label: Durée de la corbeille avant purge (jours)}
+  - {key: auto_version_minutes, code: P04, type: integer, default: 10, min: 1, max: 1440, scope: [organisation, entity], editable_by: office.admin, section: versions, label: Une version automatique au plus toutes les N minutes}
+  - {key: max_auto_versions, code: P05, type: integer, default: 100, min: 5, max: 1000, scope: [organisation, entity], editable_by: office.admin, section: versions, label: Versions automatiques gardées par document}
+  - {key: links_enabled, code: P06, type: boolean, default: true, scope: [organisation, entity], editable_by: office.admin, section: sharing, label: Partage par lien autorisé}
+  - {key: link_max_days, code: P07, type: integer, default: 30, min: 1, max: 365, scope: [organisation, entity], editable_by: office.admin, section: sharing, label: Durée maximale d'un lien (jours)}
+  - {key: anonymous_links, code: P08, type: boolean, default: true, scope: [organisation, entity], editable_by: office.admin, section: sharing, label: Un lien peut être ouvert sans compte Omni (lecture seule)}
+reference_data: [Template]
+configuration_checks: [C01]
+reports: {R01: dashboard}
+notifications: [N01, N02, N03]
+scheduled_tasks:
+  - {name: office_daily, command: office_daily, schedule: "30 3 * * *"}
+default_positions: [member, module_admin]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Document:
+      actions:
+        view_document: Consulter (Documents)
+        add_document: Créer (Documents)
+        change_document: Modifier, archiver (Documents)
+        share_document: Action « share_document »
+        transfer_document: Action « transfer_document »
+    Folder:
+      actions:
+        view_folder: Consulter (Dossiers)
+        add_folder: Créer (Dossiers)
+        change_folder: Modifier, archiver (Dossiers)
+    Version:
+      actions:
+        view_version: Consulter (Versions)
+        add_version: Créer (Versions)
+        change_version: Modifier, archiver (Versions)
+    Comment:
+      actions:
+        view_comment: Consulter (Commentaires)
+        add_comment: Créer (Commentaires)
+        change_comment: Modifier, archiver (Commentaires)
+    Share:
+      actions:
+        view_share: Consulter (Partages)
+        add_share: Créer (Partages)
+        change_share: Modifier, archiver (Partages)
+    ShareLink:
+      actions:
+        view_sharelink: Consulter (Liens de partage)
+        add_sharelink: Créer (Liens de partage)
+        change_sharelink: Modifier, archiver (Liens de partage)
+    Template:
+      actions:
+        view_template: Consulter (Modèles de documents)
+        add_template: Créer (Modèles de documents)
+        change_template: Modifier, archiver (Modèles de documents)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits:
+  - office.comment.added
+  - office.document.changed
+  - office.document.shared
+  - office.documents.transferred
+  consumes: []

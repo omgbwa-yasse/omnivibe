@@ -1,0 +1,405 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "The deadline comes after the publication."
+msgstr "La date limite vient après la publication."
+
+msgid "The bids are opened after the deadline."
+msgstr "L'ouverture des plis vient après la date limite."
+
+msgid "An amount is never negative."
+msgstr "Un montant n'est jamais négatif."
+
+msgid "Give at least one word, a category, a region or an amount."
+msgstr "Indiquez au moins un mot, une catégorie, une région ou un montant."
+
+msgid "The notice of a response does not change."
+msgstr "L'avis d'une réponse ne change pas."
+
+msgid "This response is no longer in preparation: reopen it first."
+msgstr "Cette réponse n'est plus en préparation : rouvrez-la d'abord."
+
+msgid "This lot belongs to another notice."
+msgstr "Ce lot appartient à un autre avis."
+
+msgid "The decision is already taken."
+msgstr "La décision est déjà prise."
+
+msgid "A score is between 0 and 5."
+msgstr "Une note va de 0 à 5."
+
+msgid "Score every criterion of the grid first."
+msgstr "Notez d'abord tous les critères de la grille."
+
+msgid "The person who asks for the decision does not take it."
+msgstr "La personne qui demande la décision ne la prend pas."
+
+msgid "The deadline of this notice is past."
+msgstr "La date limite de cet avis est passée."
+
+msgid "The score is too low or an eliminatory criterion is at 0: write why you answer anyway."
+msgstr "La note est trop basse ou un critère éliminatoire est à 0 : écrivez pourquoi vous répondez quand même."
+
+msgid "The document expires before it is issued."
+msgstr "Le document expire avant sa délivrance."
+
+msgid "This document of the vault is archived."
+msgstr "Ce document du coffre est archivé."
+
+msgid "Attach the file or choose a document of the vault."
+msgstr "Joignez le fichier ou choisissez un document du coffre."
+
+msgid "The person who prepared a document does not check it."
+msgstr "La personne qui a préparé une pièce ne la contrôle pas."
+
+msgid "The margin is under the minimum: a person who may decide writes why it is accepted."
+msgstr "La marge est sous le minimum : une personne qui peut décider écrit pourquoi elle est acceptée."
+
+msgid "Quantity above zero, cost and price never negative."
+msgstr "Quantité supérieure à zéro, coût et prix jamais négatifs."
+
+msgid "A margin is between 0 and 99 %."
+msgstr "Une marge va de 0 à 99 %."
+
+msgid "A share is between 0 and 100 %."
+msgstr "Une part va de 0 à 100 %."
+
+msgid "Choose the subcontractor."
+msgstr "Choisissez le sous-traitant."
+
+msgid "Choose a response or a contract."
+msgstr "Choisissez une réponse ou un marché."
+
+msgid "A bid bond belongs to a response, the other guarantees to a contract."
+msgstr "Une caution de soumission va avec une réponse, les autres garanties avec un marché."
+
+msgid "The amount is above zero."
+msgstr "Le montant est supérieur à zéro."
+
+msgid "The guarantee expires before it is issued."
+msgstr "La garantie expire avant sa délivrance."
+
+msgid "Give the reference, the date of issue and the end of validity."
+msgstr "Indiquez la référence, la date de délivrance et la fin de validité."
+
+msgid "Write the date and the time, for example 15/03/2027 09:30."
+msgstr "Écrivez la date et l'heure, par exemple 15/03/2027 09:30."
+
+msgid "Write the number of the receipt or of the online deposit."
+msgstr "Écrivez le numéro du récépissé ou du dépôt en ligne."
+
+msgid "This date is in the future."
+msgstr "Cette date est dans le futur."
+
+msgid "Attach the proof of deposit to the response."
+msgstr "Joignez la preuve de dépôt à la réponse."
+
+msgid "The result comes after the deposit."
+msgstr "Le résultat vient après le dépôt."
+
+msgid "Give the amount of the award."
+msgstr "Indiquez le montant attribué."
+
+msgid "Choose the reason of the loss."
+msgstr "Choisissez le motif de la perte."
+
+#, python-format
+msgid "Lost: %(t)s"
+msgstr "Perdu : %(t)s"
+
+msgid "The response is not submitted yet."
+msgstr "La réponse n'est pas encore déposée."
+
+msgid "Record the result first."
+msgstr "Enregistrez d'abord le résultat."
+
+msgid "An appeal states a fact and the rule that was broken."
+msgstr "Un recours expose un fait et la règle qui n'a pas été respectée."
+
+msgid "This contract is closed."
+msgstr "Ce marché est terminé."
+
+msgid "A service order comes after the previous one."
+msgstr "Un ordre de service vient après le précédent."
+
+msgid "A statement sent is no longer changed."
+msgstr "Un décompte envoyé ne se modifie plus."
+
+msgid "The deductions exceed the amount of the period."
+msgstr "Les retenues dépassent le montant de la période."
+
+msgid "The reservations are lifted afterwards."
+msgstr "Les réserves sont levées après la réception."
+
+msgid "Final acceptance: ask for the retention and the bonds back"
+msgstr "Réception définitive : demandez la restitution de la retenue et des cautions"
+
+msgid "The answer comes after the question."
+msgstr "La réponse vient après la question."
+
+msgid "Attach an Excel (.xlsx) or CSV file to this record first."
+msgstr "Joignez d'abord un fichier Excel (.xlsx) ou CSV à cette fiche."
+
+msgid "The file needs the columns « description » and « quantity »."
+msgstr "Le fichier doit avoir les colonnes « désignation » et « quantité »."
+
+#, python-format
+msgid "New call for tenders: %(t)s"
+msgstr "Nouvel appel d'offres : %(t)s"
+
+msgid "This notice is set aside or cancelled."
+msgstr "Cet avis est écarté ou annulé."
+
+msgid "A response to this notice is already open."
+msgstr "Une réponse à cet avis est déjà ouverte."
+
+msgid "A rate is between 0 and 100."
+msgstr "Un taux va de 0 à 100."
+
+#, python-format
+msgid "You are in charge of the response %(t)s"
+msgstr "Vous êtes responsable de la réponse %(t)s"
+
+#, python-format
+msgid "Go: we answer %(t)s"
+msgstr "Décision : nous répondons à %(t)s"
+
+#, python-format
+msgid "No go: we do not answer %(t)s"
+msgstr "Décision : nous ne répondons pas à %(t)s"
+
+msgid "Put this document back to « to do » before changing it."
+msgstr "Remettez cette pièce « à faire » avant de la modifier."
+
+msgid "No price: fill in the price schedule"
+msgstr "Aucun prix : remplissez le bordereau des prix"
+
+msgid "Choose the lots answered"
+msgstr "Choisissez les lots auxquels vous répondez"
+
+msgid "The file is complete."
+msgstr "Le dossier est complet."
+
+msgid "Above the maximum retention."
+msgstr "Au-dessus du maximum de la retenue."
+
+#, python-format
+msgid "The deadline was %(d)s: this deposit is late."
+msgstr "La date limite était le %(d)s : ce dépôt est en retard."
+
+#, python-format
+msgid "Response submitted: %(t)s"
+msgstr "Offre déposée : %(t)s"
+
+#, python-format
+msgid "Won: %(t)s"
+msgstr "Gagné : %(t)s"
+
+msgid "ask for the bid bond back"
+msgstr "demandez la restitution de la caution de soumission"
+
+#, python-format
+msgid "Cancelled: %(t)s"
+msgstr "Annulé : %(t)s"
+
+msgid "The kind of a service order does not change."
+msgstr "Le type d'un ordre de service ne change pas."
+
+msgid "days late"
+msgstr "jours de retard"
+
+msgid "penalties"
+msgstr "pénalités"
+
+msgid "The advance is already claimed."
+msgstr "L'avance est déjà demandée."
+
+msgid "No penalty on an advance."
+msgstr "Pas de pénalité sur une avance."
+
+msgid "The contract has not started."
+msgstr "Le marché n'a pas démarré."
+
+msgid "The statements would exceed the amount of the contract."
+msgstr "Les décomptes dépasseraient le montant du marché."
+
+#, python-format
+msgid "Statement %(n)s paid"
+msgstr "Décompte %(n)s payé"
+
+msgid "The provisional acceptance comes first."
+msgstr "La réception provisoire vient d'abord."
+
+msgid "The contract is not in progress."
+msgstr "Le marché n'est pas en cours."
+
+msgid "An acceptance recorded is no longer changed, except its reservations."
+msgstr "Une réception enregistrée ne se modifie plus, sauf ses réserves."
+
+#, python-format
+msgid "Provisional acceptance: warranty until %(d)s"
+msgstr "Réception provisoire : garantie jusqu'au %(d)s"
+
+msgid "Deadline past"
+msgstr "Date limite passée"
+
+msgid "There is already a winner."
+msgstr "Il y a déjà un attributaire."
+
+msgid "already known"
+msgstr "déjà connus"
+
+msgid "errors"
+msgstr "erreurs"
+
+msgid "updated"
+msgstr "mis à jour"
+
+#, python-format
+msgid "« %(t)s » is no longer valid on %(d)s, day of the deadline."
+msgstr "« %(t)s » n'est plus valable le %(d)s, jour de la date limite."
+
+#, python-format
+msgid "Document not checked: %(t)s"
+msgstr "Pièce non contrôlée : %(t)s"
+
+msgid "The shares of the group do not add up to 100 %"
+msgstr "Les parts du groupement ne font pas 100 %"
+
+msgid "The group needs one leader"
+msgstr "Le groupement doit avoir un seul mandataire"
+
+#, python-format
+msgid "A performance bond is between %(a)s and %(b)s %% of the contract."
+msgstr "Une caution définitive est comprise entre %(a)s et %(b)s %% du marché."
+
+#, python-format
+msgid "appeal possible until %(d)s"
+msgstr "recours possible jusqu'au %(d)s"
+
+msgid "Unreadable date."
+msgstr "Date illisible."
+
+#, python-format
+msgid "The advance is limited to %(n)s %%."
+msgstr "L'avance est limitée à %(n)s %%."
+
+#, python-format
+msgid "The retention is limited to %(n)s %%."
+msgstr "La retenue est limitée à %(n)s %%."
+
+#, python-format
+msgid "The contract is « %(s)s »: this order is not possible."
+msgstr "Le marché est « %(s)s » : cet ordre n'est pas possible."
+
+#, python-format
+msgid "The advance of this contract is limited to %(n)s."
+msgstr "L'avance de ce marché est limitée à %(n)s."
+
+msgid "Reservations are not lifted yet."
+msgstr "Des réserves ne sont pas encore levées."
+
+#, python-format
+msgid "Late: %(t)s"
+msgstr "En retard : %(t)s"
+
+#, python-format
+msgid "To renew: %(t)s, valid until %(d)s"
+msgstr "À renouveler : %(t)s, valable jusqu'au %(d)s"
+
+#, python-format
+msgid "Guarantee %(t)s ends on %(d)s"
+msgstr "La garantie %(t)s se termine le %(d)s"
+
+#, python-format
+msgid "Last day to send the appeal: %(d)s"
+msgstr "Dernier jour pour envoyer le recours : %(d)s"
+
+#, python-format
+msgid "%(t)s ends on %(d)s"
+msgstr "%(t)s se termine le %(d)s"
+
+#, python-format
+msgid "Warranty over: ask for the final acceptance of %(t)s"
+msgstr "Garantie terminée : demandez la réception définitive de %(t)s"
+
+msgid "simulation"
+msgstr "simulation"
+
+msgid "import"
+msgstr "import"
+
+#, python-format
+msgid "Column missing: %(t)s."
+msgstr "Colonne manquante : %(t)s."
+
+#, python-format
+msgid "Document no longer valid on the deadline: %(t)s"
+msgstr "Document périmé à la date limite : %(t)s"
+
+#, python-format
+msgid "Bid bond of %(a)s missing, valid until %(d)s at least"
+msgstr "Caution de soumission de %(a)s manquante, valable au moins jusqu'au %(d)s"
+
+#, python-format
+msgid "The penalties are limited to %(n)s."
+msgstr "Les pénalités sont limitées à %(n)s."
+
+#, python-format
+msgid "The warranty runs until %(d)s."
+msgstr "La garantie court jusqu'au %(d)s."
+
+#, python-format
+msgid "%(n)s day(s) left to submit %(t)s"
+msgstr "%(n)s jour(s) restant(s) pour déposer %(t)s"
+
+msgid "This file cannot be read."
+msgstr "Ce fichier ne peut pas être lu."
+
+#, python-format
+msgid "line %(n)s: reference, subject or deadline unreadable"
+msgstr "ligne %(n)s : référence, objet ou date limite illisible"
+
+#, python-format
+msgid "New deadline for %(t)s: %(d)s"
+msgstr "Nouvelle date limite pour %(t)s : %(d)s"
+
+#, python-format
+msgid "line %(n)s: %(e)s"
+msgstr "ligne %(n)s : %(e)s"
+
+#, python-format
+msgid "line %(n)s: quantity unreadable"
+msgstr "ligne %(n)s : quantité illisible"
+
+msgid "Price schedule"
+msgstr "Bordereau des prix"
+
+msgid "Applicable rules"
+msgstr "Règles applicables"
+
+msgid "Keep at least one active set of rules."
+msgstr "Gardez au moins un jeu de règles actif."
+
+msgid "Decision grid"
+msgstr "Grille de décision"
+
+msgid "Keep at least one active decision criterion."
+msgstr "Gardez au moins un critère de décision actif."
+
+msgid "Rules checked"
+msgstr "Règles vérifiées"
+
+msgid "Compare the rates and deadlines with the texts in force, then tick « checked »."
+msgstr "Comparez les taux et délais avec les textes en vigueur, puis cochez « vérifié »."
+
+msgid "Public holidays"
+msgstr "Jours fériés"
+
+msgid "Add the movable public holidays of the year: they count in the appeal deadlines."
+msgstr "Ajoutez les jours fériés mobiles de l'année : ils comptent dans les délais de recours."

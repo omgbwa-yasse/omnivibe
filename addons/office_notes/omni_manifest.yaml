@@ -1,0 +1,13 @@
+# Add-on « Notes » du module 147 Bureau : notes rapides, listes à cocher, couleurs, étiquettes, notes épinglées.
+name: office_notes
+label: Notes
+kind: addon
+parent: office
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [office]
+settings: []
+extension_points:
+  uses_services: [office.kinds.register]

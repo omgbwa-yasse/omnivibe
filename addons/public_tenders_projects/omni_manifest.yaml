@@ -1,0 +1,15 @@
+# Add-on « Marchés publics et projets » : le projet d'exécution se crée depuis le marché obtenu.
+name: public_tenders_projects
+label: Public tenders and projects
+kind: addon
+parent: public_tenders
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [public_tenders, projects]
+settings: []
+extension_points:
+  uses_services: [projects.create_project]
+  adds_actions: [public_tenders.contracts.create_project]
+own_tables: [ProjectLink]

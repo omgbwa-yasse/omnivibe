@@ -1,0 +1,14 @@
+# Add-on « Word » du module 147 Bureau : textes mis en page (styles, tableaux, images, en-têtes, sauts de page),
+# import et export .docx, impression et PDF.
+name: office_word
+label: Word documents
+kind: addon
+parent: office
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [office]
+settings: []
+extension_points:
+  uses_services: [office.kinds.register]

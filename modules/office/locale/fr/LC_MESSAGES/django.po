@@ -1,0 +1,196 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Record of another application this document belongs to"
+msgstr "Fiche d'une autre application à laquelle ce document appartient"
+
+msgid "This document is in the trash."
+msgstr "Ce document est dans la corbeille."
+
+msgid "Tags are texts."
+msgstr "Les étiquettes sont des textes."
+
+msgid "The type of a document does not change."
+msgstr "Le type d'un document ne change pas."
+
+msgid "The editor of this document is not installed."
+msgstr "L'éditeur de ce document n'est pas installé."
+
+msgid "This document is too long."
+msgstr "Ce document est trop long."
+
+msgid "Only PNG, JPEG, GIF and WebP pictures are accepted."
+msgstr "Seules les images PNG, JPEG, GIF et WebP sont acceptées."
+
+msgid "File"
+msgstr "Fichier"
+
+msgid "This document is already open in an editor."
+msgstr "Ce document est déjà ouvert dans un éditeur."
+
+msgid "No installed editor opens this type of file."
+msgstr "Aucun éditeur installé n'ouvre ce type de fichier."
+
+msgid "This document has no original file."
+msgstr "Ce document n'a pas de fichier d'origine."
+
+msgid "This document cannot be exported in this format."
+msgstr "Ce document ne peut pas être exporté dans ce format."
+
+msgid "This document is managed by another application."
+msgstr "Ce document est géré par une autre application."
+
+msgid "Put the document in the trash first."
+msgstr "Mettez d'abord le document à la corbeille."
+
+msgid "Choose a document or a folder."
+msgstr "Choisissez un document ou un dossier."
+
+msgid "Choose a person, a unit or the whole entity."
+msgstr "Choisissez une personne, une unité ou toute l'entité."
+
+msgid "This person already owns it."
+msgstr "Cette personne en est déjà propriétaire."
+
+msgid "The end date is past."
+msgstr "La date de fin est passée."
+
+msgid "Already shared: change the existing right."
+msgstr "Déjà partagé : modifiez le droit existant."
+
+#, python-format
+msgid "%(who)s shared « %(doc)s » with you"
+msgstr "%(who)s a partagé « %(doc)s » avec vous"
+
+msgid "The rights of this document come from another application."
+msgstr "Les droits de ce document viennent d'une autre application."
+
+msgid "Links are not allowed in this entity."
+msgstr "Les liens ne sont pas permis dans cette entité."
+
+msgid "Unknown right."
+msgstr "Droit inconnu."
+
+msgid "This change is too large."
+msgstr "Cette modification est trop volumineuse."
+
+msgid "Give this version a name."
+msgstr "Donnez un nom à cette version."
+
+msgid "Only documents open in an editor have versions."
+msgstr "Seuls les documents ouverts dans un éditeur ont des versions."
+
+msgid "Unknown version."
+msgstr "Version inconnue."
+
+msgid "Write a comment first."
+msgstr "Écrivez d'abord un commentaire."
+
+msgid "This action is not possible here."
+msgstr "Cette action n'est pas possible ici."
+
+msgid "This type of document is not written from a text."
+msgstr "Ce type de document ne s'écrit pas à partir d'un texte."
+
+msgid "Write a text first."
+msgstr "Écrivez d'abord un texte."
+
+msgid "Choose two different people."
+msgstr "Choisissez deux personnes différentes."
+
+msgid "This person does not work in the entity."
+msgstr "Cette personne ne travaille pas dans l'entité."
+
+#, python-format
+msgid "File too large (max %(n)s MB)."
+msgstr "Fichier trop lourd (%(n)s Mo au plus)."
+
+#, python-format
+msgid "Your office is full (%(n)s MB). Empty your trash or ask for more room."
+msgstr ""
+"Votre bureau est plein (%(n)s Mo). Videz la corbeille ou demandez plus de "
+"place."
+
+msgid "Move a folder only among your own folders."
+msgstr "Déplacez un dossier uniquement parmi vos propres dossiers."
+
+msgid "A folder cannot be inside itself."
+msgstr "Un dossier ne peut pas se trouver dans lui-même."
+
+msgid "Too many folder levels."
+msgstr "Trop de niveaux de dossiers."
+
+msgid "Only the owner moves a document, among their own folders."
+msgstr "Seul le propriétaire déplace un document, parmi ses propres dossiers."
+
+#, python-format
+msgid "Choose between 1 and %(n)s days."
+msgstr "Choisissez entre 1 et %(n)s jours."
+
+msgid "Unknown thread."
+msgstr "Fil inconnu."
+
+msgid "This thread is closed."
+msgstr "Ce fil est fermé."
+
+#, python-format
+msgid "%(who)s mentioned you in « %(doc)s »"
+msgstr "%(who)s vous a mentionné dans « %(doc)s »"
+
+#, python-format
+msgid "%(who)s commented « %(doc)s »"
+msgstr "%(who)s a commenté « %(doc)s »"
+
+msgid "Text written by an application"
+msgstr "Texte écrit par une application"
+
+msgid "Untitled"
+msgstr "Sans titre"
+
+msgid "This content cannot be read by the editor."
+msgstr "L'éditeur ne peut pas lire ce contenu."
+
+msgid "This file is damaged or protected: it stays available for download."
+msgstr ""
+"Ce fichier est abîmé ou protégé : il reste disponible au téléchargement."
+
+#, python-format
+msgid "Version %(n)s restored"
+msgstr "Version %(n)s restaurée"
+
+#, python-format
+msgid "Copy of %(n)s"
+msgstr "Copie de %(n)s"
+
+#, python-format
+msgid "Documents of %(n)s"
+msgstr "Documents de %(n)s"
+
+msgid "Editors"
+msgstr "Éditeurs"
+
+msgid "Install at least one editor (Notes, Word, Excel, PowerPoint)."
+msgstr "Installez au moins un éditeur (Notes, Word, Excel, PowerPoint)."
+
+msgid "Choose the type of the document."
+msgstr "Choisissez le type du document."
+
+msgid "Not found"
+msgstr "Introuvable"
+
+msgid "Download is not allowed on this link."
+msgstr "Le téléchargement n'est pas permis avec ce lien."
+
+msgid "Unreadable change."
+msgstr "Modification illisible."
+
+msgid "This link is no longer valid."
+msgstr "Ce lien n'est plus valable."
+
+msgid "Sign in to Omni to open this link."
+msgstr "Connectez-vous à Omni pour ouvrir ce lien."

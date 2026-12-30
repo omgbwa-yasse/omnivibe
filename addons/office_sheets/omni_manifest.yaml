@@ -1,0 +1,14 @@
+# Add-on « Excel » du module 147 Bureau : feuilles de calcul (formules, formats, tris, filtres, graphiques),
+# import .xlsx et .csv, export .xlsx et .csv, impression et PDF.
+name: office_sheets
+label: Excel spreadsheets
+kind: addon
+parent: office
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [office]
+settings: []
+extension_points:
+  uses_services: [office.kinds.register]

@@ -1,0 +1,26 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Install the Word or Notes editor first."
+msgstr "Installez d'abord l'éditeur Word ou Notes."
+
+msgid "Install the Excel editor first."
+msgstr "Installez d'abord l'éditeur Excel."
+
+msgid "Prices"
+msgstr "Prix"
+
+#, python-format
+msgid "Prices of %(t)s"
+msgstr "Prix de %(t)s"
+
+msgid "This document stays in its response: nothing to send back."
+msgstr "Ce document reste dans sa réponse : il n'y a rien à renvoyer."
+
+msgid "This application is not enabled."
+msgstr "Cette application n'est pas activée."

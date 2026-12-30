@@ -1,0 +1,22 @@
+# Bureau — Administration
+
+## Mise en route
+1. Installez le module, puis au moins un éditeur depuis la Marketplace.
+2. Vérifiez P01 et P02 avec la place disponible : place par personne × nombre de personnes.
+3. Décidez du partage par lien (P06, P08) et de sa durée (P07).
+4. Donnez aux postes les droits du module, puis `office.transfer_document` à la personne qui gère les départs.
+5. Planifiez `python manage.py office_daily` chaque nuit.
+
+Pour une entité créée avant l'installation d'un éditeur, installez ses modèles avec `python manage.py omni_defaults --module office_word` (de même pour les autres).
+
+## Plusieurs processus serveur
+La présence et les curseurs passent par le cache Django. Avec plusieurs processus, utilisez un cache partagé (Redis) ; sinon chacun ne voit que les personnes servies par le même processus. Les textes, eux, passent par la base et ne sont pas concernés.
+
+## Départ d'une personne
+Dans `/office`, **Transférer** donne ses documents à une autre personne. Les partages restent en place. Vous n'accédez pas au contenu.
+
+## Stockage
+Les fichiers suivent l'espace de stockage choisi pour l'application (serveur, NAS) et ses copies de sécurité.
+
+## Ajouter un éditeur
+Un add-on appelle `modules.office.kinds.register` avec un contenu vide, sa validation, son texte et ses formats. Une application qui possède ses propres documents les ouvre ici en ajoutant une entrée à `modules.office.services.SOURCES` : elle donne les droits et reprend le contenu (exemple : `addons/office_workplaces`).

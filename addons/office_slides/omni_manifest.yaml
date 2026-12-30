@@ -1,0 +1,14 @@
+# Add-on « PowerPoint » du module 147 Bureau : présentations (dispositions, thèmes, formes, images, tableaux,
+# graphiques, notes de l'orateur), mode présentation, import et export .pptx, impression et PDF.
+name: office_slides
+label: PowerPoint presentations
+kind: addon
+parent: office
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [office]
+settings: []
+extension_points:
+  uses_services: [office.kinds.register]

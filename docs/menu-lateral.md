@@ -133,6 +133,7 @@ Notation : **Épinglés** (★ = bouton de création mis en avant) · **Catégor
 | Assistant `/assistant` | Conversation · Compétences | — | C |
 | Workflows `/apps/workflows` | Demandes · Étapes à décider · Circuits · ★ Nouvelle demande | **Demandes** : Listes de contrôle, Signatures, Pièces, Observateurs, Journal · **Délégations** : Délégations et intérims, Liens de décision externe · **Automatisations** : Déclencheurs, Versions, Exécutions | S · C (Catégories, Calendriers ouvrés, Jours fériés) |
 | Espaces de travail `/apps/workplaces` | Espaces · Fil d'activité · Documents · Conversations | **Membres** : Membres, Groupes, Invitations, Demandes d'adhésion · **Documents** : Dossiers, Droits, Liens de partage, Favoris, Recherches · **Échanges** : Forum, Actualités | S · C |
+| Bureau `/office` | Mes documents · Récents · Partagés · Favoris | Corbeille, Modèles | C |
 | Webmail `/apps/webmail` | E-mails · Conversations · Pièces jointes | **Tri** : Règles, Étiquettes, Doublons · **Comptes** : Comptes, Délégués, Dossiers, Synchronisations | C |
 | Discussion `/apps/chat` | Canaux · Messages enregistrés · Fichiers | **Administration** : Statuts, Journal de modération | C |
 | Console IA `/apps/ai_shell` | Commandes à confirmer · Journal des commandes | **Accès** : Jetons MCP, Politiques par module | — |
@@ -173,6 +174,7 @@ Notation : **Épinglés** (★ = bouton de création mis en avant) · **Catégor
 | Module | Épinglés | Catégories | Pied |
 |---|---|---|---|
 | CRM `/apps/crm` | Pipeline (kanban) · Pistes · Opportunités · Activités · ★ Nouvelle piste | **Pistes** : Doublons, Envois des formulaires · **Relances** : Séquences, Inscriptions · **Équipes** : Équipes, Territoires, Domaines · **Suivi** : Entonnoir et prévisions, Objectifs | S · C |
+| Marchés publics `/apps/public_tenders` | Avis · Réponses · Pièces du dossier · Marchés · ★ Nouvel avis | **Veille** : Lots, Acheteurs, Alertes · **Réponses** : Grille de décision, Bordereau des prix, Groupement, Questions, Ouverture des plis, Recours · **Coffre** : Documents, Références, Personnel clé, Cautions · **Marchés obtenus** : Ordres de service, Avenants, Décomptes, Réceptions | S · C (Types de pièces, Critères, Motifs de perte, Règles des pays, Jours fériés) |
 | Marketing `/apps/marketing` | Campagnes · Publications · Abonnés | **Audiences** : Abonnés, Segments, Exclusions · **Campagnes** : Liens suivis, Coûts · **Modèles** : Modèles de message | S · C |
 | Communication `/apps/communication` | Boîte de réception · Annonces internes · Communiqués de presse | **Boîte** : Canaux, Agents, Réponses types · **Presse** : Journalistes, Envois, Retombées · **Marque** : Charte, Plans, Actions · **Comptes** : WhatsApp et Meta | S · C |
 | Ventes `/apps/sales` | Pièces de vente · Paiements · ★ Nouvelle pièce | **Stock** : Sorties de stock · **Prix** : Listes de prix | S · C |

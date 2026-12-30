@@ -4,6 +4,7 @@
   "private": true,
   "license": "LGPL-3.0-or-later",
   "scripts": {
+    "test:office": "node --import ./scripts/ts-resolve.mjs --test \"src/components/office/**/*.test.ts\"",
     "dev": "next dev --port 3000",
     "build": "next build",
     "start": "next start",
@@ -13,13 +14,27 @@
     "format:check": "prettier --check src"
   },
   "dependencies": {
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-collaboration": "^3.35.3",
+    "@tiptap/extension-highlight": "^3.35.3",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-list": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/extension-text-align": "^3.35.3",
+    "@tiptap/extension-text-style": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "@tiptap/y-tiptap": "^3.3.3",
     "i18next": "^27.2.10",
     "lucide-react": "^1.84.0",
     "next": "^16.4.6",
     "outlet-orm": "^15.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "y-protocols": "^1.0.7",
+    "yjs": "^13.6.33"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

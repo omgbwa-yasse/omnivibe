@@ -49,6 +49,7 @@ export const APP_GROUPS: { id: AppGroup; fr: string; en: string }[] = [
 
 export const APPS: AppModule[] = [
   { module: "sales", number: 17, fr: "Ventes", en: "Sales", group: "base", icon: "receipt" },
+  { module: "public_tenders", number: 148, fr: "Marchés publics", en: "Public tenders", group: "base", icon: "gavel" },
   { module: "crm", number: 142, fr: "CRM", en: "CRM", group: "base", icon: "target" },
   { module: "marketing", number: 24, fr: "Marketing", en: "Marketing", group: "base", icon: "megaphone" },
   { module: "communication", number: 73, fr: "Communication", en: "Communication", group: "base", icon: "inbox" },
@@ -77,6 +78,7 @@ export const APPS: AppModule[] = [
     group: "collaboration",
     icon: "id-card",
   },
+  { module: "office", number: 147, fr: "Bureau", en: "Office", group: "collaboration", icon: "briefcase" },
   { module: "chat", number: 15, fr: "Messagerie interne", en: "Chat", group: "collaboration", icon: "message-square" },
   { module: "workflows", number: 16, fr: "Workflows", en: "Workflows", group: "collaboration", icon: "git-branch" },
   {

@@ -194,6 +194,7 @@ const MODULES: Record<string, LucideIcon> = {
   webmail: Mail,
   workflows: Workflow,
   workplaces: LayoutGrid,
+  public_tenders: Gavel,
   budgets: Calculator,
   analytic: PieChart,
   collections: HandHelping,

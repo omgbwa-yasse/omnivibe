@@ -202,6 +202,20 @@ export const MODULE_MENUS: ModuleMenu[] = [
     ],
   },
   {
+    prefix: "/office",
+    fr: "Bureau",
+    en: "Office",
+    items: [
+      i("/office", "Mes documents", "My documents"),
+      i("/office?view=recent", "Récents", "Recent"),
+      i("/office?view=shared", "Partagés", "Shared"),
+      i("/office?view=starred", "Favoris", "Favourites"),
+      i("/office?view=trash", "Corbeille", "Trash"),
+      i("/apps/office/templates", "Modèles", "Templates"),
+      i("/settings/office", "Configuration", "Configuration"),
+    ],
+  },
+  {
     prefix: "/helpdesk",
     fr: "Helpdesk",
     en: "Helpdesk",

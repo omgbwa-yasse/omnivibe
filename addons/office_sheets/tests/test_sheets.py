@@ -1,0 +1,111 @@
+"""Add-on office_sheets: .xlsx round trip, .csv, Markdown tables, contents refused, templates."""
+import datetime as dt
+import io
+
+import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
+from openpyxl import Workbook, load_workbook
+from openpyxl.chart import BarChart, Reference
+from openpyxl.styles import Font, PatternFill
+
+from addons.office_sheets import book, defaults, xlsx_read, xlsx_write
+from modules.office import services as s
+from omni.vertical_testing import client, world
+
+CONTENT = {"sheets": [
+    {"name": "Ventes 2026", "rows": 200, "cols": 26, "widths": {"A": 180}, "heights": {"2": 40}, "merges": ["A6:B6"],
+     "freeze": {"rows": 1, "cols": 1}, "filter": {"row": 1, "hidden": {"A": ["Kribi"]}},
+     "charts": [{"id": "c1", "type": "bar", "title": "Ventes", "range": "A1:B4",
+                 "x": 400, "y": 50, "w": 420, "h": 260}],
+     "cells": {"A1": {"v": "Ville", "s": {"b": True, "bg": "#dbeafe"}}, "B1": {"v": "Ventes", "s": {"b": True}},
+               "A2": {"v": "Douala"}, "B2": {"v": 1500, "s": {"fmt": '#,##0 "FCFA"'}},
+               "A3": {"v": "Kribi"}, "B3": {"v": 12.5}, "A4": {"v": "=pas une formule"}, "B4": {"v": True},
+               "B5": {"f": "=SUM(B2:B3)", "v": 1512.5}, "A6": {"v": "Fusion", "s": {"align": "center"}},
+               "C2": {"v": 46381, "s": {"fmt": "dd/mm/yyyy"}}, "C3": {"f": '=TEXTJOIN("CONCAT(",TRUE,A2:A3)', "v": "x"},
+               "D2": {"v": "0612", "s": {"size": 14, "color": "#b91c1c", "wrap": True, "border": True}}}},
+    {"name": "Vide", "rows": 200, "cols": 26, "cells": {}}]}
+
+
+def test_round_trip_keeps_values_formulas_styles_and_layout():
+    data = xlsx_write.dump(CONTENT, None, "T")
+    out = xlsx_read.load(data, None)
+    a, b = CONTENT["sheets"][0], out["sheets"][0]
+    assert [x["name"] for x in out["sheets"]] == ["Ventes 2026", "Vide"]
+    for k, cell in a["cells"].items():
+        assert b["cells"][k].get("v") == cell.get("v") and b["cells"][k].get("f") == cell.get("f"), k
+        assert (b["cells"][k].get("s") or {}) == (cell.get("s") or {}), k
+    assert b["merges"] == ["A6:B6"] and b["freeze"] == {"rows": 1, "cols": 1} and b["filter"]["row"] == 1
+    assert b["widths"]["A"] == 180 and b["heights"]["2"] == 40
+    assert (b["charts"][0]["type"], b["charts"][0]["range"], b["charts"][0]["title"]) == ("bar", "A1:B4", "Ventes")
+    raw = load_workbook(io.BytesIO(data))["Ventes 2026"]
+    assert raw["C3"].value == '=_xlfn.TEXTJOIN("CONCAT(",TRUE,A2:A3)'
+    assert raw.row_dimensions[3].hidden                   # Kribi, filtered
+    # Previews and phones read the computed value without computing it.
+    assert load_workbook(io.BytesIO(data), data_only=True)["Ventes 2026"]["B5"].value == 1512.5
+
+
+def test_file_made_elsewhere():
+    wb = Workbook()
+    ws = wb.active
+    ws.append(["Mois", "Montant"])
+    ws.append([dt.date(2026, 1, 31), 10])
+    ws["A1"].font = Font(b=True, color="FF0000")
+    ws["B1"].fill = PatternFill("solid", fgColor="FFFF00")
+    ws["C5"] = "=B2*2"
+    chart = BarChart()
+    chart.add_data(Reference(ws, min_col=2, min_row=1, max_row=2), titles_from_data=True)
+    ws.add_chart(chart, "E2")
+    out = io.BytesIO()
+    wb.save(out)
+    sheet = xlsx_read.load(out.getvalue(), None)["sheets"][0]
+    assert sheet["cells"]["A2"] == {"v": 46053, "s": {"fmt": "yyyy-mm-dd"}}
+    assert sheet["cells"]["A1"]["s"] == {"b": True, "color": "#ff0000"}
+    assert sheet["cells"]["B1"]["s"] == {"bg": "#ffff00"}
+    assert sheet["cells"]["C5"] == {"f": "=B2*2"} and sheet["charts"][0]["range"] == "B1:B2"
+    book.validate({"sheets": [sheet]})
+
+
+def test_csv_and_markdown():
+    raw = 'Nom;Montant;Code\nÉlan;1 250,5;007\n=HYPERLINK("x");15%;31/12/2026\n'
+    sheet = xlsx_read.load_csv(raw.encode("cp1252"), None)["sheets"][0]
+    c = sheet["cells"]
+    assert (c["B2"]["v"], c["C2"]["v"], c["B3"]["v"], c["C3"]["v"]) == (1250.5, "007", 0.15, 46387)
+    assert "f" not in c["A3"]                             # a received file never brings a live formula
+    assert xlsx_write.dump_csv({"sheets": [sheet]}, None, "").decode("utf-8-sig").splitlines()[1] == "Élan;1250,5;007"
+    md = book.from_markdown("## Prévu\n| Poste | Montant |\n|---|---|\n| **Eau** | 100 |\n| Total | =SUM(B2:B2) |\n"
+                            "## Prévu\n| a |\n|--|\n| 1 |")
+    assert [x["name"] for x in md["sheets"]] == ["Prévu", "Prévu 2"]
+    assert md["sheets"][0]["cells"]["B3"] == {"f": "=SUM(B2:B2)"} and md["sheets"][0]["cells"]["A1"]["s"] == {"b": True}
+    assert "Eau\t100" in book.to_text(md)
+
+
+@pytest.mark.parametrize("bad", [
+    {}, {"sheets": []}, {"sheets": [{"name": "F", "cells": {"A0": {"v": 1}}}]},
+    {"sheets": [{"name": "F", "cells": {"A1": {"v": {"x": 1}}}}]},
+    {"sheets": [{"name": "F", "cells": {"A1": {"v": 1, "s": {"bg": "url(https://x)"}}}}]}])
+def test_unusable_contents_are_refused(bad):
+    with pytest.raises(ValueError):
+        book.validate(bad)
+
+
+@pytest.mark.django_db
+def test_import_edit_export_through_the_office():
+    w = world("office", "office_sheets")
+    user = w.manager
+    d = s.receive(actor=user, entity_id=w.a.pk,
+                  file=SimpleUploadedFile("ventes.xlsx", xlsx_write.dump(CONTENT, None, "T")))
+    assert (d.kind, d.name) == ("sheet", "ventes") and "Douala" in d.text
+    api = client(user)
+    assert api.get(f"/api/v1/office/doc/{d.pk}/export/xlsx").status_code == 200
+    assert "Ville;Ventes" in api.get(f"/api/v1/office/doc/{d.pk}/export/csv").content.decode("utf-8-sig")
+
+
+@pytest.mark.django_db
+def test_defaults_are_idempotent_and_valid():
+    w = world("office", "office_sheets")
+    defaults.install(w.a)
+    assert defaults.install(w.a) == 0
+    for _c, _n, _d, _o, make in defaults.ROWS:
+        content = make()
+        book.validate(content)
+        assert xlsx_read.load(xlsx_write.dump(content, None, "T"), None)["sheets"]

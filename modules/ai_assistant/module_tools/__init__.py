@@ -13,7 +13,7 @@ from django.apps import apps
 
 log = logging.getLogger(__name__)
 
-MODULES = ("calendar", "helpdesk", "hr", "maintenance", "notifications", "tasks")
+MODULES = ("calendar", "helpdesk", "hr", "maintenance", "notifications", "office", "public_tenders", "tasks")
 
 
 def register_all() -> None:

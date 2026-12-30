@@ -76,6 +76,9 @@ export async function runAction(_prev: FormState, form: FormData): Promise<FormS
     return toFormState(err);
   }
   revalidatePath(page);
+  // An operation may open a screen of the application (editor, viewer…): never an outside address.
+  const open = (result as { result?: { open?: unknown } })?.result?.open;
+  if (typeof open === "string" && /^\/[a-z]/.test(open)) redirect(open);
   const { locale } = await getT();
   const text = appsText(locale);
   const value = (result as { result?: unknown })?.result;

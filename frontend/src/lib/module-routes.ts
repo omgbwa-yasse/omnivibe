@@ -3,6 +3,7 @@ export const MODULE_HREF: Record<string, string> = {
   correspondence: "/mail",
   tasks: "/tasks",
   chat: "/chat",
+  office: "/office",
   ai_shell: "/ai-shell",
   ai_gateway: "/assistant/coverage",
   hr: "/hr",

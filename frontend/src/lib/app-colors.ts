@@ -114,4 +114,6 @@ export const APP_COLORS: Record<string, string> = {
   wholesale: "#7850b0",
   workflows: "#9040a0",
   workplaces: "#2890d0",
+  office: "#2f6fd0",
+  public_tenders: "#8a5a18",
 };

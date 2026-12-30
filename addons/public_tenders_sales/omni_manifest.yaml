@@ -1,0 +1,15 @@
+# Add-on « Facturation des marchés publics » : un décompte approuvé devient une facture de vente (17).
+name: public_tenders_sales
+label: Public contract invoicing
+kind: addon
+parent: public_tenders
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [public_tenders, sales]
+settings: []
+extension_points:
+  uses_services: [sales.create_invoice]
+  adds_actions: [public_tenders.statements.invoice, public_tenders.contracts.invoice_retention]
+own_tables: []

@@ -1,0 +1,16 @@
+# Add-on « Espaces de travail dans Bureau » : les documents des espaces de travail (137) s'ouvrent dans les éditeurs du
+# Bureau (147), à plusieurs, puis reviennent dans l'espace comme une nouvelle version. Les droits restent ceux de l'espace.
+name: office_workplaces
+label: Workplaces in Office
+kind: addon
+parent: office
+status: optional
+edition: community
+version: 0.1.0
+requires:
+  modules: [office, workplaces]
+settings: []
+extension_points:
+  uses_services: [office.SOURCES, workplaces.document_rules, workplaces.visible_nodes]
+  adds_actions: [workplaces.documents.edit_online]
+own_tables: []
