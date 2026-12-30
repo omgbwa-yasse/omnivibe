@@ -1,5 +1,8 @@
 # Changelog — communication_meta
 
+## Non publié — 2026-12-30
+- Point d'extension `CHANGE_HANDLERS` : les événements du webhook qui ne sont pas des messages (commentaires) sont transmis aux add-ons.
+
 ## 0.1.0 — 2026-12-24
 - Comptes WhatsApp Business et pages Facebook (avec Instagram) par entité ; secrets chiffrés ; test de connexion.
 - Webhook Meta : vérification de l'abonnement, contrôle de la signature `X-Hub-Signature-256`, messages texte, images, documents, vocaux, vidéos, positions, boutons ; Messenger et Instagram ; échos ignorés ; rejeux sans doublon.

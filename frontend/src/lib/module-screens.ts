@@ -12,7 +12,14 @@ export const MODULE_SCREENS: Record<string, ModuleScreen[]> = {
     { href: "/communication/feed", fr: "Annonces internes", en: "Announcements" },
     { href: "/communication/meta", fr: "Comptes WhatsApp et Meta", en: "WhatsApp and Meta accounts" },
   ],
-  marketing: [{ href: "/marketing/calendar", fr: "Calendrier de contenu", en: "Content calendar" }],
+  marketing: [
+    { href: "/marketing/calendar", fr: "Calendrier de contenu", en: "Content calendar" },
+    { href: "/marketing/social", fr: "Réseaux sociaux", en: "Social networks" },
+  ],
+  marketing_social_publish: [
+    { href: "/marketing/social", fr: "Publications", en: "Posts" },
+    { href: "/marketing/social/comments", fr: "Commentaires", en: "Comments" },
+  ],
   sales: [
     { href: "/sales-stock", fr: "Sorties de stock", en: "Stock issues" },
     { href: "/sales/pricelists", fr: "Listes de prix", en: "Price lists" },

@@ -29,6 +29,8 @@ from .models import MetaAccount, MetaMessage, MetaTemplate
 
 NAME = "communication_meta"
 PLATFORMS = {"whatsapp": "whatsapp", "facebook": "messenger", "instagram": "instagram"}
+# Extension point: fn(account, "page" | "instagram", change) -> bool, for the events that are not messages (comments…).
+CHANGE_HANDLERS: list = []
 HUMAN_AGENT_DAYS = 7                       # Messenger / Instagram: an agent may answer for 7 days (HUMAN_AGENT tag)
 
 
@@ -256,6 +258,12 @@ def handle(acc: MetaAccount, data: dict, names: dict | None = None) -> dict:
                                     for e in st.get("errors") or [])
                     counts["statuses"] += _status(acc, str(st.get("id", "")), str(st.get("status", "")), err)
         elif obj in ("page", "instagram") and acc.kind == "page":
+            for change in entry.get("changes") or []:
+                done = [h(acc, obj, change) for h in CHANGE_HANDLERS]
+                key = "changes" if any(done) else "ignored"
+                counts[key] = counts.get(key, 0) + 1
+            if not entry.get("messaging"):
+                continue
             channel = acc.instagram_channel if obj == "instagram" else acc.channel
             prefix = "ig:" if obj == "instagram" else "fb:"
             if channel is None:

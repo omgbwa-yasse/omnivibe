@@ -174,7 +174,7 @@ export const ADDON_NAMES: Record<string, [string, string]> = {
   products_images: ["Images des articles", "Product images"],
   crm_enrichment: ["Enrichissement des pistes", "Lead enrichment"],
   crm_calendar_sync: ["Activités CRM dans l'agenda", "CRM calendar sync"],
-  marketing_social_publish: ["Publication sur les réseaux", "Social publishing"],
+  marketing_social_publish: ["Réseaux sociaux", "Social networks"],
   marketing_landing_pages: ["Pages d'atterrissage", "Landing pages"],
   communication_webchat_widget: ["Bulle de discussion du site", "Web chat widget"],
   garage_insurance: ["Sinistres et assurances", "Insurance claims"],
@@ -240,6 +240,7 @@ export const ADDON_NAMES: Record<string, [string, string]> = {
 
 /** Home screen of the add-ons that have their own pages (others open on /apps/<add-on>); null: no home. */
 export const ADDON_HOME: Record<string, string | null> = {
+  marketing_social_publish: "/marketing/social",
   workflows_visual_editor: null,
   studio_maps: "/studio/maps",
   bulk_scanning: "/archives/scanning",

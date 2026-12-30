@@ -5,7 +5,7 @@ class MarketingSocialPublishConfig(OmniModuleConfig):
     default = True
     name = "addons.marketing_social_publish"
     label = "omni_marketing_social_publish"
-    verbose_name = "Social publishing"
+    verbose_name = "Social networks"
 
     def ready(self):
         super().ready()
@@ -14,4 +14,9 @@ class MarketingSocialPublishConfig(OmniModuleConfig):
         from .i18n import FR as OWN
 
         FR.update({k: v for k, v in OWN.items() if k not in FR})
-        from . import services  # noqa: F401 — signals
+        from addons.communication_meta import services as meta
+
+        from . import services  # signals
+
+        if services.on_change not in meta.CHANGE_HANDLERS:
+            meta.CHANGE_HANDLERS.append(services.on_change)

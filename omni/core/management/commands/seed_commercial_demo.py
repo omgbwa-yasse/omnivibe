@@ -50,6 +50,16 @@ class Command(BaseCommand):
             with transaction.atomic():
                 done = seed(self.e, self.u)
             self.stdout.write(f"communication_meta: {'ok' if done else 'already seeded, skipped'}")
+        if apps.is_installed("addons.marketing_social_publish"):
+            from addons.marketing_social_publish.demo import seed as seed_social
+            from omni.core.activation import is_enabled
+
+            if not is_enabled("marketing_social_publish", self.e.pk):
+                set_enabled_modules(actor=self.u, entity=self.e, modules=sorted({*self.e.enabled_modules,
+                                                                                  "marketing_social_publish"}))
+            with transaction.atomic():
+                done = seed_social(self.e, self.u)
+            self.stdout.write(f"marketing_social_publish: {'ok' if done else 'nothing to do, skipped'}")
 
     def _contact(self, name: str, kind: str = "person", **kw):
         from modules.contacts.models import Contact
