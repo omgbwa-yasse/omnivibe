@@ -18,3 +18,24 @@ class VolunteerMission(VModel):
     ends_on = models.DateField(_("end"), null=True, blank=True)
     seats = models.PositiveIntegerField(_("seats"), default=0)
     status = models.CharField(_("status"), max_length=10, default="open")
+
+
+class MissionApplication(VModel):
+    """A member offers to take part in a mission; a manager accepts or declines."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", _("Pending")
+        ACCEPTED = "accepted", _("Accepted")
+        DECLINED = "declined", _("Declined")
+        WITHDRAWN = "withdrawn", _("Withdrawn")
+
+    mission = models.ForeignKey(VolunteerMission, on_delete=models.CASCADE, related_name="applications")
+    member = models.ForeignKey("omni_associations.Member", on_delete=models.CASCADE, related_name="+",
+                               verbose_name=_("member"))
+    status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.PENDING,
+                              editable=False)
+    status_reason = models.TextField(_("reason"), blank=True, editable=False)
+
+    class Meta:
+        ordering = ["mission", "created_at"]
+        constraints = [models.UniqueConstraint(fields=["mission", "member"], name="assoc_mission_application_once")]

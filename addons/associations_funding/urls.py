@@ -1,4 +1,4 @@
-from omni.vertical import VResource
+from omni.vertical import VResource, side_menu
 from .models import FundingCampaign, Donation
 
 M = "associations_funding"
@@ -13,4 +13,5 @@ R = [
               filters={"campaign_id","status","method"}, association_filter="campaign__association_id",
               ordering="-donated_on"),
 ]
+side_menu(M, "campaigns", "donations")
 urlpatterns = [u for r in R for u in r.urls()]

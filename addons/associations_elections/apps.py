@@ -1,7 +1,7 @@
-from omni.apps import OmniModuleConfig
+from omni.vertical_apps import VerticalConfig
 
 
-class AssociationsElectionsConfig(OmniModuleConfig):
+class AssociationsElectionsConfig(VerticalConfig):
     default = True
     name = "addons.associations_elections"
     label = "omni_associations_elections"

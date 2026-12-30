@@ -12,7 +12,14 @@ import { ApiForbiddenError, ApiNotFoundError } from "@/lib/outlet";
 
 type MemberHome = { accounts: AssociationMembership[] };
 
-export async function AssociationMemberPortal({ slug }: { slug?: string }) {
+export async function AssociationMemberPortal({
+  slug,
+  admin,
+}: {
+  slug?: string;
+  /** Administrator view of this association (its add-ons), shown above his own member space. */
+  admin?: { name: string; content: React.ReactNode };
+}) {
   const { locale } = await getT();
   const en = locale === "en";
   const canManage = async (module: string) => {
@@ -51,9 +58,23 @@ export async function AssociationMemberPortal({ slug }: { slug?: string }) {
         (account) => associationPortalSlug(account.association.name, account.association.id) === slug,
       )
     : undefined;
+  if (slug && admin && !selected)
+    return (
+      <>
+        <ControlPanel crumbs={[{ label: "Associations", href: "/apps/associations" }, { label: admin.name }]} />
+        <main className="p-4">{admin.content}</main>
+      </>
+    );
   if (slug && !portalNotInstalled && !selected) notFound();
   const accounts = selected ? [selected] : (home?.accounts ?? []);
-  const title = selected?.association.name ?? (en ? "My association" : "Mon association");
+  const primary = selected ?? accounts[0];
+  const title = primary
+    ? primary.membership.section
+      ? `${primary.association.name} / ${primary.membership.section}`
+      : primary.association.name
+    : en
+      ? "My association"
+      : "Mon association";
 
   return (
     <>
@@ -68,7 +89,7 @@ export async function AssociationMemberPortal({ slug }: { slug?: string }) {
         }
       />
       <main className="flex w-full flex-col gap-5 p-4">
-
+        {admin?.content}
         {portalNotInstalled ? (
           <EmptyState
             title={en ? "The member portal is not enabled" : "Le portail adhérent n’est pas activé"}
@@ -94,7 +115,7 @@ export async function AssociationMemberPortal({ slug }: { slug?: string }) {
               canManageAssociations || canManagePortal ? (
                 <div className="flex flex-wrap justify-center gap-2">
                   {canManagePortal && (
-                    <Link href="/apps/associations_portal/accounts" className="btn-primary">
+                    <Link href="/apps/associations/access" className="btn-primary">
                       <IdCard className="size-4" aria-hidden />
                       {en ? "Link a member account" : "Lier un compte adhérent"}
                     </Link>
@@ -111,7 +132,7 @@ export async function AssociationMemberPortal({ slug }: { slug?: string }) {
             }
           />
         ) : (
-          <AssociationPortalView accounts={accounts} locale={locale} showPortalLink={!slug} />
+          <AssociationPortalView accounts={accounts} locale={locale} canAdmin={canManageAssociations} />
         )}
       </main>
     </>

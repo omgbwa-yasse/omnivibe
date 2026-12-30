@@ -16,6 +16,7 @@ import { ChevronDown, House, Menu as MenuIcon, Plus, Search } from "lucide-react
 import { drawerStore } from "@/lib/drawer";
 import { sideMenuOf } from "@/lib/side-menu";
 import { appMenu } from "@/app/apps/menu-action";
+import { ASSOCIATION_ADMIN_MENU, ASSOCIATIONS_HOME, isAssociationApp } from "@/lib/association-admin";
 import { menuOf, type MenuItem } from "@/lib/module-menus";
 import { APP_ICONS } from "@/lib/app-icons";
 import { AppLogo } from "./app-logo";
@@ -131,7 +132,11 @@ export function TopIcon({ href, name, className = "size-5" }: { href?: string; n
 
 /** Sections of the module open at `pathname` (static map, or the schema of an /apps module); null elsewhere. */
 export function useModuleMenu(pathname: string): MenuItem[] | null {
-  const app = /^\/apps\/([a-z_]+)/.exec(pathname)?.[1] ?? null;
+  const opened = /^\/apps\/([a-z_]+)/.exec(pathname)?.[1] ?? null;
+  // Associations: one short menu for the administrator, known at once, and none on the index of the associations.
+  // Deciding it here (not with CSS sent by the page) is what keeps the menu from flashing before the index.
+  const association = opened !== null && isAssociationApp(opened);
+  const app = association ? null : opened;
   const [loaded, setLoaded] = useState<{ app: string; items: MenuItem[] } | null>(null);
   useEffect(() => {
     if (!app || loaded?.app === app) return;
@@ -141,6 +146,7 @@ export function useModuleMenu(pathname: string): MenuItem[] | null {
       live = false;
     };
   }, [app, loaded?.app]);
+  if (association) return pathname === ASSOCIATIONS_HOME ? null : ASSOCIATION_ADMIN_MENU;
   if (app) return loaded?.app === app && loaded.items.length ? loaded.items : null;
   const menu = menuOf(pathname);
   return menu ? withStats(menu) : null;

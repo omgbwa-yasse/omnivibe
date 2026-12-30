@@ -1,7 +1,7 @@
-from omni.apps import OmniModuleConfig
+from omni.vertical_apps import VerticalConfig
 
 
-class AssociationsPortalConfig(OmniModuleConfig):
+class AssociationsPortalConfig(VerticalConfig):
     default = True
     name = "addons.associations_portal"
     label = "omni_associations_portal"

@@ -3,8 +3,29 @@ label: Online association elections
 kind: addon
 parent: associations
 status: optional
-version: 0.1.0
+version: 0.2.0
 edition: community
 requires:
   modules: [associations]
-own_tables: [omni_associations_elections_onlineballot]
+own_tables: [omni_associations_elections_onlineballot, omni_associations_elections_ballotchoice,
+             omni_associations_elections_ballotvoter]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    OnlineBallot:
+      actions:
+        view_onlineballot: Consulter (Scrutins en ligne)
+        add_onlineballot: Créer (Scrutins en ligne)
+        change_onlineballot: Modifier, archiver (Scrutins en ligne)
+    BallotVoter:
+      actions:
+        view_ballotvoter: Consulter (Émargements)
+        add_ballotvoter: Créer (Émargements)
+        change_ballotvoter: Modifier, archiver (Émargements)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits: []
+  consumes: []

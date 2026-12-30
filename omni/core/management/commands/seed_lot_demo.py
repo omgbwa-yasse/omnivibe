@@ -886,6 +886,32 @@ class Command(SectorCommand):
         return True
 
     # ── Extensions Associations ───────────────────────────────────────────────────────────
+    def _demo_ballot(self, association, organ) -> bool:
+        """An online ballot open to the members of the demo association, to try the vote in the portal."""
+        from django.utils import timezone
+
+        from addons.associations_elections.models import OnlineBallot
+        from addons.associations_elections.workflows import ballot_flow
+        from modules.associations.models import Candidacy, Election, Member, Office
+        from modules.associations.workflows import election_flow
+
+        title = "Élection du commissaire aux comptes 2027"
+        members = Member.objects.filter(association=association, status="active").order_by("pk")
+        candidates = list(members.exclude(contact__name="Nadia Mbarga")[:2]) or list(members[:1])
+        if not candidates or Election.objects.filter(association=association, title=title).exists():
+            return False
+        election = Election.objects.create(entity=self.e, association=association, organ=organ, title=title,
+                                           date=self.today + dt.timedelta(days=30), created_by=self.u)
+        for member in candidates:
+            Candidacy.objects.create(entity=self.e, election=election, member=member, created_by=self.u,
+                                     office=Office.objects.get(entity=self.e, code="commissaire"))
+        election_flow.run(election, "start_vote", actor=self.u)
+        ballot = OnlineBallot.objects.create(
+            entity=self.e, election=election, starts_at=timezone.now(),
+            ends_at=timezone.now() + dt.timedelta(days=30), secret=True, two_factor=False, created_by=self.u)
+        ballot_flow.run(ballot, "open", actor=self.u)
+        return True
+
     def associations_extensions(self):
         from django.apps import apps as django_apps
         from django.utils import timezone
@@ -1272,15 +1298,7 @@ class Command(SectorCommand):
                     done = True
 
         if django_apps.is_installed("addons.associations_elections") and election:
-            from addons.associations_elections.models import OnlineBallot
-            if not OnlineBallot.objects.filter(entity=self.e, election=election).exists():
-                OnlineBallot.objects.create(
-                    entity=self.e, election=election,
-                    starts_at=timezone.now() - dt.timedelta(days=1),
-                    ends_at=timezone.now() + dt.timedelta(days=5),
-                    secret=True, two_factor=True, status="open", created_by=self.u,
-                )
-                done = True
+            done = self._demo_ballot(association, election.organ) or done
 
         if django_apps.is_installed("addons.associations_forum"):
             from addons.associations_forum.models import ForumTopic

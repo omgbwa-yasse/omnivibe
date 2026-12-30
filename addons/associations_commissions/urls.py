@@ -1,4 +1,4 @@
-from omni.vertical import VResource
+from omni.vertical import VResource, side_menu
 from .models import Commission, CommissionMember
 
 M = "associations_commissions"
@@ -13,4 +13,5 @@ R = [
               filters={"commission_id","member_id","active"}, association_filter="commission__association_id",
               ordering="commission"),
 ]
+side_menu(M, "commissions", "members")
 urlpatterns = [u for r in R for u in r.urls()]

@@ -1,4 +1,4 @@
-from omni.vertical import VResource
+from omni.vertical import VResource, side_menu
 from .models import MemberInteraction
 
 M = "associations_crm"
@@ -7,4 +7,5 @@ R = [VResource(model=MemberInteraction, endpoint=f"{M}/interactions", module=M, 
                writable=["member_id","kind","subject","note","outcome","next_action_on"],
                filters={"member_id","kind","outcome"}, association_filter="member__association_id",
                ordering="-created_at")]
+side_menu(M, "interactions")
 urlpatterns = [u for r in R for u in r.urls()]

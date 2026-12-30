@@ -172,3 +172,157 @@ msgstr "Intérim"
 
 msgid "Regular"
 msgstr "Titulaire"
+
+msgid "Unknown add-on."
+msgstr "Add-on inconnu."
+
+msgid "This add-on is reserved for political parties."
+msgstr "Cet add-on est réservé aux partis politiques."
+
+msgid "Switch this add-on on for the entity first."
+msgstr "Activez d'abord cet add-on pour l'entité."
+
+#, python-format
+msgid "Switch off first: %(names)s"
+msgstr "Désactivez d'abord : %(names)s"
+
+msgid "This add-on is not enabled for this association."
+msgstr "Cet add-on n'est pas activé pour cette association."
+
+msgid "enabled add-ons"
+msgstr "add-ons activés"
+
+msgid "Draft"
+msgstr "Brouillon"
+
+msgid "Open"
+msgstr "Ouvert"
+
+msgid "Cancelled"
+msgstr "Annulé"
+
+msgid "opening"
+msgstr "ouverture"
+
+msgid "closing"
+msgstr "clôture"
+
+msgid "secret ballot"
+msgstr "vote secret"
+
+msgid "members with voting right"
+msgstr "membres ayant le droit de vote"
+
+msgid "votes cast"
+msgstr "votes exprimés"
+
+msgid "votes"
+msgstr "voix"
+
+msgid "voted at"
+msgstr "a voté le"
+
+msgid "choices"
+msgstr "choix"
+
+msgid "vote (open ballot, shown after closing)"
+msgstr "vote (scrutin public, affiché après la clôture)"
+
+msgid "reason"
+msgstr "motif"
+
+msgid "status"
+msgstr "statut"
+
+msgid "member"
+msgstr "adhérent"
+
+msgid "meeting"
+msgstr "réunion"
+
+msgid "activity"
+msgstr "activité"
+
+msgid "reply"
+msgstr "réponse"
+
+msgid "Pending"
+msgstr "En attente"
+
+msgid "Will attend"
+msgstr "Sera présent"
+
+msgid "Will not attend"
+msgstr "Sera absent"
+
+msgid "The ballot must close after it opens."
+msgstr "Le scrutin doit se terminer après son ouverture."
+
+msgid "An open ballot can no longer be changed."
+msgstr "Un scrutin ouvert ne peut plus être modifié."
+
+msgid "Open the vote on the election first."
+msgstr "Ouvrez d'abord le vote sur l'élection."
+
+msgid "The closing date has passed."
+msgstr "La date de clôture est passée."
+
+msgid "No candidacy."
+msgstr "Aucune candidature."
+
+msgid "Votes were already entered by hand on the candidacies: reset them to zero first."
+msgstr "Des voix ont déjà été saisies à la main sur les candidatures : remettez-les d'abord à zéro."
+
+msgid "No member has the right to vote."
+msgstr "Aucun adhérent n'a le droit de vote."
+
+msgid "The ballot can be closed once the closing date has passed or every member has voted."
+msgstr "Le scrutin peut être fermé une fois la date de clôture passée ou quand tous les adhérents ont voté."
+
+msgid "Close the online ballot before proclaiming the results."
+msgstr "Fermez le scrutin en ligne avant de proclamer les résultats."
+
+msgid "This ballot is not open."
+msgstr "Ce scrutin n'est pas ouvert."
+
+msgid "You do not have the right to vote in this ballot."
+msgstr "Vous n'avez pas le droit de voter à ce scrutin."
+
+msgid "You have already voted."
+msgstr "Vous avez déjà voté."
+
+msgid "Choose a candidate or a blank vote for each office."
+msgstr "Choisissez un candidat ou un vote blanc pour chaque poste."
+
+msgid "This ballot requires two-factor authentication: switch it on in the security of your account."
+msgstr "Ce scrutin exige la double authentification : activez-la dans la sécurité de votre compte."
+
+msgid "The code is incorrect."
+msgstr "Le code est incorrect."
+
+msgid "This mission is no longer open."
+msgstr "Cette mission n'est plus ouverte."
+
+msgid "This mission is full."
+msgstr "Cette mission est complète."
+
+msgid "Your application was declined."
+msgstr "Votre candidature a été refusée."
+
+msgid "You have no application for this mission."
+msgstr "Vous n'avez pas de candidature pour cette mission."
+
+msgid "Only an active member can do this."
+msgstr "Seul un adhérent actif peut faire cela."
+
+msgid "Answer present or absent."
+msgstr "Répondez présent ou absent."
+
+msgid "This meeting no longer takes answers."
+msgstr "Cette réunion n'accepte plus de réponses."
+
+msgid "This activity no longer takes registrations."
+msgstr "Cette activité n'accepte plus d'inscriptions."
+
+msgid "You are not registered for this activity."
+msgstr "Vous n'êtes pas inscrit à cette activité."

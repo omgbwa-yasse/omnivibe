@@ -13,3 +13,15 @@ class ForumTopic(VModel):
 
     class Meta:
         ordering = ["-pinned", "-created_at"]
+
+
+class ForumMessage(VModel):
+    """Reply of a member to a topic; a manager archives it to take it off the discussion."""
+
+    topic = models.ForeignKey(ForumTopic, on_delete=models.CASCADE, related_name="messages", verbose_name=_("topic"))
+    member = models.ForeignKey("omni_associations.Member", on_delete=models.PROTECT, related_name="+",
+                               verbose_name=_("member"))
+    body = models.TextField(_("message"))
+
+    class Meta:
+        ordering = ["created_at", "pk"]

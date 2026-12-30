@@ -1,7 +1,7 @@
-from omni.apps import OmniModuleConfig
+from omni.vertical_apps import VerticalConfig
 
 
-class AssociationsVolunteersConfig(OmniModuleConfig):
+class AssociationsVolunteersConfig(VerticalConfig):
     default = True
     name = "addons.associations_volunteers"
     label = "omni_associations_volunteers"

@@ -1,5 +1,13 @@
-from omni.vertical import VResource, side_menu
+from django.shortcuts import get_object_or_404
+from django.urls import path
+from rest_framework.decorators import api_view
+from rest_framework.exceptions import ValidationError as BadRequest
+from rest_framework.response import Response
 
+from omni.core.permissions import accessible_entities, ensure_perm, has_perm
+from omni.vertical import PARENT_GATES, VResource, side_menu
+
+from . import addons
 from . import services as s
 from .models import (
     Activity,
@@ -173,7 +181,30 @@ res(["member_id", "investiture_id", "office", "body", "start", "end"],
     endpoint=f"{M}/elected", label="Élus", group=LIFE, association_filter="member__association_id",
     ordering="-start")
 
-urlpatterns = [u for r in R for u in r.urls()]
+PARENT_GATES[M] = addons.AddonGate()
+
+
+@api_view(["GET", "POST"])
+def association_addons(request, pk: int):
+    """Add-ons of one association. POST {"addon": name, "enabled": bool} switches one on or off."""
+    association = get_object_or_404(
+        Association.objects.select_related("type").filter(entity__in=accessible_entities(request.user)), pk=pk)
+    ensure_perm(request.user, f"{M}.view_association", entity_id=association.entity_id)
+    if request.method == "POST":
+        name, enabled = request.data.get("addon"), request.data.get("enabled")
+        if not isinstance(name, str) or not isinstance(enabled, bool):
+            raise BadRequest({"addon": ["Expected {addon: name, enabled: true or false}."]})
+        association = addons.set_addon(association, name, enabled, actor=request.user)
+    return Response({
+        "association": {"id": association.pk, "name": association.name, "entity_id": association.entity_id},
+        "can_manage": has_perm(request.user, f"{M}.change_association", entity_id=association.entity_id),
+        "addons": addons.describe(association),
+    })
+
+
+# Before the resources: `<pk>/<action>` would take « addons » for a transition.
+urlpatterns = [path(f"{M}/associations/<int:pk>/addons", association_addons)]
+urlpatterns += [u for r in R for u in r.urls()]
 
 from . import dashboard  # noqa: E402,F401
 

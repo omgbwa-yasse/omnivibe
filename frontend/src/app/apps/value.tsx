@@ -46,12 +46,15 @@ export function Value({
   row,
   text,
   locale,
+  module,
   moduleBase,
 }: {
   f: FieldMeta;
   row: Row;
   text: AppsText;
   locale: string;
+  /** Module on screen: its records open under `moduleBase`, those of other modules under /apps. */
+  module?: string;
   moduleBase: string;
 }) {
   const v = row[f.name];
@@ -69,7 +72,7 @@ export function Value({
     if (rel?.module) {
       const slug = rel.endpoint.split("/")[1];
       return (
-        <Link href={`/apps/${rel.module}/${slug}/${v}`} className="text-brand hover:underline">
+        <Link href={`${rel.module === module ? moduleBase : `/apps/${rel.module}`}/${slug}/${v}`} className="text-brand hover:underline">
           {label}
         </Link>
       );
@@ -97,6 +100,5 @@ export function Value({
   if (f.type === "datetime")
     return <>{new Date(String(v)).toLocaleString(intl, { dateStyle: "short", timeStyle: "short" })}</>;
   if (f.type === "json") return <code className="text-xs">{JSON.stringify(v)}</code>;
-  void moduleBase;
   return <>{String(v)}</>;
 }

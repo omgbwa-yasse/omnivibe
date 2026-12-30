@@ -71,7 +71,7 @@ export function FieldInput({
         defaultValue={value}
         placeholder={f.required && value ? undefined : "—"}
         options={options[f.name] ?? []}
-        source={{ endpoint: f.related.endpoint, labelField: f.related.label_field, entity: entityId }}
+        source={{ endpoint: f.related.endpoint, labelField: f.related.label_field, entity: entityId, extra: f.related.extra }}
         defaultLabel={label == null ? undefined : String(label)}
         error={err}
         hint={hint}

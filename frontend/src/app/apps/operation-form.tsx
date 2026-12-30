@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { ActionForm, Field, FormAlert, TextArea, type FormState } from "@/components/form";
+import { ActionForm, Field, FormAlert, Select, TextArea, type FormState } from "@/components/form";
 import { DESTRUCTIVE } from "@/components/confirm-button";
 import type { ActionMeta } from "@/lib/apps";
 import type { AppsText } from "@/lib/apps-text";
@@ -19,6 +19,7 @@ export function OperationForm({
   action,
   label,
   paramLabels,
+  paramOptions = {},
   text,
 }: {
   endpoint: string;
@@ -27,6 +28,8 @@ export function OperationForm({
   action: ActionMeta;
   label: string;
   paramLabels: Record<string, string>;
+  /** Records to choose from, for a parameter that is the id of one (e.g. section_id). */
+  paramOptions?: Record<string, { value: string; label: string }[]>;
   text: AppsText;
 }) {
   const [state, run, pending] = useActionState<FormState, FormData>(runAction, {});
@@ -47,7 +50,16 @@ export function OperationForm({
       <input type="hidden" name="__action" value={action.name} />
       <input type="hidden" name="__meta" value={JSON.stringify(meta)} />
       {action.params.map((p) =>
-        p.type === "boolean" ? (
+        paramOptions[p.name] ? (
+          <Select
+            key={p.name}
+            name={p.name}
+            label={paramLabels[p.name]}
+            required={p.required}
+            placeholder="—"
+            options={paramOptions[p.name]}
+          />
+        ) : p.type === "boolean" ? (
           <label key={p.name} className="flex items-center gap-2 text-sm">
             <input type="checkbox" name={p.name} defaultChecked={p.default === true} className="size-4" />
             {paramLabels[p.name]}

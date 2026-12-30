@@ -6,6 +6,7 @@ import { ApiErrorState } from "@/components/ui";
 import { getT } from "@/i18n/server";
 import { schema, type ModuleSchema } from "@/lib/apps";
 import { appOf } from "@/lib/apps-catalog";
+import { isAssociationAddon } from "@/lib/association-addons";
 import { appsText } from "@/lib/apps-text";
 import { NoEntity, currentEntity } from "@/lib/entity";
 
@@ -20,6 +21,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 /** As in  , opening an app shows its main screen: the first kind of record of its daily work. */
 export default async function ModuleHome({ params }: { params: Params }) {
   const { module } = await params;
+  if (isAssociationAddon(module)) redirect("/apps/associations");
   if (!appOf(module)) notFound();
   const { locale } = await getT();
   const text = appsText(locale);

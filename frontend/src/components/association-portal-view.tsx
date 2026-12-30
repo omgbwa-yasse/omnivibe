@@ -1,21 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Award,
   CalendarDays,
+  ClipboardList,
   CreditCard,
   FileText,
   HandHeart,
   HeartHandshake,
   IdCard,
   MessageCircle,
+  Settings2,
   UsersRound,
   Vote,
 } from "lucide-react";
 
 import { associationPortalSlug } from "@/lib/association-portal-slug";
+import { createForumTopic } from "@/app/association/[slug]/forum-actions";
+import { memberAction } from "@/app/association/[slug]/member-actions";
+import { AssociationBallot, type Ballot } from "@/components/association-ballot";
+import { AssociationForumThread } from "@/components/association-forum-thread";
+import { DocumentViewerButton } from "@/components/document-viewer";
 
 export type AssociationMembership = {
   association: { id: number; name: string; acronym: string; purpose: string };
@@ -27,19 +35,22 @@ export type AssociationMembership = {
     section: string;
     admitted_on: string | null;
   };
-  activities: { id: number; title: string; start: string; place: string }[];
-  meetings: { id: number; title: string; starts_at: string; place: string }[];
-  forum_topics: { id: number; title: string; body: string; created_at: string }[];
-  forum_enabled: boolean;
-  dues: { id: number; label: string; amount: string; paid: string; balance: string; due_date: string }[];
-  elections: {
+  activities: {
     id: number;
     title: string;
-    starts_at: string;
-    ends_at: string;
-    status: string;
-    election_status: string;
+    start: string;
+    place: string;
+    registered: boolean;
+    registrations: number;
   }[];
+  meetings: { id: number; title: string; starts_at: string; place: string; reply: "present" | "absent" | null }[];
+  forum_topics: { id: number; title: string; body: string; created_at: string }[];
+  forum_enabled: boolean;
+  /** Parts of the association this member manages (profiles and delegations). */
+  management?: { areas: string[]; can_delegate: boolean };
+  dues: { id: number; label: string; amount: string; paid: string; balance: string; due_date: string }[];
+  elections: Ballot[];
+  aid_kinds: { id: number; name: string }[];
   solidarity_requests: {
     id: number;
     number: string;
@@ -55,6 +66,9 @@ export type AssociationMembership = {
     starts_on: string;
     ends_on: string | null;
     seats: number;
+    /** null: no limit. */
+    seats_left: number | null;
+    application: "pending" | "accepted" | "declined" | "withdrawn" | null;
   }[];
   documents: { id: number; title: string; kind: string; version: string; url: string }[];
   cards: { id: number; number: string; issued_on: string; valid_until: string | null; status: string; verify_url: string }[];
@@ -73,7 +87,8 @@ type SectionId =
   | "documents";
 
 function dateLabel(value: string, locale: string) {
-  const date = new Date(value);
+  // A date without time is a local day, not midnight UTC (which is the day before in the Americas).
+  const date = new Date(value.includes("T") ? value : `${value}T00:00:00`);
   if (Number.isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", {
     dateStyle: "medium",
@@ -84,17 +99,19 @@ function dateLabel(value: string, locale: string) {
 export function AssociationPortalView({
   accounts,
   locale,
-  showPortalLink,
+  canAdmin = false,
 }: {
   accounts: AssociationMembership[];
   locale: string;
-  showPortalLink: boolean;
+  /** The signed-in person also administers the associations (structure, accounts, rights). */
+  canAdmin?: boolean;
 }) {
   const en = locale === "en";
   const router = useRouter();
   const [selectedId, setSelectedId] = useState<number>(accounts[0]?.association.id ?? 0);
   const [active, setActive] = useState<SectionId>("membership");
   const account = accounts.find((a) => a.association.id === selectedId) ?? accounts[0];
+  const manages = (account?.management?.areas.length ?? 0) > 0;
   const [selectedTopicId, setSelectedTopicId] = useState<number | null>(
     account?.forum_topics[0]?.id ?? null,
   );
@@ -103,8 +120,115 @@ export function AssociationPortalView({
   const [topicBody, setTopicBody] = useState("");
   const [topicSubmitting, setTopicSubmitting] = useState(false);
   const [topicError, setTopicError] = useState<string | null>(null);
+
+  const [showEngageDue, setShowEngageDue] = useState(false);
+  const [dueLabel, setDueLabel] = useState("");
+  const [dueAmount, setDueAmount] = useState("");
+  const [dueDate, setDueDate] = useState("");
+  const [dueSaving, setDueSaving] = useState(false);
+
+  const [profilePhone, setProfilePhone] = useState("");
+  const [profileEmail, setProfileEmail] = useState("");
+  const [profileProfession, setProfileProfession] = useState("");
+
+  const [electionFilter, setElectionFilter] = useState<Ballot["phase"]>("open");
+  const [acting, startAction] = useTransition();
+
+  const [showAidForm, setShowAidForm] = useState(false);
+  const [aidKind, setAidKind] = useState("");
+  const [aidDate, setAidDate] = useState("");
+  const [actionFeedback, setActionFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
   const selectedTopic =
     account?.forum_topics.find((t) => t.id === selectedTopicId) ?? account?.forum_topics[0] ?? null;
+
+  async function handleEngageDue(e: React.FormEvent) {
+    e.preventDefault();
+    setDueSaving(true);
+    try {
+      const res = await fetch("/api/v1/associations_portal/dues/engage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          association_id: account.association.id,
+          label: dueLabel.trim() || (en ? "Periodic due" : "Cotisation périodique"),
+          amount: dueAmount,
+          due_date: dueDate || undefined,
+        }),
+      });
+      if (res.ok) {
+        setDueLabel("");
+        setDueAmount("");
+        setDueDate("");
+        setShowEngageDue(false);
+        router.refresh();
+      }
+    } finally {
+      setDueSaving(false);
+    }
+  }
+
+  /** Saves an action of the member; the page is then re-read, so the screen shows what is stored. */
+  function act(
+    kind: Parameters<typeof memberAction>[0],
+    data: Record<string, unknown>,
+    success: string,
+    done?: () => void,
+  ) {
+    setActionFeedback(null);
+    startAction(async () => {
+      const { error } = await memberAction(kind, account.membership.id, data);
+      setActionFeedback(error ? { type: "error", text: error } : { type: "success", text: success });
+      if (!error) done?.();
+    });
+  }
+
+  function handleSaveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    act(
+      "profile",
+      {
+        ...(profilePhone ? { phone: profilePhone } : {}),
+        ...(profileEmail ? { email: profileEmail } : {}),
+        ...(profileProfession ? { profession: profileProfession } : {}),
+      },
+      en ? "Information updated." : "Informations mises à jour.",
+    );
+  }
+
+  function handleParticipateActivity(activityId: number, cancel: boolean) {
+    act(
+      "activity",
+      { activity_id: activityId, cancel },
+      cancel
+        ? en ? "Registration cancelled." : "Inscription annulée."
+        : en ? "Registration saved." : "Inscription enregistrée.",
+    );
+  }
+
+  function handleMeetingRsvp(meetingId: number, intention: "present" | "absent") {
+    act("meeting", { meeting_id: meetingId, intention }, en ? "Answer saved." : "Réponse enregistrée.");
+  }
+
+  function handleApplyMission(missionId: number, cancel: boolean) {
+    act(
+      "mission",
+      { mission_id: missionId, cancel },
+      cancel
+        ? en ? "Application withdrawn." : "Candidature retirée."
+        : en ? "Application submitted." : "Candidature envoyée.",
+    );
+  }
+
+  function handleSubmitAid(e: React.FormEvent) {
+    e.preventDefault();
+    act(
+      "aid",
+      { kind_id: aidKind || account.aid_kinds[0]?.id, event_date: aidDate },
+      en ? "Request submitted." : "Demande envoyée.",
+      () => setShowAidForm(false),
+    );
+  }
 
   async function handleCreateTopic(e: React.FormEvent) {
     e.preventDefault();
@@ -112,25 +236,18 @@ export function AssociationPortalView({
     setTopicSubmitting(true);
     setTopicError(null);
     try {
-      const res = await fetch("/api/v1/associations_portal/forum-topics", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          association_id: account.association.id,
-          title: topicTitle.trim(),
-          body: topicBody.trim(),
-        }),
-      });
-      if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { message?: string };
-        throw new Error(data.message || (en ? "Could not publish topic." : "Impossible de publier la discussion."));
+      const created = await createForumTopic(account.membership.id, topicTitle.trim(), topicBody.trim());
+      if ("error" in created) {
+        setTopicError(created.error || (en ? "Could not publish topic." : "Impossible de publier la discussion."));
+        return;
       }
+      setSelectedTopicId(created.id);
       setTopicTitle("");
       setTopicBody("");
       setShowNewTopic(false);
       router.refresh();
-    } catch (err) {
-      setTopicError(err instanceof Error ? err.message : String(err));
+    } catch {
+      setTopicError(en ? "The server cannot be reached. Try again." : "Le serveur est injoignable. Réessayez.");
     } finally {
       setTopicSubmitting(false);
     }
@@ -203,7 +320,10 @@ export function AssociationPortalView({
                     <li key={item.id}>
                       <button
                         type="button"
-                        onClick={() => setActive(item.id)}
+                        onClick={() => {
+                          setActive(item.id);
+                          setActionFeedback(null);
+                        }}
                         className={`flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-sm font-medium transition-colors ${
                           isActive
                             ? "bg-brand/10 text-brand"
@@ -228,10 +348,44 @@ export function AssociationPortalView({
               </ul>
             </div>
           ))}
+          {(manages || canAdmin) && (
+            <div className="flex flex-col gap-1 border-t border-line pt-3">
+              {manages && (
+                <Link
+                  href={`/association/${associationPortalSlug(account.association.name, account.association.id)}/manage`}
+                  className="flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-foreground hover:bg-muted/10"
+                >
+                  <ClipboardList className="size-4 shrink-0" aria-hidden />
+                  {en ? "Manage the association" : "Gérer l’association"}
+                </Link>
+              )}
+              {canAdmin && (
+                <Link
+                  href="/apps/associations"
+                  className="flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-foreground hover:bg-muted/10"
+                >
+                  <Settings2 className="size-4 shrink-0" aria-hidden />
+                  {en ? "Administration" : "Administration"}
+                </Link>
+              )}
+            </div>
+          )}
         </nav>
       </aside>
 
       <div className="min-w-0 flex-1 flex flex-col gap-4">
+        {actionFeedback && (
+          <div
+            role="status"
+            className={`rounded-lg border px-4 py-2.5 text-sm font-medium ${
+              actionFeedback.type === "success"
+                ? "border-success/30 bg-success/10 text-success"
+                : "border-danger/30 bg-danger/10 text-danger"
+            }`}
+          >
+            {actionFeedback.text}
+          </div>
+        )}
 
         {active === "membership" && (
           <section className="card p-5" aria-label={en ? "Your membership" : "Votre adhésion"}>
@@ -261,30 +415,121 @@ export function AssociationPortalView({
 
         {active === "dues" && (
           <section className="card p-5">
-            <h3 className="mb-4 text-base font-semibold">{en ? "My dues" : "Mes cotisations"}</h3>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-base font-semibold">{en ? "My dues" : "Mes cotisations"}</h3>
+              <button
+                type="button"
+                onClick={() => setShowEngageDue((v) => !v)}
+                className="btn-primary text-xs"
+              >
+                {showEngageDue
+                  ? en
+                    ? "Cancel"
+                    : "Annuler"
+                  : en
+                    ? "+ Engage a due"
+                    : "+ Engager une cotisation"}
+              </button>
+            </div>
+            {showEngageDue && (
+              <form onSubmit={handleEngageDue} className="mb-5 grid gap-3 rounded-lg border border-line p-4 sm:grid-cols-3">
+                <input
+                  type="text"
+                  required
+                  value={dueLabel}
+                  onChange={(e) => setDueLabel(e.target.value)}
+                  placeholder={en ? "Period (e.g. Q1 2027)" : "Période (ex: Trimestre 1 2027)"}
+                  className="rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-brand focus:outline-none"
+                />
+                <input
+                  type="number"
+                  required
+                  min="1"
+                  step="any"
+                  value={dueAmount}
+                  onChange={(e) => setDueAmount(e.target.value)}
+                  placeholder={en ? "Amount" : "Montant"}
+                  className="rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-brand focus:outline-none"
+                />
+                <div className="flex gap-2">
+                  <input
+                    type="date"
+                    value={dueDate}
+                    onChange={(e) => setDueDate(e.target.value)}
+                    className="min-w-0 flex-1 rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-brand focus:outline-none"
+                  />
+                  <button type="submit" disabled={dueSaving} className="btn-primary shrink-0">
+                    {dueSaving ? "..." : en ? "Save" : "Valider"}
+                  </button>
+                </div>
+              </form>
+            )}
             {account.dues.length ? (
-              <ul className="divide-y divide-line">
-                {account.dues.map((due) => (
-                  <li key={due.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
-                    <span>
-                      <span className="block font-medium">{due.label}</span>
-                      <span className="text-muted">
-                        {en ? "Due" : "Échéance"} {dateLabel(due.due_date, locale)}
-                      </span>
-                    </span>
-                    <span className="text-end">
-                      <span
-                        className={`block font-semibold tabular-nums ${
-                          Number(due.balance) > 0 ? "text-warning" : ""
-                        }`}
-                      >
-                        {due.balance}
-                      </span>
-                      <span className="text-muted">{en ? "remaining" : "reste à payer"}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <div className="flex flex-col gap-4">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="rounded-lg border border-line p-3">
+                    <p className="text-xs text-muted">{en ? "Total billed" : "Total appelé"}</p>
+                    <p className="mt-1 text-lg font-semibold tabular-nums">
+                      {account.dues.reduce((sum, d) => sum + Number(d.amount || 0), 0).toFixed(2)}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-line p-3">
+                    <p className="text-xs text-muted">{en ? "Total paid" : "Total payé"}</p>
+                    <p className="mt-1 text-lg font-semibold tabular-nums text-success">
+                      {account.dues.reduce((sum, d) => sum + Number(d.paid || 0), 0).toFixed(2)}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-line p-3">
+                    <p className="text-xs text-muted">{en ? "Remaining balance" : "Reste à payer"}</p>
+                    <p className="mt-1 text-lg font-semibold tabular-nums text-warning">
+                      {account.dues.reduce((sum, d) => sum + Number(d.balance || 0), 0).toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+
+                <ul className="divide-y divide-line">
+                  {account.dues.map((due) => {
+                    const balance = Number(due.balance || 0);
+                    const isOverdue = balance > 0 && due.due_date && new Date(due.due_date) < new Date();
+                    return (
+                      <li key={due.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-medium">{due.label}</span>
+                            {balance <= 0 ? (
+                              <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-medium text-success">
+                                {en ? "Paid" : "Soldé"}
+                              </span>
+                            ) : isOverdue ? (
+                              <span className="rounded-full bg-danger/15 px-2 py-0.5 text-xs font-medium text-danger">
+                                {en ? "Overdue" : "En retard"}
+                              </span>
+                            ) : (
+                              <span className="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning">
+                                {en ? "Due" : "À payer"}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1 text-xs text-muted">
+                            {en ? "Due" : "Échéance"} {dateLabel(due.due_date, locale)} ·{" "}
+                            {en ? "Amount" : "Montant"}: {due.amount} · {en ? "Paid" : "Payé"}: {due.paid}
+                          </p>
+                        </div>
+                        <div className="text-end">
+                          <span
+                            className={`block font-semibold tabular-nums ${
+                              balance > 0 ? (isOverdue ? "text-danger" : "text-warning") : "text-success"
+                            }`}
+                          >
+                            {due.balance}
+                          </span>
+                          <span className="text-xs text-muted">{en ? "remaining" : "reste à payer"}</span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             ) : (
               <p className="text-sm text-muted">{en ? "No unpaid dues." : "Aucune cotisation impayée."}</p>
             )}
@@ -292,39 +537,108 @@ export function AssociationPortalView({
         )}
 
         {active === "card" && (
-          <section className="card p-5">
-            <h3 className="mb-4 text-base font-semibold">{en ? "My member card" : "Ma carte d’adhérent"}</h3>
-            {account.cards.length ? (
-              account.cards.map((card) => (
-                <dl key={card.id} className="grid gap-x-4 gap-y-3 text-sm sm:grid-cols-[12rem_1fr]">
-                  <dt className="text-muted">{en ? "Card number" : "Numéro de carte"}</dt>
-                  <dd className="font-medium tabular-nums">{card.number}</dd>
-                  <dt className="text-muted">{en ? "Issued on" : "Émise le"}</dt>
-                  <dd>{dateLabel(card.issued_on, locale)}</dd>
-                  <dt className="text-muted">{en ? "Valid until" : "Valable jusqu’au"}</dt>
-                  <dd>{card.valid_until ? dateLabel(card.valid_until, locale) : "—"}</dd>
-                  <dt className="text-muted">{en ? "Status" : "Statut"}</dt>
-                  <dd>{card.status}</dd>
-                </dl>
-              ))
-            ) : (
-              <p className="text-sm text-muted">{en ? "No member card has been issued." : "Aucune carte n’a été émise."}</p>
-            )}
+          <section className="card p-5 flex flex-col gap-6">
+            <div>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-base font-semibold">{en ? "My member card" : "Ma carte d’adhérent"}</h3>
+                {account.cards.length > 0 && (
+                  <button type="button" onClick={() => window.print()} className="btn-secondary text-xs">
+                    {en ? "Download / Print card" : "Télécharger / Imprimer la carte"}
+                  </button>
+                )}
+              </div>
+              {account.cards.length ? (
+                account.cards.map((card) => (
+                  <dl key={card.id} className="grid gap-x-4 gap-y-3 text-sm sm:grid-cols-[12rem_1fr]">
+                    <dt className="text-muted">{en ? "Card number" : "Numéro de carte"}</dt>
+                    <dd className="font-medium tabular-nums">{card.number}</dd>
+                    <dt className="text-muted">{en ? "Issued on" : "Émise le"}</dt>
+                    <dd>{dateLabel(card.issued_on, locale)}</dd>
+                    <dt className="text-muted">{en ? "Valid until" : "Valable jusqu’au"}</dt>
+                    <dd>{card.valid_until ? dateLabel(card.valid_until, locale) : "—"}</dd>
+                    <dt className="text-muted">{en ? "Status" : "Statut"}</dt>
+                    <dd>{card.status}</dd>
+                  </dl>
+                ))
+              ) : (
+                <p className="text-sm text-muted">{en ? "No member card has been issued." : "Aucune carte n’a été émise."}</p>
+              )}
+            </div>
+
+            <form onSubmit={handleSaveProfile} className="border-t border-line pt-5 flex flex-col gap-3">
+              <h4 className="text-sm font-semibold">
+                {en ? "Update my information" : "Mettre à jour mes informations"}
+              </h4>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <input
+                  type="tel"
+                  value={profilePhone}
+                  onChange={(e) => setProfilePhone(e.target.value)}
+                  placeholder={en ? "Phone" : "Téléphone"}
+                  className="rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-brand focus:outline-none"
+                />
+                <input
+                  type="email"
+                  value={profileEmail}
+                  onChange={(e) => setProfileEmail(e.target.value)}
+                  placeholder={en ? "Email" : "E-mail"}
+                  className="rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-brand focus:outline-none"
+                />
+                <input
+                  type="text"
+                  value={profileProfession}
+                  onChange={(e) => setProfileProfession(e.target.value)}
+                  placeholder={en ? "Profession" : "Profession"}
+                  className="rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-brand focus:outline-none"
+                />
+              </div>
+              <div className="flex items-center justify-end gap-3">
+                <button type="submit" className="btn-primary text-xs">
+                  {en ? "Save changes" : "Enregistrer"}
+                </button>
+              </div>
+            </form>
           </section>
         )}
 
         {active === "activities" && (
           <section className="card p-5">
-            <h3 className="mb-4 text-base font-semibold">{en ? "Upcoming activities" : "Activités à venir"}</h3>
+            <h3 className="text-base font-semibold">{en ? "Upcoming activities" : "Activités à venir"}</h3>
+            <p className="mb-4 mt-1 text-xs text-muted">
+              {en
+                ? "Events, workshops, and community outings open to members."
+                : "Événements, ateliers et sorties de la vie associative (inscription libre)."}
+            </p>
             {account.activities.length ? (
               <ul className="divide-y divide-line">
                 {account.activities.map((activity) => (
-                  <li key={activity.id} className="py-3 text-sm">
-                    <p className="font-medium">{activity.title}</p>
-                    <p className="mt-1 text-muted">
-                      {dateLabel(activity.start, locale)}
-                      {activity.place && ` · ${activity.place}`}
-                    </p>
+                  <li key={activity.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                    <div>
+                      <p className="font-medium">{activity.title}</p>
+                      <p className="mt-1 text-muted">
+                        {dateLabel(activity.start, locale)}
+                        {activity.place && ` · ${activity.place}`}
+                        {activity.registrations > 0 &&
+                          ` · ${activity.registrations} ${en ? "registered" : activity.registrations > 1 ? "inscrits" : "inscrit"}`}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {activity.registered && (
+                        <span className="rounded-full bg-success/15 px-2.5 py-1 text-xs font-medium text-success">
+                          {en ? "Registered" : "Inscrit"}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        disabled={acting}
+                        onClick={() => handleParticipateActivity(activity.id, activity.registered)}
+                        className="btn-secondary text-xs"
+                      >
+                        {activity.registered
+                          ? en ? "Cancel my registration" : "Annuler mon inscription"
+                          : en ? "Register" : "M’inscrire"}
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -336,18 +650,56 @@ export function AssociationPortalView({
 
         {active === "meetings" && (
           <section className="card p-5">
-            <h3 className="mb-4 text-base font-semibold">{en ? "Upcoming meetings" : "Réunions à venir"}</h3>
+            <h3 className="text-base font-semibold">{en ? "Upcoming meetings" : "Réunions à venir"}</h3>
+            <p className="mb-4 mt-1 text-xs text-muted">
+              {en
+                ? "Formal governance meetings (Board, General Assembly). Tell us whether you will attend; presence is recorded on the day."
+                : "Instances officielles (AG, Bureau). Annoncez votre présence ; elle est constatée le jour même."}
+            </p>
             {account.meetings.length ? (
               <ul className="divide-y divide-line">
-                {account.meetings.map((meeting) => (
-                  <li key={meeting.id} className="py-3 text-sm">
-                    <p className="font-medium">{meeting.title}</p>
-                    <p className="mt-1 text-muted">
-                      {dateLabel(meeting.starts_at, locale)}
-                      {meeting.place && ` · ${meeting.place}`}
-                    </p>
-                  </li>
-                ))}
+                {account.meetings.map((meeting) => {
+                  const rsvp = meeting.reply;
+                  return (
+                    <li key={meeting.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                      <div>
+                        <p className="font-medium">{meeting.title}</p>
+                        <p className="mt-1 text-muted">
+                          {dateLabel(meeting.starts_at, locale)}
+                          {meeting.place && ` · ${meeting.place}`}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={acting}
+                          aria-pressed={rsvp === "present"}
+                          onClick={() => handleMeetingRsvp(meeting.id, "present")}
+                          className={`rounded-md border px-2.5 py-1 text-xs font-medium ${
+                            rsvp === "present"
+                              ? "border-success bg-success/15 text-success"
+                              : "border-line hover:bg-muted/10"
+                          }`}
+                        >
+                          {en ? "I will attend" : "Je serai présent"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={acting}
+                          aria-pressed={rsvp === "absent"}
+                          onClick={() => handleMeetingRsvp(meeting.id, "absent")}
+                          className={`rounded-md border px-2.5 py-1 text-xs font-medium ${
+                            rsvp === "absent"
+                              ? "border-danger bg-danger/15 text-danger"
+                              : "border-line hover:bg-muted/10"
+                          }`}
+                        >
+                          {en ? "I will be absent" : "Je serai absent"}
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <p className="text-sm text-muted">{en ? "No upcoming meetings." : "Aucune réunion à venir."}</p>
@@ -365,7 +717,7 @@ export function AssociationPortalView({
                 </p>
               </div>
             ) : (
-              <div className="flex min-h-[28rem] flex-col md:flex-row">
+              <div className="flex min-h-[calc(100vh-8rem)] flex-col md:flex-row">
                 {/* Discord-style channels / topics sidebar */}
                 <div className="w-full shrink-0 border-b border-line bg-muted/5 p-3 md:w-64 md:border-b-0 md:border-e">
                   <div className="mb-3 flex items-center justify-between gap-2 px-1">
@@ -460,29 +812,32 @@ export function AssociationPortalView({
                       </div>
                     </form>
                   ) : selectedTopic ? (
-                    <div className="flex flex-1 flex-col justify-between gap-4">
+                    <div className="flex flex-1 flex-col gap-4">
                       <div>
                         <div className="mb-4 flex items-center gap-2 border-b border-line pb-3">
                           <span className="text-lg font-bold text-muted">#</span>
                           <h3 className="text-base font-semibold">{selectedTopic.title}</h3>
                         </div>
-                        <div className="flex items-start gap-3">
-                          <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand/15 text-xs font-bold text-brand">
-                            {account.association.acronym?.slice(0, 2) || "AS"}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-baseline gap-2">
-                              <span className="text-sm font-semibold">{account.association.name}</span>
-                              <span className="text-xs text-muted">
-                                {dateLabel(selectedTopic.created_at, locale)}
-                              </span>
+                        <div className="flex flex-col gap-4">
+                          <div className="flex items-start gap-3">
+                            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand/15 text-xs font-bold text-brand">
+                              {account.association.acronym?.slice(0, 2) || "AS"}
                             </div>
-                            <p className="mt-1 whitespace-pre-line text-sm">
-                              {selectedTopic.body || (en ? "No description." : "Aucune description.")}
-                            </p>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-baseline gap-2">
+                                <span className="text-sm font-semibold">{account.association.name}</span>
+                                <span className="text-xs text-muted">
+                                  {dateLabel(selectedTopic.created_at, locale)}
+                                </span>
+                              </div>
+                              <p className="mt-1 whitespace-pre-line text-sm">
+                                {selectedTopic.body || (en ? "No description." : "Aucune description.")}
+                              </p>
+                            </div>
                           </div>
                         </div>
                       </div>
+                      <AssociationForumThread key={selectedTopic.id} topic={selectedTopic} locale={locale} />
                     </div>
                   ) : (
                     <div className="flex flex-1 items-center justify-center text-sm text-muted">
@@ -499,27 +854,85 @@ export function AssociationPortalView({
 
         {active === "elections" && (
           <section className="card p-5">
-            <h3 className="mb-4 text-base font-semibold">{en ? "Elections" : "Élections"}</h3>
-            {account.elections.length ? (
-              <ul className="divide-y divide-line">
-                {account.elections.map((election) => (
-                  <li key={election.id} className="py-3 text-sm">
-                    <p className="font-medium">{election.title}</p>
-                    <p className="mt-1 text-muted">
-                      {dateLabel(election.starts_at, locale)} – {dateLabel(election.ends_at, locale)}
-                    </p>
-                  </li>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-base font-semibold">{en ? "Elections" : "Élections"}</h3>
+              <div className="flex gap-1">
+                {(
+                  [
+                    ["open", en ? "Open" : "Ouvertes"],
+                    ["upcoming", en ? "Upcoming" : "À venir"],
+                    ["closed", en ? "Closed" : "Terminées"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setElectionFilter(key)}
+                    className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                      electionFilter === key ? "bg-brand text-white" : "bg-muted/10 text-muted hover:text-foreground"
+                    }`}
+                  >
+                    {label}
+                  </button>
                 ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted">{en ? "No open online election." : "Aucun scrutin en ligne ouvert."}</p>
-            )}
+              </div>
+            </div>
+            {(() => {
+              const filtered = account.elections.filter((e) => e.phase === electionFilter);
+              return filtered.length ? (
+                <ul className="divide-y divide-line">
+                  {filtered.map((election) => (
+                    <AssociationBallot
+                      key={election.id}
+                      ballot={election}
+                      member={account.membership.id}
+                      period={`${dateLabel(election.starts_at, locale)} – ${dateLabel(election.ends_at, locale)}`}
+                      en={en}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted">
+                  {en ? "No elections in this category." : "Aucun scrutin dans cette catégorie."}
+                </p>
+              );
+            })()}
           </section>
         )}
 
         {active === "solidarity" && (
           <section className="card p-5">
-            <h3 className="mb-4 text-base font-semibold">{en ? "My solidarity requests" : "Mes demandes de solidarité"}</h3>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-base font-semibold">{en ? "Solidarity & Support" : "Solidarité & Soutiens"}</h3>
+              <button type="button" onClick={() => setShowAidForm((v) => !v)} className="btn-primary text-xs">
+                {showAidForm ? (en ? "Cancel" : "Annuler") : en ? "+ New request" : "+ Nouvelle demande"}
+              </button>
+            </div>
+            {showAidForm && (
+              <form onSubmit={handleSubmitAid} className="mb-4 grid gap-3 rounded-lg border border-line p-4 sm:grid-cols-3">
+                <select
+                  value={aidKind}
+                  onChange={(e) => setAidKind(e.target.value)}
+                  className="rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-brand focus:outline-none"
+                >
+                  {account.aid_kinds.map((kind) => (
+                    <option key={kind.id} value={kind.id}>
+                      {kind.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="date"
+                  required
+                  value={aidDate}
+                  onChange={(e) => setAidDate(e.target.value)}
+                  className="rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-brand focus:outline-none"
+                />
+                <button type="submit" disabled={acting} className="btn-primary text-xs">
+                  {acting ? "..." : en ? "Submit" : "Soumettre"}
+                </button>
+              </form>
+            )}
             {account.solidarity_requests.length ? (
               <ul className="divide-y divide-line">
                 {account.solidarity_requests.map((request) => (
@@ -546,13 +959,54 @@ export function AssociationPortalView({
             {account.volunteer_missions.length ? (
               <ul className="divide-y divide-line">
                 {account.volunteer_missions.map((mission) => (
-                  <li key={mission.id} className="py-3 text-sm">
-                    <p className="font-medium">{mission.title}</p>
-                    <p className="mt-1 text-muted">
-                      {dateLabel(mission.starts_on, locale)}
-                      {mission.place && ` · ${mission.place}`}
-                      {mission.seats > 0 && ` · ${mission.seats} ${en ? "places" : "places"}`}
-                    </p>
+                  <li key={mission.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                    <div>
+                      <p className="font-medium">{mission.title}</p>
+                      <p className="mt-1 text-muted">
+                        {dateLabel(mission.starts_on, locale)}
+                        {mission.place && ` · ${mission.place}`}
+                        {mission.seats_left !== null &&
+                          ` · ${mission.seats_left} / ${mission.seats} ${en ? "places left" : "places libres"}`}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {mission.application && mission.application !== "withdrawn" && (
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                            mission.application === "accepted"
+                              ? "bg-success/15 text-success"
+                              : mission.application === "declined"
+                                ? "bg-danger/15 text-danger"
+                                : "bg-warning/15 text-warning"
+                          }`}
+                        >
+                          {mission.application === "accepted"
+                            ? en ? "Accepted" : "Acceptée"
+                            : mission.application === "declined"
+                              ? en ? "Declined" : "Refusée"
+                              : en ? "Pending approval" : "En attente"}
+                        </span>
+                      )}
+                      {mission.application === "pending" || mission.application === "accepted" ? (
+                        <button
+                          type="button"
+                          disabled={acting}
+                          onClick={() => handleApplyMission(mission.id, true)}
+                          className="btn-secondary text-xs"
+                        >
+                          {en ? "Withdraw" : "Me retirer"}
+                        </button>
+                      ) : mission.application !== "declined" && mission.seats_left !== 0 ? (
+                        <button
+                          type="button"
+                          disabled={acting}
+                          onClick={() => handleApplyMission(mission.id, false)}
+                          className="btn-secondary text-xs"
+                        >
+                          {en ? "Apply" : "Postuler"}
+                        </button>
+                      ) : null}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -568,20 +1022,18 @@ export function AssociationPortalView({
             {account.documents.length ? (
               <ul className="divide-y divide-line">
                 {account.documents.map((document) => (
-                  <li key={document.id} className="py-3 text-sm">
-                    {document.url ? (
-                      <a
-                        href={document.url}
-                        className="inline-flex min-h-9 items-center rounded-md px-2 py-1 font-medium text-brand hover:bg-brand/10 hover:underline"
-                      >
-                        {document.title}
-                      </a>
-                    ) : (
+                  <li key={document.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                    <div>
                       <span className="font-medium">{document.title}</span>
+                      <span className="ms-2 text-muted">
+                        {document.kind} · {document.version}
+                      </span>
+                    </div>
+                    {document.url ? (
+                      <DocumentViewerButton title={document.title} url={document.url} locale={locale} />
+                    ) : (
+                      <span className="text-xs text-muted">{en ? "No file attached" : "Aucun fichier joint"}</span>
                     )}
-                    <span className="ms-2 text-muted">
-                      {document.kind} · {document.version}
-                    </span>
                   </li>
                 ))}
               </ul>

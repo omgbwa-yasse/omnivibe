@@ -11,8 +11,8 @@ import { appsText } from "@/lib/apps-text";
 
 type Meta = { name: string; type: string };
 
-/** Only module endpoints of the form "<module>/<objects>" are accepted from the form. */
-const ENDPOINT = /^[a-z_]+\/[a-z-]+$/;
+/** Only "<module>/<objects>" is accepted from the form, or the objects of one association managed in the portal. */
+const ENDPOINT = /^(?:[a-z_]+|associations_portal\/manage\/\d+)\/[a-z-]+$/;
 
 function convert(type: string, raw: FormDataEntryValue | null): unknown {
   if (type === "boolean") return raw === "on" || raw === "true";

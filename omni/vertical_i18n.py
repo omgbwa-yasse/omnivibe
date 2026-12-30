@@ -2316,6 +2316,16 @@ FR_VERTICAL.update({
 })
 
 
+# Online votes, member answers and volunteering (associations add-ons).
+FR_VERTICAL.update({
+    'online ballot': 'scrutin en ligne', 'ballot': 'scrutin', 'votes cast': 'votes exprimés', 'voted at': 'a voté le',
+    'choices': 'choix', 'vote (open ballot, shown after closing)': 'vote (scrutin public, affiché après la clôture)',
+    'two-factor authentication': 'double authentification', 'reply': 'réponse', 'mission': 'mission',
+    'Will attend': 'Sera présent', 'Will not attend': 'Sera absent', 'Accepted': 'Acceptée', 'Declined': 'Refusée',
+    'Withdrawn': 'Retirée',
+})
+
+
 def label_fr(text: str) -> str:
     """French label of an English model text: this dictionary first (exact, then lower case), then the shared one."""
     if not text:
@@ -2328,3 +2338,76 @@ def label_fr(text: str) -> str:
             return text
         return sector_fr(text)
     return hit[:1].upper() + hit[1:] if text[:1].isupper() else hit
+
+# ── Associations, managed by their members in the portal ─────────────────────────────────────
+FR_VERTICAL.update({
+    'Applicant': 'Candidat', 'Application rejected': 'Adhésion refusée', 'applied on': 'demande faite le',
+    'card valid until': "carte valable jusqu'au", 'country of residence': 'pays de résidence',
+    'division of origin': "département d'origine", 'village of origin': "village d'origine",
+    'employer / firm': 'employeur', 'neighbourhood': 'quartier', 'block': 'bloc', 'street / landmark': 'rue ou repère',
+    'order / licence number': "numéro d'ordre ou de licence", 'person or company': 'personne ou entreprise',
+    'specialty': 'spécialité', 'sponsor': 'parrain', 'from section': 'section de départ',
+    'to section': "section d'arrivée", 'next action': 'prochaine action',
+    'Bank transfer / cheque': 'Virement ou chèque', 'Entry fee (once)': "Droit d'entrée (une fois)",
+    'dues collected': 'cotisations encaissées', 'dues line paid': 'cotisation réglée',
+    'payer (non-member)': 'payeur (non adhérent)', 'section (empty = all)': 'section (vide = toutes)',
+    'donor': 'donateur', 'donor contact': 'contact du donateur', 'goal': 'objectif', 'spent': 'dépensé',
+    'Candidacies open': 'Candidatures ouvertes', 'In session': 'En séance', 'Voting': 'Vote en cours',
+    'Results proclaimed': 'Résultats proclamés', 'Simple majority': 'Majorité simple',
+    'Two-thirds majority': 'Majorité des deux tiers', 'date and time': 'date et heure', 'elected': 'élu',
+    'election': 'élection', 'ended on': 'terminé le', 'members with voting right': 'membres ayant droit de vote',
+    'minutes': 'procès-verbal', 'organ': 'organe', 'quorum met': 'quorum atteint',
+    'represented by (proxy)': 'représenté par (procuration)',
+    'second call (no quorum)': 'seconde convocation (sans quorum)',
+    'secret ballot': 'vote secret', 'opening': 'ouverture', 'closing': 'clôture',
+    'Community project': 'Projet communautaire', 'Training': 'Formation', 'skills': 'compétences',
+    'tontine (id in the tontines module)': 'tontine (identifiant dans le module Tontines)',
+    'beneficiary / deceased': 'bénéficiaire ou défunt', 'approved': 'approuvé', 'Minutes': 'Procès-verbal',
+    'Statutes': 'Statuts', 'Invested': 'Investi', 'Not retained': 'Non retenu', 'Legislative': 'Législatives',
+    'Municipal': 'Municipales', 'Presidential': 'Présidentielle', 'Regional': 'Régionales',
+    'Senatorial': 'Sénatoriales', 'constituency / council': 'circonscription ou commune',
+    'council / assembly': 'conseil ou assemblée', 'position on the list': 'rang sur la liste',
+    'substitute': 'suppléant', 'votes': 'voix', 'votes at the primary': 'voix à la primaire',
+    'user account': 'compte utilisateur', 'manages the members': 'gère les adhérents',
+    'manages the finances': 'gère les finances', 'manages meetings and elections': 'gère les réunions et les élections',
+    'manages association life': 'gère la vie associative', 'manages solidarity': 'gère la solidarité',
+    'manages the documents': 'gère les documents',
+    'can delegate these rights to other members': "peut déléguer ces droits à d'autres adhérents",
+    # Structure and settings, seen by the administrator
+    'Annual activity and financial report': "Rapport annuel d'activité et financier",
+    'Approval / renewal': 'Agrément ou renouvellement', 'Auditors': 'Commissaires aux comptes',
+    'Authorised (foreign or religious)': 'Autorisée (étrangère ou religieuse)',
+    'Base committee / cell': 'Comité de base ou cellule', 'Being set up': 'En création',
+    'Charter / code of ethics': 'Charte ou code de déontologie', 'Committee / commission': 'Comité ou commission',
+    'Council / board of directors': "Conseil d'administration", 'De facto (not declared)': 'De fait (non déclarée)',
+    'Declaration of changes (board, statutes, seat)': 'Déclaration de changements (bureau, statuts, siège)',
+    'Declared association': 'Association déclarée', 'Dissolved': 'Dissoute', 'Executive board': 'Bureau exécutif',
+    'General assembly': 'Assemblée générale', 'NGO (approved)': 'ONG (agréée)',
+    'Political party (law 90/056)': 'Parti politique (loi 90/056)',
+    'Recognised of public utility': "Reconnue d'utilité publique", 'To file': 'À déposer',
+    'Trade union / professional order': 'Syndicat ou ordre professionnel', 'acronym': 'sigle',
+    'adopted by': 'adopté par', 'adopted on': 'adopté le', 'aid kind': "type d'aide", 'aid kinds': "types d'aide",
+    'association type': "type d'association", 'association types': "types d'association",
+    'authority (prefecture, ministry)': 'autorité (préfecture, ministère)', 'can be elected': 'éligible',
+    'companies can be members': 'les entreprises peuvent adhérer',
+    'country of residence required': 'pays de résidence obligatoire',
+    'declaration receipt number': 'numéro du récépissé de déclaration', 'dues up to date': 'à jour de cotisation',
+    'filed on': 'déposé le', 'founded on': 'fondée le', 'head office': 'siège', 'legal filing': 'dépôt légal',
+    'legal filings': 'dépôts légaux', 'maximum proxies': 'nombre maximal de procurations',
+    'member category': "catégorie d'adhérents", 'member categorys': "catégories d'adhérents",
+    'member right': "droit d'adhérent", 'member rights': "droits d'adhérents",
+    'neighbourhood, block and street required': 'quartier, bloc et rue obligatoires',
+    'notice days': 'délai de convocation (jours)', 'one holder at a time': 'un seul titulaire à la fois',
+    'parent representation': 'représentation de rattachement', 'pays dues': 'cotise',
+    'political party (investitures, elected officials)': 'parti politique (investitures, élus)',
+    'portal profile': 'profil du portail', 'portal profiles': 'profils du portail',
+    'profession and order number required': "profession et numéro d'ordre obligatoires",
+    'quorum (%) — empty = module setting': 'quorum (%) — vide = réglage du module',
+    'share of dues remitted to the parent (%)': "part des cotisations reversée à l'échelon supérieur (%)",
+    'standard amount': 'montant habituel', 'statute': 'statut (texte)', 'statutes': 'statuts (textes)',
+    'times per member and year': 'fois par adhérent et par an',
+    'village of origin required': "village d'origine obligatoire",
+    'voting right': 'droit de vote',
+})
+
+FR_VERTICAL.update({"topic": "sujet", "forum message": "message du forum", "forum messages": "messages du forum"})

@@ -31,7 +31,8 @@ export type FieldMeta = {
   writable: boolean;
   help: string;
   choices?: { value: string; label: string }[];
-  related?: { endpoint: string; label_field: string; module?: string } | null;
+  /** `extra`: filters of the picker (e.g. the members of one association only). */
+  related?: { endpoint: string; label_field: string; module?: string; extra?: Record<string, string> } | null;
   /** JSON list of short words, entered as tags. */
   list?: boolean;
   default?: unknown;
@@ -133,7 +134,7 @@ export async function relationOptions(
   await Promise.all(
     wanted.map(async (f) => {
       try {
-        const page = await list(f.related!.endpoint, { entity: entityId, limit: 200 });
+        const page = await list(f.related!.endpoint, { entity: entityId, limit: 200, ...f.related!.extra });
         out[f.name] = page.data.map((r) => ({
           value: String(r.id),
           label: String(r[f.related!.label_field] ?? r._label ?? r.id),

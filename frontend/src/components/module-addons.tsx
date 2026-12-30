@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { ADDON_HOME, ADDON_NAMES } from "@/lib/addon-names";
 import { modulesFor } from "@/lib/api";
+import { isAssociationAddon } from "@/lib/association-addons";
 import { currentEntity } from "@/lib/entity";
 import { getT } from "@/i18n/server";
 
@@ -11,7 +12,8 @@ export async function ModuleAddons({ module }: { module: string }) {
   if (!entity) return null;
   const { locale } = await getT();
   const rows = (await modulesFor(entity.id).catch(() => [])).filter(
-    (m) => m.kind === "addon" && m.parent === module && m.enabled !== false && ADDON_HOME[m.name] !== null,
+    // The add-ons of an association open from the association itself, not from the module.
+    (m) => m.kind === "addon" && m.parent === module && !isAssociationAddon(m.name) && m.enabled !== false && ADDON_HOME[m.name] !== null,
   );
   if (!rows.length) return null;
   return (

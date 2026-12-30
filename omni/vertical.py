@@ -319,6 +319,10 @@ def side_menu(module: str, *pinned: str, create: str = "", counts: dict[str, str
 # An internal note was written in the chatter of a record (module 140 answers the notes that tag the AI).
 note_posted = Signal()
 
+# Switch of an add-on per record of its parent module (e.g. per association): {parent module: gate}.
+# A gate has `filter(qs, module, path)` (hide the records) and `check(parent_id, module)` (refuse the writes).
+PARENT_GATES: dict[str, Any] = {}
+
 
 @dataclass
 class VResource(Resource):
@@ -380,8 +384,22 @@ class VResource(Resource):
     def perm(self, verb: str) -> str:
         return f"{self.module}.{verb}_{self.model_name}"
 
+    @property
+    def _gate(self):
+        """Per-association switch of the add-ons (PARENT_GATES), for the add-on records tied to an association."""
+        return PARENT_GATES.get("associations") if self.association_filter and self.module != "associations" else None
+
+    def association_id_of(self, obj):
+        """Association a record belongs to, read along `association_filter`."""
+        for name in self.association_filter.split("__"):
+            obj = getattr(obj, name, None) if obj is not None else None
+        return obj
+
+    def _gated(self, qs):
+        return self._gate.filter(qs, self.module, self.association_filter) if self._gate else qs
+
     def queryset(self, request):
-        qs = super().queryset(request)
+        qs = self._gated(super().queryset(request))
         allowed = [e for e in accessible_entities(request.user).values_list("id", flat=True)
                    if has_perm(request.user, self.perm("view"), entity_id=e)]
         qs = qs.filter(entity_id__in=allowed)
@@ -418,6 +436,8 @@ class VResource(Resource):
     def serialize(self, obj) -> dict:
         data = super().serialize(obj)
         data["_label"] = row_label(obj)
+        if self._gate:                                            # screens under /association/<slug>/<add-on>
+            data["_association_id"] = self.association_id_of(obj)
         for f in self.model._meta.concrete_fields:                # linked records shown by name, not by id
             if f.many_to_one and f.attname in self.fields and getattr(obj, f.attname, None) is not None:
                 try:
@@ -492,6 +512,8 @@ class VResource(Resource):
 
         def before(o, is_new: bool) -> None:
             same_entity(o)
+            if self._gate:
+                self._gate.check(self.association_id_of(o), self.module)
             if self.validate:
                 self.validate(o)
             if is_new and hasattr(o, "created_by_id"):
@@ -530,7 +552,7 @@ class VResource(Resource):
             return JsonResponse({"message": "Method not allowed"}, status=405)
         self._user = request.user
         try:
-            obj = super().queryset(request).get(pk=pk)
+            obj = self._gated(super().queryset(request)).get(pk=pk)
         except ObjectDoesNotExist:
             return JsonResponse({"message": "Not found"}, status=404)
         data = _body(request)
@@ -649,6 +671,15 @@ EXTERNAL_LINKS = {
     "auth.user": ("associations_portal/users", "name"),
     "omni_contacts.contact": ("contacts", "name"),
     "omni_products.product": ("products/items", "name"),
+}
+# Links from an add-on to the records of its parent module (same picker as inside the module).
+PARENT_LINKS = {
+    "omni_associations.association": ("associations/associations", "name"),
+    "omni_associations.section": ("associations/sections", "name"),
+    "omni_associations.member": ("associations/members", "contact_label"),
+    "omni_associations.election": ("associations/elections", "title"),
+    "omni_associations.meeting": ("associations/meetings", "title"),
+    "omni_associations.activity": ("associations/activities", "title"),
 }
 TEXT_TYPES = {"CharField", "SlugField", "TextField", "EmailField"}
 _SCREEN_TYPES = {
@@ -782,6 +813,9 @@ def screens_describe(module: str) -> dict:
                     item["related"] = {"endpoint": ep, "label_field": lf}
                 elif rel in by_model:
                     item["related"] = {"endpoint": by_model[rel].endpoint, "label_field": "_label", "module": module}
+                elif rel._meta.label_lower in PARENT_LINKS:
+                    ep, lf = PARENT_LINKS[rel._meta.label_lower]
+                    item["related"] = {"endpoint": ep, "label_field": lf, "module": ep.split("/")[0]}
                 else:
                     item["related"] = None
             if f.has_default() and not callable(f.default):

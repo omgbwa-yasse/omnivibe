@@ -1,4 +1,4 @@
-from omni.vertical import VResource
+from omni.vertical import VResource, side_menu
 
 from .models import AssociationTask
 from .services import validate_link
@@ -18,4 +18,5 @@ R = [
         ordering="task",
     )
 ]
+side_menu(M, "links")
 urlpatterns = [u for r in R for u in r.urls()]

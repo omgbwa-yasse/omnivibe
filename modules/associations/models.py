@@ -99,6 +99,8 @@ class Association(VModel):
     currency = currency()
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.DRAFT, editable=False)
     status_reason = models.TextField(_("reason"), blank=True, editable=False)
+    # Add-ons switched on for this association (addons.py); null: never configured, every add-on of the entity.
+    enabled_addons = models.JSONField(_("enabled add-ons"), null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["name"]

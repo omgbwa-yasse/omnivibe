@@ -357,7 +357,7 @@ def test_member_portal_requires_explicit_link_and_returns_only_own_associations(
 @pytest.mark.django_db
 def test_member_portal_actions_are_scoped_to_the_linked_member(w):
     w.member.status = "active"
-    w.member.admitted_on = w.today - dt.timedelta(days=180)
+    w.member.admitted_on = w.today - dt.timedelta(days=240)
     w.member.save(update_fields=["status", "admitted_on"])
     linked_user = get_user_model().objects.create_user(
         username="portal-actions",

@@ -7,7 +7,25 @@ Rules:
 - an explicit deny always wins;
 - superusers bypass the engine (installation administrators only).
 """
-from __future__ import annotationsfrom dataclasses import dataclassfrom django.contrib.auth.models import AbstractUser, AnonymousUserfrom django.db.models import Q, QuerySetfrom django.utils import timezonefrom .activation import disabled_entities, is_enabledfrom .models import Assignment, Entity, Grantclass PermissionDenied(Exception):
+from __future__ import annotationsfrom contextlib import contextmanagerfrom contextvars import ContextVarfrom dataclasses import dataclassfrom django.contrib.auth.models import AbstractUser, AnonymousUserfrom django.db.models import Q, QuerySetfrom django.utils import timezonefrom .activation import disabled_entities, is_enabledfrom .models import Assignment, Entity, Grant# Rights lent for the time of one call: {(user id, permission, entity id)}. See `lend`.
+_lent: ContextVar[frozenset] = ContextVar("omni_lent_rights", default=frozenset())
+
+
+@contextmanager
+def lend(user, permissions, *, entity_id: int):
+    """Lend `permissions` to `user` in one entity, only inside the `with` block.
+
+    For a module that has its own finer right (e.g. a member managing ONE association): it checks that right and
+    the scope of the record itself, then calls the ordinary screens. Explicit denials still win.
+    """
+    token = _lent.set(_lent.get() | {(user.pk, p, entity_id) for p in permissions})
+    try:
+        yield
+    finally:
+        _lent.reset(token)
+
+
+class PermissionDenied(Exception):
     """Raised by services; the API turns it into HTTP 403."""
 
     def __init__(self, permission: str):
@@ -61,7 +79,7 @@ def has_perm(user: User, permission: str, *, entity_id: int, unit_id: int | None
         return False                      # module switched off for this entity (module 3)
     if user.is_superuser:
         return True
-    allowed = False
+    allowed = (user.pk, permission, entity_id) in _lent.get()
     for s in scopes(user, permission):
         if s.entity_id != entity_id:
             continue
@@ -115,7 +133,8 @@ def accessible_entities(user: User) -> QuerySet[Entity]:
                      .filter(Q(ends_on__isnull=True) | Q(ends_on__gte=today))
                      .values_list("position__unit__entity_id", flat=True))
     via_grants = Grant.objects.filter(_active(), user_id=user.pk, deny=False).values_list("entity_id", flat=True)
-    return Entity.objects.filter(Q(id__in=via_positions) | Q(id__in=via_grants))
+    lent = [entity_id for user_id, _p, entity_id in _lent.get() if user_id == user.pk]
+    return Entity.objects.filter(Q(id__in=via_positions) | Q(id__in=via_grants) | Q(id__in=lent))
 
 
 def permissions_in(user: User, entity_id: int, candidates: list[str]) -> list[str]:

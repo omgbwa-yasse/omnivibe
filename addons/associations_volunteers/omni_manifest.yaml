@@ -3,8 +3,34 @@ label: Association volunteers
 kind: addon
 parent: associations
 status: optional
-version: 0.1.0
+version: 0.2.0
 edition: community
 requires:
   modules: [associations]
-own_tables: [omni_associations_volunteers_volunteer, omni_associations_volunteers_volunteermission]
+own_tables: [omni_associations_volunteers_volunteer, omni_associations_volunteers_volunteermission,
+             omni_associations_volunteers_missionapplication]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    Volunteer:
+      actions:
+        view_volunteer: Consulter (Bénévoles)
+        add_volunteer: Créer (Bénévoles)
+        change_volunteer: Modifier, archiver (Bénévoles)
+    VolunteerMission:
+      actions:
+        view_volunteermission: Consulter (Missions bénévoles)
+        add_volunteermission: Créer (Missions bénévoles)
+        change_volunteermission: Modifier, archiver (Missions bénévoles)
+    MissionApplication:
+      actions:
+        view_missionapplication: Consulter (Candidatures aux missions)
+        add_missionapplication: Créer (Candidatures aux missions)
+        change_missionapplication: Modifier, archiver (Candidatures aux missions)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits: []
+  consumes: []

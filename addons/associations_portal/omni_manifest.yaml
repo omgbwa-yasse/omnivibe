@@ -3,8 +3,45 @@ label: Association member portal
 kind: addon
 parent: associations
 status: optional
-version: 0.1.0
+version: 0.2.0
 edition: community
 requires:
   modules: [associations]
-own_tables: [omni_associations_portal_portalaccount]
+own_tables: [omni_associations_portal_portalaccount, omni_associations_portal_portalprofile,
+             omni_associations_portal_memberright, omni_associations_portal_delegation,
+             omni_associations_portal_meetingreply, omni_associations_portal_activityregistration]
+# ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
+permissions:
+  objects:
+    PortalAccount:
+      actions:
+        view_portalaccount: Consulter (Comptes adhérents)
+        add_portalaccount: Créer (Comptes adhérents)
+        change_portalaccount: Modifier, archiver (Comptes adhérents)
+    PortalProfile:
+      actions:
+        view_portalprofile: Consulter (Profils)
+        add_portalprofile: Créer (Profils)
+        change_portalprofile: Modifier, archiver (Profils)
+    MemberRight:
+      actions:
+        view_memberright: Consulter (Droits d'accès)
+        add_memberright: Créer (Droits d'accès)
+        change_memberright: Modifier, archiver (Droits d'accès)
+    MeetingReply:
+      actions:
+        view_meetingreply: Consulter (Réponses aux réunions)
+        add_meetingreply: Créer (Réponses aux réunions)
+        change_meetingreply: Modifier, archiver (Réponses aux réunions)
+    ActivityRegistration:
+      actions:
+        view_activityregistration: Consulter (Inscriptions aux activités)
+        add_activityregistration: Créer (Inscriptions aux activités)
+        change_activityregistration: Modifier, archiver (Inscriptions aux activités)
+    Module:
+      actions:
+        admin: Administrer la configuration
+  separation_of_duties: []
+events:
+  emits: []
+  consumes: []

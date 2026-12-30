@@ -6,8 +6,7 @@ status: optional
 edition: community
 version: 0.1.0
 requires:
-  modules: [associations, chat]
-  addons: [associations_party]
+  modules: [associations, chat, associations_party]
 settings: []
 extension_points:
   uses_services: [chat.post, chat.channel_member]

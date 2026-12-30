@@ -1,4 +1,4 @@
-from omni.vertical import VResource
+from omni.vertical import VResource, side_menu
 
 from .models import PartyMandate, PartyRepresentation, RepresentationLevel
 from .services import validate_mandate, validate_representation
@@ -42,4 +42,5 @@ R = [
         ordering="-start",
     ),
 ]
+side_menu(M, "representations", "mandates")
 urlpatterns = [u for r in R for u in r.urls()]

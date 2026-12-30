@@ -318,6 +318,16 @@ const ACTIONS_FR: Record<string, string> = {
 
 /** Labels that differ for one module (key: module prefix), checked before the common table. */
 const MODULE_ACTIONS_FR: Record<string, Record<string, string>> = {
+  associations: {
+    admit: "Admettre", reinstate: "Réintégrer", resign: "Enregistrer la démission", exclude: "Exclure",
+    decease: "Déclarer le décès", card: "Carte d'adhérent", "renew-card": "Renouveler la carte",
+    arrears: "Voir les arriérés", waive: "Dispenser", "attendance-sheet": "Feuille de présence",
+    open: "Ouvrir", "start-vote": "Ouvrir le vote", proclaim: "Proclamer les résultats", dissolve: "Dissoudre",
+    "financial-report": "Rapport financier", "membership-report": "Rapport des adhésions",
+    "candidate-lists": "Listes de candidats", adopt: "Adopter", "compute-remittance": "Calculer la quote-part",
+    file: "Marquer comme déposé", invest: "Investir",
+  },
+  associations_elections: { open: "Ouvrir le scrutin", close: "Clore et dépouiller", cancel: "Annuler le scrutin" },
   hr_disciplinary: { convene: "Convoquer à l'entretien", decide: "Décider de la sanction", drop: "Abandonner" },
   hr_documents: { issue: "Délivrer", refuse: "Refuser" },
   payroll_loans: { approve: "Accorder", cancel: "Annuler", schedule: "Échéancier" },
@@ -380,6 +390,9 @@ export const actionLabel = (name: string, locale: string, module?: string) =>
 
 /** Parameter names in French (action forms). */
 const PARAMS_FR: Record<string, string> = {
+  period_start: "Début de la période",
+  period_end: "Fin de la période",
+  section_id: "Section",
   amount: "Montant",
   method: "Moyen de paiement",
   reference: "Référence",

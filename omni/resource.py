@@ -24,6 +24,7 @@ from typing import Any
 
 from django.core.exceptions import FieldError, ObjectDoesNotExist, ValidationError
 from django.db import models, transaction
+from django.db.models.fields.files import FieldFile
 from django.http import JsonResponse
 from django.urls import path
 from django.views.decorators.csrf import csrf_exempt
@@ -66,6 +67,8 @@ def _json_value(v: Any) -> Any:
         return v.pk
     if hasattr(v, "isoformat"):
         return v.isoformat()
+    if isinstance(v, FieldFile):
+        return v.name or ""
     return v
 
 

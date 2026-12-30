@@ -3,6 +3,7 @@ from datetime import date
 from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import Q
 from django.urls import path
 from django.utils import timezone
@@ -10,18 +11,38 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from modules.associations.addons import addon_on
 from omni.core.activation import is_enabled
 from omni.core.permissions import has_perm
-from omni.vertical import VResource
+from omni.vertical import VResource, _error, side_menu
 
-from .models import PortalAccount
-from .services import validate_account
+from . import manage, member_actions
+from .models import ActivityRegistration, Area, MeetingReply, MemberRight, PortalAccount, PortalProfile
+from .services import areas_of, own_areas, validate_account, validate_right
 
 M = "associations_portal"
 R = [VResource(model=PortalAccount, endpoint=f"{M}/accounts", module=M, label="Comptes adhérents",
                group="Portail", fields=["id","entity_id","member_id","user_id","email","status","last_login"],
                writable=["member_id","user_id","email"], filters={"member_id","status"},
                association_filter="member__association_id", ordering="member", validate=validate_account)]
+PROFILE_W = ["code", "name", *Area.values, "can_delegate", "order", "is_active"]
+R += [
+    VResource(model=PortalProfile, endpoint=f"{M}/profiles", module=M, label="Profils", group="Accès",
+              fields=["id", "entity_id", *PROFILE_W], writable=PROFILE_W, filters={"code"}, ordering="order"),
+    VResource(model=MemberRight, endpoint=f"{M}/rights", module=M, label="Droits d'accès", group="Accès",
+              fields=["id", "entity_id", "member_id", "profile_id", "valid_until"],
+              writable=["member_id", "profile_id", "valid_until"], filters={"member_id", "profile_id"},
+              association_filter="member__association_id", ordering="member", validate=validate_right),
+    VResource(model=MeetingReply, endpoint=f"{M}/replies", module=M, label="Réponses aux réunions", group="Vie associative",
+              fields=["id", "entity_id", "meeting_id", "member_id", "intention"], writable=[],
+              filters={"meeting_id", "member_id", "intention"}, association_filter="member__association_id",
+              ordering="-id"),
+    VResource(model=ActivityRegistration, endpoint=f"{M}/registrations", module=M, label="Inscriptions aux activités",
+              group="Vie associative", fields=["id", "entity_id", "activity_id", "member_id", "status"], writable=[],
+              filters={"activity_id", "member_id", "status"}, association_filter="member__association_id",
+              ordering="-id"),
+]
+side_menu(M, "accounts", "rights")
 
 
 @api_view(["GET"])
@@ -80,8 +101,8 @@ def _linked_account(user, data):
         member_id=member_id,
         status=PortalAccount.Status.ACTIVE,
         archived_at__isnull=True,
-    ).select_related("member__association", "member__section").first()
-    if account is None or not is_enabled(M, account.entity_id):
+    ).select_related("member__association__type", "member__section").first()
+    if account is None or not addon_on(M, account.member.association):
         return None, Response({"message": "No active member portal account was found."}, status=404)
     return account, None
 
@@ -92,9 +113,7 @@ def create_forum_topic(request):
     account, error = _linked_account(request.user, request.data)
     if error:
         return error
-    if not apps.is_installed("addons.associations_forum") or not is_enabled(
-        "associations_forum", account.entity_id
-    ):
+    if not apps.is_installed("addons.associations_forum") or not addon_on("associations_forum", account.member.association):
         return Response({"message": "The association forum is not enabled."}, status=404)
     title = str(request.data.get("title", "")).strip()
     body = str(request.data.get("body", "")).strip()
@@ -142,11 +161,11 @@ def submit_solidarity_request(request):
         created_by=request.user,
     )
     try:
-        validate_aid(aid)
+        with transaction.atomic():                                # the number and the request go together
+            validate_aid(aid)
+            aid.save()
     except ValidationError as exc:
-        errors = exc.message_dict if hasattr(exc, "message_dict") else {"__all__": exc.messages}
-        return Response({"message": "The request could not be submitted.", "errors": errors}, status=400)
-    aid.save()
+        return _error(exc)
     return Response({"id": aid.pk, "number": aid.number, "status": aid.status}, status=201)
 
 
@@ -155,7 +174,7 @@ def submit_solidarity_request(request):
 def member_home(request):
     account_query = (
         PortalAccount.objects.filter(user=request.user, status=PortalAccount.Status.ACTIVE, archived_at__isnull=True)
-        .select_related("member__association", "member__section__parent", "member__category", "member__contact")
+        .select_related("member__association__type", "member__section__parent", "member__category", "member__contact")
         .order_by("member__association__name")
     )
     entity_id = request.query_params.get("entity")
@@ -165,7 +184,7 @@ def member_home(request):
         except (TypeError, ValueError):
             return Response({"message": "A valid entity is required."}, status=400)
 
-    accounts = [account for account in account_query if is_enabled(M, account.entity_id)]
+    accounts = [account for account in account_query if addon_on(M, account.member.association)]
     today = timezone.localdate()
     forum_model = None
     if apps.is_installed("addons.associations_forum"):
@@ -195,8 +214,10 @@ def member_home(request):
             member.association.meetings.filter(starts_at__gte=timezone.now(), status__in=["planned", "convened"])
             .order_by("starts_at")[:5]
         )
+        joined, registered = member_actions.registrations(member, activities)
+        answers = member_actions.replies(member, meetings)
         topics = []
-        if forum_model is not None and is_enabled("associations_forum", account.entity_id):
+        if forum_model is not None and addon_on("associations_forum", account.member.association):
             topics = list(
                 forum_model.objects.filter(
                     entity_id=account.entity_id,
@@ -241,33 +262,31 @@ def member_home(request):
                 for kind in AidKind.objects.filter(entity_id=account.entity_id, is_active=True).order_by("order", "name")
             ]
         ballots = []
-        if apps.is_installed("addons.associations_elections") and is_enabled(
-            "associations_elections", account.entity_id
-        ):
-            ballot_model = apps.get_model("omni_associations_elections", "OnlineBallot")
+        if apps.is_installed("addons.associations_elections") and addon_on("associations_elections", account.member.association):
+            from addons.associations_elections.models import OnlineBallot
+            from addons.associations_elections.services import describe
+
             ballots = [
-                {
-                    "id": ballot.pk,
-                    "title": ballot.election.title,
-                    "starts_at": ballot.starts_at.isoformat(),
-                    "ends_at": ballot.ends_at.isoformat(),
-                    "status": ballot.status,
-                    "election_status": ballot.election.status,
-                }
-                for ballot in ballot_model.objects.filter(
+                describe(ballot, member)
+                for ballot in OnlineBallot.objects.filter(
                     entity_id=account.entity_id,
                     election__association_id=member.association_id,
-                    status="open",
-                    ends_at__gte=now,
+                    archived_at__isnull=True,
                 )
-                .select_related("election")
-                .order_by("starts_at")[:10]
+                .exclude(status="cancelled")
+                .exclude(election__status="cancelled")
+                .select_related("election__organ", "election__meeting__organ")
+                .order_by("-starts_at")[:10]
             ]
         missions = []
-        if apps.is_installed("addons.associations_volunteers") and is_enabled(
-            "associations_volunteers", account.entity_id
-        ):
+        if apps.is_installed("addons.associations_volunteers") and addon_on("associations_volunteers", account.member.association):
+            from addons.associations_volunteers.models import MissionApplication
+            from addons.associations_volunteers.services import seats_left
+
             mission_model = apps.get_model("omni_associations_volunteers", "VolunteerMission")
+            applied = dict(
+                MissionApplication.objects.filter(member=member).values_list("mission_id", "status")
+            )
             missions = [
                 {
                     "id": mission.pk,
@@ -276,6 +295,8 @@ def member_home(request):
                     "starts_on": mission.starts_on.isoformat(),
                     "ends_on": mission.ends_on.isoformat() if mission.ends_on else None,
                     "seats": mission.seats,
+                    "seats_left": seats_left(mission),
+                    "application": applied.get(mission.pk),
                 }
                 for mission in mission_model.objects.filter(
                     entity_id=account.entity_id,
@@ -285,9 +306,7 @@ def member_home(request):
                 ).order_by("starts_on")[:10]
             ]
         documents = []
-        if apps.is_installed("addons.associations_documents") and is_enabled(
-            "associations_documents", account.entity_id
-        ):
+        if apps.is_installed("addons.associations_documents") and addon_on("associations_documents", account.member.association):
             document_model = apps.get_model("omni_associations_documents", "AssociationDocument")
             documents = [
                 {
@@ -341,12 +360,18 @@ def member_home(request):
                     "section": " › ".join(section_path),
                     "admitted_on": member.admitted_on.isoformat() if member.admitted_on else None,
                 },
+                "management": {
+                    "areas": sorted(areas_of(member)),
+                    "can_delegate": member.status == "active" and bool(own_areas(member.pk)[1]),
+                },
                 "activities": [
                     {
                         "id": activity.pk,
                         "title": activity.title,
                         "start": activity.start.isoformat(),
                         "place": activity.place,
+                        "registered": activity.pk in joined,
+                        "registrations": registered.get(activity.pk, 0),
                     }
                     for activity in activities
                 ],
@@ -356,6 +381,7 @@ def member_home(request):
                         "title": meeting.title,
                         "starts_at": meeting.starts_at.isoformat(),
                         "place": meeting.place,
+                        "reply": answers.get(meeting.pk),
                     }
                     for meeting in meetings
                 ],
@@ -368,7 +394,7 @@ def member_home(request):
                     }
                     for topic in topics
                 ],
-                "forum_enabled": bool(forum_model is not None and is_enabled("associations_forum", account.entity_id)),
+                "forum_enabled": bool(forum_model is not None and addon_on("associations_forum", account.member.association)),
                 "dues": dues,
                 "elections": ballots,
                 "solidarity_requests": aid_requests,
@@ -384,10 +410,123 @@ def member_home(request):
     return Response({"accounts": result})
 
 
-urlpatterns = [u for r in R for u in r.urls()]
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def engage_due(request):
+    account, error = _linked_account(request.user, request.data)
+    if error:
+        return error
+    label = str(request.data.get("label", "")).strip() or "Cotisation périodique"
+    amount = str(request.data.get("amount", "")).strip()
+    due_date = str(request.data.get("due_date", "")).strip() or str(timezone.localdate())
+    try:
+        from decimal import Decimal
+        amt = Decimal(amount)
+        if amt <= 0:
+            raise ValueError()
+    except Exception:
+        return Response({"message": "Enter a valid positive amount."}, status=400)
+    due_model = apps.get_model("omni_associations", "DueLine")
+    due = due_model.objects.create(
+        entity_id=account.entity_id,
+        association=account.member.association,
+        member=account.member,
+        label=label[:160],
+        amount=amt,
+        paid=Decimal("0"),
+        balance=amt,
+        due_date=due_date,
+    )
+    return Response({"id": due.pk, "label": due.label, "amount": str(due.amount)}, status=201)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def update_member_profile(request):
+    account, error = _linked_account(request.user, request.data)
+    if error:
+        return error
+    member = account.member
+    contact = member.contact
+    changed_contact = []
+    for field in ("phone", "email"):
+        if field in request.data and request.data[field] is not None:
+            setattr(contact, field, str(request.data[field]).strip())
+            changed_contact.append(field)
+    if changed_contact:
+        contact.save(update_fields=changed_contact)
+    if "profession" in request.data and request.data["profession"] is not None:
+        member.profession = str(request.data["profession"]).strip()
+        member.save(update_fields=["profession"])
+    return Response({"status": "updated"})
+
+
+def _member_action(request, act, answer):
+    """Run an action of the linked member; a refused rule answers 422 with its message."""
+    account, error = _linked_account(request.user, request.data)
+    if error:
+        return error
+    try:
+        row = act(account, request.data)
+    except ValidationError as exc:
+        return _error(exc)
+    return Response(answer(row), status=201)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def activity_participate(request):
+    return _member_action(
+        request,
+        lambda account, data: member_actions.register_activity(
+            account=account, activity_id=data.get("activity_id"), cancel=data.get("cancel") is True),
+        lambda row: {"status": row.status, "activity_id": row.activity_id},
+    )
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def meeting_rsvp(request):
+    return _member_action(
+        request,
+        lambda account, data: member_actions.reply_meeting(
+            account=account, meeting_id=data.get("meeting_id"), intention=str(data.get("intention", ""))),
+        lambda row: {"status": "recorded", "meeting_id": row.meeting_id, "intention": row.intention},
+    )
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def volunteer_apply(request):
+    return _member_action(
+        request,
+        lambda account, data: member_actions.volunteer(
+            account=account, mission_id=data.get("mission_id"), cancel=data.get("cancel") is True),
+        lambda row: {"status": row.status, "mission_id": row.mission_id},
+    )
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def election_vote(request):
+    return _member_action(
+        request,
+        lambda account, data: member_actions.vote(
+            account=account, ballot_id=data.get("ballot_id"), choices=data.get("choices"), code=data.get("code", "")),
+        lambda row: {"status": "voted", "ballot_id": row.ballot_id},
+    )
+
+
+urlpatterns = [u for r in R for u in r.urls()] + manage.urlpatterns
 urlpatterns += [
     path(f"{M}/users", eligible_users),
     path(f"{M}/me", member_home),
     path(f"{M}/forum-topics", create_forum_topic),
     path(f"{M}/aids", submit_solidarity_request),
+    path(f"{M}/dues/engage", engage_due),
+    path(f"{M}/profile", update_member_profile),
+    path(f"{M}/activities/participate", activity_participate),
+    path(f"{M}/meetings/rsvp", meeting_rsvp),
+    path(f"{M}/volunteers/apply", volunteer_apply),
+    path(f"{M}/elections/vote", election_vote),
 ]

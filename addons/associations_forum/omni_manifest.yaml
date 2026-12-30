@@ -3,8 +3,8 @@ label: General association forum
 kind: addon
 parent: associations
 status: optional
-version: 0.1.0
+version: 0.2.0
 edition: community
 requires:
   modules: [associations, chat]
-own_tables: [omni_associations_forum_forumtopic]
+own_tables: [omni_associations_forum_forumtopic, omni_associations_forum_forummessage]
