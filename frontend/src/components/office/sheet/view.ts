@@ -57,7 +57,7 @@ export function hasHeader(book: Workbook, s: Sheet, x: Range): boolean {
 
 /** Rows left by the filter. */
 export function visibleRows(book: Workbook, s: Sheet, locale: string): number[] {
-  const all = s.rows.map((_, i) => i);
+  const all = s.rowOff.size ? s.rows.flatMap((_, i) => (s.rowOff.has(i) ? [] : [i])) : s.rows.map((_, i) => i);
   const f = s.filter;
   const head = f ? s.rows.indexOf(f.row) : -1;
   if (!f || head < 0) return all;

@@ -37,6 +37,10 @@ def inline_text(n: dict) -> str:
         return n.get("text", "")
     if n.get("type") == "hardBreak":
         return "\n"
+    attrs = n.get("attrs") or {}
+    if n.get("type") in ("chip", "equation", "footnote"):
+        return {"chip": f"{attrs.get('label') or ''}", "equation": f"{attrs.get('tex') or ''}",
+                "footnote": f" ({attrs.get('note') or ''})"}[n["type"]]
     return "".join(inline_text(c) for c in n.get("content") or [])
 
 
@@ -56,6 +60,31 @@ def to_text(content) -> str:
                 walk(c)
     walk(content or {})
     return "\n".join(lines).strip()
+
+
+def preview(content, limit: int = 12) -> dict:
+    """First lines and first picture, for the board: [{"t": text, "done": true | false | None}]."""
+    lines: list[dict] = []
+    picture = ""
+
+    def walk(n: dict, done: bool | None = None) -> None:
+        nonlocal picture
+        kind = n.get("type")
+        if kind == "image" and not picture:
+            picture = str((n.get("attrs") or {}).get("src") or "")
+        if len(lines) >= limit and picture:
+            return
+        if kind == "taskItem":
+            done = bool((n.get("attrs") or {}).get("checked"))
+        if kind in ("paragraph", "heading", "codeBlock"):
+            text = inline_text(n).strip()
+            if text and len(lines) < limit:
+                lines.append({"t": text[:300], "done": done})
+        elif kind != "text":
+            for c in n.get("content") or []:
+                walk(c, done)
+    walk(content or {})
+    return {"lines": lines, "picture": picture}
 
 
 # ── Markdown ──────────────────────────────────────────────────────────────────────────────────
@@ -174,6 +203,8 @@ def _md_inline(n: dict) -> str:
         return "  \n"
     if n.get("type") == "image":
         return f"![{(n.get('attrs') or {}).get('alt') or ''}]({(n.get('attrs') or {}).get('src') or ''})"
+    if n.get("type") in ("chip", "equation", "footnote"):
+        return inline_text(n)
     if n.get("type") != "text":
         return "".join(_md_inline(c) for c in n.get("content") or [])
     t = n.get("text", "")

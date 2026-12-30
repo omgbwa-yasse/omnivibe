@@ -5,6 +5,7 @@ Documents are personal: only their owner and the people they are shared with rea
 """
 from __future__ import annotations
 
+import calendar
 import datetime as dt
 import difflib
 import hashlib
@@ -21,6 +22,7 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import F, Q, Sum
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
 
 from omni import storage
@@ -36,6 +38,7 @@ from .models import (
     Document,
     Folder,
     PersonalMark,
+    Repeat,
     Share,
     ShareLink,
     Template,
@@ -211,11 +214,12 @@ def editor(d: Document) -> kinds.Kind:
 
 
 def create(*, actor, entity_id: int, name: str, kind: str = "file", folder: Folder | None = None, content=None,
-           source: str = "", tags: list | None = None, template: Template | None = None) -> Document:
+           source: str = "", tags: list | None = None, template: Template | None = None,
+           color: str = "") -> Document:
     if not has_perm(actor, P + "add_document", entity_id=entity_id):
         raise PermissionDenied(P + "add_document")
     d = Document(entity_id=entity_id, name=(name or "").strip()[:190] or _("Untitled"), kind=kind, folder=folder,
-                 content=content, source=source, created_by=actor, updated_by=actor, tags=tags or [])
+                 content=content, source=source, created_by=actor, updated_by=actor, tags=tags or [], color=color[:9])
     if template is not None:
         d.content = template.content
     document_rules(d, True)
@@ -363,14 +367,19 @@ def export(d: Document, ext: str) -> tuple[bytes, str]:
 
 @transaction.atomic
 def duplicate(d: Document, actor, data=None) -> Document:
-    """F04: a personal copy, without the shares, the comments or the versions."""
+    """F04: a personal copy, without the shares, the comments or the versions. `kind`: a note becomes a Word file."""
     need(d, actor, "view")
+    kind = str((data or {}).get("kind") or d.kind)
+    if kind != d.kind:
+        require({kind, d.kind} == {"note", "word"} and kind in kinds.enabled(d.entity_id), "RG06",
+                _("This document cannot be converted to that type."), "kind")
     if not has_perm(actor, P + "add_document", entity_id=d.entity_id):
         raise PermissionDenied(P + "add_document")
     pictures = list(d.assets.all())
     _room(actor, d.entity_id, d.size + sum(a.size for a in pictures))
-    new = Document(entity_id=d.entity_id, owner=actor, created_by=actor, updated_by=actor, kind=d.kind,
-                   name=(_("Copy of %(n)s") % {"n": d.name})[:190], description=d.description, tags=d.tags,
+    new = Document(entity_id=d.entity_id, owner=actor, created_by=actor, updated_by=actor, kind=kind,
+                   name=d.name if kind != d.kind else (_("Copy of %(n)s") % {"n": d.name})[:190],
+                   description=d.description, tags=d.tags,
                    color=d.color, text=d.text, filename=d.filename, mime=d.mime, size=d.size, sha256=d.sha256,
                    folder=d.folder if d.folder_id and d.folder.owner_id == actor.pk else None,
                    edited_at=timezone.now(), edited_by=actor)
@@ -454,6 +463,92 @@ def mark(d: Document, actor, *, starred: bool | None = None, opened: bool = Fals
 def star(d: Document, actor, data: dict) -> dict:
     need(d, actor, "view")
     return {"starred": mark(d, actor, starred=bool(data.get("starred", True))).starred}
+
+
+def keep(d: Document, actor, data: dict) -> PersonalMark:
+    """F17: pin, put away, reminder. Personal: the other people of a shared note do not see it."""
+    need(d, actor, "view")
+    m, _created = PersonalMark.objects.get_or_create(document=d, user=actor, defaults={"entity_id": d.entity_id})
+    if "pinned" in data:
+        m.pinned = bool(data["pinned"])
+        if m.pinned:
+            m.put_away_at = None
+    if "away" in data:
+        m.put_away_at = timezone.now() if data["away"] else None
+        if data["away"]:
+            m.pinned = False
+    if "remind_at" in data:
+        raw = data["remind_at"]
+        when = parse_datetime(raw) if isinstance(raw, str) and raw else None
+        require(not raw or when is not None, "RG17", _("This date cannot be read."), "remind_at")
+        if when is not None:
+            when = when if timezone.is_aware(when) else timezone.make_aware(when)
+            require(when > timezone.now(), "RG17", _("Choose a time to come."), "remind_at")
+        repeat = str(data.get("repeat") or "") if when else ""
+        require(not repeat or repeat in Repeat.values, "RG17", _("This repetition does not exist."), "repeat")
+        m.remind_at, m.repeat = when, repeat
+    m.save()
+    return m
+
+
+def fill(d: Document, actor, content) -> Document:
+    """Content of a note just created (its picture had to exist first). Later changes go through the editor."""
+    need(d, actor, "owner")
+    text = _check(editor(d), content)
+    with transaction.atomic():
+        d = lock(d)
+        require(not d.seeded and not d.versions.exists(), "RG12", _("This document is already open for edition."))
+        d.content, d.text = content, text
+        d.save(update_fields=["content", "text"])
+    return d
+
+
+def next_time(when: dt.datetime, repeat: str, now: dt.datetime) -> dt.datetime | None:
+    """The next time to come; a month that is too short gives its last day, without shifting the following ones."""
+    if repeat not in Repeat.values:
+        return None
+    local = timezone.localtime(when)
+    for i in range(1, 100_000):
+        if repeat in (Repeat.DAY, Repeat.WEEK):
+            day = local.date() + dt.timedelta(days=i * (7 if repeat == Repeat.WEEK else 1))
+        else:
+            month = local.month - 1 + i * (12 if repeat == Repeat.YEAR else 1)
+            year, month = local.year + month // 12, month % 12 + 1
+            day = dt.date(year, month, min(local.day, calendar.monthrange(year, month)[1]))
+        out = timezone.make_aware(dt.datetime.combine(day, local.time()))
+        if out > now:
+            return out
+    return None
+
+
+def remind(entity_id: int) -> int:
+    """N04: sends the reminders that are due, once each, then prepares the repeated ones."""
+    now, sent = timezone.now(), 0
+    due = PersonalMark.objects.filter(entity_id=entity_id, remind_at__lte=now).select_related("document", "user")
+    for m in due.defer("document__content", "document__text"):
+        # Two servers never send the same one: only the first changes the date.
+        after = next_time(m.remind_at, m.repeat, now)
+        if not PersonalMark.objects.filter(pk=m.pk, remind_at=m.remind_at).update(
+                remind_at=after, repeat=m.repeat if after else ""):
+            continue
+        if m.document.trashed_at is None and m.user.is_active and rank(m.document, m.user):
+            _tell(entity_id, None, [m.user_id], _("Reminder: %(n)s") % {"n": m.document.name}, m.document,
+                  "office.reminder")
+            sent += 1
+    return sent
+
+
+def relabel(actor, entity_id: int, old: str, new: str) -> int:
+    """F17: renames a label on every document of the person; without a new name, removes it."""
+    old, new, n = old.strip(), new.strip()[:40], 0
+    require(bool(old), "RG05", _("Tags are texts."), "old")
+    for d in Document.objects.filter(owner=actor, entity_id=entity_id,
+                                     tags__icontains=json.dumps(old)).only("id", "tags"):
+        if old in d.tags:
+            tags = sorted({t for t in d.tags if t != old} | ({new} if new else set()))
+            Document.objects.filter(pk=d.pk).update(tags=tags)
+            n += 1
+    return n
 
 
 # ── SD02 Sharing ───────────────────────────────────────────────────────────────────────────────

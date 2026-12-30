@@ -9,7 +9,8 @@ import { parseRange, rangeName } from "./address";
 import { formatValue } from "./format";
 import type { Chart, Sheet, Workbook } from "./model";
 import { shown } from "./view";
-import type { Words } from "./words";
+import { moreWords } from "./more-words";
+import { sheetWords, type Words } from "./words";
 
 /** Fixed order, checked for colour-blind readers. The sheet always has a light background, so has the chart. */
 export const SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
@@ -17,7 +18,11 @@ const INK = "#17202e";
 const SOFT = "#5b6678";
 const GRID = "#e3e8ef";
 
-export type ChartData = { labels: string[]; series: { name: string; values: (number | null)[]; fmt?: string }[] };
+export type ChartData = {
+  labels: string[];
+  series: { name: string; values: (number | null)[]; fmt?: string }[];
+  xs?: (number | null)[];
+};
 
 /** Titles come from the first row and the first column when they hold texts. */
 export function chartData(book: Workbook, s: Sheet, chart: Chart, locale: string, w: Words): ChartData {
@@ -29,8 +34,9 @@ export function chartData(book: Workbook, s: Sheet, chart: Chart, locale: string
   const head = x.r2 > x.r1 && !isNum(x.r1, one ? x.c1 : x.c1 + 1);
   const r1 = head ? x.r1 + 1 : x.r1;
   let named = !one;
+  const cloud = chart.type === "scatter";
   // Two columns of numbers: the first one is a label only when it is a date.
-  if (named && isNum(r1, x.c1) && !/[ymd]/.test(s.cell(r1, x.c1)?.s?.fmt ?? "") && !head) named = false;
+  if (named && isNum(r1, x.c1) && !/[ymd]/.test(s.cell(r1, x.c1)?.s?.fmt ?? "") && !head && !cloud) named = false;
   const rows = Array.from({ length: Math.min(x.r2, s.rows.length - 1) - r1 + 1 }, (_, i) => r1 + i).slice(0, 500);
   const series = [];
   for (let c = named ? x.c1 + 1 : x.c1; c <= x.c2; c++) {
@@ -43,6 +49,7 @@ export function chartData(book: Workbook, s: Sheet, chart: Chart, locale: string
       });
   }
   return {
+    xs: rows.map((r) => (isNum(r, x.c1) ? (val(r, x.c1) as number) : null)),
     labels: rows.map((r) => (named ? shown(book, s, r, x.c1, locale) : String(r - r1 + 1))),
     series: series.slice(0, 8),
   };
@@ -56,6 +63,21 @@ function ticks(min: number, max: number): number[] {
   const out = [];
   for (let v = Math.floor(min / step) * step; v < max + step * 0.999; v += step) out.push(Number(v.toPrecision(12)));
   return out;
+}
+
+export function chartTypes(locale: string): [Chart["type"], string][] {
+  const w = sheetWords(locale);
+  const x = moreWords(locale);
+  return [
+    ["bar", w.bars],
+    ["stack", x.stack],
+    ["hbar", x.hbar],
+    ["line", w.lines],
+    ["area", w.areas],
+    ["scatter", x.scatter],
+    ["pie", w.pie],
+    ["donut", x.donut],
+  ];
 }
 
 /** Drawing of a chart; also used on the slides and in print. */
@@ -88,7 +110,7 @@ export function ChartView({
     </ul>
   );
 
-  if (type === "pie") {
+  if (type === "pie" || type === "donut") {
     const s = series[0];
     let parts = labels.map((label, i) => ({ label, v: Math.max(0, s.values[i] ?? 0) })).filter((p) => p.v > 0);
     // Past eight colours, the smallest parts are added up.
@@ -134,6 +156,14 @@ export function ChartView({
               </g>
             );
           })}
+          {type === "donut" && (
+            <>
+              <circle cx={cx} cy={cy} r={R * 0.55} fill="#fff" />
+              <text x={cx} y={cy + 5} fontSize={14} fontWeight={600} fill={INK} textAnchor="middle">
+                {formatValue(Number(total.toPrecision(12)), s.fmt, locale)}
+              </text>
+            </>
+          )}
         </svg>
         {legend(parts.map((p) => p.label))}
       </>
@@ -141,8 +171,123 @@ export function ChartView({
   }
 
   const many = series.length > 1;
+  if (type === "scatter" || type === "hbar") {
+    const h2 = height - (many ? 22 : 0);
+    const nums = series.flatMap((q) => q.values.filter((v) => v !== null));
+    const names = legend(series.map((q) => q.name));
+    const tip = (label: string, q: ChartData["series"][number], v: number) =>
+      `${label ? `${label} – ` : ""}${q.name} : ${formatValue(v, q.fmt, locale)}`;
+    if (type === "hbar") {
+      const scale = ticks(Math.min(0, ...nums), Math.max(0, ...nums));
+      const [a, z] = [scale[0], scale[scale.length - 1]];
+      const start = 14 + Math.min(110, Math.max(...labels.map((l) => l.length)) * 6.3);
+      const X = (v: number) => start + ((v - a) / (z - a || 1)) * (width - start - 18);
+      const row = (h2 - 30) / labels.length;
+      const thick = Math.min(24, (row * 0.76) / series.length - 1);
+      const skip = Math.max(1, Math.ceil(13 / row));
+      return (
+        <div>
+          <svg width={width} height={h2} role="img" aria-label={series.map((q) => q.name).join(", ")}>
+            {scale.map((m) => (
+              <g key={m}>
+                <line x1={X(m)} x2={X(m)} y1={6} y2={h2 - 22} stroke={m === 0 ? SOFT : GRID} />
+                <text x={X(m)} y={h2 - 8} fontSize={10.5} fill={SOFT} textAnchor="middle">
+                  {short(m)}
+                </text>
+              </g>
+            ))}
+            {labels.map((l, i) => {
+              const mid = 8 + row * (i + 0.5);
+              return (
+                <g key={i}>
+                  {i % skip === 0 && (
+                    <text x={start - 6} y={mid + 3.5} fontSize={10.5} fill={INK} textAnchor="end">
+                      {l.length > 17 ? `${l.slice(0, 16)}…` : l}
+                    </text>
+                  )}
+                  {thick > 0 &&
+                    series.map((q, k) => {
+                      const v = q.values[i];
+                      if (v === null) return null;
+                      const top = mid - ((thick + 1) * series.length) / 2 + k * (thick + 1);
+                      return (
+                        <rect
+                          key={k}
+                          x={Math.min(X(0), X(v))}
+                          y={top}
+                          width={Math.abs(X(v) - X(0))}
+                          height={thick}
+                          rx={Math.min(3, thick / 2)}
+                          fill={SERIES[k]}
+                        >
+                          <title>{tip(l, q, v)}</title>
+                        </rect>
+                      );
+                    })}
+                </g>
+              );
+            })}
+          </svg>
+          {many && names}
+        </div>
+      );
+    }
+    const xs = data.xs ?? labels.map((_, i) => i + 1);
+    const known = xs.filter((v) => v !== null);
+    const [tx, ty] = [
+      ticks(Math.min(...known, Infinity), Math.max(...known, -Infinity)),
+      ticks(Math.min(...nums), Math.max(...nums)),
+    ];
+    const start = 12 + Math.max(...ty.map((m) => short(m).length)) * 6.2;
+    const X = (v: number) => start + 8 + ((v - tx[0]) / (tx[tx.length - 1] - tx[0] || 1)) * (width - start - 28);
+    const Y = (v: number) => h2 - 24 - ((v - ty[0]) / (ty[ty.length - 1] - ty[0] || 1)) * (h2 - 38);
+    if (!known.length) return null;
+    return (
+      <div>
+        <svg width={width} height={h2} role="img" aria-label={series.map((q) => q.name).join(", ")}>
+          {ty.map((m) => (
+            <g key={`y${m}`}>
+              <line x1={start} x2={width - 12} y1={Y(m)} y2={Y(m)} stroke={GRID} />
+              <text x={start - 5} y={Y(m) + 3.5} fontSize={10.5} fill={SOFT} textAnchor="end">
+                {short(m)}
+              </text>
+            </g>
+          ))}
+          {tx.map((m) => (
+            <text key={`x${m}`} x={X(m)} y={h2 - 8} fontSize={10.5} fill={SOFT} textAnchor="middle">
+              {short(m)}
+            </text>
+          ))}
+          {series.map((q, k) =>
+            q.values.map((v, i) =>
+              v === null || xs[i] === null ? null : (
+                <circle
+                  key={`${k}-${i}`}
+                  cx={X(xs[i])}
+                  cy={Y(v)}
+                  r={4.5}
+                  fill={SERIES[k]}
+                  stroke="#fff"
+                  strokeWidth={1.5}
+                >
+                  <title>{`${xs[i].toLocaleString(locale)} ; ${tip("", q, v)}`}</title>
+                </circle>
+              ),
+            ),
+          )}
+        </svg>
+        {many && names}
+      </div>
+    );
+  }
+  const stacked = type === "stack";
   const h = height - (many ? 22 : 0);
-  const all = series.flatMap((s) => s.values.filter((v) => v !== null));
+  // Stacked bars: the positive values go up from zero, the negative ones go down.
+  const under = (k: number, i: number, sign: number) =>
+    series.slice(0, k).reduce((t, q) => t + (Math.sign(q.values[i] ?? 0) === sign ? q.values[i]! : 0), 0);
+  const all = stacked
+    ? labels.flatMap((_, i) => [under(series.length, i, 1), under(series.length, i, -1)])
+    : series.flatMap((s) => s.values.filter((v) => v !== null));
   const zero = type !== "line";
   const marks = ticks(Math.min(zero ? 0 : Infinity, ...all), Math.max(zero ? 0 : -Infinity, ...all));
   const [lo, hi] = [marks[0], marks[marks.length - 1]];
@@ -152,7 +297,7 @@ export function ChartView({
   const band = (width - left - 12) / labels.length;
   const x = (i: number) => left + band * (i + 0.5);
   const every = Math.max(1, Math.ceil((Math.max(...labels.map((l) => Math.min(l.length, 14))) * 6.4) / band));
-  const barW = Math.min(28, (band * 0.76) / series.length - 2);
+  const barW = Math.min(28, (band * 0.76) / (stacked ? 1 : series.length) - 2);
   const base = y(Math.max(lo, Math.min(0, hi)));
   return (
     <div className="relative" onPointerLeave={() => setOver(null)}>
@@ -183,13 +328,29 @@ export function ChartView({
             ),
         )}
         {over !== null &&
-          (type === "bar" ? (
+          (type === "bar" || stacked ? (
             <rect x={x(over) - band / 2} y={top} width={band} height={bottom - top} fill={INK} opacity={0.05} />
           ) : (
             <line x1={x(over)} x2={x(over)} y1={top} y2={bottom} stroke={SOFT} strokeDasharray="3 3" />
           ))}
         {series.map((s, k) => {
           const color = SERIES[k];
+          if (stacked)
+            return s.values.map((v, i) => {
+              if (!v || barW <= 0) return null;
+              const from = under(k, i, Math.sign(v));
+              const [p, q] = [y(from), y(from + v)];
+              return (
+                <rect
+                  key={`${k}-${i}`}
+                  x={x(i) - barW / 2}
+                  y={Math.min(p, q)}
+                  width={barW}
+                  height={Math.max(0.5, Math.abs(p - q) - 1)}
+                  fill={color}
+                />
+              );
+            });
           if (type === "bar")
             return s.values.map((v, i) => {
               if (v === null || barW <= 0) return null;
@@ -273,7 +434,9 @@ export function ChartBox({
   canEdit,
   locale,
   w,
+  zoom = 1,
 }: {
+  zoom?: number;
   book: Workbook;
   sheet: Sheet;
   chart: Chart;
@@ -293,7 +456,7 @@ export function ChartBox({
       const [x0, y0] = [e.clientX, e.clientY];
       let patch: Partial<Chart> = {};
       el.setPointerCapture(e.pointerId);
-      el.onpointermove = (m) => setLive((patch = make(m.clientX - x0, m.clientY - y0)));
+      el.onpointermove = (m) => setLive((patch = make((m.clientX - x0) / zoom, (m.clientY - y0) / zoom)));
       el.onpointerup = el.onpointercancel = () => {
         el.onpointermove = el.onpointerup = el.onpointercancel = null;
         if (Object.keys(patch).length) set(patch);
@@ -334,10 +497,11 @@ export function ChartBox({
                       value={chart.type}
                       onChange={(e) => set({ type: e.target.value as Chart["type"] })}
                     >
-                      <option value="bar">{w.bars}</option>
-                      <option value="line">{w.lines}</option>
-                      <option value="area">{w.areas}</option>
-                      <option value="pie">{w.pie}</option>
+                      {chartTypes(locale).map(([k, label]) => (
+                        <option key={k} value={k}>
+                          {label}
+                        </option>
+                      ))}
                     </select>
                   </label>
                   <label className="grid gap-1 text-xs">

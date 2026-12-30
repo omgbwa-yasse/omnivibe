@@ -15,6 +15,7 @@
 | F11 | Assistant dans l'éditeur : corriger, reformuler, traduire, résumer, proposer une formule ou un plan de diapositives |
 | F12 | Exporter, imprimer ou enregistrer en PDF |
 | F13 | Transférer les documents d'une personne qui part |
+| F14 | Notes en mosaïque : saisie rapide, liste à cocher, couleur, image, dessin, épingle, archive, étiquettes, rappel |
 
 ## Règles de gestion
 | Règle | Énoncé |
@@ -35,6 +36,7 @@
 | RG14 | Une version n'est créée que si le contenu a changé, au plus toutes les P04 minutes ; P05 versions automatiques sont gardées, les versions nommées toujours. |
 | RG15 | L'auteur seul modifie son commentaire ; un fil est fermé par son auteur ou un éditeur ; une suggestion est tranchée par un éditeur. |
 | RG16 | L'administrateur transfère les documents d'une personne à une autre sans les lire. |
+| RG17 | L'épingle, l'archive et le rappel d'une note sont personnels : les autres personnes ne les voient pas. Un rappel répété est reporté à la prochaine date à venir. |
 
 ## Notifications
 | Code | Événement | Destinataires |
@@ -42,6 +44,7 @@
 | N01 | Document ou dossier partagé | Personnes visées |
 | N02 | Commentaire | Propriétaire et personnes du fil |
 | N03 | Mention | Personne mentionnée, si elle peut ouvrir le document |
+| N04 | Rappel arrivé à échéance | Personne qui l'a posé |
 
 ## Rapport
 R01, tableau de bord : nombre de documents, modifiés depuis 7 jours, partagés, commentaires ouverts, versions, stockage. Jamais de nom ni de contenu.

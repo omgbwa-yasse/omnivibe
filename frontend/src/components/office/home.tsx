@@ -11,6 +11,7 @@ import {
   FolderPlus,
   Grid2x2,
   LayoutList,
+  Lightbulb,
   Palette,
   Pencil,
   Plus,
@@ -39,9 +40,10 @@ import { dateText, fill, sizeText, wordsOf, type Words } from "./text";
 import { Colors, Menu, MenuItem } from "./toolbar";
 import type { DocCard, FolderCard, Home, Kind } from "./types";
 
-type View = "files" | "shared" | "recent" | "starred" | "trash";
+type View = "notes" | "files" | "shared" | "recent" | "starred" | "trash";
 const VIEWS: { id: View; icon: LucideIcon }[] = [
   { id: "files", icon: Folder },
+  { id: "notes", icon: Lightbulb },
   { id: "recent", icon: Clock },
   { id: "starred", icon: Star },
   { id: "shared", icon: Users },

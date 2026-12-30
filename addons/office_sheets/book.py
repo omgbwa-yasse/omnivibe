@@ -1,6 +1,7 @@
 """Content of a spreadsheet, as the editor saves it (frontend/src/components/office/sheet/model.ts):
 {"sheets": [{"name", "rows", "cols", "cells": {"A1": {"v", "f", "s"}}, "widths", "heights", "merges", "freeze",
-"filter", "charts"}]}. Formulas keep the names of the .xlsx format; dates are serial numbers with a date format."""
+"filter", "charts", rules (rules.py), "hide", "color", "hidden", "plain", "pivot"}], "names"}.
+Formulas keep the names of the .xlsx format; dates are serial numbers with a date format."""
 from __future__ import annotations
 
 import datetime as dt
@@ -56,6 +57,7 @@ def blank() -> dict:
 
 
 def validate(content: Any) -> None:
+    from . import rules
     sheets = content.get("sheets") if isinstance(content, dict) else None
     if not isinstance(sheets, list) or not 0 < len(sheets) <= MAX_SHEETS:
         raise ValueError("sheets")
@@ -69,10 +71,16 @@ def validate(content: Any) -> None:
             if not isinstance(cell, dict) or not isinstance(cell.get("v"), (str, int, float, bool, type(None))):
                 raise ValueError(address)
             style = cell.get("s") or {}
-            if any(style.get(k) and not COLOR.match(str(style[k])) for k in ("color", "bg")):
+            if any(style.get(k) and not COLOR.match(str(style[k])) for k in ("color", "bg", "bc")):
                 raise ValueError(f"color in {address}")
+            if not isinstance(cell.get("n"), (str, type(None))):
+                raise ValueError(f"note in {address}")
         for m in s.get("merges") or []:
             corners(m)
+        rules.validate(s)
+    names = content.get("names") or {}
+    if not isinstance(names, dict) or not all(isinstance(v, str) for v in names.values()):
+        raise ValueError("names")
     if total > MAX_CELLS:
         raise ValueError("too many cells")
 

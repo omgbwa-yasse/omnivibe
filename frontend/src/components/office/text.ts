@@ -2,6 +2,7 @@
 const FR = {
   office: "Bureau",
   files: "Mes documents",
+  notes: "Notes",
   shared: "Partagés avec moi",
   recent: "Récents",
   starred: "Favoris",
@@ -140,6 +141,7 @@ const FR = {
 const EN: typeof FR = {
   office: "Office",
   files: "My documents",
+  notes: "Notes",
   shared: "Shared with me",
   recent: "Recent",
   starred: "Favourites",

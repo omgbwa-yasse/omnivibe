@@ -368,3 +368,83 @@ def test_markdown_round_trip():
          "| A | B |\n| --- | --- |\n| 1 | 2 |\n\n> cite\n\n---\n"
     once = rt.to_markdown(rt.from_markdown(md))
     assert once == md.replace("\n---\n", "\n---\n") and rt.to_markdown(rt.from_markdown(once)) == once
+
+
+# ── Board of the notes ────────────────────────────────────────────────────────────────────────
+def board(w, api, **q):
+    r = api.get(f"{A}/home", {"entity": w.a.pk, "view": "notes", **q})
+    assert r.status_code == 200, r.content
+    return r.json()["documents"]
+
+
+def test_f17_board_pins_archive_and_labels_are_personal(w):
+    a = note(w, name="A", md="- [x] pain\n- [ ] lait", tags=["Courses"])
+    b = note(w, name="B", md="Deux")
+    s.create(actor=w.alice, entity_id=w.a.pk, name="Word", kind="file")
+    keep = lambda d, api=w.alice_api, **data: api.post(f"{A}/doc/{d.pk}/do/keep", data, format="json")  # noqa: E731
+    assert [d["name"] for d in board(w, w.alice_api)] == ["B", "A"]
+    assert keep(a, pinned=True).json()["pinned"]
+    first = board(w, w.alice_api)[0]
+    assert first["name"] == "A" and first["lines"] == [{"t": "pain", "done": True}, {"t": "lait", "done": False}]
+    s.share(actor=w.alice, document=a, user_id=w.bob.pk, level="view")
+    assert not board(w, w.bob_api)[0]["pinned"]
+    assert keep(b, w.bob_api, pinned=True).status_code == 403
+    keep(a, away=True)
+    assert [d["name"] for d in board(w, w.alice_api)] == ["B"] and board(w, w.bob_api)
+    away = board(w, w.alice_api, box="away")
+    assert [d["name"] for d in away] == ["A"] and not away[0]["pinned"]
+    r = w.alice_api.post(f"{A}/labels?entity={w.a.pk}", {"old": "Courses", "new": "Achats"}, format="json")
+    assert r.json() == {"documents": 1} and Document.objects.get(pk=a.pk).tags == ["Achats"]
+    s.relabel(w.bob, w.a.pk, "Achats", "")
+    assert Document.objects.get(pk=a.pk).tags == ["Achats"]
+    assert s.relabel(w.alice, w.a.pk, "Achats", "") == 1 and Document.objects.get(pk=a.pk).tags == []
+
+
+def test_rg17_reminders_are_sent_once_and_repeated(w):
+    from modules.notifications.models import Notification
+    d = note(w, name="Loyer")
+    url = f"{A}/doc/{d.pk}/do/keep"
+    for bad in ({"remind_at": "hier"}, {"remind_at": "2020-01-01T08:00:00Z"},
+                {"remind_at": (timezone.now() + dt.timedelta(days=1)).isoformat(), "repeat": "hour"}):
+        assert w.alice_api.post(url, bad, format="json").status_code == 422
+    soon = timezone.now() + dt.timedelta(minutes=1)
+    r = w.alice_api.post(url, {"remind_at": soon.isoformat(), "repeat": "month"}, format="json")
+    assert r.json()["repeat"] == "month" and board(w, w.alice_api, box="reminders")
+    assert s.remind(w.a.pk) == 0
+    past = timezone.now() - dt.timedelta(hours=1)
+    d.marks.filter(user=w.alice).update(remind_at=past)
+    assert (s.remind(w.a.pk), s.remind(w.a.pk)) == (1, 0)
+    n = Notification.objects.get(event="office.reminder")
+    assert n.recipient_id == w.alice.pk and "Loyer" in n.title and n.link == f"/office/{d.pk}"
+    assert d.marks.get(user=w.alice).remind_at > timezone.now()
+    d.marks.filter(user=w.alice).update(remind_at=past, repeat="")
+    assert s.remind(w.a.pk) == 1 and d.marks.get(user=w.alice).remind_at is None
+
+
+def test_rg17_the_last_day_of_a_short_month():
+    from zoneinfo import ZoneInfo
+    tz = timezone.get_current_timezone() or ZoneInfo("UTC")
+    jan = dt.datetime(2027, 1, 31, 9, tzinfo=tz)
+    assert timezone.localtime(s.next_time(jan, "month", jan)).day == 28
+    assert timezone.localtime(s.next_time(jan, "month", jan + dt.timedelta(days=30))).strftime("%d/%m") == "31/03"
+    assert s.next_time(jan, "", jan) is None
+
+
+def test_f17_a_note_becomes_a_word_document(w):
+    d = note(w, name="Idée")
+    assert w.alice_api.post(f"{A}/doc/{d.pk}/do/duplicate", {"kind": "sheet"}, format="json").status_code == 422
+
+
+def test_f17_a_quick_note_receives_its_picture(w):
+    r = w.alice_api.post(f"{A}/new?entity={w.a.pk}", {
+        "kind": "note", "name": "Photo", "tags": ["Chantier"], "color": "#fde2e2", "content": rt.from_markdown("Mur")},
+        format="json").json()
+    assert (r["tags"], r["color"]) == (["Chantier"], "#fde2e2")
+    src = w.alice_api.post(f"{A}/doc/{r['id']}/assets", {"file": SimpleUploadedFile("a.png", PNG)}).json()["src"]
+    content = {"type": "doc", "content": [
+        {"type": "image", "attrs": {"src": src}}, *rt.from_markdown("Mur")["content"]]}
+    url = f"{A}/doc/{r['id']}/do/fill"
+    assert w.alice_api.post(url, {"content": content}, format="json").status_code == 200
+    assert board(w, w.alice_api)[0]["picture"] == src and board(w, w.alice_api)[0]["lines"][0]["t"] == "Mur"
+    Document.objects.filter(pk=r["id"]).update(seeded=True)
+    assert w.alice_api.post(url, {"content": content}, format="json").status_code == 422

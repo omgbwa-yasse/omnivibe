@@ -102,6 +102,60 @@ def test_unusable_contents_are_refused(bad):
         deck.validate(bad)
 
 
+@pytest.mark.parametrize("more", [
+    {"shape": "url"}, {"alpha": 200}, {"dash": "x"}, {"crop": [0.6, 0, 0.6, 0]}, {"anim": "boom"}])
+def test_unusable_options_are_refused(more):
+    e = {"type": "shape", "x": 0, "y": 0, "w": 1, "h": 1, **more}
+    with pytest.raises(ValueError):
+        deck.validate({"slides": [{"elements": [e]}]})
+
+
+def test_round_trip_of_the_advanced_tools():
+    def line(text, *marks, **attrs):
+        return {"type": "paragraph", **({"attrs": attrs} if attrs else {}),
+                "content": [{"type": "text", "text": text, **({"marks": list(marks)} if marks else {})}]}
+    lit = [line("H2", {"type": "subscript"}, {"type": "highlight", "attrs": {"color": "#fdf6c3"}}),
+           line("haut", {"type": "textStyle", "attrs": {"lineHeight": "1.5"}}, textAlign="justify")]
+    shapes = [deck.element("shape", (10 + 40 * i, 10, 30, 30), i, shape=k, fill="#112233")
+              for i, k in enumerate(sorted(deck.SHAPES)) if k != "line"]
+    special = [
+        deck.element("shape", (100, 100, 200, 100), 30, shape="rect", fill="#112233",
+                     stroke="#ff0000", sw=6, dash="dot",
+                     alpha=40, shadow=True, flipX=True, alt="Cadre"),
+        deck.element("shape", (300, 300, 400, 4), 31, shape="line",
+                     stroke="#00ff00", sw=5, heads=2, rot=45, dash="dash"),
+        deck.element("image", (500, 100, 100, 50), 32, src="/office/x/1", crop=[0.1, 0, 0.2, 0.5], mask="ellipse",
+                     gray=True, bright=20, contrast=-10, alpha=50),
+        deck.element("text", (700, 100, 300, 200), 33, size=20, doc={"type": "doc", "content": lit}, anim="fade")]
+    charts = [deck.element("chart", (10, 10, 400, 300), i, chart={
+        "type": k, "rows": [["", "A"], ["1", "2"], ["3", "4,5"]]}) for i, k in enumerate(sorted(deck.CHARTS))]
+    a = {"theme": "clear", "numbers": True, "slides": [
+        {**deck.slide(shapes), "skip": True, "trans": "push"}, deck.slide(special), deck.slide(charts)]}
+    deck.validate(a)
+    b = pptx_read.load(pptx_write.dump(a, CTX, "T"), CTX)
+    deck.validate(b)
+    one, two, three = b["slides"]
+    assert b["numbers"] and one["skip"] and one["trans"] == "push" and "skip" not in two
+    assert [e["shape"] for e in one["elements"]] == [e["shape"] for e in shapes]
+    rect, arrow, pic, text = two["elements"]
+    for made, read in zip(special, (rect, arrow, pic), strict=False):
+        for k in set(made) - {"id", "z", "doc", "type", "size"}:
+            assert read[k] == made[k], k
+    first, second = text["doc"]["content"]
+    assert {"type": "subscript"} in first["content"][0]["marks"]
+    assert {"type": "highlight", "attrs": {"color": "#fdf6c3"}} in first["content"][0]["marks"]
+    assert second["attrs"]["textAlign"] == "justify"
+    assert next(m for m in second["content"][0]["marks"] if m["type"] == "textStyle")["attrs"]["lineHeight"] == "1.5"
+    assert [e["chart"]["type"] for e in three["elements"]] == sorted(deck.CHARTS)
+    assert all(e["chart"]["rows"] == charts[0]["chart"]["rows"] for e in three["elements"])
+
+
+def test_shapes_are_the_ones_of_the_editor():
+    src = Path("frontend/src/components/office/slides/shapes.ts").read_text(encoding="utf-8")
+    block = src.split("export const SHAPES = {")[1].split("} as const")[0]
+    assert re.findall(r"^  (\w+): \[", block, re.M) == list(deck.SHAPES)
+
+
 def test_themes_are_the_ones_of_the_editor():
     src = Path("frontend/src/components/office/slides/model.ts").read_text(encoding="utf-8")
     for code, t in deck.THEMES.items():

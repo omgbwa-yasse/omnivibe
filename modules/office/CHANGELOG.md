@@ -2,6 +2,14 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVer](https://semver.org/lang/fr/).
 
+## [0.2.0] — 2026-12-30
+
+### Mosaïque de notes et rappels
+- Notes en mosaïque : saisie rapide, listes à cocher, couleurs, images et dessins.
+- Épingler, archiver et étiqueter une note ; une étiquette se renomme ou se supprime partout.
+- Rappels à une date, avec répétition chaque jour, semaine, mois ou année.
+- Une note devient un document Word, et l'inverse, par une copie.
+
 ## [0.1.0] — 2026-12-30
 
 ### Première version publiée

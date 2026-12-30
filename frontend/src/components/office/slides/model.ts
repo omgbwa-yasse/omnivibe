@@ -4,6 +4,8 @@ import * as Y from "yjs";
 
 import type { Codec } from "../live";
 import { SCHEMA } from "../rich-schema";
+import type { Chart } from "../sheet/model";
+import type { ShapeKind } from "./shapes";
 
 /** A slide measures 1280 × 720 pixels on every screen; it is only drawn larger or smaller. */
 export const W = 1280;
@@ -95,8 +97,12 @@ export function ink(color: Ink | undefined, theme: Theme): string | undefined {
 
 export type Box = { x: number; y: number; w: number; h: number };
 export type ElType = "text" | "shape" | "image" | "chart";
-export type ShapeKind = "rect" | "round" | "ellipse" | "triangle" | "arrow" | "line";
-export type ChartSpec = { type: "bar" | "line" | "area" | "pie"; rows: string[][] };
+export type { ShapeKind };
+export type ChartSpec = { type: Chart["type"]; rows: string[][] };
+export const TRANSITIONS = ["fade", "push", "wipe", "zoom"] as const;
+export type Transition = (typeof TRANSITIONS)[number];
+export const EFFECTS = ["appear", "fade", "fly", "rise", "zoom", "spin"] as const;
+export type Effect = (typeof EFFECTS)[number];
 export type ElData = Box & {
   id: string;
   type: ElType;
@@ -110,13 +116,45 @@ export type ElData = Box & {
   color?: Ink;
   size?: number; // points
   valign?: "top" | "middle" | "bottom";
+  /** Opacity of the drawing or of the picture, 5 to 100 (%). */
+  alpha?: number;
+  shadow?: boolean;
+  /** Outline: thickness in pixels and line style. */
+  sw?: number;
+  dash?: "dash" | "dot";
+  /** Arrow at the end (1) or at both ends (2) of a line. */
+  heads?: 1 | 2;
+  flipX?: boolean;
+  flipY?: boolean;
+  /** Elements sharing this key are selected and moved together. */
+  grp?: string;
+  /** Pictures: part cut on the left, top, right and bottom (0 to 1), way to fill the box, shape and corrections. */
+  crop?: number[];
+  fit?: "cover";
+  mask?: "round" | "ellipse";
+  bright?: number;
+  contrast?: number;
+  gray?: boolean;
+  /** Animation of the show: effect, start and order. */
+  anim?: Effect;
+  animOn?: "with" | "after";
+  animAt?: number;
   src?: string;
   alt?: string;
   chart?: ChartSpec;
 };
 export type ElJson = ElData & { doc?: JSONContent };
-export type SlideJson = { id: string; bg?: Ink; notes?: string; elements: ElJson[] };
-export type DeckJson = { theme: string; slides: SlideJson[] };
+export type SlideJson = {
+  id: string;
+  bg?: Ink;
+  notes?: string;
+  trans?: Transition;
+  /** Left out of the show. */
+  skip?: boolean;
+  elements: ElJson[];
+};
+export type DeckJson = { theme: string; numbers?: boolean; slides: SlideJson[] };
+const SLIDE_KEYS = ["bg", "trans", "skip"] as const;
 
 const newId = () => Math.random().toString(36).slice(2, 9);
 const schema = () => (cached ??= getSchema(SCHEMA));
@@ -196,7 +234,7 @@ function buildSlide(s: SlideJson, rank: number): Y.Map<unknown> {
   const map = new Y.Map<unknown>();
   map.set("rank", rank);
   map.set("id", s.id || newId());
-  if (s.bg) map.set("bg", s.bg);
+  for (const k of SLIDE_KEYS) if (s[k]) map.set(k, s[k]);
   map.set("notes", s.notes ?? "");
   const els = new Y.Map<unknown>();
   s.elements.forEach((e, i) => {
@@ -220,24 +258,30 @@ function elementJson(el: YEl): ElJson {
 const elements = (s: Y.Map<unknown>) => s.get("elements") as Y.Map<YEl>;
 function slideJson(s: Y.Map<unknown>): SlideJson {
   const list = [...elements(s).values()].map(elementJson).sort((a, b) => a.z - b.z || (a.id < b.id ? -1 : 1));
-  const bg = s.get("bg") as string | undefined;
-  return { id: s.get("id") as string, ...(bg ? { bg } : {}), notes: s.get("notes") as string, elements: list };
+  const more = Object.fromEntries(SLIDE_KEYS.filter((k) => s.get(k)).map((k) => [k, s.get(k)]));
+  return { id: s.get("id") as string, ...more, notes: s.get("notes") as string, elements: list };
 }
 
 const ranked = (list: Y.Array<Y.Map<unknown>>) =>
   list.toArray().sort((a, b) => rankOf(a) - rankOf(b) || ((a.get("id") as string) < (b.get("id") as string) ? -1 : 1));
 const rankOf = (s: Y.Map<unknown>) => s.get("rank") as number;
 
+const deckKeys = (doc: Y.Doc) => ({
+  theme: (doc.getMap("deck").get("theme") as string) ?? "clear",
+  ...(doc.getMap("deck").get("numbers") ? { numbers: true } : {}),
+});
+
 export const slidesCodec: Codec = {
   build(doc, content) {
     const deck = content as DeckJson | null;
     doc.getMap("deck").set("theme", deck?.theme ?? "clear");
+    if (deck?.numbers) doc.getMap("deck").set("numbers", true);
     doc
       .getArray("slides")
       .push((deck?.slides?.length ? deck.slides : [newSlide("title")]).map((s, i) => buildSlide(s, i)));
   },
   read: (doc) => ({
-    theme: (doc.getMap("deck").get("theme") as string) ?? "clear",
+    ...deckKeys(doc),
     slides: ranked(doc.getArray<Y.Map<unknown>>("slides")).map(slideJson),
   }),
 };
@@ -260,7 +304,7 @@ export class Deck {
     // Slides that did not change keep the same object: their thumbnails are not drawn again.
     const old = this.kept;
     this.kept = new Map(ranked(this.list).map((s) => [s, old.get(s) ?? slideJson(s)]));
-    return { theme: (this.doc.getMap("deck").get("theme") as string) ?? "clear", slides: [...this.kept.values()] };
+    return { ...deckKeys(this.doc), slides: [...this.kept.values()] };
   }
   private changed = (events?: Y.YEvent<Y.AbstractType<unknown>>[]) => {
     if (Array.isArray(events)) {
@@ -306,7 +350,8 @@ export class Deck {
     return i < 0 ? undefined : elements(this.list.get(i)).get(id);
   };
   setTheme = (code: string) => this.change(() => this.doc.getMap("deck").set("theme", code));
-  setSlide(id: string, patch: { bg?: Ink | null; notes?: string }) {
+  setNumbers = (on: boolean) => this.change(() => this.doc.getMap("deck").set("numbers", on));
+  setSlide(id: string, patch: { bg?: Ink | null; notes?: string; trans?: Transition | null; skip?: boolean | null }) {
     const i = this.at(id);
     if (i < 0) return;
     this.change(() => {
@@ -354,8 +399,12 @@ export class Deck {
     const els = elements(this.list.get(i));
     let z = Math.max(-1, ...[...els.values()].map((e) => e.get("z") as number));
     const ids: string[] = [];
+    // Copies of a group make a group of their own.
+    const groups = new Map<string, string>();
     this.change(() => {
-      for (const e of list) {
+      for (const one of list) {
+        if (one.grp && !groups.has(one.grp)) groups.set(one.grp, newId());
+        const e = one.grp ? { ...one, grp: groups.get(one.grp) } : one;
         const id = newId();
         ids.push(id);
         els.set(id, buildElement({ ...e, id, z: ++z }));
@@ -386,6 +435,40 @@ export class Deck {
   drop(slide: string, ids: string[]) {
     const i = this.at(slide);
     if (i >= 0) this.change(() => ids.forEach((id) => elements(this.list.get(i)).delete(id)));
+  }
+  /** Replaces what a slide holds: elements that stay keep their text as it is, someone may be writing it. */
+  relay(slide: string, list: ElJson[]) {
+    const i = this.at(slide);
+    if (i < 0) return;
+    const els = elements(this.list.get(i));
+    const keep = new Set(list.map((e) => e.id));
+    this.change(() => {
+      for (const id of [...els.keys()]) if (!keep.has(id)) els.delete(id);
+      for (const e of list) {
+        const el = els.get(e.id);
+        if (!el) {
+          const id = newId();
+          els.set(id, buildElement({ ...e, id }));
+          continue;
+        }
+        const data: Record<string, unknown> = { ...e };
+        delete data.doc;
+        for (const [k, v] of Object.entries(data))
+          if (v === undefined || v === null) el.delete(k);
+          else if (el.get(k) !== v) el.set(k, v);
+      }
+    });
+  }
+  group = (slide: string, ids: string[]) => this.set(slide, ids, { grp: newId() });
+  /** One step in front of (1) or behind (-1) the nearest element. */
+  nudge(slide: string, ids: string[], to: 1 | -1) {
+    const s = this.state.slides.find((x) => x.id === slide);
+    if (!s) return;
+    const list = to > 0 ? [...s.elements].reverse() : [...s.elements];
+    for (let k = 1; k < list.length; k++)
+      if (ids.includes(list[k].id) && !ids.includes(list[k - 1].id)) [list[k - 1], list[k]] = [list[k], list[k - 1]];
+    if (to > 0) list.reverse();
+    this.change(() => list.forEach((e, z) => this.set(slide, [e.id], { z })));
   }
   /** To the front (1) or to the back (-1) of the slide. */
   order(slide: string, ids: string[], to: 1 | -1) {

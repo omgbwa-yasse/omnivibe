@@ -207,6 +207,7 @@ export const MODULE_MENUS: ModuleMenu[] = [
     en: "Office",
     items: [
       i("/office", "Mes documents", "My documents"),
+      i("/office?view=notes", "Notes et rappels", "Notes and reminders"),
       i("/office?view=recent", "Récents", "Recent"),
       i("/office?view=shared", "Partagés", "Shared"),
       i("/office?view=starred", "Favoris", "Favourites"),

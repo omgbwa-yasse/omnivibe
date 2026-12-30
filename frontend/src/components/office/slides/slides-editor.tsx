@@ -5,13 +5,17 @@ import "../office.css";
 import type { JSONContent } from "@tiptap/core";
 import { useEditorState, type Editor } from "@tiptap/react";
 import {
+  AArrowDown,
+  AArrowUp,
   AlignCenter,
   Baseline,
   Bold,
   BringToFront,
   ChartColumn,
   Copy,
+  Eraser,
   Ellipsis,
+  Highlighter,
   ImagePlus,
   Italic,
   Link2,
@@ -22,20 +26,48 @@ import {
   MoveDown,
   MoveUp,
   PaintBucket,
+  Paintbrush,
   Palette,
   Play,
+  SlidersHorizontal,
+  Sparkles,
   Plus,
   Redo2,
   SendToBack,
   Shapes,
   SquareDashed,
+  Strikethrough,
   Table2,
   Trash2,
   Type,
   Underline,
   Undo2,
+  AlignCenterHorizontal,
+  AlignCenterVertical,
+  AlignEndHorizontal,
+  AlignEndVertical,
+  AlignStartHorizontal,
+  AlignStartVertical,
+  Eye,
+  EyeOff,
+  FlipHorizontal2,
+  FlipVertical2,
+  Group,
+  Keyboard,
+  LayoutGrid,
+  LayoutTemplate,
+  MoveHorizontal,
+  MoveRight,
+  Omega,
+  PenLine,
+  Pilcrow,
+  RotateCcw,
+  RotateCw,
+  Search,
+  Ungroup,
+  type LucideIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 
@@ -43,12 +75,19 @@ import { useT } from "@/i18n/client";
 
 import { call } from "../api";
 import { Dialog } from "../dialog";
+import { DrawDialog } from "../draw-dialog";
 import type { Live } from "../live";
 import { blocksOf } from "../markdown";
 import { printHtml } from "../print";
-import { Colors, Menu, MenuItem, Sep, Tool, Toolbar } from "../toolbar";
+import { changeCase } from "../rich/actions";
+import { TableGrid } from "../rich/menus";
+import { patchBlocks, shiftIndent } from "../rich/nodes";
+import { chartTypes } from "../sheet/chart";
+import { SymbolsDialog } from "../symbols";
+import { Colors, FONTS, Menu, MenuItem, Sep, Tool, Toolbar } from "../toolbar";
 import { parseTsv } from "../sheet/view";
 import type { Comment, EditorHandle } from "../types";
+import { aligned, relaid, spread, type Side } from "./arrange";
 import {
   Deck,
   emptyDoc,
@@ -63,13 +102,18 @@ import {
   THEMES,
   titleOf,
   W,
+  type Box,
   type ChartSpec,
   type ElData,
   type ElJson,
   type Ink,
   type ShapeKind,
 } from "./model";
-import { Present } from "./present";
+import { moreWords } from "./more-words";
+import { FindDialog, FormatPanel, MotionPanel, SlideGrid } from "./panels";
+import { Present, type Show } from "./present";
+import { openPresenter } from "./presenter";
+import { SHAPES, shapePath } from "./shapes";
 import { Stage } from "./stage";
 import { ScaledSlide, SlideView } from "./view";
 import { slideWords, type SlideWords } from "./words";
@@ -78,6 +122,9 @@ type Anchor = { s: string; e?: string };
 /** Elements copied here, to paste on any slide. */
 let clip: ElJson[] = [];
 const MARK = "omni-slide-elements";
+const SLIDE: Box = { x: 0, y: 0, w: W, h: H };
+const STYLE_KEYS = ["fill", "stroke", "color", "size", "valign", "alpha", "shadow", "sw", "dash"] as const;
+type Painted = { style: Partial<ElData>; marks?: JSONContent["marks"] };
 
 export function SlidesEditor({
   docId,
@@ -98,6 +145,8 @@ export function SlidesEditor({
 }) {
   const { locale } = useT();
   const w = slideWords(locale);
+  const x = moreWords(locale);
+  const lang = locale === "en" ? 1 : 0;
   const [deck] = useState(() => new Deck(live.doc));
   useEffect(() => deck.attach(), [deck]);
   const state = useSyncExternalStore(
@@ -109,9 +158,18 @@ export function SlidesEditor({
   const [picked, setPicked] = useState<string[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const [editor, setEditor] = useState<Editor | null>(null);
-  const [showing, setShowing] = useState<number | null>(null);
+  const [showing, setShowing] = useState<Show | null>(null);
+  const [panel, setPanel] = useState<"format" | "motion" | null>(null);
+  const [ask, setAsk] = useState<"symbols" | "draw" | "find" | "keys" | null>(null);
+  const [zoom, setZoom] = useState(0); // 0: fitted to the screen
+  const [all, setAll] = useState(false);
+  const [help, setHelp] = useState({ grid: false, snap: true, gridSnap: false, notes: true });
+  const [painted, setPainted] = useState<Painted | null>(null);
+  const [look, setLook] = useState<Painted | null>(null);
+  const swap = useRef(false);
   const [chart, setChart] = useState<string | null>(null);
-  const [scale, setScale] = useState(0.6);
+  const [fitted, setFitted] = useState(0.6);
+  const scale = zoom || fitted;
   const area = useRef<HTMLDivElement>(null);
   const file = useRef<HTMLInputElement>(null);
 
@@ -132,36 +190,34 @@ export function SlidesEditor({
   const step = (by: number) => open(state.slides[Math.max(0, Math.min(state.slides.length - 1, index + by))].id);
 
   useEffect(() => {
-    const el = area.current!;
-    const fit = () => setScale(Math.max(0.2, Math.min((el.clientWidth - 24) / W, (el.clientHeight - 24) / H)));
+    const el = area.current;
+    if (!el) return;
+    const fit = () => setFitted(Math.max(0.2, Math.min((el.clientWidth - 24) / W, (el.clientHeight - 24) / H)));
     const watch = new ResizeObserver(fit);
     watch.observe(el);
     return () => watch.disconnect();
-  }, []);
+  }, [all]);
   useEffect(() => {
     if (live.awareness.getLocalState()?.user)
       live.awareness.setLocalStateField("slide", { s: slide.id, e: editing ?? picked[0] });
   }, [live, slide.id, editing, picked]);
 
   /* ── Adding ── */
-  const put = useCallback(
-    (list: Omit<ElJson, "id" | "z">[]) => {
-      setEditing(null);
-      setPicked(deck.put(slide.id, list));
-    },
-    [deck, slide.id],
-  );
+  const put = (list: Omit<ElJson, "id" | "z">[]) => {
+    setEditing(null);
+    setPicked(deck.put(slide.id, list));
+  };
   const addText = () => put([{ type: "text", x: 390, y: 300, w: 500, h: 90, size: 22, doc: emptyDoc() }]);
-  const addShape = (shape: ShapeKind) =>
+  const addShape = (shape: ShapeKind, heads?: 1 | 2) =>
     put([
       shape === "line"
-        ? { type: "shape", shape, x: 390, y: 356, w: 500, h: 4, stroke: "accent", doc: emptyDoc() }
+        ? { type: "shape", shape, heads, x: 390, y: 356, w: 500, h: 4, stroke: "accent", doc: emptyDoc() }
         : {
             type: "shape",
             shape,
-            x: 490,
+            x: WIDE.includes(shape) ? 490 : 540,
             y: 260,
-            w: 300,
+            w: WIDE.includes(shape) ? 300 : 200,
             h: 200,
             fill: "accent",
             color: "back",
@@ -170,9 +226,9 @@ export function SlidesEditor({
             doc: emptyDoc(),
           },
     ]);
-  const addTable = () => {
+  const addTable = (rows: number, cols: number) => {
     const cell = (type: string) => ({ type, content: [{ type: "paragraph" }] });
-    const row = (type: string) => ({ type: "tableRow", content: [cell(type), cell(type), cell(type)] });
+    const row = (type: string) => ({ type: "tableRow", content: Array.from({ length: cols }, () => cell(type)) });
     put([
       {
         type: "text",
@@ -183,7 +239,9 @@ export function SlidesEditor({
         size: 18,
         doc: {
           type: "doc",
-          content: [{ type: "table", content: [row("tableHeader"), row("tableCell"), row("tableCell")] }],
+          content: [
+            { type: "table", content: Array.from({ length: rows }, (_, i) => row(i ? "tableCell" : "tableHeader")) },
+          ],
         },
       },
     ]);
@@ -198,6 +256,11 @@ export function SlidesEditor({
       const img = new Image();
       img.src = src;
       await img.decode();
+      if (swap.current && one?.type === "image") {
+        swap.current = false;
+        const h = Math.round((one.w * img.naturalHeight) / img.naturalWidth);
+        return deck.set(slide.id, [one.id], { src, h, crop: undefined, fit: undefined });
+      }
       const k = Math.min(1, 900 / img.naturalWidth, 520 / img.naturalHeight);
       const [iw, ih] = [Math.round(img.naturalWidth * k), Math.round(img.naturalHeight * k)];
       put([
@@ -238,16 +301,64 @@ export function SlidesEditor({
       ),
     );
   }
-  const mark = (type: "bold" | "italic" | "underline") =>
+  const mark = (type: SimpleMark) =>
     onText(
       (e) => e.chain().focus().toggleMark(type).run(),
-      (n, on) =>
-        n.type !== "text"
-          ? n
-          : { ...n, marks: [...(n.marks ?? []).filter((m) => m.type !== type), ...(on ? [{ type }] : [])] },
+      (n, on) => {
+        if (n.type !== "text") return n;
+        const other = type === "subscript" ? "superscript" : type === "superscript" ? "subscript" : type;
+        const rest = (n.marks ?? []).filter((m) => m.type !== type && m.type !== other);
+        return { ...n, marks: [...rest, ...(on ? [{ type }] : [])] };
+      },
       (n) => !!n.marks?.some((m) => m.type === type),
     );
-  const align = (textAlign: "left" | "center" | "right") =>
+  /** A property carried by the « textStyle » mark, or the highlight. */
+  const styled = (type: "textStyle" | "highlight", attrs: Record<string, string | null>) =>
+    onText(
+      (e) => {
+        if (type === "textStyle") e.chain().focus().setMark("textStyle", attrs).removeEmptyTextStyle().run();
+        else if (attrs.color) e.chain().focus().setHighlight({ color: attrs.color }).run();
+        else e.chain().focus().unsetHighlight().run();
+      },
+      (n) => {
+        if (n.type !== "text") return n;
+        const old = n.marks?.find((m) => m.type === type)?.attrs;
+        const next = { ...old, ...attrs };
+        const rest = (n.marks ?? []).filter((m) => m.type !== type);
+        return { ...n, marks: Object.values(next).some(Boolean) ? [...rest, { type, attrs: next }] : rest };
+      },
+      () => false,
+    );
+  /** Indent and spaces of the paragraphs. */
+  const blocks = (patch: (a: Record<string, unknown>) => Record<string, unknown>) =>
+    onText(
+      (e) => void patchBlocks(e, patch),
+      (n) =>
+        n.type === "paragraph" || n.type === "heading" ? { ...n, attrs: { ...n.attrs, ...patch(n.attrs ?? {}) } } : n,
+      () => false,
+    );
+  const indent = (by: 1 | -1) =>
+    editor
+      ? void shiftIndent(editor, by)
+      : blocks((a) => ({ indent: Math.max(0, Math.min(12, (Number(a.indent) || 0) + by)) || null }));
+  const clear = () =>
+    onText(
+      (e) => e.chain().focus().unsetAllMarks().clearNodes().run(),
+      (n) => (n.type === "text" ? { type: "text", text: n.text } : n),
+      () => false,
+    );
+  const letters = (how: "upper" | "lower" | "capital") =>
+    onText(
+      (e) => void changeCase(e, how),
+      (n) => (n.type === "text" ? { ...n, text: cased(n.text ?? "", how, locale) } : n),
+      () => false,
+    );
+  const bump = (by: 1 | -1) => {
+    const inside = /^([\d.]+)pt/.exec((editor?.getAttributes("textStyle").fontSize as string) ?? "");
+    const old = inside ? Number(inside[1]) : (target?.size ?? 18);
+    size(SIZES[SIZES.findIndex((v) => v >= old) + by] ?? (by > 0 ? SIZES.find((v) => v > old) : undefined) ?? old);
+  };
+  const align = (textAlign: "left" | "center" | "right" | "justify") =>
     onText(
       (e) => e.chain().focus().setTextAlign(textAlign).run(),
       (n) => (n.type === "paragraph" || n.type === "heading" ? { ...n, attrs: { ...n.attrs, textAlign } } : n),
@@ -283,7 +394,54 @@ export function SlidesEditor({
     if (editor && !editor.state.selection.empty) editor.chain().focus().setFontSize(`${v}pt`).run();
     else style({ size: v });
   }
+  const target = one ?? slide.elements.find((e) => e.id === editing);
   const move = (dx: number, dy: number) => deck.set(slide.id, picked, (e) => ({ x: e.x + dx, y: e.y + dy }));
+  const place = (to: Record<string, { x: number; y: number }>) => deck.set(slide.id, Object.keys(to), (e) => to[e.id]);
+  const line = (side: Side) => place(aligned(chosen, side, SLIDE));
+  const grouped = chosen.some((e) => e.grp);
+  const ungroup = () => deck.set(slide.id, picked, { grp: undefined });
+  const turnBy = (by: number) =>
+    deck.set(slide.id, picked, (e) => ({ rot: ((e.rot ?? 0) + by + 360) % 360 || undefined }));
+  const relayout = (l: (typeof LAYOUTS)[number]) => {
+    setPicked([]);
+    setEditing(null);
+    deck.relay(slide.id, relaid(slide, l));
+  };
+  const copyLook = (): Painted | null => {
+    const from = target;
+    if (!from) return null;
+    const style = Object.fromEntries(STYLE_KEYS.map((k) => [k, from[k]])) as Partial<ElData>;
+    const first = from.doc && leaves(from.doc)[0];
+    return { style, marks: first?.marks?.filter((m) => m.type !== "link") };
+  };
+  function pasteLook(id: string, look = painted) {
+    const to = slide.elements.find((e) => e.id === id);
+    if (!to || !look) return;
+    deck.change(() => {
+      deck.set(slide.id, [id], look.style);
+      if (to.doc && look.marks)
+        deck.setText(
+          slide.id,
+          id,
+          mapDoc(to.doc, (n) =>
+            n.type === "text"
+              ? { ...n, marks: [...look.marks!, ...(n.marks ?? []).filter((m) => m.type === "link")] }
+              : n,
+          ),
+        );
+    });
+    setPicked([id]);
+    setPainted(null);
+  }
+  function present(from: string, more: Partial<Show> & { speaker?: boolean } = {}) {
+    let presenter: Window | null = null;
+    if (more.speaker) {
+      presenter = openPresenter(x.showNotes);
+      if (!presenter) return onError(new Error(x.popup));
+    }
+    setShowing({ from, every: more.every, presenter });
+  }
+  const firstShown = () => (state.slides.find((s) => !s.skip) ?? state.slides[0]).id;
   const drop = () => {
     deck.drop(slide.id, picked);
     setPicked([]);
@@ -306,6 +464,30 @@ export function SlidesEditor({
       setEditing(null);
       e.preventDefault();
       return;
+    }
+    if (canEdit && ctrl) {
+      const done = {
+        m: () => open(deck.add([newSlide("content")], slide.id)),
+        h: () => setAsk("find"),
+        f: () => setAsk("find"),
+        ArrowUp: () => picked.length && deck.nudge(slide.id, picked, 1),
+        ArrowDown: () => picked.length && deck.nudge(slide.id, picked, -1),
+        ">": () => bump(1),
+        "<": () => bump(-1),
+        F5: () => present(slide.id),
+        ...(e.altKey
+          ? {
+              g: () => (e.shiftKey ? ungroup() : picked.length > 1 && deck.group(slide.id, picked)),
+              c: () => setLook(copyLook()),
+              v: () => one && look && pasteLook(one.id, look),
+            }
+          : {}),
+      }[e.key.length === 1 ? low : e.key];
+      if (done) {
+        done();
+        e.preventDefault();
+        return;
+      }
     }
     const by = e.shiftKey ? 1 : 8;
     const arrows: Record<string, [number, number]> = {
@@ -380,8 +562,14 @@ export function SlidesEditor({
         const root = createRoot(box);
         flushSync(() =>
           root.render(
-            now.current.state.slides.map((s) => (
-              <SlideView key={s.id} slide={s} theme={now.current.state.theme} locale={locale} />
+            now.current.state.slides.map((s, i) => (
+              <SlideView
+                key={s.id}
+                slide={s}
+                theme={now.current.state.theme}
+                locale={locale}
+                number={now.current.state.numbers ? i + 1 : undefined}
+              />
             )),
           ),
         );
@@ -421,7 +609,11 @@ export function SlidesEditor({
     };
   }
   const textOk = !!editor || chosen.some((e) => hasText(e.type));
-  const target = one ?? slide.elements.find((e) => e.id === editing);
+  const fontNow =
+    useEditorState({
+      editor,
+      selector: ({ editor: e }) => (e?.getAttributes("textStyle").fontFamily as string | undefined) ?? null,
+    }) ?? fontOf(target, theme);
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -448,18 +640,48 @@ export function SlidesEditor({
           </Menu>
           <Tool icon={Undo2} label={w.undo} onClick={() => deck.undo?.undo()} />
           <Tool icon={Redo2} label={w.redo} onClick={() => deck.undo?.redo()} />
-          <Sep />
-          <Tool icon={Type} label={w.text} onClick={addText} />
-          <Menu icon={Shapes} label={w.shape}>
+          <Tool
+            icon={Paintbrush}
+            label={painted ? x.paintHint : x.paint}
+            active={!!painted}
+            disabled={!painted && !target}
+            onClick={() => setPainted(painted ? null : copyLook())}
+          />
+          <Menu label={x.view} text={zoom ? `${Math.round(zoom * 100)} %` : x.fitScreen}>
             {(close) =>
-              (["rect", "round", "ellipse", "triangle", "arrow", "line"] as const).map((s) => (
-                <MenuItem key={s} onClick={() => (addShape(s), close())}>
-                  {w[s]}
+              [0, 0.5, 0.75, 1, 1.5, 2].map((z) => (
+                <MenuItem key={z} active={zoom === z} onClick={() => (setZoom(z), close())}>
+                  {z ? `${z * 100} %` : x.fitScreen}
                 </MenuItem>
               ))
             }
           </Menu>
-          <Tool icon={ImagePlus} label={w.image} onClick={() => file.current?.click()} />
+          <Sep />
+          <Tool icon={Type} label={w.text} onClick={addText} />
+          <Menu icon={Shapes} label={w.shape}>
+            {(close) => (
+              <>
+                <ShapeGrid lang={lang} onPick={(s) => (addShape(s), close())} />
+                <MenuItem icon={Minus} onClick={() => (addShape("line"), close())}>
+                  {SHAPES.line[lang]}
+                </MenuItem>
+                <MenuItem icon={MoveRight} onClick={() => (addShape("line", 1), close())}>
+                  {x.lineArrow}
+                </MenuItem>
+                <MenuItem icon={MoveHorizontal} onClick={() => (addShape("line", 2), close())}>
+                  {x.lineBoth}
+                </MenuItem>
+              </>
+            )}
+          </Menu>
+          <Tool
+            icon={ImagePlus}
+            label={w.image}
+            onClick={() => {
+              swap.current = false;
+              file.current?.click();
+            }}
+          />
           <input
             ref={file}
             type="file"
@@ -471,28 +693,71 @@ export function SlidesEditor({
               e.target.value = "";
             }}
           />
-          <Tool icon={Table2} label={w.table} onClick={addTable} />
+          <Menu icon={Table2} label={w.table}>
+            {(close) =>
+              editor?.isActive("table") ? (
+                <>
+                  {TABLE.map(([label, run]) => (
+                    <MenuItem key={label} onClick={() => (run(editor), close())}>
+                      {x[label]}
+                    </MenuItem>
+                  ))}
+                  <p className="border-t border-line px-2 pt-2 text-xs text-muted">{x.tableColor}</p>
+                  <Colors
+                    none={w.none}
+                    onPick={(v) => (editor.chain().focus().setCellAttribute("bg", v).run(), close())}
+                  />
+                </>
+              ) : (
+                <TableGrid onPick={(r, c) => (addTable(r, c), close())} />
+              )
+            }
+          </Menu>
           <Tool icon={ChartColumn} label={w.chart} onClick={addChart} />
+          <Tool icon={Omega} label={x.symbols} onClick={() => setAsk("symbols")} />
+          <Tool icon={PenLine} label={x.drawing} onClick={() => setAsk("draw")} />
           <Sep />
-          <TextMarks editor={editor} w={w} disabled={!textOk} onMark={mark} />
+          <Menu
+            label={x.font}
+            text={<span className="block w-20 truncate text-start">{fontNow}</span>}
+            disabled={!textOk}
+          >
+            {(close) =>
+              FONTS.map((f) => (
+                <MenuItem
+                  key={f}
+                  active={fontNow === f}
+                  onClick={() => (styled("textStyle", { fontFamily: f }), close())}
+                >
+                  <span style={{ fontFamily: f }}>{f}</span>
+                </MenuItem>
+              ))
+            }
+          </Menu>
+          <Tool icon={AArrowDown} label={x.smaller} disabled={!textOk} onClick={() => bump(-1)} />
           <Menu label={w.size} text={target?.size ?? 18} disabled={!textOk}>
             {(close) =>
-              [12, 14, 16, 18, 20, 24, 28, 32, 36, 44, 54, 72].map((v) => (
+              SIZES.map((v) => (
                 <MenuItem key={v} active={target?.size === v} onClick={() => (size(v), close())}>
                   {v}
                 </MenuItem>
               ))
             }
           </Menu>
+          <Tool icon={AArrowUp} label={x.bigger} disabled={!textOk} onClick={() => bump(1)} />
+          <TextMarks editor={editor} w={w} x={x} disabled={!textOk} onMark={mark} />
           <Menu icon={Baseline} label={w.color} disabled={!textOk}>
             {colors(target?.color, w.none, color)}
+          </Menu>
+          <Menu icon={Highlighter} label={x.highlight} disabled={!textOk}>
+            {(close) => <Colors none={w.none} onPick={(v) => (styled("highlight", { color: v }), close())} />}
           </Menu>
           <Menu icon={AlignCenter} label={w.align} disabled={!textOk}>
             {(close) => (
               <>
-                {(["left", "center", "right"] as const).map((a) => (
+                {(["left", "center", "right", "justify"] as const).map((a) => (
                   <MenuItem key={a} onClick={() => (align(a), close())}>
-                    {w[a]}
+                    {a === "justify" ? x.justify : w[a]}
                   </MenuItem>
                 ))}
                 <span className="my-1 border-t border-line" />
@@ -507,6 +772,46 @@ export function SlidesEditor({
                 ))}
               </>
             )}
+          </Menu>
+          <Menu icon={Pilcrow} label={x.formatMenu} disabled={!textOk}>
+            {(close) => {
+              const then = (fn: () => void) => () => (fn(), close());
+              return (
+                <>
+                  <p className="px-2 pt-1 text-xs text-muted">{x.spacing}</p>
+                  <div className="flex gap-1 p-1">
+                    {["1", "1.15", "1.5", "2"].map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        className="rounded-md border border-line px-2 py-1 text-sm hover:border-brand"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={then(() => styled("textStyle", { lineHeight: v }))}
+                      >
+                        {v}
+                      </button>
+                    ))}
+                  </div>
+                  <MenuItem onClick={then(() => blocks((a) => ({ before: a.before ? null : 10 })))}>
+                    {x.before}
+                  </MenuItem>
+                  <MenuItem onClick={then(() => blocks((a) => ({ after: a.after ? null : 10 })))}>{x.after}</MenuItem>
+                  <MenuItem onClick={then(() => indent(1))}>{x.indent}</MenuItem>
+                  <MenuItem onClick={then(() => indent(-1))}>{x.outdent}</MenuItem>
+                  <span className="my-1 border-t border-line" />
+                  <MenuItem onClick={then(() => mark("subscript"))}>{x.sub}</MenuItem>
+                  <MenuItem onClick={then(() => mark("superscript"))}>{x.sup}</MenuItem>
+                  {(["upper", "lower", "capital"] as const).map((k) => (
+                    <MenuItem key={k} onClick={then(() => letters(k))}>
+                      {x[k]}
+                    </MenuItem>
+                  ))}
+                  <MenuItem icon={Eraser} onClick={then(clear)}>
+                    {x.clear}
+                  </MenuItem>
+                </>
+              );
+            }}
           </Menu>
           <Tool icon={List} label={w.bullets} disabled={!textOk} onClick={() => bullets("bulletList")} />
           <Tool icon={ListOrdered} label={w.numbers} disabled={!textOk} onClick={() => bullets("orderedList")} />
@@ -541,19 +846,71 @@ export function SlidesEditor({
                 <MenuItem icon={BringToFront} onClick={() => (deck.order(slide.id, picked, 1), close())}>
                   {w.front}
                 </MenuItem>
+                <MenuItem onClick={() => (deck.nudge(slide.id, picked, 1), close())}>{x.forward}</MenuItem>
+                <MenuItem onClick={() => (deck.nudge(slide.id, picked, -1), close())}>{x.backward}</MenuItem>
                 <MenuItem icon={SendToBack} onClick={() => (deck.order(slide.id, picked, -1), close())}>
                   {w.back}
                 </MenuItem>
-                <MenuItem
-                  onClick={() => (deck.set(slide.id, picked, (e) => ({ x: Math.round((W - e.w) / 2) })), close())}
-                >
-                  {w.centerH}
+                <p className="border-t border-line px-2 pt-2 text-xs text-muted">{x.alignTo}</p>
+                <div className="flex gap-0.5">
+                  {SIDES.map(([side, icon]) => (
+                    <Tool key={side} icon={icon} label={w[side]} onClick={() => (line(side), close())} />
+                  ))}
+                </div>
+                <MenuItem disabled={chosen.length < 3} onClick={() => (place(spread(chosen, "x")), close())}>
+                  {x.spreadH}
+                </MenuItem>
+                <MenuItem disabled={chosen.length < 3} onClick={() => (place(spread(chosen, "y")), close())}>
+                  {x.spreadV}
+                </MenuItem>
+                <span className="my-1 border-t border-line" />
+                <MenuItem icon={RotateCw} onClick={() => (turnBy(90), close())}>
+                  {x.rotate}
+                </MenuItem>
+                <MenuItem icon={RotateCcw} onClick={() => (turnBy(-90), close())}>
+                  {x.rotateBack}
                 </MenuItem>
                 <MenuItem
-                  onClick={() => (deck.set(slide.id, picked, (e) => ({ y: Math.round((H - e.h) / 2) })), close())}
+                  icon={FlipHorizontal2}
+                  onClick={() => (deck.set(slide.id, picked, (e) => ({ flipX: !e.flipX || undefined })), close())}
                 >
-                  {w.centerV}
+                  {x.flipX}
                 </MenuItem>
+                <MenuItem
+                  icon={FlipVertical2}
+                  onClick={() => (deck.set(slide.id, picked, (e) => ({ flipY: !e.flipY || undefined })), close())}
+                >
+                  {x.flipY}
+                </MenuItem>
+                <span className="my-1 border-t border-line" />
+                <MenuItem
+                  icon={Group}
+                  disabled={chosen.length < 2}
+                  onClick={() => (deck.group(slide.id, picked), close())}
+                >
+                  {x.group}
+                </MenuItem>
+                <MenuItem icon={Ungroup} disabled={!grouped} onClick={() => (ungroup(), close())}>
+                  {x.ungroup}
+                </MenuItem>
+                {one?.type === "shape" && one.shape !== "line" && (
+                  <>
+                    <p className="border-t border-line px-2 pt-2 text-xs text-muted">{x.changeShape}</p>
+                    <ShapeGrid lang={lang} value={one.shape} onPick={(s) => (style({ shape: s }), close())} />
+                  </>
+                )}
+                {one?.type === "image" && (
+                  <MenuItem
+                    icon={ImagePlus}
+                    onClick={() => {
+                      swap.current = true;
+                      file.current?.click();
+                      close();
+                    }}
+                  >
+                    {x.replaceImage}
+                  </MenuItem>
+                )}
                 <span className="my-1 border-t border-line" />
                 <MenuItem icon={Copy} onClick={() => (duplicate(), close())}>
                   {w.duplicate}
@@ -561,22 +918,82 @@ export function SlidesEditor({
                 <MenuItem icon={Trash2} danger onClick={() => (drop(), close())}>
                   {w.remove}
                 </MenuItem>
-                {one?.type === "image" && (
-                  <label className="grid gap-1 p-2 text-xs">
-                    {w.alt}
-                    <input
-                      className="input h-8"
-                      defaultValue={one.alt}
-                      maxLength={200}
-                      onBlur={(e) => style({ alt: e.target.value })}
-                    />
-                  </label>
-                )}
               </>
             )}
           </Menu>
           {one?.type === "chart" && <Tool icon={Ellipsis} label={w.editChart} onClick={() => setChart(one.id)} />}
+          <Tool
+            icon={SlidersHorizontal}
+            label={x.options}
+            active={panel === "format"}
+            onClick={() => setPanel(panel === "format" ? null : "format")}
+          />
           <Sep />
+          <Menu icon={LayoutTemplate} label={x.slideTools}>
+            {(close) => (
+              <>
+                <p className="px-2 pt-1 text-xs text-muted">{x.layout}</p>
+                <div className="grid grid-cols-2 gap-1">
+                  {LAYOUTS.map((l) => (
+                    <button
+                      key={l}
+                      type="button"
+                      className="grid gap-1 rounded-md p-1 text-start text-xs hover:bg-gray-100 dark:hover:bg-gray-800"
+                      onClick={() => (relayout(l), close())}
+                    >
+                      <span className="block overflow-hidden rounded border border-line">
+                        <ScaledSlide width={106} slide={PREVIEWS[l]} theme={state.theme} locale={locale} />
+                      </span>
+                      {w[l]}
+                    </button>
+                  ))}
+                </div>
+                <span className="my-1 border-t border-line" />
+                <MenuItem
+                  active={slide.skip}
+                  onClick={() => (deck.setSlide(slide.id, { skip: slide.skip ? null : true }), close())}
+                >
+                  {x.skip}
+                </MenuItem>
+                <MenuItem active={state.numbers} onClick={() => (deck.setNumbers(!state.numbers), close())}>
+                  {x.numbers}
+                </MenuItem>
+              </>
+            )}
+          </Menu>
+          <Tool
+            icon={Sparkles}
+            label={x.motion}
+            active={panel === "motion"}
+            onClick={() => setPanel(panel === "motion" ? null : "motion")}
+          />
+          <Menu icon={Eye} label={x.view}>
+            {(close) => (
+              <>
+                <MenuItem icon={LayoutGrid} active={all} onClick={() => (setAll(!all), close())}>
+                  {x.gridView}
+                </MenuItem>
+                {(
+                  [
+                    ["grid", x.guides],
+                    ["snap", x.snap],
+                    ["gridSnap", x.snapGrid],
+                    ["notes", x.showNotes],
+                  ] as const
+                ).map(([k, label]) => (
+                  <MenuItem key={k} active={help[k]} onClick={() => (setHelp({ ...help, [k]: !help[k] }), close())}>
+                    {label}
+                  </MenuItem>
+                ))}
+                <MenuItem icon={Search} onClick={() => (setAsk("find"), close())}>
+                  {x.find}
+                </MenuItem>
+                <MenuItem icon={Keyboard} onClick={() => (setAsk("keys"), close())}>
+                  {x.keys}
+                </MenuItem>
+              </>
+            )}
+          </Menu>
           <Menu icon={Palette} label={w.theme}>
             {(close) => (
               <div className="grid gap-1">
@@ -601,7 +1018,19 @@ export function SlidesEditor({
           </Menu>
         </Toolbar>
       )}
-      <div className="flex min-h-0 flex-1 max-md:flex-col-reverse">
+      {all && (
+        <SlideGrid
+          deck={deck}
+          state={state}
+          current={slide.id}
+          canEdit={canEdit}
+          locale={locale}
+          w={w}
+          x={x}
+          onOpen={(id) => (open(id), setAll(false))}
+        />
+      )}
+      <div className={`relative min-h-0 flex-1 max-md:flex-col-reverse ${all ? "hidden" : "flex"}`}>
         <nav
           aria-label={w.slides}
           className="flex shrink-0 gap-2 border-line bg-surface p-2 max-md:h-28 max-md:overflow-x-auto max-md:border-t md:w-52 md:flex-col md:overflow-y-auto md:border-e"
@@ -635,11 +1064,18 @@ export function SlidesEditor({
                   } else return;
                   e.preventDefault();
                 }}
-                className={`overflow-hidden rounded border ${s === slide ? "border-brand ring-2 ring-brand" : "border-line"}`}
+                className={`overflow-hidden rounded border ${s === slide ? "border-brand ring-2 ring-brand" : "border-line"} ${s.skip ? "opacity-50" : ""}`}
               >
-                <ScaledSlide width={150} slide={s} theme={state.theme} locale={locale} />
+                <ScaledSlide
+                  width={150}
+                  slide={s}
+                  theme={state.theme}
+                  locale={locale}
+                  number={state.numbers ? i + 1 : undefined}
+                />
               </button>
               <span className="absolute end-1 bottom-1 flex gap-1">
+                {s.skip && <EyeOff className="size-4 rounded bg-surface p-0.5" aria-label={x.skipped} />}
                 {hereToo
                   .filter((p) => p.s === s.id)
                   .map((p) => (
@@ -681,6 +1117,13 @@ export function SlidesEditor({
                         >
                           {w.down}
                         </MenuItem>
+                        <MenuItem
+                          icon={EyeOff}
+                          active={s.skip}
+                          onClick={() => (deck.setSlide(s.id, { skip: s.skip ? null : true }), close())}
+                        >
+                          {x.skip}
+                        </MenuItem>
                         <MenuItem icon={Trash2} danger onClick={() => (deck.remove([s.id]), close())}>
                           {w.remove}
                         </MenuItem>
@@ -701,7 +1144,7 @@ export function SlidesEditor({
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div
             ref={area}
-            className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-gray-100 dark:bg-gray-950"
+            className={`relative flex min-h-0 flex-1 bg-gray-100 dark:bg-gray-950 ${zoom ? "overflow-auto p-3" : "overflow-hidden"}`}
             onKeyDownCapture={(e) => {
               // Undo goes through the presentation, also while a text is written.
               if (editing && (e.ctrlKey || e.metaKey) && ["z", "y"].includes(e.key.toLowerCase())) key(e);
@@ -752,30 +1195,38 @@ export function SlidesEditor({
               [...e.dataTransfer.files].filter((f) => f.type.startsWith("image/")).forEach((f) => void addImage(f));
             }}
           >
-            <Stage
-              key={slide.id}
-              deck={deck}
-              slide={slide}
-              theme={state.theme}
-              scale={scale}
-              canEdit={canEdit}
-              picked={picked}
-              editing={editing}
-              locale={locale}
-              w={w}
-              awareness={live.awareness}
-              onPick={setPicked}
-              onEdit={(id) => {
-                setEditing(id);
-                if (id) setPicked([]);
-              }}
-              onEditor={setEditor}
-              onKey={key}
-              onOpenChart={setChart}
-            />
+            <div className="m-auto shrink-0">
+              <Stage
+                key={slide.id}
+                deck={deck}
+                slide={slide}
+                theme={state.theme}
+                scale={scale}
+                canEdit={canEdit}
+                picked={picked}
+                editing={editing}
+                locale={locale}
+                w={w}
+                awareness={live.awareness}
+                onPick={setPicked}
+                onEdit={(id) => {
+                  setEditing(id);
+                  if (id) setPicked([]);
+                }}
+                onEditor={setEditor}
+                onKey={key}
+                onOpenChart={setChart}
+                onPaint={pasteLook}
+                painting={!!painted}
+                snapping={help.snap}
+                grid={help.grid}
+                gridSnap={help.gridSnap}
+                number={state.numbers ? index + 1 : undefined}
+              />
+            </div>
           </div>
           <div className="flex shrink-0 items-start gap-3 border-t border-line bg-surface px-3 py-2">
-            {(canEdit || slide.notes) && (
+            {help.notes && (canEdit || slide.notes) && (
               <label className="block min-w-0 flex-1 text-xs text-muted max-md:hidden">
                 {w.notes}
                 <textarea
@@ -790,27 +1241,117 @@ export function SlidesEditor({
                 />
               </label>
             )}
-            <button
-              type="button"
-              className="btn-primary ms-auto shrink-0"
-              title={w.presentHint}
-              onClick={() => setShowing(index)}
-            >
-              <Play className="size-4" aria-hidden />
-              {w.present}
-            </button>
+            <span className="ms-auto flex shrink-0 items-center gap-1">
+              <button type="button" className="btn-primary" title={w.presentHint} onClick={() => present(slide.id)}>
+                <Play className="size-4" aria-hidden />
+                {w.present}
+              </button>
+              <Menu label={x.presentMenu} text="">
+                {(close) => (
+                  <>
+                    <MenuItem icon={Play} onClick={() => (present(firstShown()), close())}>
+                      {x.presentFrom}
+                    </MenuItem>
+                    <MenuItem onClick={() => (present(slide.id), close())}>{x.presentHere}</MenuItem>
+                    <MenuItem icon={PenLine} onClick={() => (present(slide.id, { speaker: true }), close())}>
+                      {x.presenterView}
+                    </MenuItem>
+                    <p className="border-t border-line px-2 pt-2 text-xs text-muted">{x.loop}</p>
+                    {[5, 10, 20, 60].map((n) => (
+                      <MenuItem key={n} onClick={() => (present(firstShown(), { every: n }), close())}>
+                        {x.seconds.replace("{n}", String(n))}
+                      </MenuItem>
+                    ))}
+                  </>
+                )}
+              </Menu>
+            </span>
           </div>
         </div>
+        {canEdit && panel === "format" && (
+          <FormatPanel
+            list={chosen}
+            x={x}
+            onSet={(p) => deck.set(slide.id, picked, p)}
+            onClose={() => setPanel(null)}
+          />
+        )}
+        {canEdit && panel === "motion" && (
+          <MotionPanel
+            deck={deck}
+            slide={slide}
+            state={state}
+            picked={picked}
+            locale={locale}
+            x={x}
+            onPick={(ids) => (setEditing(null), setPicked(ids))}
+            onPreview={() => present(slide.id)}
+            onClose={() => setPanel(null)}
+          />
+        )}
       </div>
+      {ask === "find" && (
+        <FindDialog
+          deck={deck}
+          state={state}
+          canEdit={canEdit}
+          w={w}
+          x={x}
+          onOpen={open}
+          onClose={() => setAsk(null)}
+        />
+      )}
+      {ask === "symbols" && (
+        <SymbolsDialog
+          onPick={(s) => {
+            if (editor) editor.chain().insertContent(s).run();
+            else
+              put([
+                {
+                  type: "text",
+                  x: 580,
+                  y: 290,
+                  w: 120,
+                  h: 120,
+                  size: 54,
+                  valign: "middle",
+                  doc: {
+                    type: "doc",
+                    content: [
+                      { type: "paragraph", attrs: { textAlign: "center" }, content: [{ type: "text", text: s }] },
+                    ],
+                  },
+                },
+              ]);
+            setAsk(null);
+          }}
+          onClose={() => setAsk(null)}
+        />
+      )}
+      {ask === "draw" && (
+        <DrawDialog
+          onDone={(f) => {
+            swap.current = false;
+            void addImage(f);
+          }}
+          onClose={() => setAsk(null)}
+        />
+      )}
+      {ask === "keys" && (
+        <Dialog title={x.keys} closeLabel={x.close} onClose={() => setAsk(null)}>
+          <p className="text-sm leading-7 whitespace-pre-line">{x.keysText}</p>
+        </Dialog>
+      )}
       {showing !== null && (
         <Present
           deck={state}
-          start={showing}
+          show={showing}
           locale={locale}
           w={w}
           onClose={(at) => {
+            showing.presenter?.close();
             setShowing(null);
-            open(state.slides[at].id);
+            open(at);
           }}
         />
       )}
@@ -850,6 +1391,71 @@ function previewOf(layout: (typeof LAYOUTS)[number]) {
   };
 }
 
+const WIDE: ShapeKind[] = ["rect", "round", "ellipse", "arrow", "arrowleft", "arrowboth", "chevron", "tag", "bubble"];
+const SIZES = [8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44, 48, 54, 60, 72, 96, 120];
+const SIDES: [Side, LucideIcon][] = [
+  ["left", AlignStartVertical],
+  ["center", AlignCenterVertical],
+  ["right", AlignEndVertical],
+  ["top", AlignStartHorizontal],
+  ["middle", AlignCenterHorizontal],
+  ["bottom", AlignEndHorizontal],
+];
+const TABLE = [
+  ["tableRowBefore", (e: Editor) => e.chain().focus().addRowBefore().run()],
+  ["tableRowAfter", (e: Editor) => e.chain().focus().addRowAfter().run()],
+  ["tableColBefore", (e: Editor) => e.chain().focus().addColumnBefore().run()],
+  ["tableColAfter", (e: Editor) => e.chain().focus().addColumnAfter().run()],
+  ["tableRowDrop", (e: Editor) => e.chain().focus().deleteRow().run()],
+  ["tableColDrop", (e: Editor) => e.chain().focus().deleteColumn().run()],
+  ["tableMerge", (e: Editor) => e.chain().focus().mergeOrSplit().run()],
+  ["tableHead", (e: Editor) => e.chain().focus().toggleHeaderRow().run()],
+] as const;
+type SimpleMark = "bold" | "italic" | "underline" | "strike" | "subscript" | "superscript";
+
+const cased = (t: string, how: "upper" | "lower" | "capital", locale: string) =>
+  how === "upper"
+    ? t.toLocaleUpperCase(locale)
+    : t
+        .toLocaleLowerCase(locale)
+        .replace(how === "capital" ? /(^|[\s'’-])\p{L}/gu : /$^/, (m) => m.toLocaleUpperCase(locale));
+function fontOf(e: ElJson | undefined, theme: ReturnType<typeof themeOf>): string {
+  const own = e?.doc && leaves(e.doc)[0]?.marks?.find((m) => m.type === "textStyle")?.attrs?.fontFamily;
+  return (own as string | undefined) ?? (e?.role === "title" ? theme.title : theme.body);
+}
+
+function ShapeGrid({ lang, value, onPick }: { lang: 0 | 1; value?: ShapeKind; onPick: (s: ShapeKind) => void }) {
+  return (
+    <div className="grid grid-cols-6 gap-1 p-1">
+      {(Object.keys(SHAPES) as ShapeKind[])
+        .filter((s) => s !== "line")
+        .map((s) => (
+          <button
+            key={s}
+            type="button"
+            title={SHAPES[s][lang]}
+            aria-label={SHAPES[s][lang]}
+            aria-pressed={value === s}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => onPick(s)}
+            className={`flex aspect-square items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 ${value === s ? "bg-brand-subtle" : ""}`}
+          >
+            <svg viewBox="-2 -2 28 24" className="h-6 w-7" aria-hidden>
+              <path
+                d={shapePath(s, 24, 20)}
+                fill="currentColor"
+                fillOpacity={0.15}
+                fillRule="evenodd"
+                stroke="currentColor"
+                strokeWidth={1.5}
+              />
+            </svg>
+          </button>
+        ))}
+    </div>
+  );
+}
+
 const leaves = (n: JSONContent): JSONContent[] => (n.type === "text" ? [n] : (n.content ?? []).flatMap(leaves));
 const mapDoc = (n: JSONContent, fn: (n: JSONContent) => JSONContent): JSONContent =>
   fn(n.content ? { ...n, content: n.content.map((c) => mapDoc(c, fn)) } : n);
@@ -857,18 +1463,27 @@ const mapDoc = (n: JSONContent, fn: (n: JSONContent) => JSONContent): JSONConten
 function TextMarks({
   editor,
   w,
+  x,
   disabled,
   onMark,
 }: {
   editor: Editor | null;
   w: SlideWords;
+  x: ReturnType<typeof moreWords>;
   disabled: boolean;
-  onMark: (m: "bold" | "italic" | "underline") => void;
+  onMark: (m: SimpleMark) => void;
 }) {
   const on = useEditorState({
     editor,
     selector: ({ editor: e }) =>
-      e ? { bold: e.isActive("bold"), italic: e.isActive("italic"), underline: e.isActive("underline") } : null,
+      e
+        ? {
+            bold: e.isActive("bold"),
+            italic: e.isActive("italic"),
+            underline: e.isActive("underline"),
+            strike: e.isActive("strike"),
+          }
+        : null,
   });
   return (
     <>
@@ -880,6 +1495,13 @@ function TextMarks({
         active={on?.underline}
         disabled={disabled}
         onClick={() => onMark("underline")}
+      />
+      <Tool
+        icon={Strikethrough}
+        label={x.strike}
+        active={on?.strike}
+        disabled={disabled}
+        onClick={() => onMark("strike")}
       />
     </>
   );
@@ -913,6 +1535,7 @@ function usePeers(live: Live) {
 }
 
 function ChartForm({ w, value, onChange }: { w: SlideWords; value: ChartSpec; onChange: (v: ChartSpec) => void }) {
+  const { locale } = useT();
   const cols = Math.max(2, ...value.rows.map((r) => r.length));
   const rows = value.rows.map((r) => Array.from({ length: cols }, (_, i) => r[i] ?? ""));
   const set = (r: number, c: number, block: string[][]) => {
@@ -936,10 +1559,11 @@ function ChartForm({ w, value, onChange }: { w: SlideWords; value: ChartSpec; on
           value={value.type}
           onChange={(e) => onChange({ ...value, type: e.target.value as ChartSpec["type"] })}
         >
-          <option value="bar">{w.bars}</option>
-          <option value="line">{w.lines}</option>
-          <option value="area">{w.areas}</option>
-          <option value="pie">{w.pie}</option>
+          {chartTypes(locale).map(([v, t]) => (
+            <option key={v} value={v}>
+              {t}
+            </option>
+          ))}
         </select>
       </label>
       <p className="text-sm text-muted">{w.chartHint}</p>

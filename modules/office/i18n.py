@@ -17,6 +17,8 @@ FR: dict[str, str] = {
     "text": "texte", "type": "type", "unit": "unité", "until": "jusqu'au", "uses": "utilisations", "version": "version", "versions": "versions",
     "content generation": "génération du contenu", "last update": "dernière mise à jour", "last saved update": "dernière mise à jour enregistrée", "open for live edition": "ouvert à l'édition en direct", "original file": "fichier d'origine", "file type": "type de fichier", "SHA-256": "SHA-256", "storage space": "espace de stockage", "storage reference": "référence de stockage", "comes from": "vient de", "in the trash since": "à la corbeille depuis", "picture": "image", "pictures": "images", "favourite": "favori", "opened at": "ouvert le", "personal mark": "repère personnel", "personal marks": "repères personnels", "token hash": "empreinte du jeton", "fingerprint": "empreinte",
     "whole entity": "toute l'entité",
+    "pinned": "épinglé", "put away at": "rangé le", "reminder": "rappel", "repeated": "répétition",
+    "Every day": "Chaque jour", "Every week": "Chaque semaine", "Every month": "Chaque mois", "Every year": "Chaque année",
 }
 for _k, _v in FR.items():
     FR_VERTICAL.setdefault(_k, _v)

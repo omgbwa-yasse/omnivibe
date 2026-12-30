@@ -194,3 +194,22 @@ msgstr "Ce lien n'est plus valable."
 
 msgid "Sign in to Omni to open this link."
 msgstr "Connectez-vous à Omni pour ouvrir ce lien."
+
+msgid "This date cannot be read."
+msgstr "Cette date est illisible."
+
+msgid "Choose a time to come."
+msgstr "Choisissez une date à venir."
+
+msgid "This repetition does not exist."
+msgstr "Cette répétition n'existe pas."
+
+#, python-format
+msgid "Reminder: %(n)s"
+msgstr "Rappel : %(n)s"
+
+msgid "This document cannot be converted to that type."
+msgstr "Ce document ne peut pas être converti dans ce type."
+
+msgid "This document is already open for edition."
+msgstr "Ce document est déjà ouvert en modification."

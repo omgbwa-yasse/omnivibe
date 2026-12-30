@@ -1,11 +1,11 @@
-# Manifeste du module 147 Bureau (v0.1.0 : documents personnels, dossiers, partage, édition à plusieurs, commentaires,
+# Manifeste du module 147 Bureau (v0.2.0 : documents personnels, dossiers, partage, édition à plusieurs, commentaires,
 # suggestions, versions). Les éditeurs sont des add-ons : Notes, Word, Excel, PowerPoint. docs/01 à 07.
 name: office
 number: 147
 label: Office
 kind: module
 category: collaboration
-version: 0.1.0
+version: 0.2.0
 edition: community
 license: LGPL-3.0-or-later
 requires:
@@ -27,9 +27,10 @@ settings:
 reference_data: [Template]
 configuration_checks: [C01]
 reports: {R01: dashboard}
-notifications: [N01, N02, N03]
+notifications: [N01, N02, N03, N04]
 scheduled_tasks:
   - {name: office_daily, command: office_daily, schedule: "30 3 * * *"}
+  - {name: office_reminders, command: office_reminders, schedule: "*/5 * * * *"}
 default_positions: [member, module_admin]
 # ── Généré par tools/sync_vertical.py : ne pas modifier à la main ──
 permissions:

@@ -109,3 +109,51 @@ def test_defaults_are_idempotent_and_valid():
         content = make()
         book.validate(content)
         assert xlsx_read.load(xlsx_write.dump(content, None, "T"), None)["sheets"]
+
+
+def test_round_trip_of_rules_groups_notes_and_names():
+    sheet = {"name": "Suivi", "rows": 200, "cols": 26, "color": "#1d4ed8", "plain": True,
+             "hide": {"rows": [9], "cols": ["F"]},
+             "groups": [{"id": "g", "axis": "r", "range": "A4:A6", "closed": True}],
+             "cf": [{"id": "1", "range": "B2:B9", "kind": "gt", "a": "100", "bg": "#dcf5e3", "bold": True},
+                    {"id": "2", "range": "A2:A9", "kind": "text", "a": "Dou", "color": "#b91c1c"},
+                    {"id": "3", "range": "B2:B9", "kind": "scale", "a": "#ffffff", "b": "#57bb8a"},
+                    {"id": "4", "range": "A2:B9", "kind": "formula", "a": "=$B2>5", "bg": "#fdf6c3"},
+                    {"id": "5", "range": "A2:A9", "kind": "dup", "bg": "#fde2e2"}],
+             "dv": [{"id": "1", "range": "C2:C9", "kind": "list", "list": ["Oui", "Non"], "strict": True},
+                    {"id": "2", "range": "D2:D9", "kind": "check", "strict": True},
+                    {"id": "3", "range": "B2:B9", "kind": "number", "a": 0, "b": 500, "help": "De 0 à 500"}],
+             "bands": [{"id": "b", "range": "A1:D9", "color": "#0f766e"}],
+             "charts": [{"id": "c", "type": t, "title": t, "range": "A1:B4", "x": 400, "y": 50 + 300 * i, "w": 420,
+                         "h": 260} for i, t in enumerate(("stack", "hbar", "donut"))],
+             "cells": {"A1": {"v": "Ville"}, "B1": {"v": "Montant"}, "A2": {"v": "Douala", "n": "À revoir"},
+                       "B2": {"v": 150, "s": {"border": "tb", "bs": "thick", "bc": "#b91c1c", "rot": 45, "va": "top"}},
+                       "B3": {"v": 3, "s": {"rot": -90, "font": "Georgia"}}, "A3": {"v": "Kribi"}}}
+    content = {"sheets": [{**book.blank_sheet("Cachée"), "hidden": True}, sheet], "names": {"Montants": "Suivi!B2:B9"}}
+    book.validate(content)
+    out = xlsx_read.load(xlsx_write.dump(content, None, "T"), None)
+    book.validate(out)
+    hidden, back = out["sheets"]
+    assert hidden["hidden"] and out["names"] == content["names"]
+    for k in ("color", "plain", "hide"):
+        assert back[k] == sheet[k], k
+    assert {k: v for k, v in back["groups"][0].items() if k != "id"} == {"axis": "r", "range": "A4:A6", "closed": True}
+
+    def bare(items):
+        return [{k: v for k, v in x.items() if k != "id"} for x in items]
+    read = bare(back["cf"])
+    assert [x for x in bare(sheet["cf"]) if x not in read] == [], read  # the stripes come back as formulas
+    assert all(x in bare(back["dv"]) for x in bare(sheet["dv"]))
+    assert [c["type"] for c in back["charts"]] == ["stack", "hbar", "donut"]
+    assert back["cells"]["A2"]["n"] == "À revoir"
+    assert back["cells"]["B2"]["s"] == sheet["cells"]["B2"]["s"]
+    assert back["cells"]["B3"]["s"] == sheet["cells"]["B3"]["s"]
+
+
+@pytest.mark.parametrize("bad", [
+    {"cf": [{"id": "1", "range": "A1:B", "kind": "gt"}]}, {"cf": [{"id": "1", "range": "A1", "kind": "x"}]},
+    {"dv": [{"id": "1", "range": "A1", "kind": "list", "list": [{}]}]}, {"color": "red"},
+    {"bands": [{"id": "1", "range": "A1", "color": "url(x)"}]}])
+def test_unusable_rules_are_refused(bad):
+    with pytest.raises(ValueError):
+        book.validate({"sheets": [{**book.blank_sheet(), **bad}]})

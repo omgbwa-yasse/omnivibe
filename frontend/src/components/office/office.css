@@ -254,3 +254,167 @@
     opacity: 0;
   }
 }
+
+/* Chips, footnotes, equations, contents, watermark. */
+.office-chip {
+  display: inline-block;
+  padding: 0 0.5em;
+  border-radius: 999px;
+  background: rgb(120 130 150 / 0.16);
+  line-height: 1.45;
+  cursor: pointer;
+}
+.office-chip-person::before {
+  content: "@";
+  opacity: 0.6;
+}
+.office-chip-choice {
+  background: rgb(29 78 216 / 0.13);
+}
+.office-chip-choice::after {
+  content: " \25be";
+  font-size: 0.8em;
+}
+.office-text .ProseMirror,
+.office-print-root {
+  counter-reset: footnote;
+}
+.office-text sup[data-footnote] {
+  counter-increment: footnote;
+  color: #1d4ed8;
+  cursor: pointer;
+}
+.office-text sup[data-footnote]::after {
+  content: counter(footnote);
+}
+.office-footnotes {
+  margin-top: 2em;
+  padding-top: 0.6em;
+  padding-inline-start: 1.6em;
+  border-top: 1px solid rgb(120 130 150 / 0.5);
+  list-style: decimal;
+  font-size: 0.85em;
+}
+.office-text [data-bookmark]::before {
+  content: "\2691";
+  color: #1d4ed8;
+  font-size: 0.8em;
+  vertical-align: super;
+}
+.office-print-root [data-bookmark]::before {
+  content: "";
+}
+.office-equation {
+  padding: 0 0.2em;
+  cursor: pointer;
+}
+.office-toc {
+  padding: 0.7em 1em;
+  border: 1px solid rgb(120 130 150 / 0.4);
+  border-radius: 6px;
+}
+.office-toc button {
+  display: block;
+  width: 100%;
+  padding-block: 0.15em;
+  text-align: start;
+  color: #1d4ed8;
+}
+.office-text p[data-look="title"] {
+  font-size: 2.3em;
+  line-height: 1.2;
+}
+.office-text p[data-look="subtitle"] {
+  font-size: 1.35em;
+  color: var(--office-muted, var(--color-muted));
+}
+.office-text :is(sub, sup) {
+  font-size: 0.72em;
+  line-height: 0;
+}
+.office-text ol[type="a"] {
+  list-style: lower-alpha;
+}
+.office-text ol[type="A" s] {
+  list-style: upper-alpha;
+}
+.office-text ol[type="i"] {
+  list-style: lower-roman;
+}
+.office-text ol[type="I" s] {
+  list-style: upper-roman;
+}
+.office-watermark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: clamp(3rem, 11vw, 7rem);
+  font-weight: 700;
+  color: rgb(90 100 120 / 0.13);
+  rotate: -35deg;
+  pointer-events: none;
+  user-select: none;
+}
+.office-print-root .office-watermark {
+  position: fixed;
+}
+@keyframes office-a-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes office-a-fly {
+  from {
+    opacity: 0;
+    transform: translateX(-60%);
+  }
+}
+@keyframes office-a-rise {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+}
+@keyframes office-a-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes office-a-spin {
+  from {
+    opacity: 0;
+    transform: rotate(-360deg) scale(0.3);
+  }
+}
+@keyframes office-t-push {
+  from {
+    translate: 100% 0;
+  }
+}
+@keyframes office-t-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes office-t-zoom {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .office-shared-anim {
+    animation: none !important;
+  }
+}
+.office-shared-anim {
+  animation-duration: 0.5s;
+  animation-fill-mode: both;
+  animation-timing-function: ease-out;
+}

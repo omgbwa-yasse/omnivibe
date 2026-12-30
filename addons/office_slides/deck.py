@@ -12,7 +12,19 @@ from modules.office import richtext as rt
 W, H = 1280, 720
 MAX_SLIDES, MAX_ELEMENTS = 500, 200
 TYPES = {"text", "shape", "image", "chart"}
-SHAPES = {"rect", "round", "ellipse", "triangle", "arrow", "line"}
+# The same names as SHAPES in the editor (slides/shapes.ts, checked by a test) → name of the drawing in the file.
+SHAPES = {"rect": "rect", "round": "roundRect", "ellipse": "ellipse", "triangle": "triangle", "rtriangle": "rtTriangle",
+          "diamond": "diamond", "parallelogram": "parallelogram", "trapezoid": "trapezoid", "pentagon": "pentagon",
+          "hexagon": "hexagon", "octagon": "octagon", "ring": "donut", "can": "can", "star": "star5", "heart": "heart",
+          "cross": "plus", "bolt": "lightningBolt", "arrow": "rightArrow", "arrowleft": "leftArrow",
+          "arrowup": "upArrow", "arrowdown": "downArrow", "arrowboth": "leftRightArrow", "chevron": "chevron",
+          "tag": "homePlate", "bubble": "wedgeRoundRectCallout", "line": "line"}
+CHARTS = {"bar", "stack", "hbar", "line", "area", "scatter", "pie", "donut"}
+TRANSITIONS = {"fade", "push", "wipe", "zoom"}
+CHOICES = {"dash": {"dash", "dot"}, "heads": {1, 2}, "fit": {"cover"}, "mask": {"round", "ellipse"},
+           "anim": {"appear", "fade", "fly", "rise", "zoom", "spin"}, "animOn": {"with", "after"}}
+LIMITS = {"alpha": (0, 100), "sw": (0, 100), "bright": (-100, 100), "contrast": (-100, 100), "rot": (-360, 360),
+          "size": (1, 1000), "animAt": (0, 10_000)}
 NAMED = ("text", "soft", "accent", "accent2", "back")
 COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 # The same values as THEMES in the editor (checked by a test).
@@ -94,9 +106,31 @@ def validate(content: Any) -> None:
     for s in slides:
         if not isinstance(s, dict) or not isinstance(s.get("elements"), list) or len(s["elements"]) > MAX_ELEMENTS:
             raise ValueError("slide")
+        if s.get("trans") and s["trans"] not in TRANSITIONS:
+            raise ValueError("transition")
+        if s.get("bg") and s["bg"] not in NAMED and not COLOR.match(str(s["bg"])):
+            raise ValueError("background")
         for e in s["elements"]:
             if not isinstance(e, dict) or e.get("type") not in TYPES or not all(_number(e.get(k)) for k in "xywh"):
                 raise ValueError("element")
+            for k, allowed in CHOICES.items():
+                if e.get(k) is not None and (not isinstance(e[k], (str, int)) or e[k] not in allowed):
+                    raise ValueError(k)
+            for k, (low, high) in LIMITS.items():
+                if e.get(k) is not None and not (_number(e[k]) and low <= e[k] <= high):
+                    raise ValueError(k)
+            if e.get("crop") is not None:
+                c = e["crop"]
+                if not (isinstance(c, list) and len(c) == 4 and all(_number(v) and 0 <= v < 1 for v in c)
+                        and c[0] + c[2] < 1 and c[1] + c[3] < 1):
+                    raise ValueError("crop")
+            if e["type"] == "shape" and e.get("shape") and e["shape"] not in SHAPES:
+                raise ValueError("shape")
+            if e["type"] == "chart":
+                chart = e.get("chart")
+                if not isinstance(chart, dict) or chart.get("type") not in CHARTS or \
+                        not isinstance(chart.get("rows"), list):
+                    raise ValueError("chart")
             for k in ("fill", "stroke", "color"):
                 if e.get(k) and e[k] not in NAMED and not COLOR.match(str(e[k])):
                     raise ValueError("colour")

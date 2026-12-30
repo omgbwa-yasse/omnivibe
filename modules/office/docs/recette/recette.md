@@ -20,3 +20,7 @@ Deux comptes d'une même entité, Léa et Paul, dans deux navigateurs.
 | R14 | Dépasser la place autorisée | Refus avec message | |
 | R15 | Ouvrir un document d'un espace de travail, modifier, enregistrer dans l'espace | Nouvelle version dans l'espace | |
 | R16 | Refaire R01 et R02 au téléphone | Écrans utilisables, sans défilement latéral de la page | |
+| R17 | Créer une note avec une liste à cocher, l'épingler, poser un rappel dans 5 minutes | La note est en tête ; la notification arrive au plus 5 minutes après l'heure | |
+| R18 | Partager une note, l'archiver chez Léa | Elle reste visible chez Paul | |
+| R19 | Créer un tableau croisé à partir de trois colonnes | Une nouvelle feuille donne les totaux exacts | |
+| R20 | Présenter avec la fenêtre de l'orateur | Les deux écrans avancent ensemble ; la fenêtre se ferme à la fin | |

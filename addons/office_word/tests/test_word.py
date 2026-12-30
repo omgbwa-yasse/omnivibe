@@ -108,3 +108,57 @@ def test_upload_edit_and_export():
 def test_defaults_are_idempotent():
     from addons.office_word.defaults import install
     assert install(world("office", "office_word").a) == 0
+
+
+def test_round_trip_of_the_advanced_tools():
+    def p(*content, **attrs):
+        return {"type": "paragraph", **({"attrs": attrs} if attrs else {}), "content": list(content)}
+
+    def atom(node, **attrs):
+        return {"type": node, "attrs": attrs}
+    content = {"type": "doc", "page": {"size": "A4", "orientation": "portrait", "margin": 20, "header": "Rapport",
+                                       "footer": "", "numbers": "footer", "columns": 2, "watermark": "BROUILLON & Cie",
+                                       "color": "#fdf6c3"},
+               "content": [
+        p(text("Mon titre"), look="title"),
+        {"type": "toc", "attrs": {"empty": ""}},
+        {"type": "heading", "attrs": {"level": 1}, "content": [atom("bookmark", key="abc", name="Début"), text("Un")]},
+        {"type": "heading", "attrs": {"level": 2}, "content": [text("Deux")]},
+        p(text("H"), text("2", {"type": "subscript"}), text("O m"), text("3", {"type": "superscript"}),
+          atom("footnote", note="Une <note>"), atom("equation", tex=r"\frac{a}{b}+\sqrt{x_{1}^{2}}"),
+          atom("chip", kind="date", label="1 janvier 2027", value="2027-01-01", options=""),
+          text("renvoi", {"type": "link", "attrs": {"href": "#bm-abc"}}), indent=2, before=10),
+        {"type": "orderedList", "attrs": {"type": "a", "start": 3},
+         "content": [{"type": "listItem", "content": [p(text("x"))]}]},
+        {"type": "bulletList", "attrs": {"sign": "dash"}, "content": [{"type": "listItem", "content": [p(text("y"))]}]},
+        {"type": "table", "content": [{"type": "tableRow", "content": [
+            {"type": "tableCell", "attrs": {"bg": "#dcf5e3"}, "content": [p(text("A"))]},
+            {"type": "tableCell", "content": [p(text("B"))]}]}]},
+    ]}
+    back = docx_read.load(docx_write.dump(content, CTX, "T"), CTX)
+    for key in ("header", "numbers", "columns", "watermark", "color"):
+        assert back["page"][key] == content["page"][key], key
+    kinds = [n["type"] for n in back["content"] if n != {"type": "paragraph"}]
+    assert kinds == ["paragraph", "toc", "heading", "heading", "paragraph", "orderedList", "bulletList", "table"]
+    title, _toc, head, _two, para, ordered, bullets, table = [n for n in back["content"] if n != {"type": "paragraph"}]
+    assert title["attrs"]["look"] == "title" and head["content"][0]["attrs"]["key"] == "abc"
+    assert para["attrs"] == {"indent": 2, "before": 10}
+    marks = [m["type"] for n in para["content"] for m in n.get("marks", [])]
+    assert "subscript" in marks and "superscript" in marks
+    found = {n["type"]: n.get("attrs") for n in para["content"]}
+    assert found["footnote"] == {"note": "Une <note>"}
+    assert found["equation"]["tex"].replace("_{1}", "_1") == r"\frac{a}{b}+\sqrt{x_1^{2}}"
+    links = [m["attrs"]["href"] for n in para["content"] for m in n.get("marks", []) if m["type"] == "link"]
+    assert links == ["#bm-abc"]
+    assert ordered["attrs"] == {"type": "a", "start": 3} and bullets["attrs"] == {"sign": "dash"}
+    assert table["content"][0]["content"][0]["attrs"]["bg"] == "#dcf5e3"
+
+
+@pytest.mark.django_db
+def test_a_note_becomes_a_word_document_and_back():
+    w = world("office", "office_notes", "office_word")
+    from modules.office.richtext import from_markdown as md
+    note = s.create(actor=w.manager, entity_id=w.a.pk, name="Idée", kind="note", content=md("**Un** plan"))
+    word = s.duplicate(note, w.manager, {"kind": "word"})
+    assert (word.kind, word.name, word.text) == ("word", "Idée", "Un plan")
+    assert s.duplicate(word, w.manager, {"kind": "note"}).kind == "note"

@@ -398,6 +398,7 @@ function Session({ info, me, reload }: { info: DocInfo; me: Person; reload: () =
         ) : live && state?.ready ? (
           <RichEditor
             docId={info.id}
+            entity={info.entity_id}
             live={live}
             canEdit={editable}
             paged={info.kind === "word"}

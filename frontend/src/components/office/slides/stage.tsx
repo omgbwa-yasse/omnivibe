@@ -21,10 +21,11 @@ import {
   type SlideJson,
   type Theme,
 } from "./model";
-import { boxStyle, ElementView, ShapeView } from "./view";
+import { boxStyle, ElementView, ShapeView, SlideNumber } from "./view";
 import type { SlideWords } from "./words";
 
 const BRAND = "#1d4ed8";
+const GRID = 20;
 const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
 type Handle = (typeof HANDLES)[number];
 type Guide = { axis: "x" | "y"; at: number };
@@ -71,7 +72,17 @@ function BoxEditor({
         transform: e.rot ? `rotate(${e.rot}deg)` : undefined,
       }}
     >
-      {e.type === "shape" && <ShapeView e={e} theme={theme} />}
+      {(e.type === "shape" || e.fill || e.stroke) && (
+        <div
+          className="absolute inset-0"
+          style={{
+            transform: [e.flipX && "scaleX(-1)", e.flipY && "scaleY(-1)"].filter(Boolean).join(" ") || undefined,
+            opacity: e.alpha === undefined ? undefined : e.alpha / 100,
+          }}
+        >
+          <ShapeView e={e} theme={theme} />
+        </div>
+      )}
       <div
         className={`office-text office-box cursor-text ${e.type === "shape" ? "office-box-shape" : ""}`}
         style={boxStyle(e, theme)}
@@ -98,6 +109,12 @@ export function Stage({
   onEditor,
   onKey,
   onOpenChart,
+  onPaint,
+  painting,
+  snapping,
+  grid,
+  gridSnap,
+  number,
 }: {
   deck: Deck;
   slide: SlideJson;
@@ -114,13 +131,25 @@ export function Stage({
   onEditor: (e: Editor | null) => void;
   onKey: (e: React.KeyboardEvent) => void;
   onOpenChart: (id: string) => void;
+  /** Copied formatting to give to the next element clicked. */
+  onPaint: (id: string) => void;
+  painting: boolean;
+  snapping: boolean;
+  grid: boolean;
+  gridSnap: boolean;
+  number?: number;
 }) {
   const theme = themeOf(code);
   const [moving, setMoving] = useState<Record<string, Box>>({});
   const [guides, setGuides] = useState<Guide[]>([]);
   const [lasso, setLasso] = useState<Box | null>(null);
   const root = useRef<HTMLDivElement>(null);
-  const shown = slide.elements.map((e) => (moving[e.id] ? { ...e, ...moving[e.id] } : e));
+  const [turn, setTurn] = useState<{ id: string; rot: number } | null>(null);
+  const shown = slide.elements.map((e) => ({
+    ...e,
+    ...moving[e.id],
+    ...(turn?.id === e.id ? { rot: turn.rot } : {}),
+  }));
 
   const [peers, setPeers] = useState<{ id: string; name: string; color: string }[]>([]);
   useEffect(() => {
@@ -162,6 +191,11 @@ export function Stage({
   /** Lines a box can align with: the slide and the other elements. */
   function snap(box: Box, others: ElJson[]): { dx: number; dy: number; guides: Guide[] } {
     const out = { dx: 0, dy: 0, guides: [] as Guide[] };
+    if (gridSnap) {
+      const to = (v: number) => Math.round(v / GRID) * GRID - v;
+      return { ...out, dx: to(box.x), dy: to(box.y) };
+    }
+    if (!snapping) return out;
     const tol = 6 / scale;
     for (const [axis, size, full] of [
       ["x", "w", W],
@@ -186,9 +220,12 @@ export function Stage({
     if (!canEdit || e.button !== 0) return;
     e.stopPropagation();
     root.current?.focus({ preventScroll: true });
-    if (e.shiftKey) return onPick(picked.includes(el.id) ? picked.filter((x) => x !== el.id) : [...picked, el.id]);
+    if (painting) return onPaint(el.id);
+    const block = el.grp ? slide.elements.filter((x) => x.grp === el.grp).map((x) => x.id) : [el.id];
     const was = picked.includes(el.id);
-    const ids = was ? picked : [el.id];
+    if (e.shiftKey || e.ctrlKey || e.metaKey)
+      return onPick(was ? picked.filter((x) => !block.includes(x)) : [...picked, ...block]);
+    const ids = was ? picked : block;
     if (!was) onPick(ids);
     const group = slide.elements.filter((x) => ids.includes(x.id));
     const [x1, y1] = [Math.min(...group.map((g) => g.x)), Math.min(...group.map((g) => g.y))];
@@ -254,6 +291,28 @@ export function Stage({
     );
   }
 
+  /** Turns around the centre; stops every 15° unless Alt is held. */
+  function rotate(e: React.PointerEvent, el: ElJson) {
+    e.stopPropagation();
+    e.preventDefault();
+    const b = root.current!.getBoundingClientRect();
+    const [cx, cy] = [b.left + (el.x + el.w / 2) * scale, b.top + (el.y + el.h / 2) * scale];
+    let rot = el.rot ?? 0;
+    follow(
+      e,
+      (_dx, _dy, m) => {
+        const a = (Math.atan2(m.clientY - cy, m.clientX - cx) * 180) / Math.PI + 90;
+        rot = m.altKey ? Math.round(a) : Math.round(a / 15) * 15;
+        rot = ((rot % 360) + 360) % 360;
+        setTurn({ id: el.id, rot });
+      },
+      () => {
+        setTurn(null);
+        deck.set(slide.id, [el.id], { rot: rot || undefined });
+      },
+    );
+  }
+
   const single = picked.length === 1 ? shown.find((e) => e.id === picked[0]) : undefined;
   return (
     <div
@@ -283,12 +342,12 @@ export function Stage({
           () => {
             setLasso(null);
             const a = area;
-            if (a && a.w + a.h > 10)
-              onPick(
-                slide.elements
-                  .filter((x) => x.x < a.x + a.w && x.x + x.w > a.x && x.y < a.y + a.h && x.y + x.h > a.y)
-                  .map((x) => x.id),
-              );
+            if (!a || a.w + a.h <= 10) return;
+            const inside = slide.elements.filter(
+              (x) => x.x < a.x + a.w && x.x + x.w > a.x && x.y < a.y + a.h && x.y + x.h > a.y,
+            );
+            const groups = new Set(inside.map((x) => x.grp).filter(Boolean));
+            onPick(slide.elements.filter((x) => inside.includes(x) || groups.has(x.grp)).map((x) => x.id));
           },
         );
       }}
@@ -316,7 +375,7 @@ export function Stage({
                 if (hasText(e.type)) onEdit(e.id);
                 else if (e.type === "chart") onOpenChart(e.id);
               }}
-              className={canEdit ? "cursor-move touch-none" : ""}
+              className={canEdit ? `${painting ? "cursor-copy" : "cursor-move"} touch-none` : ""}
             >
               <ElementView e={e} theme={theme} locale={locale} />
               {canEdit && e.role && !docText(e.doc).trim() && (
@@ -331,6 +390,17 @@ export function Stage({
               )}
             </div>
           ),
+        )}
+        <SlideNumber n={number} theme={theme} />
+        {grid && (
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgb(120 130 150 / 0.35) 1px, transparent 1px), linear-gradient(to bottom, rgb(120 130 150 / 0.35) 1px, transparent 1px)",
+              backgroundSize: `${GRID * 2}px ${GRID * 2}px`,
+            }}
+          />
         )}
       </div>
       <div className="pointer-events-none absolute inset-0">
@@ -402,8 +472,24 @@ export function Stage({
         {canEdit && single && !editing && (
           <div
             className="absolute"
-            style={{ left: single.x * scale, top: single.y * scale, width: single.w * scale, height: single.h * scale }}
+            style={{
+              left: single.x * scale,
+              top: single.y * scale,
+              width: single.w * scale,
+              height: single.h * scale,
+              transform: single.rot ? `rotate(${single.rot}deg)` : undefined,
+            }}
           >
+            <span
+              onPointerDown={(e) => rotate(e, single)}
+              className="pointer-events-auto absolute -top-6 left-1/2 size-3 -translate-x-1/2 cursor-grab touch-none rounded-full border-2 pointer-coarse:size-5"
+              style={{ borderColor: BRAND, background: BRAND }}
+            />
+            {turn && (
+              <span className="absolute -top-12 left-1/2 -translate-x-1/2 rounded bg-gray-900 px-1 text-xs text-white">
+                {turn.rot}°
+              </span>
+            )}
             {HANDLES.filter((h) => single.shape !== "line" || h === "e" || h === "w").map((h) => (
               <span
                 key={h}

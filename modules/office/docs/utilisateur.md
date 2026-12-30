@@ -17,12 +17,20 @@ Sélectionnez un passage et ouvrez **Commentaires**. Écrivez `@identifiant` pou
 ## Se faire aider par l'assistant
 Ouvrez **Assistant IA**, sélectionnez un passage et choisissez une action, ou écrivez votre demande. Lisez la proposition, puis insérez-la ou refusez-la.
 
+## Notes
+Écrivez dans la case en haut de **Notes** : texte, liste à cocher, image ou dessin. Un mot précédé de `#` devient une étiquette. Sur chaque carte, vous pouvez épingler, changer la couleur, poser un rappel ou archiver. Ces réglages sont à vous seul. **Rappels** et **Archivées** regroupent les notes concernées.
+
 ## Feuille de calcul
+- Saisissez une ligne avec Tab ; Entrée revient sous la première cellule.
+- **Insertion** contient les graphiques, le tableau croisé dynamique, les cases à cocher et les listes déroulantes. Le tableau croisé s'ouvre dans une nouvelle feuille.
+- **Format**, puis Mise en forme conditionnelle, colore les cellules selon leur valeur.
 - Une formule commence par `=`. Les fonctions s'écrivent en français : `=SOMME(B2:B9)`, `=SI(C2>0;"Oui";"Non")`.
 - Cliquez sur des cellules pendant la saisie pour les ajouter à la formule.
 
 ## Présentation
 - Double-cliquez dans une zone pour écrire. Glissez une diapositive dans la liste pour la déplacer.
+- Sélectionnez un objet pour changer sa forme, sa bordure, son ombre ou son animation.
+- La fenêtre de l'orateur montre vos notes et le temps écoulé sur un second écran.
 - **Présenter** passe en plein écran ; flèches pour avancer, Échap pour quitter.
 
 ## Corbeille

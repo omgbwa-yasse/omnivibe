@@ -3,12 +3,22 @@ import { Fragment, memo } from "react";
 
 import { ChartView } from "../sheet/chart";
 import { readTyped } from "../sheet/format";
+import { safeColor, signOf } from "../rich/nodes";
+import { mathElement } from "../rich/tex";
+import { steps } from "./arrange";
 import { H, ink, themeOf, W, type ChartSpec, type ElJson, type SlideJson, type Theme } from "./model";
+import { shapePath } from "./shapes";
 
 /** Draws the text of a box without an editor (thumbnails, presentation, print). */
 export function RichText({ node }: { node: JSONContent }): React.ReactNode {
   const inner = (node.content ?? []).map((n, i) => <RichText key={i} node={n} />);
-  const align = node.attrs?.textAlign as React.CSSProperties["textAlign"];
+  const a0 = (node.attrs ?? {}) as Record<string, unknown>;
+  const align: React.CSSProperties = {
+    textAlign: a0.textAlign as React.CSSProperties["textAlign"],
+    marginInlineStart: a0.indent ? `${Number(a0.indent) * 2.5}em` : undefined,
+    paddingTop: a0.before ? `${Number(a0.before)}pt` : undefined,
+    paddingBottom: a0.after ? `${Number(a0.after)}pt` : undefined,
+  };
   switch (node.type) {
     case "text": {
       let out: React.ReactNode = node.text;
@@ -18,6 +28,8 @@ export function RichText({ node }: { node: JSONContent }): React.ReactNode {
         else if (m.type === "italic") out = <em>{out}</em>;
         else if (m.type === "underline") out = <u>{out}</u>;
         else if (m.type === "strike") out = <s>{out}</s>;
+        else if (m.type === "subscript") out = <sub>{out}</sub>;
+        else if (m.type === "superscript") out = <sup>{out}</sup>;
         else if (m.type === "code") out = <code>{out}</code>;
         else if (m.type === "highlight")
           out = <mark style={{ background: a.color ?? "#fff2a8", color: "inherit" }}>{out}</mark>;
@@ -46,11 +58,17 @@ export function RichText({ node }: { node: JSONContent }): React.ReactNode {
     case "hardBreak":
       return <br />;
     case "paragraph":
-      return <p style={{ textAlign: align }}>{inner.length ? inner : <br />}</p>;
+      return <p style={align}>{inner.length ? inner : <br />}</p>;
     case "heading":
-      return <h3 style={{ textAlign: align }}>{inner}</h3>;
+      return <h3 style={align}>{inner}</h3>;
+    case "chip":
+      return <span className="office-chip">{String(a0.label ?? "")}</span>;
+    case "equation":
+      return <Equation tex={String(a0.tex ?? "")} />;
+    case "footnote":
+      return <sup title={String(a0.note ?? "")}>*</sup>;
     case "bulletList":
-      return <ul>{inner}</ul>;
+      return <ul style={a0.sign ? { listStyleType: signOf(a0.sign) } : undefined}>{inner}</ul>;
     case "orderedList":
       return <ol start={(node.attrs?.start as number) ?? 1}>{inner}</ol>;
     case "taskList":
@@ -82,7 +100,11 @@ export function RichText({ node }: { node: JSONContent }): React.ReactNode {
     case "tableCell": {
       const Cell = node.type === "tableHeader" ? "th" : "td";
       return (
-        <Cell colSpan={(node.attrs?.colspan as number) ?? 1} rowSpan={(node.attrs?.rowspan as number) ?? 1}>
+        <Cell
+          colSpan={(node.attrs?.colspan as number) ?? 1}
+          rowSpan={(node.attrs?.rowspan as number) ?? 1}
+          style={{ background: safeColor(a0.bg) || undefined }}
+        >
           {inner}
         </Cell>
       );
@@ -90,6 +112,10 @@ export function RichText({ node }: { node: JSONContent }): React.ReactNode {
     default:
       return <Fragment>{inner}</Fragment>;
   }
+}
+
+function Equation({ tex }: { tex: string }) {
+  return <span ref={(el) => el?.replaceChildren(mathElement(tex))} />;
 }
 
 /** Style shared by the drawing and the editor of a text box. */
@@ -103,42 +129,46 @@ export function boxStyle(e: ElJson, theme: Theme): React.CSSProperties {
   };
 }
 
+const DASH = { dash: [4, 3], dot: [1, 1.5] };
 export function ShapeView({ e, theme }: { e: ElJson; theme: Theme }) {
   const fill = ink(e.fill, theme) ?? "none";
   const stroke = ink(e.stroke, theme) ?? "none";
   const { w, h } = e;
-  const line = { fill, stroke, strokeWidth: e.stroke ? 3 : 0 };
-  const half = e.stroke ? 1.5 : 0;
+  if (e.shape === "line") {
+    const width = e.sw ?? Math.max(2, Math.min(h, 12));
+    const color = stroke === "none" ? fill : stroke;
+    const [y, tip] = [h / 2, width * 3];
+    const head = (x: number, to: number) =>
+      `${x},${y} ${x - to * tip},${y - width * 1.5} ${x - to * tip},${y + width * 1.5}`;
+    return (
+      <svg width={w} height={h} className="absolute inset-0 overflow-visible" aria-hidden>
+        <line
+          x1={e.heads === 2 ? tip * 0.8 : 0}
+          y1={y}
+          x2={e.heads ? w - tip * 0.8 : w}
+          y2={y}
+          stroke={color}
+          strokeWidth={width}
+          strokeDasharray={e.dash && DASH[e.dash].map((n) => n * width).join(" ")}
+        />
+        {e.heads && <polygon points={head(w, 1)} fill={color} />}
+        {e.heads === 2 && <polygon points={head(0, -1)} fill={color} />}
+      </svg>
+    );
+  }
+  const width = e.stroke ? (e.sw ?? 3) : 0;
   return (
     <svg width={w} height={h} className="absolute inset-0 overflow-visible" aria-hidden>
-      {e.shape === "ellipse" ? (
-        <ellipse cx={w / 2} cy={h / 2} rx={w / 2 - half} ry={h / 2 - half} {...line} />
-      ) : e.shape === "triangle" ? (
-        <polygon points={`${w / 2},${half} ${w - half},${h - half} ${half},${h - half}`} {...line} />
-      ) : e.shape === "arrow" ? (
-        <polygon
-          points={`0,${h * 0.25} ${w - Math.min(w / 2, h / 2)},${h * 0.25} ${w - Math.min(w / 2, h / 2)},0 ${w},${h / 2} ${w - Math.min(w / 2, h / 2)},${h} ${w - Math.min(w / 2, h / 2)},${h * 0.75} 0,${h * 0.75}`}
-          {...line}
-        />
-      ) : e.shape === "line" ? (
-        <line
-          x1={0}
-          y1={h / 2}
-          x2={w}
-          y2={h / 2}
-          stroke={stroke === "none" ? fill : stroke}
-          strokeWidth={Math.max(2, Math.min(h, 12))}
-        />
-      ) : (
-        <rect
-          x={half}
-          y={half}
-          width={Math.max(0, w - 2 * half)}
-          height={Math.max(0, h - 2 * half)}
-          rx={e.shape === "round" ? Math.min(w, h) * 0.16 : 0}
-          {...line}
-        />
-      )}
+      <path
+        d={shapePath(e.type === "shape" ? (e.shape ?? "rect") : "rect", Math.max(1, w - width), Math.max(1, h - width))}
+        transform={`translate(${width / 2} ${width / 2})`}
+        fill={fill}
+        fillRule="evenodd"
+        stroke={stroke}
+        strokeWidth={width}
+        strokeLinejoin="round"
+        strokeDasharray={e.dash && DASH[e.dash].map((n) => n * width).join(" ")}
+      />
     </svg>
   );
 }
@@ -150,42 +180,110 @@ export function chartOfRows(spec: ChartSpec) {
     return typeof v === "number" ? v : null;
   };
   return {
+    xs: rows.map((r) => num(r[0])),
     labels: rows.map((r) => r[0] ?? ""),
     series: head.slice(1, 9).map((name, i) => ({ name, values: rows.map((r) => num(r[i + 1])) })),
   };
 }
 
-export function ElementView({ e, theme, locale }: { e: ElJson; theme: Theme; locale: string }) {
+const RADIUS = { round: "16%", ellipse: "50%" };
+function PictureView({ e, theme }: { e: ElJson; theme: Theme }) {
+  const [l, t, r, b] = e.crop ?? [0, 0, 0, 0];
+  const [kw, kh] = [Math.max(0.05, 1 - l - r), Math.max(0.05, 1 - t - b)];
+  const filter = [
+    e.bright && `brightness(${1 + e.bright / 100})`,
+    e.contrast && `contrast(${1 + e.contrast / 100})`,
+    e.gray && "grayscale(1)",
+  ].filter(Boolean);
+  const stroke = ink(e.stroke, theme);
   return (
     <div
-      className="absolute"
-      style={{ left: e.x, top: e.y, width: e.w, height: e.h, transform: e.rot ? `rotate(${e.rot}deg)` : undefined }}
+      className="absolute inset-0 overflow-hidden"
+      style={{
+        borderRadius: e.mask && RADIUS[e.mask],
+        border:
+          stroke && `${e.sw ?? 3}px ${e.dash ? `${e.dash}${e.dash === "dot" ? "ted" : "ed"}` : "solid"} ${stroke}`,
+      }}
     >
-      {e.type === "shape" && <ShapeView e={e} theme={theme} />}
-      {e.type === "image" && e.src && (
-        // eslint-disable-next-line @next/next/no-img-element -- private picture served by a relay
-        <img src={e.src} alt={e.alt ?? ""} className="size-full object-contain" draggable={false} />
-      )}
-      {e.type === "chart" && e.chart && (
-        <div className="size-full overflow-hidden rounded bg-white">
-          <ChartView
-            type={e.chart.type}
-            data={chartOfRows(e.chart)}
-            width={e.w}
-            height={e.h}
-            locale={locale}
-            other={locale === "en" ? "Others" : "Autres"}
-          />
-        </div>
-      )}
-      {e.doc && (
+      {/* eslint-disable-next-line @next/next/no-img-element -- private picture served by a relay */}
+      <img
+        src={e.src}
+        alt={e.alt ?? ""}
+        draggable={false}
+        className="absolute max-w-none"
+        style={{
+          left: `${(-l / kw) * 100}%`,
+          top: `${(-t / kh) * 100}%`,
+          width: `${100 / kw}%`,
+          height: `${100 / kh}%`,
+          objectFit: e.crop ? "fill" : (e.fit ?? "contain"),
+          filter: filter.length ? filter.join(" ") : undefined,
+        }}
+      />
+    </div>
+  );
+}
+
+export type Play = { step: number; delay: number; now: number };
+export function ElementView({
+  e,
+  theme,
+  locale,
+  play,
+}: {
+  e: ElJson;
+  theme: Theme;
+  locale: string;
+  /** In the show: the click that brings the element, and the current one. */
+  play?: Play;
+}) {
+  const flip = [e.flipX && "scaleX(-1)", e.flipY && "scaleY(-1)"].filter(Boolean).join(" ");
+  const moves = play && play.step === play.now && e.anim !== "appear";
+  return (
+    <div
+      className={`absolute ${moves ? "office-shared-anim" : ""}`}
+      style={{
+        left: e.x,
+        top: e.y,
+        width: e.w,
+        height: e.h,
+        visibility: play && play.step > play.now ? "hidden" : undefined,
+        ...(moves ? { animationName: `office-a-${e.anim}`, animationDelay: `${play.delay}s` } : {}),
+      }}
+    >
+      <div className="absolute inset-0" style={{ transform: e.rot ? `rotate(${e.rot}deg)` : undefined }}>
         <div
-          className={`office-text office-box ${e.type === "shape" ? "office-box-shape" : ""}`}
-          style={boxStyle(e, theme)}
+          className="absolute inset-0"
+          style={{
+            transform: flip || undefined,
+            opacity: e.alpha === undefined ? undefined : e.alpha / 100,
+            filter: e.shadow ? "drop-shadow(0 5px 8px rgb(0 0 0 / 0.35))" : undefined,
+          }}
         >
-          <RichText node={e.doc} />
+          {(e.type === "shape" || (e.type === "text" && (e.fill || e.stroke))) && <ShapeView e={e} theme={theme} />}
+          {e.type === "image" && e.src && <PictureView e={e} theme={theme} />}
+          {e.type === "chart" && e.chart && (
+            <div className="size-full overflow-hidden rounded bg-white">
+              <ChartView
+                type={e.chart.type}
+                data={chartOfRows(e.chart)}
+                width={e.w}
+                height={e.h}
+                locale={locale}
+                other={locale === "en" ? "Others" : "Autres"}
+              />
+            </div>
+          )}
         </div>
-      )}
+        {e.doc && (
+          <div
+            className={`office-text office-box ${e.type === "shape" ? "office-box-shape" : ""}`}
+            style={boxStyle(e, theme)}
+          >
+            <RichText node={e.doc} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -195,23 +293,55 @@ export const SlideView = memo(function SlideView({
   slide,
   theme,
   locale,
-  hide,
+  number,
+  now,
 }: {
   slide: SlideJson;
   theme: string;
   locale: string;
-  hide?: string;
+  /** Printed at the bottom when the presentation numbers its slides. */
+  number?: number;
+  /** In the show, the click reached: animated elements wait for theirs. */
+  now?: number;
 }) {
   const t = themeOf(theme);
+  const plan = now === undefined ? undefined : steps(slide).of;
   return (
     <div className="office-slide" style={{ width: W, height: H, background: ink(slide.bg ?? "back", t) }}>
-      {slide.elements.map((e) => e.id !== hide && <ElementView key={e.id} e={e} theme={t} locale={locale} />)}
+      {slide.elements.map((e) => (
+        <ElementView
+          key={e.id}
+          e={e}
+          theme={t}
+          locale={locale}
+          play={plan?.[e.id] && now !== undefined ? { ...plan[e.id], now } : undefined}
+        />
+      ))}
+      <SlideNumber n={number} theme={t} />
     </div>
   );
 });
+export function SlideNumber({ n, theme }: { n?: number; theme: Theme }) {
+  if (n === undefined) return null;
+  return (
+    <span className="absolute text-end" style={{ right: 32, bottom: 20, fontSize: "14pt", color: theme.soft }}>
+      {n}
+    </span>
+  );
+}
 
 /** The same slide, fitted to a width. */
-export function ScaledSlide({ width, ...rest }: { width: number; slide: SlideJson; theme: string; locale: string }) {
+export function ScaledSlide({
+  width,
+  ...rest
+}: {
+  width: number;
+  slide: SlideJson;
+  theme: string;
+  locale: string;
+  number?: number;
+  now?: number;
+}) {
   return (
     <div className="overflow-hidden text-start" style={{ width, height: (width * H) / W }}>
       <div style={{ transform: `scale(${width / W})`, transformOrigin: "0 0" }}>

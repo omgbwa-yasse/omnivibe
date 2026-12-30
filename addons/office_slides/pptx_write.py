@@ -5,12 +5,13 @@ import io
 import re
 
 from pptx import Presentation
-from pptx.chart.data import CategoryChartData
+from pptx.chart.data import CategoryChartData, XyChartData
 from pptx.dml.color import RGBColor
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.oxml.ns import qn
+from pptx.oxml import parse_xml
+from pptx.oxml.ns import nsdecls, qn
 from pptx.util import Emu, Pt
 
 from . import deck
@@ -20,10 +21,13 @@ PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentatio
 CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 ALIGN = {"left": PP_ALIGN.LEFT, "center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT, "justify": PP_ALIGN.JUSTIFY}
 ANCHOR = {"top": MSO_ANCHOR.TOP, "middle": MSO_ANCHOR.MIDDLE, "bottom": MSO_ANCHOR.BOTTOM}
-SHAPE = {"rect": MSO_SHAPE.RECTANGLE, "round": MSO_SHAPE.ROUNDED_RECTANGLE, "ellipse": MSO_SHAPE.OVAL,
-         "triangle": MSO_SHAPE.ISOSCELES_TRIANGLE, "arrow": MSO_SHAPE.RIGHT_ARROW}
-CHART = {"bar": XL_CHART_TYPE.COLUMN_CLUSTERED, "line": XL_CHART_TYPE.LINE_MARKERS, "area": XL_CHART_TYPE.AREA,
-         "pie": XL_CHART_TYPE.PIE}
+SHAPE = {k: MSO_SHAPE.from_xml(v) for k, v in deck.SHAPES.items() if k != "line"}
+CHART = {"bar": XL_CHART_TYPE.COLUMN_CLUSTERED, "stack": XL_CHART_TYPE.COLUMN_STACKED,
+         "hbar": XL_CHART_TYPE.BAR_CLUSTERED, "line": XL_CHART_TYPE.LINE_MARKERS, "area": XL_CHART_TYPE.AREA,
+         "scatter": XL_CHART_TYPE.XY_SCATTER, "pie": XL_CHART_TYPE.PIE, "donut": XL_CHART_TYPE.DOUGHNUT}
+TRANSITION = {"fade": "<p:fade/>", "push": '<p:push dir="l"/>', "wipe": '<p:wipe dir="r"/>', "zoom": "<p:zoom/>"}
+DASH = {"dash": "dash", "dot": "sysDot"}
+NUMBER = "omni-number"                                   # box holding the number of the slide, known by the reader
 SERIES = ["257DE0", "F47230", "00B894", "F2A600", "EE7FAC", "008A17", "6A4CE2", "EC4647"]
 
 
@@ -64,6 +68,8 @@ class Writer:
             if c.get("type") == "hardBreak":
                 p.add_line_break()
                 continue
+            if c.get("type") in ("chip", "equation", "footnote"):
+                c = {"type": "text", "text": rt_text(c), "marks": c.get("marks")}
             if c.get("type") != "text":
                 self.runs(p, c, base)
                 continue
@@ -86,9 +92,23 @@ class Writer:
             color = RGBColor.from_string(own) if own else base["color"]
             if color is not None:
                 f.color.rgb = color
+            if "subscript" in marks or "superscript" in marks:
+                r._r.get_or_add_rPr().set("baseline", "-25000" if "subscript" in marks else "30000")
+            if light := _hex(marks.get("highlight", {}).get("color")) or ("FFF2A8" if "highlight" in marks else None):
+                self.highlight(r._r.get_or_add_rPr(), light)
             href = str(marks.get("link", {}).get("href") or "")
             if re.match(r"(https?://|mailto:)", href, re.I):
                 r.hyperlink.address = href
+
+    @staticmethod
+    def highlight(props, color: str) -> None:
+        """The schema wants it after the fill and before the font."""
+        el = parse_xml(f'<a:highlight {nsdecls("a")}><a:srgbClr val="{color}"/></a:highlight>')
+        after = [c for c in props if c.tag in (qn("a:ln"), qn("a:noFill"), qn("a:solidFill"), qn("a:effectLst"))]
+        if after:
+            after[-1].addnext(el)
+        else:
+            props.insert(0, el)
 
     def paragraph(self, tf, state: dict, node: dict, base: dict, bullet: str | None = None, depth: int = 0) -> None:
         p = tf.add_paragraph() if state["used"] else tf.paragraphs[0]
@@ -98,7 +118,16 @@ class Writer:
         align = (node.get("attrs") or {}).get("textAlign") or base["align"]
         if align in ALIGN:
             p.alignment = ALIGN[align]
+        attrs = node.get("attrs") or {}
+        if attrs.get("before"):
+            p.space_before = Pt(min(72, float(attrs["before"])))
+        if attrs.get("after"):
+            p.space_after = Pt(min(72, float(attrs["after"])))
+        if height := line_height(node):
+            p.line_spacing = height
         props = p._p.get_or_add_pPr()
+        if attrs.get("indent") and not bullet:
+            props.set("marL", str(round(min(12, attrs["indent"]) * 2.5 * base["size"] * 12700)))
         if bullet:
             indent = round(base["size"] * 1.2 * 12700)
             props.set("marL", str(indent * (depth + 1)))
@@ -152,7 +181,7 @@ class Writer:
                 shape = slide.shapes.add_picture(io.BytesIO(self.picture(*found)), *box)
             except Exception:                            # noqa: BLE001 — an unreadable picture does not lose the file
                 return
-            self.contain(shape, e)
+            self.frame(shape, e)
             if e.get("alt"):
                 shape._element.nvPicPr.cNvPr.set("descr", str(e["alt"])[:200])
         elif kind == "chart":
@@ -162,7 +191,11 @@ class Writer:
             middle = Emu(round((e["y"] + e["h"] / 2) * PX))
             shape = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, box[0], middle, Emu(box[0] + box[2]), middle)
             shape.line.color.rgb = self.color(e.get("stroke") or e.get("fill") or "text")
-            shape.line.width = Emu(round(max(2, min(e["h"], 12)) * PX))
+            shape.line.width = Emu(round((e.get("sw") or max(2, min(e["h"], 12))) * PX))
+            self.finish(shape, e)
+            if e.get("rot"):                             # python-pptx has no rotation for a line
+                shape._element.spPr.find(qn("a:xfrm")).set("rot", str(round(e["rot"] % 360 * 60000)))
+            return
         else:
             nodes = (e.get("doc") or {}).get("content") or []
             tables = [n for n in nodes if n.get("type") == "table"]
@@ -170,6 +203,8 @@ class Writer:
             if kind == "shape":
                 shape = slide.shapes.add_shape(SHAPE.get(e.get("shape"), MSO_SHAPE.RECTANGLE), *box)
                 shape.shadow.inherit = False
+                if e.get("alt"):
+                    shape._element.nvSpPr.cNvPr.set("descr", str(e["alt"])[:200])
             elif not tables or any(rt_text(n) for n in rest):
                 shape = slide.shapes.add_textbox(*box)
             if shape is not None:
@@ -177,8 +212,10 @@ class Writer:
                 self.fill_text(shape.text_frame, e, rest)
             for t in tables:
                 self.table(slide, e, t, box)
-        if shape is not None and e.get("rot"):
-            shape.rotation = float(e["rot"])
+        if shape is not None:
+            self.finish(shape, e)
+            if e.get("rot"):
+                shape.rotation = float(e["rot"])
 
     def paint(self, shape, e: dict) -> None:
         fill, line = self.color(e.get("fill")), self.color(e.get("stroke"))
@@ -189,9 +226,58 @@ class Writer:
             shape.fill.background()
         if line is not None:
             shape.line.color.rgb = line
-            shape.line.width = Emu(3 * PX)
+            shape.line.width = Emu(round((e.get("sw") or 3) * PX))
         elif e["type"] == "shape":
             shape.line.fill.background()
+
+    @staticmethod
+    def finish(shape, e: dict) -> None:
+        """Opacity, outline style, arrows, mirror, shadow and corrections of a picture."""
+        props = shape._element.spPr
+        xfrm, ln = props.find(qn("a:xfrm")), props.find(qn("a:ln"))
+        for key, name in (("flipX", "flipH"), ("flipY", "flipV")):
+            if e.get(key) and xfrm is not None:
+                xfrm.set(name, "1")
+        amount = None if e.get("alpha") is None else str(round(e["alpha"] * 1000))
+        if ln is not None:
+            if e.get("dash"):
+                for old in ln.findall(qn("a:prstDash")):
+                    ln.remove(old)
+                fill = ln.find(qn("a:solidFill"))
+                dash = parse_xml(f'<a:prstDash {nsdecls("a")} val="{DASH[e["dash"]]}"/>')
+                if fill is not None:
+                    fill.addnext(dash)
+                else:
+                    ln.append(dash)
+            if e.get("heads"):
+                if e["heads"] == 2:
+                    ln.append(parse_xml(f'<a:headEnd {nsdecls("a")} type="triangle"/>'))
+                ln.append(parse_xml(f'<a:tailEnd {nsdecls("a")} type="triangle"/>'))
+        if amount and e["type"] != "image":
+            for box in (props, ln):
+                color = box.find(f"{qn('a:solidFill')}/{qn('a:srgbClr')}") if box is not None else None
+                if color is not None:
+                    color.append(parse_xml(f'<a:alpha {nsdecls("a")} val="{amount}"/>'))
+        if e["type"] == "image":
+            blip = shape._element.find(f".//{qn('a:blip')}")
+            effects = [f'<a:alphaModFix {nsdecls("a")} amt="{amount}"/>'] if amount else []
+            if e.get("gray"):
+                effects.append(f"<a:grayscl {nsdecls('a')}/>")
+            if e.get("bright") or e.get("contrast"):
+                effects.append(f'<a:lum {nsdecls("a")} bright="{round((e.get("bright") or 0) * 1000)}" '
+                               f'contrast="{round((e.get("contrast") or 0) * 1000)}"/>')
+            for i, raw in enumerate(effects):
+                blip.insert(i, parse_xml(raw))
+        if e.get("shadow"):
+            for old in props.findall(qn("a:effectLst")):
+                props.remove(old)
+            el = parse_xml(f'<a:effectLst {nsdecls("a")}><a:outerShdw blurRad="101600" dist="50800" dir="5400000" '
+                           'algn="t" rotWithShape="0"><a:srgbClr val="000000"><a:alpha val="35000"/></a:srgbClr>'
+                           "</a:outerShdw></a:effectLst>")
+            if ln is not None:
+                ln.addnext(el)
+            else:
+                props.append(el)
 
     @staticmethod
     def picture(data: bytes, mime: str) -> bytes:
@@ -202,10 +288,24 @@ class Writer:
         Image.open(io.BytesIO(data)).save(out, "PNG")
         return out.getvalue()
 
-    @staticmethod
-    def contain(shape, e: dict) -> None:
-        """The editor shows the whole picture, centred in its box."""
+    def frame(self, shape, e: dict) -> None:
+        """The editor shows the whole picture, centred in its box, unless it is cropped or fills the box."""
         w, h = shape.image.size
+        if e.get("mask"):
+            shape.auto_shape_type = SHAPE[e["mask"]]
+        if (line := self.color(e.get("stroke"))) is not None:
+            shape.line.color.rgb = line
+            shape.line.width = Emu(round((e.get("sw") or 3) * PX))
+        if e.get("crop"):
+            shape.crop_left, shape.crop_top, shape.crop_right, shape.crop_bottom = (float(v) for v in e["crop"])
+            return
+        if e.get("fit") == "cover":
+            wanted, own = e["w"] / e["h"], w / h
+            if own > wanted:
+                shape.crop_left = shape.crop_right = (1 - wanted / own) / 2
+            else:
+                shape.crop_top = shape.crop_bottom = (1 - own / wanted) / 2
+            return
         k = min(e["w"] / w, e["h"] / h)
         w, h = w * k, h * k
         shape.left = Emu(round((e["x"] + (e["w"] - w) / 2) * PX))
@@ -236,8 +336,9 @@ class Writer:
                     t.cell(r, c).merge(t.cell(r2 - 1, c2 - 1))
                 out = t.cell(r, c)
                 head = cell.get("type") == "tableHeader"
+                own = _hex(attrs.get("bg"))
                 out.fill.solid()
-                out.fill.fore_color.rgb = self.color("accent" if head else "back")
+                out.fill.fore_color.rgb = RGBColor.from_string(own) if own else self.color("accent" if head else "back")
                 base = {**self.base(e), "bold": head}
                 if head:
                     base["color"] = self.color("back")
@@ -249,32 +350,57 @@ class Writer:
         head, *rows = [[str(c) for c in r] for r in spec.get("rows") or [[]]]
         names = head[1:9]
         kind = spec.get("type") if spec.get("type") in CHART else "bar"
-        if kind == "pie":
+        round_one = kind in ("pie", "donut")
+        if round_one:
             names = names[:1]
         if not rows or not names:
             return
-        data = CategoryChartData()
-        data.categories = [CONTROL.sub("", r[0]) if r else "" for r in rows]
-        for i, name in enumerate(names):
-            data.add_series(CONTROL.sub("", name), [number(r[i + 1]) if len(r) > i + 1 else None for r in rows])
+        data = XyChartData() if kind == "scatter" else CategoryChartData()
+        if kind == "scatter":
+            for i, name in enumerate(names):
+                series = data.add_series(CONTROL.sub("", name))
+                for r in rows:
+                    a, b = number(r[0]) if r else None, number(r[i + 1]) if len(r) > i + 1 else None
+                    if a is not None and b is not None:
+                        series.add_data_point(a, b)
+        else:
+            data.categories = [CONTROL.sub("", r[0]) if r else "" for r in rows]
+            for i, name in enumerate(names):
+                data.add_series(CONTROL.sub("", name), [number(r[i + 1]) if len(r) > i + 1 else None for r in rows])
         chart = slide.shapes.add_chart(CHART[kind], *box, data).chart
         chart.has_title = False
-        chart.has_legend = len(names) > 1 or kind == "pie"
+        chart.has_legend = len(names) > 1 or round_one
         if chart.has_legend:
             chart.legend.position, chart.legend.include_in_layout = XL_LEGEND_POSITION.BOTTOM, False
         chart.font.size = Pt(12)
         chart.font.color.rgb = self.color("text")
         for i, s in enumerate(chart.plots[0].series):
-            if kind == "pie":
+            if round_one:
                 for k in range(len(rows)):
                     s.points[k].format.fill.solid()
                     s.points[k].format.fill.fore_color.rgb = RGBColor.from_string(SERIES[k % 8])
             elif kind == "line":
                 s.format.line.color.rgb = RGBColor.from_string(SERIES[i])
                 s.smooth = False
+            elif kind == "scatter":
+                s.format.line.fill.background()
+                s.marker.format.fill.solid()
+                s.marker.format.fill.fore_color.rgb = RGBColor.from_string(SERIES[i])
             else:
                 s.format.fill.solid()
                 s.format.fill.fore_color.rgb = RGBColor.from_string(SERIES[i])
+
+    def number(self, slide) -> None:
+        """The number of the slide, a field that PowerPoint keeps up to date."""
+        box = slide.shapes.add_textbox(Emu(1100 * PX), Emu(672 * PX), Emu(150 * PX), Emu(36 * PX))
+        box.name = NUMBER
+        p = box.text_frame.paragraphs[0]
+        p.alignment = PP_ALIGN.RIGHT
+        color = deck.ink("soft", self.theme)
+        n = len(self.p.slides)
+        p._p.append(parse_xml(f'<a:fld {nsdecls("a")} id="{{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}}" type="slidenum">'
+                              f'<a:rPr lang="fr-FR" sz="1400"><a:solidFill><a:srgbClr val="{color}"/></a:solidFill>'
+                              f"</a:rPr><a:t>{n}</a:t></a:fld>"))
 
     def save(self) -> bytes:
         for s in self.content["slides"]:
@@ -283,11 +409,32 @@ class Writer:
             slide.background.fill.fore_color.rgb = self.color(s.get("bg") or "back") or self.color("back")
             for e in sorted(s["elements"], key=lambda e: e.get("z") or 0):
                 self.add(slide, e)
+            if self.content.get("numbers"):
+                self.number(slide)
+            if s.get("skip"):
+                slide._element.set("show", "0")
+            if s.get("trans") in TRANSITION:
+                el = parse_xml(f'<p:transition {nsdecls("p")} spd="med">{TRANSITION[s["trans"]]}</p:transition>')
+                mark = slide._element.find(qn("p:clrMapOvr"))
+                if mark is not None:
+                    mark.addnext(el)
+                else:
+                    slide._element.cSld.addnext(el)
             if (s.get("notes") or "").strip():
                 slide.notes_slide.notes_text_frame.text = CONTROL.sub("", s["notes"])
         out = io.BytesIO()
         self.p.save(out)
         return out.getvalue()
+
+
+def line_height(node: dict) -> float | None:
+    """The editor keeps it on the text, PowerPoint on the paragraph."""
+    for c in node.get("content") or []:
+        for m in c.get("marks") or []:
+            v = str((m.get("attrs") or {}).get("lineHeight") or "")
+            if re.fullmatch(r"\d(\.\d+)?", v) and 0.5 <= float(v) <= 5:
+                return float(v)
+    return None
 
 
 def rt_text(node: dict) -> str:

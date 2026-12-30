@@ -99,12 +99,24 @@ class Asset(VModel):
         return self.name or str(self.pk)
 
 
+class Repeat(models.TextChoices):
+    DAY = "day", _("Every day")
+    WEEK = "week", _("Every week")
+    MONTH = "month", _("Every month")
+    YEAR = "year", _("Every year")
+
+
 class PersonalMark(VModel):
-    """What one person keeps about a document: star and last opening (« Récents »)."""
+    """What one person keeps about a document: star, last opening (« Récents »), place on the board, reminder."""
     user = models.ForeignKey(USER, on_delete=models.CASCADE, related_name="+", verbose_name=_("person"))
     document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name="marks", verbose_name=_("document"))
     starred = models.BooleanField(_("favourite"), default=False)
     opened_at = models.DateTimeField(_("opened at"), null=True, blank=True)
+    # Board of the notes: everyone arranges it for themselves, also with the notes shared with them.
+    pinned = models.BooleanField(_("pinned"), default=False)
+    put_away_at = models.DateTimeField(_("put away at"), null=True, blank=True)
+    remind_at = models.DateTimeField(_("reminder"), null=True, blank=True, db_index=True)
+    repeat = models.CharField(_("repeated"), max_length=5, blank=True, choices=Repeat.choices)
 
     class Meta:
         verbose_name = _("personal mark")

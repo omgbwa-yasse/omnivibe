@@ -7,6 +7,8 @@ import Collaboration from "@tiptap/extension-collaboration";
 import { TextSelection } from "@tiptap/pm/state";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import {
+  AArrowDown,
+  AArrowUp,
   AlignCenter,
   AlignJustify,
   AlignLeft,
@@ -19,34 +21,53 @@ import {
   FileCog,
   Highlighter,
   ImagePlus,
+  IndentDecrease,
+  IndentIncrease,
   Italic,
   Link2,
   List,
   ListChecks,
   ListOrdered,
+  Mic,
   Minus,
+  Paintbrush,
+  PenLine,
   Plus,
   Quote,
   Redo2,
   Search,
   SeparatorHorizontal,
+  Smile,
   Strikethrough,
+  Subscript as SubIcon,
+  Superscript as SupIcon,
   Table2,
   Trash2,
   Underline as UnderlineIcon,
   Undo2,
+  UnfoldVertical,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { useT } from "@/i18n/client";
 
+import type { Mark as PmMark } from "@tiptap/pm/model";
+
 import { call } from "./api";
+import { DrawDialog } from "./draw-dialog";
 import type { Live } from "./live";
 import { blocksOf } from "./markdown";
 import { printHtml } from "./print";
+import { equalColumns, sortTable, stepSize } from "./rich/actions";
+import { AtMenu, ChipPanel } from "./rich/at-menu";
+import { openLink, RichDialogs, RichMenus, TableGrid, type RichAsk, type RichView } from "./rich/menus";
+import { patchBlocks, safeColor, shiftIndent } from "./rich/nodes";
+import { richWords, type RichWords } from "./rich/words";
 import { anchorOf, CommentBoard, FIELD, PAGE, placeOf, presenceExtension, SCHEMA, type Page } from "./rich-schema";
-import { Colors, Menu, MenuItem, Sep, Tool, Toolbar } from "./toolbar";
+import { SymbolsDialog } from "./symbols";
+import { Colors, FONTS, Menu, MenuItem, Sep, Tool, Toolbar } from "./toolbar";
+import { useDictation } from "./use-dictation";
 import type { Comment, EditorHandle } from "./types";
 
 const W = {
@@ -180,13 +201,13 @@ const W = {
   },
 };
 
-const FONTS = ["Arial", "Calibri", "Cambria", "Courier New", "Georgia", "Times New Roman", "Verdana"];
 const SIZES = ["9pt", "10pt", "11pt", "12pt", "14pt", "16pt", "18pt", "24pt", "32pt", "48pt"];
 const MM: Record<Page["size"], [number, number]> = { A4: [210, 297], A5: [148, 210], Letter: [216, 279] };
 
 /** Editor of the notes (`paged` false) and of the Word documents (`paged` true: sheet, page setup, outline). */
 export function RichEditor({
   docId,
+  entity,
   live,
   canEdit,
   paged,
@@ -196,6 +217,7 @@ export function RichEditor({
   onError,
 }: {
   docId: number;
+  entity: number;
   live: Live;
   canEdit: boolean;
   paged: boolean;
@@ -207,7 +229,15 @@ export function RichEditor({
   const { locale } = useT();
   const w = W[locale === "en" ? "en" : "fr"];
   const [board] = useState(() => new CommentBoard());
+  const x = richWords(locale);
   const [finding, setFinding] = useState(false);
+  const [view, setView] = useState<RichView>({ zoom: 100, outline: true, pageless: false, spell: true });
+  const [ask, setAsk] = useState<RichAsk | null>(null);
+  const [chip, setChip] = useState<{ pos: number; box: DOMRect } | null>(null);
+  const [paint, setPaint] = useState(false);
+  const painted = useRef<readonly PmMark[] | null>(null);
+  const keys = useRef<((e: KeyboardEvent) => boolean) | null>(null);
+  const file = useRef<HTMLInputElement>(null);
   useEffect(() => {
     board.onOpen(onOpenComment);
   }, [board, onOpenComment]);
@@ -227,6 +257,35 @@ export function RichEditor({
       immediatelyRender: false,
       editorProps: {
         attributes: { "aria-label": w.placeholder, role: "textbox", "aria-multiline": "true", spellcheck: "true" },
+        handleKeyDown: (_v, e) => keys.current?.(e) ?? false,
+        handleClickOn: (_v, _pos, node, pos, e) => {
+          if (node.type.name === "chip") {
+            setChip({ pos, box: (e.target as HTMLElement).getBoundingClientRect() });
+            return true;
+          }
+          if (canEdit && (node.type.name === "footnote" || node.type.name === "equation")) {
+            const key = node.type.name === "footnote" ? "note" : "tex";
+            setAsk({
+              do: "text",
+              title: node.type.name === "footnote" ? x.footnote : x.equation,
+              help: node.type.name === "footnote" ? x.footnoteAsk : x.equationHelp,
+              value: String(node.attrs[key]),
+              onOk: (v) => {
+                const e2 = editorRef.current;
+                if (e2?.state.doc.nodeAt(pos)?.type === node.type)
+                  e2.view.dispatch(e2.state.tr.setNodeMarkup(pos, undefined, { [key]: v }));
+              },
+            });
+            return true;
+          }
+          return false;
+        },
+        handleClick: (_v, _pos, e) => {
+          const a = (e.target as HTMLElement).closest?.("a[href]");
+          if (!a || (canEdit && !e.ctrlKey && !e.metaKey)) return false;
+          openLink(a.getAttribute("href")!);
+          return true;
+        },
         handlePaste: (_v, e) => takeFiles(e.clipboardData?.files),
         handleDrop: (_v, e) => takeFiles((e as DragEvent).dataTransfer?.files),
       },
@@ -268,6 +327,35 @@ export function RichEditor({
   }, [board, comments, editor]);
 
   const page = usePage(live);
+  const voice = useDictation(locale, (t) => editorRef.current?.chain().focus().insertContent(`${t} `).run());
+  const talk = () => {
+    if (!voice.toggle()) window.alert(x.voiceMissing);
+  };
+  useEffect(() => {
+    if (editor && !editor.isDestroyed) editor.view.dom.setAttribute("spellcheck", String(view.spell));
+  }, [editor, view.spell]);
+  // The copied formatting goes on the next passage selected with the mouse.
+  useEffect(() => {
+    if (!editor || !paint) return;
+    const put = () =>
+      setTimeout(() => {
+        const marks = painted.current;
+        if (!marks || editor.isDestroyed || editor.state.selection.empty) return;
+        const { from, to } = editor.state.selection;
+        const tr = editor.state.tr;
+        for (const type of Object.values(editor.schema.marks)) if (type.name !== "link") tr.removeMark(from, to, type);
+        for (const m of marks) if (m.type.name !== "link") tr.addMark(from, to, m);
+        editor.view.dispatch(tr);
+        setPaint(false);
+      });
+    const stop = (e: KeyboardEvent) => e.key === "Escape" && setPaint(false);
+    document.addEventListener("mouseup", put);
+    document.addEventListener("keydown", stop);
+    return () => {
+      document.removeEventListener("mouseup", put);
+      document.removeEventListener("keydown", stop);
+    };
+  }, [editor, paint]);
 
   useEffect(() => {
     if (!editor) return;
@@ -317,7 +405,15 @@ export function RichEditor({
       print() {
         const clone = editor.view.dom.cloneNode(true) as HTMLElement;
         const box = document.createElement("div");
-        const { size, orientation, margin, header, footer } = page;
+        const { size, orientation, margin, header, footer, numbers, columns, watermark, color } = page;
+        const notes = footnotesOf(editor);
+        if (notes.length) {
+          const list = document.createElement("ol");
+          list.className = "office-footnotes";
+          for (const n of notes) list.append(Object.assign(document.createElement("li"), { textContent: n }));
+          clone.append(list);
+        }
+        if (paged && columns > 1) clone.style.columns = String(columns);
         for (const [text, where] of [
           [header, "prepend"],
           [footer, "append"],
@@ -329,31 +425,89 @@ export function RichEditor({
           clone[where](el);
         }
         box.append(clone);
+        if (paged && watermark)
+          box.append(
+            Object.assign(document.createElement("div"), { className: "office-watermark", textContent: watermark }),
+          );
         printHtml(
           box,
-          paged ? { size: `${size} ${orientation}`, margin: `${margin}mm` } : { size: "A4", margin: "20mm" },
+          paged
+            ? {
+                size: `${size} ${orientation}`,
+                margin: `${margin}mm`,
+                extra:
+                  (numbers
+                    ? `@${numbers === "header" ? "top" : "bottom"}-center{content:counter(page);font-size:9pt}`
+                    : "") + (safeColor(color) ? `background:${color};` : ""),
+              }
+            : { size: "A4", margin: "20mm" },
         );
       },
     });
   }, [editor, onHandle, page, paged]);
 
   if (!editor) return null;
+  const changePage = (p: Partial<Page>) =>
+    live.doc.transact(() => Object.entries(p).forEach(([k, v]) => live.doc.getMap("page").set(k, v)));
   const [pw] = page.orientation === "landscape" ? [...MM[page.size]].reverse() : MM[page.size];
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {canEdit && (
-        <RichToolbar
-          editor={editor}
-          w={w}
-          paged={paged}
-          page={page}
-          setPage={(p) =>
-            live.doc.transact(() => Object.entries(p).forEach(([k, v]) => live.doc.getMap("page").set(k, v)))
-          }
-          onImage={(f) => void addImage(f)}
-          onFind={() => setFinding((v) => !v)}
-          finding={finding}
-        />
+        <>
+          <RichMenus
+            editor={editor}
+            w={x}
+            locale={locale}
+            paged={paged}
+            page={page}
+            setPage={changePage}
+            view={view}
+            setView={(v) => setView((o) => ({ ...o, ...v }))}
+            onImage={() => file.current?.click()}
+            onAsk={setAsk}
+            voice={{ on: voice.on, toggle: talk }}
+          />
+          <input
+            ref={file}
+            type="file"
+            hidden
+            accept="image/png,image/jpeg,image/gif,image/webp"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void addImage(f);
+              e.target.value = "";
+            }}
+          />
+          <RichToolbar
+            editor={editor}
+            w={w}
+            x={x}
+            paint={paint}
+            onPaint={() => {
+              const { $from, empty, from } = editor.state.selection;
+              painted.current = empty
+                ? (editor.state.storedMarks ?? $from.marks())
+                : (editor.state.doc.nodeAt(from)?.marks ?? []);
+              setPaint(!paint);
+            }}
+            onAsk={setAsk}
+            onImage={() => file.current?.click()}
+            voice={{ on: voice.on, toggle: talk }}
+            paged={paged}
+            page={page}
+            setPage={changePage}
+            onFind={() => setFinding((v) => !v)}
+            finding={finding}
+          />
+        </>
+      )}
+      {voice.on && (
+        <p role="status" className="flex items-center gap-2 bg-danger-subtle px-3 py-1 text-sm text-danger-text">
+          <Mic className="size-4 animate-pulse motion-reduce:animate-none" aria-hidden /> {x.voice}
+          <button type="button" className="underline" onClick={talk}>
+            {x.voiceStop}
+          </button>
+        </p>
       )}
       {finding && <FindBar editor={editor} w={w} canEdit={canEdit} onClose={() => setFinding(false)} />}
       <div
@@ -365,23 +519,90 @@ export function RichEditor({
           }
         }}
       >
-        {paged && <Outline editor={editor} w={w} />}
-        <div className={`min-w-0 flex-1 overflow-auto ${paged ? "bg-gray-100 dark:bg-gray-950 md:p-6" : "bg-surface"}`}>
-          {paged ? (
-            <div
-              className="office-page mx-auto min-h-full md:min-h-0"
-              style={{ width: `min(100%, ${pw}mm)`, padding: `min(${page.margin}mm, 7vw)` }}
-            >
-              {page.header && <p className="mb-4 text-center text-xs text-[#5b6678]">{page.header}</p>}
-              <EditorContent editor={editor} className="office-text text-[11pt]" />
-              {page.footer && <p className="mt-6 text-center text-xs text-[#5b6678]">{page.footer}</p>}
-            </div>
-          ) : (
-            <EditorContent editor={editor} className="office-text mx-auto max-w-3xl px-4 py-6 text-base md:px-8" />
-          )}
+        {paged && view.outline && <Outline editor={editor} w={w} />}
+        <div
+          className={`min-w-0 flex-1 overflow-auto ${paint ? "cursor-copy" : ""} ${paged ? `bg-gray-100 dark:bg-gray-950 ${view.pageless ? "" : "md:p-6"}` : "bg-surface"}`}
+        >
+          <div style={{ zoom: view.zoom / 100 }} className="min-h-full">
+            {paged ? (
+              <div
+                className="office-page relative mx-auto min-h-full md:min-h-0"
+                style={{
+                  width: view.pageless ? "100%" : `min(100%, ${pw}mm)`,
+                  padding: view.pageless ? "2rem max(1rem, 6vw)" : `min(${page.margin}mm, 7vw)`,
+                  background: safeColor(page.color) || undefined,
+                }}
+              >
+                {page.watermark && (
+                  <div className="office-watermark" aria-hidden>
+                    {page.watermark}
+                  </div>
+                )}
+                {(page.header || page.numbers === "header") && (
+                  <p className="mb-4 text-center text-xs text-[#5b6678]">
+                    {page.header} {page.numbers === "header" && "1"}
+                  </p>
+                )}
+                <div style={{ columns: page.columns > 1 ? page.columns : undefined, columnGap: "2.5em" }}>
+                  <EditorContent editor={editor} className="office-text text-[11pt]" />
+                </div>
+                <Footnotes editor={editor} label={x.notes} />
+                {(page.footer || page.numbers === "footer") && (
+                  <p className="mt-6 text-center text-xs text-[#5b6678]">
+                    {page.footer} {page.numbers === "footer" && "1"}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="mx-auto max-w-3xl px-4 py-6 md:px-8">
+                <EditorContent editor={editor} className="office-text text-base" />
+                <Footnotes editor={editor} label={x.notes} />
+              </div>
+            )}
+          </div>
         </div>
       </div>
+      {canEdit && <AtMenu editor={editor} entity={entity} locale={locale} w={x} keysRef={keys} />}
+      {chip && (
+        <ChipPanel
+          editor={editor}
+          pos={chip.pos}
+          box={chip.box}
+          locale={locale}
+          w={x}
+          canEdit={canEdit}
+          onClose={() => setChip(null)}
+        />
+      )}
+      {ask?.do === "draw" ? (
+        <DrawDialog onDone={(f) => void addImage(f)} onClose={() => setAsk(null)} />
+      ) : ask?.do === "symbols" ? (
+        <SymbolsDialog onPick={(t) => editor.commands.insertContent(t)} onClose={() => setAsk(null)} />
+      ) : ask ? (
+        <RichDialogs ask={ask} editor={editor} w={x} locale={locale} onClose={() => setAsk(null)} />
+      ) : null}
     </div>
+  );
+}
+
+function footnotesOf(editor: Editor): string[] {
+  const out: string[] = [];
+  editor.state.doc.descendants((n) => {
+    if (n.type.name === "footnote") out.push(String(n.attrs.note));
+  });
+  return out;
+}
+function Footnotes({ editor, label }: { editor: Editor; label: string }) {
+  const notes = useEditorState({ editor, selector: ({ editor: e }) => footnotesOf(e) });
+  if (!notes.length) return null;
+  return (
+    <section aria-label={label}>
+      <ol className="office-footnotes">
+        {notes.map((n, i) => (
+          <li key={i}>{n}</li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -398,7 +619,12 @@ function usePage(live: Live): Page {
   );
   return useMemo(() => {
     const p = { ...PAGE, ...(JSON.parse(raw) as Partial<Page>) };
-    return { ...p, size: p.size in MM ? p.size : "A4", margin: Math.min(60, Math.max(5, Number(p.margin) || 25)) };
+    return {
+      ...p,
+      size: p.size in MM ? p.size : "A4",
+      margin: Math.min(60, Math.max(5, Number(p.margin) || 25)),
+      columns: Math.min(3, Math.max(1, Number(p.columns) || 1)),
+    };
   }, [raw]);
 }
 
@@ -407,6 +633,11 @@ type Dict = (typeof W)["fr"];
 function RichToolbar({
   editor,
   w,
+  x,
+  paint,
+  onPaint,
+  onAsk,
+  voice,
   paged,
   page,
   setPage,
@@ -416,14 +647,18 @@ function RichToolbar({
 }: {
   editor: Editor;
   w: Dict;
+  x: RichWords;
+  paint: boolean;
+  onPaint: () => void;
+  onAsk: (a: RichAsk) => void;
+  voice: { on: boolean; toggle: () => void };
   paged: boolean;
   page: Page;
   setPage: (p: Partial<Page>) => void;
-  onImage: (f: File) => void;
+  onImage: () => void;
   onFind: () => void;
   finding: boolean;
 }) {
-  const file = useRef<HTMLInputElement>(null);
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -431,6 +666,10 @@ function RichToolbar({
       italic: e.isActive("italic"),
       underline: e.isActive("underline"),
       strike: e.isActive("strike"),
+      sub: e.isActive("subscript"),
+      sup: e.isActive("superscript"),
+      look: e.getAttributes("paragraph").look as string | null,
+      cell: (e.getAttributes("tableCell").bg ?? e.getAttributes("tableHeader").bg) as string | undefined,
       bullet: e.isActive("bulletList"),
       ordered: e.isActive("orderedList"),
       tasks: e.isActive("taskList"),
@@ -457,16 +696,45 @@ function RichToolbar({
     <Toolbar label={w.tools}>
       <Tool icon={Undo2} label={w.undo} disabled={!s.undo} onClick={() => run((c) => c.undo())} />
       <Tool icon={Redo2} label={w.redo} disabled={!s.redo} onClick={() => run((c) => c.redo())} />
+      <Tool icon={Paintbrush} label={x.paint} active={paint} onClick={onPaint} />
       <Sep />
       <Menu
         label={w.style}
-        text={<span className="w-16 truncate text-start">{s.level ? `${w.h} ${s.level}` : s.code ? "Code" : w.p}</span>}
+        text={
+          <span className="w-16 truncate text-start">
+            {s.level
+              ? `${w.h} ${s.level}`
+              : s.code
+                ? "Code"
+                : s.look === "title"
+                  ? x.title
+                  : s.look === "subtitle"
+                    ? x.subtitle
+                    : w.p}
+          </span>
+        }
       >
         {(close) => (
           <>
-            <MenuItem active={!s.level && !s.code} onClick={() => (run((c) => c.setParagraph()), close())}>
+            <MenuItem
+              active={!s.level && !s.code && !s.look}
+              onClick={() => (run((c) => c.setParagraph().updateAttributes("paragraph", { look: null })), close())}
+            >
               {w.p}
             </MenuItem>
+            {(["title", "subtitle"] as const).map((look) => (
+              <MenuItem
+                key={look}
+                active={s.look === look}
+                onClick={() => (run((c) => c.setParagraph().updateAttributes("paragraph", { look })), close())}
+              >
+                <span
+                  style={look === "title" ? { fontSize: "1.6em" } : { fontSize: "1.2em", color: "var(--color-muted)" }}
+                >
+                  {x[look]}
+                </span>
+              </MenuItem>
+            ))}
             {([1, 2, 3, 4] as const).map((level) => (
               <MenuItem
                 key={level}
@@ -502,6 +770,7 @@ function RichToolbar({
               </>
             )}
           </Menu>
+          <Tool icon={AArrowDown} label={x.smaller} onClick={() => stepSize(editor, -1, 11)} />
           <Menu label={w.fontSize} text={<span className="w-6">{s.fontSize?.replace("pt", "") ?? "11"}</span>}>
             {(close) => (
               <>
@@ -511,19 +780,10 @@ function RichToolbar({
                     {v.replace("pt", "")}
                   </MenuItem>
                 ))}
-                <p className="px-2 pt-2 text-xs text-muted">{w.spacing}</p>
-                {["1", "1.15", "1.5", "2"].map((v) => (
-                  <MenuItem
-                    key={v}
-                    active={s.lineHeight === v}
-                    onClick={() => (run((c) => c.setLineHeight(v)), close())}
-                  >
-                    {v}
-                  </MenuItem>
-                ))}
               </>
             )}
           </Menu>
+          <Tool icon={AArrowUp} label={x.bigger} onClick={() => stepSize(editor, 1, 11)} />
         </>
       )}
       <Sep />
@@ -536,6 +796,8 @@ function RichToolbar({
         onClick={() => run((c) => c.toggleUnderline())}
       />
       <Tool icon={Strikethrough} label={w.strike} active={s.strike} onClick={() => run((c) => c.toggleStrike())} />
+      <Tool icon={SupIcon} label={x.sup} active={s.sup} onClick={() => run((c) => c.toggleMark("superscript"))} />
+      <Tool icon={SubIcon} label={x.sub} active={s.sub} onClick={() => run((c) => c.toggleMark("subscript"))} />
       <Menu icon={Baseline} label={w.color}>
         {(close) => (
           <Colors
@@ -574,35 +836,27 @@ function RichToolbar({
       <Tool icon={List} label={w.bullet} active={s.bullet} onClick={() => run((c) => c.toggleBulletList())} />
       <Tool icon={ListOrdered} label={w.ordered} active={s.ordered} onClick={() => run((c) => c.toggleOrderedList())} />
       <Tool icon={ListChecks} label={w.tasks} active={s.tasks} onClick={() => run((c) => c.toggleTaskList())} />
+      <Tool icon={IndentDecrease} label={x.outdent} onClick={() => shiftIndent(editor, -1)} />
+      <Tool icon={IndentIncrease} label={x.indent} onClick={() => shiftIndent(editor, 1)} />
+      <Menu icon={UnfoldVertical} label={x.spacing}>
+        {(close) => (
+          <>
+            {["1", "1.15", "1.5", "2"].map((v) => (
+              <MenuItem key={v} active={s.lineHeight === v} onClick={() => (run((c) => c.setLineHeight(v)), close())}>
+                {v}
+              </MenuItem>
+            ))}
+            {(["before", "after"] as const).map((k) => (
+              <MenuItem key={k} onClick={() => (patchBlocks(editor, (a) => ({ [k]: a[k] ? null : 10 })), close())}>
+                {x[k]}
+              </MenuItem>
+            ))}
+          </>
+        )}
+      </Menu>
       <Sep />
-      <Tool
-        icon={Link2}
-        label={w.link}
-        active={s.link}
-        onClick={() => {
-          const old = editor.getAttributes("link").href as string | undefined;
-          const url = window.prompt(w.linkAsk, old ?? "https://");
-          if (url === null) return;
-          const href = url.trim();
-          if (!href || href === "https://") return void run((c) => c.extendMarkRange("link").unsetLink());
-          const full = /^(https?:|mailto:|\/)/i.test(href) ? href : `https://${href}`;
-          if (editor.state.selection.empty && !old)
-            run((c) => c.insertContent({ type: "text", text: href, marks: [{ type: "link", attrs: { href: full } }] }));
-          else run((c) => c.extendMarkRange("link").setLink({ href: full }));
-        }}
-      />
-      <Tool icon={ImagePlus} label={w.image} onClick={() => file.current?.click()} />
-      <input
-        ref={file}
-        type="file"
-        hidden
-        accept="image/png,image/jpeg,image/gif,image/webp"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) onImage(f);
-          e.target.value = "";
-        }}
-      />
+      <Tool icon={Link2} label={w.link} active={s.link} onClick={() => onAsk({ do: "link" })} />
+      <Tool icon={ImagePlus} label={w.image} onClick={onImage} />
       <Menu icon={Table2} label={w.table}>
         {(close) =>
           s.table ? (
@@ -623,17 +877,19 @@ function RichToolbar({
                   {label}
                 </MenuItem>
               ))}
+              <MenuItem onClick={() => (equalColumns(editor), close())}>{x.equalCols}</MenuItem>
+              <MenuItem onClick={() => (sortTable(editor, false), close())}>{x.sortTable} A → Z</MenuItem>
+              <MenuItem onClick={() => (sortTable(editor, true), close())}>{x.sortTable} Z → A</MenuItem>
+              <p className="px-2 pt-2 text-xs text-muted">{x.cellColor}</p>
+              <Colors value={s.cell} none={w.none} onPick={(v) => (run((c) => c.setCellAttribute("bg", v)), close())} />
               <MenuItem icon={Trash2} danger onClick={() => (run((c) => c.deleteTable()), close())}>
                 {w.delTable}
               </MenuItem>
             </>
           ) : (
-            <MenuItem
-              icon={Plus}
-              onClick={() => (run((c) => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true })), close())}
-            >
-              {w.insertTable}
-            </MenuItem>
+            <TableGrid
+              onPick={(rows, cols) => (run((c) => c.insertTable({ rows, cols, withHeaderRow: rows > 1 })), close())}
+            />
           )
         }
       </Menu>
@@ -658,6 +914,14 @@ function RichToolbar({
         )}
       </Menu>
       <Tool icon={Eraser} label={w.clear} onClick={() => run((c) => c.unsetAllMarks().clearNodes())} />
+      <Tool icon={PenLine} label={x.drawing} onClick={() => onAsk({ do: "draw" })} />
+      <Tool icon={Smile} label={x.symbols} onClick={() => onAsk({ do: "symbols" })} />
+      <Tool
+        icon={Mic}
+        label={voice.on ? x.voiceStop : `${x.voice}. ${x.voiceNote}`}
+        active={voice.on}
+        onClick={voice.toggle}
+      />
       <Tool icon={Search} label={w.find} active={finding} onClick={onFind} />
       {paged && <PageSetup w={w} page={page} setPage={setPage} />}
     </Toolbar>

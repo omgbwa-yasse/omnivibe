@@ -7,6 +7,7 @@ import re
 
 from docx import Document as Docx
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import parse_xml
 from docx.oxml.ns import qn
 from docx.table import Table
 from docx.text.paragraph import Paragraph
@@ -14,31 +15,69 @@ from docx.text.run import Run
 
 from modules.office.richtext import node, text_node
 
+from .tex import from_omml
+
 ALIGN = {WD_ALIGN_PARAGRAPH.CENTER: "center", WD_ALIGN_PARAGRAPH.RIGHT: "right", WD_ALIGN_PARAGRAPH.JUSTIFY: "justify"}
 HIGHLIGHT = {"yellow": "#fdf6c3", "green": "#dcf5e3", "cyan": "#d3f1ee", "magenta": "#fce1ef", "blue": "#dbeafe",
              "red": "#fde2e2", "darkYellow": "#fdeccf", "lightGray": "#e3e8ef", "darkGray": "#9aa4b5"}
 PX = 9525
+NUMBERS = {"lowerLetter": "a", "upperLetter": "A", "lowerRoman": "i", "upperRoman": "I"}
+SIGNS = {"\u25cb": "circle", "o": "circle", "\u25a0": "square", "\uf0a7": "square", "\u2013": "dash", "-": "dash",
+         "\u2713": "check", "\uf0fc": "check"}
+MATH = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
 
 
 class Reader:
     def __init__(self, data: bytes, ctx):
         self.ctx, self.d = ctx, Docx(io.BytesIO(data))
-        self.formats = self._numbering()
+        self.formats, self.styles = {}, {}
+        self._numbering()
+        self.notes = self._footnotes()
+        self.toc = 0                                     # fields open since the start of a table of contents
         self.out: list[dict] = []
 
-    def _numbering(self) -> dict:
-        """{numId: {level: « bullet » or « decimal »…}}"""
+    def _numbering(self) -> None:
+        """formats: {numId: {level: « bullet » or « decimal »…}}; styles: {numId: {level: attributes of the list}}"""
         try:
             root = self.d.part.numbering_part.element
         except (KeyError, NotImplementedError):
+            return
+
+        def value(el, name: str) -> str:
+            x = el.find(qn(f"w:{name}"))
+            return (x.get(qn("w:val")) or "") if x is not None else ""
+
+        def level(lv) -> tuple[str, dict]:
+            fmt, start = value(lv, "numFmt"), value(lv, "start")
+            if fmt == "bullet":
+                sign = SIGNS.get(value(lv, "lvlText"))
+                return fmt, {"sign": sign} if sign else {}
+            attrs = {"type": NUMBERS[fmt]} if fmt in NUMBERS else {}
+            return fmt, attrs | ({"start": int(start)} if start.isdigit() and int(start) > 1 else {})
+        abstract = {a.get(qn("w:abstractNumId")): {int(lv.get(qn("w:ilvl"))): level(lv)
+                                                      for lv in a.findall(qn("w:lvl"))}
+                    for a in root.findall(qn("w:abstractNum"))}
+        for n in root.findall(qn("w:num")):
+            levels = dict(abstract.get(value(n, "abstractNumId"), {}))
+            for over in n.findall(qn("w:lvlOverride")):
+                at = int(over.get(qn("w:ilvl")))
+                if (lv := over.find(qn("w:lvl"))) is not None:
+                    levels[at] = level(lv)
+                start = value(over, "startOverride")
+                if start.isdigit() and int(start) > 1 and at in levels:
+                    levels[at] = (levels[at][0], {**levels[at][1], "start": int(start)})
+            key = n.get(qn("w:numId"))
+            self.formats[key] = {k: v[0] for k, v in levels.items()}
+            self.styles[key] = {k: v[1] for k, v in levels.items()}
+
+    def _footnotes(self) -> dict[str, str]:
+        rel = next((r for r in self.d.part.rels.values() if r.reltype.endswith("/footnotes")), None)
+        if rel is None or rel.is_external:
             return {}
-        abstract = {}
-        for a in root.findall(qn("w:abstractNum")):
-            abstract[a.get(qn("w:abstractNumId"))] = {
-                int(lv.get(qn("w:ilvl"))): (f.get(qn("w:val")) if (f := lv.find(qn("w:numFmt"))) is not None else "")
-                for lv in a.findall(qn("w:lvl"))}
-        return {n.get(qn("w:numId")): abstract.get(n.find(qn("w:abstractNumId")).get(qn("w:val")), {})
-                for n in root.findall(qn("w:num"))}
+        root = parse_xml(rel.target_part.blob)
+        return {f.get(qn("w:id")): " ".join("".join(t.text or "" for t in p.iter(qn("w:t"))).strip()
+                                           for p in f.iter(qn("w:p"))).strip()[:2000]
+                for f in root.findall(qn("w:footnote"))}
 
     # ── text ──
     def marks(self, run: Run, href: str | None) -> list[dict]:
@@ -47,6 +86,8 @@ class Reader:
                          ("strike", f.strike)):
             if on:
                 out.append({"type": name})
+        if f.superscript or f.subscript:
+            out.append({"type": "superscript" if f.superscript else "subscript"})
         if f.color is not None and f.color.rgb is not None and not href and str(f.color.rgb) != "000000":
             style["color"] = f"#{str(f.color.rgb).lower()}"
         if f.size:
@@ -77,7 +118,18 @@ class Reader:
                 rel = child.get(qn("r:id"))
                 target = p.part.rels[rel].target_ref if rel in p.part.rels else ""
                 ok = re.match(r"(https?://|mailto:)", target, re.I)
-                out += self.inline(child, p, target if ok else None)
+                anchor = child.get(qn("w:anchor")) or ""
+                out += self.inline(child, p, target if ok else f"#bm-{anchor.removeprefix('bm_')}"
+                                   if anchor and not anchor.startswith("_") else None)
+            elif tag == qn("w:bookmarkStart"):
+                name = child.get(qn("w:name")) or ""
+                if name and not name.startswith("_"):
+                    key = name.removeprefix("bm_")
+                    out.append(node("bookmark", key=key, name=key))
+            elif tag == f"{MATH}oMath":
+                out.append(node("equation", tex=from_omml(child)))
+            elif tag == f"{MATH}oMathPara":
+                out += self.inline(child, p, href)
             elif tag in (qn("w:ins"), qn("w:smartTag"), qn("w:sdt"), qn("w:sdtContent"), qn("w:fldSimple")):
                 out += self.inline(child, p, href)
             elif tag == qn("w:r"):
@@ -90,6 +142,8 @@ class Reader:
                         out.append(text_node("\t", *marks))
                     elif part.tag in (qn("w:br"), qn("w:cr")):
                         out.append(node("pageBreak" if part.get(qn("w:type")) == "page" else "hardBreak"))
+                    elif part.tag == qn("w:footnoteReference"):
+                        out.append(node("footnote", note=self.notes.get(part.get(qn("w:id")), "")))
                     elif part.tag == qn("w:drawing"):
                         out += self.picture(part, p)
         return out
@@ -113,7 +167,7 @@ class Reader:
         return out
 
     # ── blocks ──
-    def list_of(self, p: Paragraph) -> tuple[str, int] | None:
+    def list_of(self, p: Paragraph) -> tuple[str, int, dict] | None:
         props = p._p.pPr.numPr if p._p.pPr is not None else None
         style = p.style
         while props is None and style is not None:
@@ -125,10 +179,26 @@ class Reader:
         name = p.style.name or ""
         if m := re.fullmatch(r"List (?:Bullet|Number) (\d)", name):
             level = max(level, int(m[1]) - 1)
-        fmt = self.formats.get(str(props.numId.val), {}).get(props.ilvl.val if props.ilvl is not None else 0, "bullet")
-        return ("bulletList" if fmt in ("bullet", "none", "") else "orderedList"), min(level, 5)
+        key, at = str(props.numId.val), props.ilvl.val if props.ilvl is not None else 0
+        fmt = self.formats.get(key, {}).get(at, "bullet")
+        return ("bulletList" if fmt in ("bullet", "none", "") else "orderedList", min(level, 5),
+                self.styles.get(key, {}).get(at, {}))
+
+    def in_contents(self, p: Paragraph, out: list) -> bool:
+        """The table of contents of Word becomes ours, which follows the headings by itself."""
+        opens = [c.get(qn("w:fldCharType")) for c in p._p.iter(qn("w:fldChar"))]
+        depth = opens.count("begin") - opens.count("end")
+        if not self.toc:
+            if not any((t.text or "").strip().upper().startswith("TOC") for t in p._p.iter(qn("w:instrText"))):
+                return False
+            out.append(node("toc"))
+        self.toc = max(0, self.toc + depth)
+        return True
 
     def paragraph(self, p: Paragraph, out: list, lists: list) -> None:
+        if self.in_contents(p, out):
+            lists.clear()
+            return
         attrs = {"textAlign": ALIGN[p.alignment]} if p.alignment in ALIGN else {}
         name = (p.style.name or "") if p.style is not None else ""
         parts = self.inline(p._p, p)
@@ -141,8 +211,16 @@ class Reader:
             else:
                 pieces[-1].append(x)
         heading = re.match(r"(?:Heading|Titre) (\d)", name)
-        level = 1 if name in ("Title", "Titre") else min(int(heading[1]), 4) if heading else 0
-        in_list = None if level else self.list_of(p)
+        level = min(int(heading[1]), 4) if heading else 0
+        look = {"Title": "title", "Titre": "title", "Subtitle": "subtitle", "Sous-titre": "subtitle"}.get(name)
+        in_list = None if level or look else self.list_of(p)
+        fmt = p.paragraph_format
+        if not in_list:
+            if fmt.left_indent and (n := min(12, round(fmt.left_indent.mm / 10))) > 0:
+                attrs["indent"] = n
+            for key, space in (("before", fmt.space_before), ("after", fmt.space_after)):
+                if space:
+                    attrs[key] = min(72, round(space.pt))
 
         def add(content: list) -> None:
             if in_list:
@@ -162,7 +240,7 @@ class Reader:
             elif name in ("Quote", "Intense Quote", "Citation"):
                 out.append(node("blockquote", [node("paragraph", content, **attrs)]))
             else:
-                out.append(node("paragraph", content, **attrs))
+                out.append(node("paragraph", content, **attrs, **({"look": look} if look else {})))
         for before, block in blocks:
             if before:
                 add(before)
@@ -172,14 +250,14 @@ class Reader:
             add(pieces[-1])
 
     @staticmethod
-    def list_item(para: dict, where: tuple[str, int], out: list, lists: list) -> None:
+    def list_item(para: dict, where: tuple[str, int, dict], out: list, lists: list) -> None:
         """`lists` is the stack of the open lists: a deeper level goes inside the last item."""
-        kind, level = where
+        kind, level, look = where
         del lists[level + 1:]
         if len(lists) == level + 1 and lists[level]["type"] != kind:
             lists.pop()
         while len(lists) <= level:
-            new = node(kind)
+            new = node(kind, **(look if len(lists) == level else {}))
             new["content"] = []
             if lists:
                 if not lists[-1]["content"]:
@@ -204,7 +282,7 @@ class Reader:
                 else:
                     content: list = []
                     self.blocks(cell, content)
-                    item = {"row": r, "col": col, "cs": 1, "rs": 1,
+                    item = {"row": r, "col": col, "cs": 1, "rs": 1, "bg": self._fill(cell),
                             "node": node("tableCell", content or [node("paragraph")])}
                     seen[cell._tc] = item
                     cells.append(item)
@@ -217,10 +295,19 @@ class Reader:
                 c["node"]["attrs"] = {"colspan": c["cs"], "rowspan": c["rs"]}
                 if r == 0 and header:
                     c["node"]["type"] = "tableHeader"
+                if c["bg"]:
+                    c["node"]["attrs"]["bg"] = c["bg"]
             if cells:
                 done.append(node("tableRow", [c["node"] for c in cells]))
         if done:
             out.append(node("table", done))
+
+    @staticmethod
+    def _fill(cell) -> str:
+        shd = cell._tc.tcPr.find(qn("w:shd")) if cell._tc.tcPr is not None else None
+        fill = (shd.get(qn("w:fill")) or "") if shd is not None else ""
+        ok = re.fullmatch(r"[0-9A-Fa-f]{6}", fill) and fill.upper() not in ("FFFFFF", "E8EDF4")
+        return f"#{fill.lower()}" if ok else ""
 
     @staticmethod
     def _header(t: Table) -> bool:
@@ -250,8 +337,21 @@ class Reader:
                "orientation": "landscape" if w > h else "portrait",
                "margin": min(60, max(5, round(s.left_margin.mm))) if s.left_margin else 25}
         for part in ("header", "footer"):
-            text = " ".join(p.text.strip() for p in getattr(s, part).paragraphs if p.text.strip())
+            box = getattr(s, part)
+            text = " ".join(p.text.strip() for p in box.paragraphs if p.text.strip())
+            if any((t.text or "").strip().startswith("PAGE") for t in box._element.iter(qn("w:instrText"))):
+                out["numbers"] = part
+                text = re.sub(r"\s*\b\d+$", "", text)
             out[part] = text[:200]
+            for mark in box._element.iter("{urn:schemas-microsoft-com:vml}textpath"):
+                if mark.get("string"):
+                    out["watermark"] = mark.get("string")[:40]
+        cols = s._sectPr.find(qn("w:cols"))
+        if cols is not None and (cols.get(qn("w:num")) or "").isdigit() and int(cols.get(qn("w:num"))) > 1:
+            out["columns"] = min(3, int(cols.get(qn("w:num"))))
+        back = self.d.element.find(qn("w:background"))
+        if back is not None and re.fullmatch(r"[0-9A-Fa-f]{6}", back.get(qn("w:color")) or ""):
+            out["color"] = f"#{back.get(qn('w:color')).lower()}"
         return out
 
 

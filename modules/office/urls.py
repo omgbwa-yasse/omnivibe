@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from django.contrib.auth.models import AnonymousUser
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.urls import path
@@ -30,6 +30,7 @@ from . import (
     kinds,
     workflows,  # noqa: F401  (events)
 )
+from . import richtext as rt
 from . import services as s
 from .models import RANK, Comment, Document, Folder, PersonalMark, Share, ShareLink, Template, Version
 
@@ -159,7 +160,9 @@ def card(d: Document, user, marks: dict | None = None) -> dict:
             "mine": d.owner_id == user.pk, "tags": d.tags, "color": d.color, "size": d.size, "mime": d.mime,
             "filename": d.filename, "edited_at": d.edited_at, "edited_by": person(d.edited_by),
             "trashed_at": d.trashed_at, "excerpt": d.text[:180], "starred": bool(mark and mark.starred),
-            "opened_at": mark.opened_at if mark else None, "shared": getattr(d, "shared", 0) > 0}
+            "opened_at": mark.opened_at if mark else None, "pinned": bool(mark and mark.pinned),
+            "away": bool(mark and mark.put_away_at), "remind_at": mark.remind_at if mark else None,
+            "repeat": mark.repeat if mark else "", "shared": getattr(d, "shared", 0) > 0}
 
 
 def folder_card(f: Folder, user) -> dict:
@@ -197,6 +200,17 @@ def home(request):
             docs = docs.exclude(owner=user).filter(pk__in=s._to_me(user).filter(document__isnull=False)
                                                    .values("document_id")).order_by("-edited_at")
             folders = Folder.objects.filter(pk__in=roots, entity_id=eid).exclude(owner=user)
+        elif view == "notes":
+            docs = docs.filter(kind="note", source="")
+            mine = PersonalMark.objects.filter(user=user)
+            box = request.GET.get("box")
+            if box == "away":
+                docs = docs.filter(pk__in=mine.filter(put_away_at__isnull=False).values("document_id"))
+            elif box == "reminders":
+                docs = docs.filter(pk__in=mine.filter(remind_at__isnull=False).values("document_id"))
+            else:
+                docs = docs.exclude(pk__in=mine.filter(put_away_at__isnull=False).values("document_id"))
+            docs = docs.order_by(Exists(mine.filter(document=OuterRef("pk"), pinned=True)).desc(), "-edited_at")
         elif view == "recent":
             docs = docs.filter(marks__user=user, marks__opened_at__isnull=False).order_by("-marks__opened_at")
         elif view == "starred":
@@ -209,12 +223,15 @@ def home(request):
     if tag := request.GET.get("tag"):
         docs = docs.filter(tags__icontains=json.dumps(tag))
     total = docs.count()
-    rows = list(docs.select_related("owner", "edited_by").defer("content")
+    board = view == "notes"
+    rows = list((docs if board else docs.defer("content")).select_related("owner", "edited_by")
                 .annotate(shared=Count("shares", distinct=True))[:300])
     marks = {m.document_id: m for m in PersonalMark.objects.filter(user=user, document__in=rows)}
     on = kinds.enabled(eid)
     return {
-        "view": view, "total": total, "documents": [card(d, user, marks) for d in rows],
+        "view": view, "total": total,
+        "documents": [card(d, user, marks) | (rt.preview(d.content) if board and d.kind == "note" else {})
+                      for d in rows],
         "folders": [folder_card(f, user) for f in folders.select_related("owner").order_by("name")[:300]],
         "folder": folder_card(here, user) if here else None, "trail": trail,
         "can_add": has_perm(user, f"{M}.add_document", entity_id=eid)
@@ -250,9 +267,18 @@ def new(request):
         template = get_object_or_404(Template, pk=data["template_id"], entity_id=eid, is_active=True)
     d = s.create(actor=request.user, entity_id=eid, name=str(data.get("name") or (template.name if template else "")),
                  kind=template.kind if template else str(data.get("kind") or ""), template=template,
-                 folder=_folder(request, data.get("folder_id"), eid), content=data.get("content"))
+                 folder=_folder(request, data.get("folder_id"), eid), content=data.get("content"),
+                 tags=data.get("tags"), color=str(data.get("color") or ""))
     require(d.kind != "file", "RG06", _("Choose the type of the document."), "kind")
     return card(d, request.user)
+
+
+@api("POST")
+def labels(request):
+    """Renames or removes a label everywhere."""
+    data = _body(request)
+    return {"documents": s.relabel(request.user, _entity(request), str(data.get("old") or ""),
+                                   str(data.get("new") or ""))}
 
 
 @api("POST")
@@ -339,7 +365,11 @@ def act(request, pk: int, action: str):
     if action == "star":
         return s.star(d, user, data)
     if action == "duplicate":
-        return card(s.duplicate(d, user), user)
+        return card(s.duplicate(d, user, data), user)
+    if action == "fill":
+        return card(s.fill(d, user, data.get("content")), user)
+    if action == "keep":
+        return card(d, user, {d.pk: s.keep(d, user, data)})
     if action in ("trash", "take-out"):
         return card((s.trash if action == "trash" else s.take_out)(d, user), user)
     if action == "open":
@@ -668,7 +698,8 @@ def hand_over(request):
 
 D = f"{M}/doc/<int:pk>"
 urlpatterns = [
-    path(f"{M}/home", home), path(f"{M}/tree", tree), path(f"{M}/new", new), path(f"{M}/upload", upload),
+    path(f"{M}/home", home), path(f"{M}/tree", tree), path(f"{M}/new", new), path(f"{M}/labels", labels),
+    path(f"{M}/upload", upload),
     path(f"{M}/people", people), path(f"{M}/hand-over", hand_over),
     path(f"{M}/folder", folder), path(f"{M}/folder/<int:pk>", folder),
     path(f"{M}/folder/<int:pk>/shares", folder_shares),

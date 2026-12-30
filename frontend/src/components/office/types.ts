@@ -29,6 +29,11 @@ export type DocCard = {
   excerpt: string;
   starred: boolean;
   shared: boolean;
+  /** Personal place on the board of the notes, and reminder. */
+  pinned: boolean;
+  away: boolean;
+  remind_at: string | null;
+  repeat: string;
 };
 
 export type Home = {

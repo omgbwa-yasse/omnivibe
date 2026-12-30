@@ -21,6 +21,7 @@ import type { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 
 import type { Codec } from "./live";
+import { EXTRA } from "./rich/nodes";
 import type { Comment } from "./types";
 
 /** Name of the shared text inside the Yjs document. */
@@ -56,6 +57,7 @@ export const SCHEMA: Extensions = [
   }),
   TableKit.configure({ table: { resizable: true } }),
   PageBreak,
+  ...EXTRA,
 ];
 
 export type Page = {
@@ -64,8 +66,22 @@ export type Page = {
   margin: number;
   header: string;
   footer: string;
+  numbers: "" | "header" | "footer";
+  columns: number;
+  watermark: string;
+  color: string;
 };
-export const PAGE: Page = { size: "A4", orientation: "portrait", margin: 25, header: "", footer: "" };
+export const PAGE: Page = {
+  size: "A4",
+  orientation: "portrait",
+  margin: 25,
+  header: "",
+  footer: "",
+  numbers: "",
+  columns: 1,
+  watermark: "",
+  color: "",
+};
 
 export const richCodec: Codec = {
   build(doc, content) {

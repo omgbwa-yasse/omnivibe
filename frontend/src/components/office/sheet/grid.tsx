@@ -5,8 +5,10 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { a1, colName, inside, norm, type Range } from "./address";
 import { ChartBox } from "./chart";
-import { FormulaError } from "./formula";
+import { FormulaError, toLocal } from "./formula";
 import type { CellData, Sheet, Style, Workbook } from "./model";
+import { at as ruleAt, dressed, ink, look, valid } from "./rules";
+import { linkOf } from "./tools";
 import { shown } from "./view";
 import type { Words } from "./words";
 
@@ -51,6 +53,7 @@ export function cellCss(s: Style | undefined, numeric: boolean): React.CSSProper
   return {
     fontWeight: s?.b ? 700 : undefined,
     fontStyle: s?.i ? "italic" : undefined,
+    fontFamily: s?.font,
     textDecoration: [s?.u && "underline", s?.s && "line-through"].filter(Boolean).join(" ") || undefined,
     color: s?.color,
     background: s?.bg,
@@ -58,6 +61,19 @@ export function cellCss(s: Style | undefined, numeric: boolean): React.CSSProper
     textAlign: s?.align ?? (numeric ? "right" : undefined),
     whiteSpace: s?.wrap ? "pre-wrap" : "pre",
     overflowWrap: s?.wrap ? "anywhere" : undefined,
+  };
+}
+
+const VA = { top: "flex-start", middle: "center", bottom: "flex-end" };
+/** Lines of a cell, drawn over the grid. */
+function borderCss(s: Style): React.CSSProperties {
+  const sides = s.border === true ? "trbl" : String(s.border ?? "");
+  const line = `${s.bs === "thick" ? 2 : 1}px ${s.bs === "dash" ? "dashed" : "solid"} ${s.bc ?? "#17202e"}`;
+  return {
+    borderTop: sides.includes("t") ? line : undefined,
+    borderRight: sides.includes("r") ? line : undefined,
+    borderBottom: sides.includes("b") ? line : undefined,
+    borderLeft: sides.includes("l") ? line : undefined,
   };
 }
 
@@ -72,6 +88,7 @@ const Cells = memo(function Cells({
   c0,
   c1,
   locale,
+  formulas,
 }: {
   book: Workbook;
   sheet: Sheet;
@@ -82,15 +99,20 @@ const Cells = memo(function Cells({
   c0: number;
   c1: number;
   locale: string;
+  formulas: boolean;
 }) {
   void version;
   const { x, y } = layout;
   const merges = sheet.mergeList();
+  const rules = sheet.rules.cf.length + sheet.rules.bands.length + sheet.rules.dv.length > 0;
   const out: React.ReactNode[] = [];
   const draw = (r: number, c: number, cell: CellData | undefined, box: Range) => {
-    const s = cell?.s;
+    const s = look(book, sheet, r, c);
     const v = cell ? book.value(sheet, r, c) : null;
-    const text = cell ? shown(book, sheet, r, c, locale) : "";
+    const text = !cell ? "" : formulas && cell.f ? toLocal(cell.f, locale) : shown(book, sheet, r, c, locale);
+    const dv = ruleAt(sheet.rules.dv, r, c);
+    const bad = !!dv && !valid(book, sheet, dv, v);
+    const link = typeof v === "string" && linkOf(book, sheet, r, c);
     const numeric = typeof v === "number" || typeof v === "boolean" || v instanceof FormulaError;
     const [left, top] = [x[box.c1], y[box.r1]];
     let width = x[box.c2 + 1] - left;
@@ -101,42 +123,93 @@ const Cells = memo(function Cells({
     if (single && text && !numeric && !s?.wrap && (!s?.align || s.align === "left") && text.length * 6 > width) {
       for (let k = c + 1; k < Math.min(sheet.cols.length, c + 12) && text.length * 8 > width; k++) {
         const next = sheet.cell(r, k);
-        if ((next && (next.v !== undefined || next.f || next.s?.bg)) || merges.some((m) => inside(m, r, k))) break;
+        if ((next && (next.v !== undefined || next.f || next.s?.bg)) || dv || merges.some((m) => inside(m, r, k)))
+          break;
         width += x[k + 1] - x[k];
         spill = true;
       }
     }
     const small =
       numeric &&
+      !formulas &&
       !(v instanceof FormulaError) &&
       typeof v !== "boolean" &&
       text.length * 6.4 * ((s?.size ?? 10) / 10) > width - 6;
+    if (s?.border)
+      out.push(
+        <i
+          key={`b${r}:${c}`}
+          className="pointer-events-none absolute z-1"
+          style={{ left: left - 1, top: top - 1, width: width + 1, height: height + 1, ...borderCss(s) }}
+        />,
+      );
+    const side = s?.align ?? (numeric ? "right" : "left");
     out.push(
       <div
         key={`${r}:${c}`}
+        title={cell?.n ?? (bad ? dv.help : undefined)}
         className="absolute flex overflow-hidden px-1 leading-[1.35]"
         style={{
           left,
           top,
           width: width - 1,
           height: height - 1,
-          alignItems: s?.wrap ? "flex-start" : "center",
+          alignItems: VA[s?.va ?? (s?.wrap ? "top" : "middle")],
+          justifyContent: s?.rot ? { left: "flex-start", center: "center", right: "flex-end" }[side] : undefined,
+          paddingInlineEnd: dv?.kind === "list" ? 18 : undefined,
           ...(spill || !single ? { background: "#fff" } : {}),
           ...(s?.bg ? { background: s.bg } : {}),
-          ...(s?.border ? { outline: "1px solid #17202e", outlineOffset: 0 } : {}),
         }}
       >
-        <span
-          className="block w-full overflow-hidden"
-          style={{
-            ...cellCss(s, numeric),
-            background: undefined,
-            ...(v instanceof FormulaError ? { color: "#b42318" } : {}),
-            ...(typeof v === "boolean" && !s?.align ? { textAlign: "center" } : {}),
-          }}
-        >
-          {small ? "#".repeat(Math.max(2, Math.floor((width - 6) / 8))) : text}
-        </span>
+        {(cell?.n || bad) && (
+          <i
+            className="absolute end-0 top-0 size-2 [clip-path:polygon(0_0,100%_0,100%_100%)]"
+            style={{ background: bad ? "#d92d20" : "#17202e" }}
+          />
+        )}
+        {dv?.kind === "check" && typeof v !== "string" ? (
+          <span
+            data-part="check"
+            data-at={`${r}:${c}`}
+            role="checkbox"
+            aria-checked={v === true}
+            aria-label={a1(r, c)}
+            className={`m-auto flex size-4 cursor-pointer items-center justify-center rounded-sm border-2 text-[11px] leading-none font-bold ${v === true ? "border-[#1d4ed8] bg-[#1d4ed8] text-white" : "border-[#5b6678] bg-white"}`}
+          >
+            {v === true ? "✓" : ""}
+          </span>
+        ) : (
+          <span
+            className={`block overflow-hidden ${s?.rot ? "shrink-0" : "w-full"}`}
+            style={{
+              ...cellCss(s, numeric),
+              background: undefined,
+              ...(v instanceof FormulaError ? { color: "#b42318" } : {}),
+              ...(typeof v === "boolean" && !s?.align ? { textAlign: "center" } : {}),
+              ...(link ? { color: s?.color ?? "#1d4ed8", textDecoration: "underline" } : {}),
+              ...(Math.abs(s?.rot ?? 0) === 90
+                ? { writingMode: "vertical-rl", rotate: s!.rot === 90 ? "180deg" : undefined }
+                : s?.rot
+                  ? { rotate: `${-s.rot}deg` }
+                  : {}),
+              ...(dv?.kind === "list" && text
+                ? { borderRadius: 999, paddingInline: 8, width: "auto", background: tint(text), color: ink(tint(text)) }
+                : {}),
+            }}
+          >
+            {small ? "#".repeat(Math.max(2, Math.floor((width - 6) / 8))) : text}
+          </span>
+        )}
+        {dv?.kind === "list" && (
+          <span
+            data-part="list"
+            data-at={`${r}:${c}`}
+            aria-hidden
+            className="absolute end-0 top-1/2 -translate-y-1/2 cursor-pointer px-1 text-[10px] text-[#3f4a5c]"
+          >
+            ▼
+          </span>
+        )}
       </div>,
     );
   };
@@ -144,13 +217,23 @@ const Cells = memo(function Cells({
     if (y[r + 1] === y[r]) continue;
     for (let c = Math.max(0, c0 - 8); c <= c1; c++) {
       const cell = sheet.cell(r, c);
-      if (cell && !merges.some((m) => inside(m, r, c))) draw(r, c, cell, { r1: r, r2: r, c1: c, c2: c });
+      if (x[c + 1] === x[c]) continue;
+      if ((cell || (rules && dressed(sheet, r, c))) && !merges.some((m) => inside(m, r, c)))
+        draw(r, c, cell, { r1: r, r2: r, c1: c, c2: c });
     }
   }
   for (const m of merges)
     if (m.r1 <= r1 && m.r2 >= r0 && m.c1 <= c1 && m.c2 >= c0) draw(m.r1, m.c1, sheet.cell(m.r1, m.c1), m);
   return <>{out}</>;
 });
+
+/** The same choice of a list always has the same light colour. */
+const TINTS = ["#dbeafe", "#dcf5e3", "#fdeccf", "#fce1ef", "#e6e0fb", "#d3f1ee", "#fde2e2", "#e3e8ef"];
+export function tint(text: string): string {
+  let n = 0;
+  for (const ch of text) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+  return TINTS[n % TINTS.length];
+}
 
 export type GridProps = {
   book: Workbook;
@@ -181,6 +264,11 @@ export type GridProps = {
   onOpenComment: (id: number) => void;
   onFit: (c: number) => void;
   onAddRows: () => void;
+  formulas: boolean;
+  zoom: number;
+  /** Dropdown or checkbox of a validated cell. */
+  onChoose: (at: Cell, kind: "list" | "check", box: DOMRect) => void;
+  onLink: (at: Cell) => boolean;
 };
 
 export function Grid(p: GridProps) {
@@ -231,7 +319,7 @@ export function Grid(p: GridProps) {
   function hit(e: { clientX: number; clientY: number }): Cell {
     const el = box.current!;
     const b = el.getBoundingClientRect();
-    const [vx, vy] = [e.clientX - b.left, e.clientY - b.top];
+    const [vx, vy] = [(e.clientX - b.left) / p.zoom, (e.clientY - b.top) / p.zoom];
     return { r: at(y, vy < y[fr] ? vy : vy + el.scrollTop), c: at(x, vx < x[fc] ? vx : vx + el.scrollLeft) };
   }
   /** Follows the pointer until it is released, and scrolls near the edges. */
@@ -264,6 +352,14 @@ export function Grid(p: GridProps) {
     const target = (e.target as HTMLElement).closest<HTMLElement>("[data-part]");
     const part = target?.dataset.part;
     if (part === "skip") return;
+    if (part === "list" || part === "check") {
+      const [i, j] = target!.dataset.at!.split(":").map(Number);
+      e.preventDefault();
+      p.onSelect({ r: i, c: j }, { r: i, c: j });
+      if (canEdit) p.onChoose({ r: i, c: j }, part, target!.parentElement!.getBoundingClientRect());
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && !part && !edit && p.onLink(hit(e))) return e.preventDefault();
     if (part === "size-c" || part === "size-r") {
       const axis = part === "size-c" ? "c" : "r";
       const i = Number(target!.dataset.i);
@@ -273,7 +369,7 @@ export function Grid(p: GridProps) {
       follow(
         e,
         (m) => {
-          px = Math.max(axis === "c" ? 24 : 16, old + (axis === "c" ? m.clientX : m.clientY) - from);
+          px = Math.max(axis === "c" ? 24 : 16, old + ((axis === "c" ? m.clientX : m.clientY) - from) / p.zoom);
           setSize({ axis, i, px });
         },
         () => {
@@ -341,6 +437,7 @@ export function Grid(p: GridProps) {
   const lines = (zone: Range) => {
     const out: React.ReactNode[] = [];
     const [L, T, R, B] = [x[zone.c1], y[zone.r1], x[zone.c2 + 1], y[zone.r2 + 1]];
+    if (sheet.plain) return out;
     for (let i = zone.c1; i <= zone.c2; i++)
       out.push(
         <i
@@ -474,6 +571,7 @@ export function Grid(p: GridProps) {
             c0={z.c1}
             c1={z.c2}
             locale={locale}
+            formulas={p.formulas}
           />
           <div className="pointer-events-none">{over}</div>
           {marks}
@@ -482,25 +580,48 @@ export function Grid(p: GridProps) {
     );
   };
   const head = "absolute flex items-center justify-center border-[#d5dbe4] text-[11px] select-none";
-  const colHeads = (a: number, b: number) =>
-    Array.from({ length: Math.max(0, b - a + 1) }, (_, k) => a + k).map((i) => (
-      <div
-        key={i}
-        data-part="col"
-        className={`${head} border-e border-b ${i >= range.c1 && i <= range.c2 ? "bg-[#dce6fd] font-semibold text-[#1a3fa8]" : "bg-[#eef1f6] text-[#3f4a5c]"}`}
-        style={{ left: x[i], top: 0, width: x[i + 1] - x[i], height: HH }}
+  /** Button that folds a group, on the header that follows it. */
+  const fold = (axis: "r" | "c", i: number) => {
+    const g = sheet.rules.groups.find((q) => {
+      const m = q.axis === axis && /(\d+|[A-Z]+)$/.exec(axis === "r" ? q.range : q.range.replace(/\d/g, ""));
+      return m && (axis === "r" ? m[1] === String(i) : m[1] === colName(i - 1));
+    });
+    if (!g) return null;
+    return (
+      <button
+        type="button"
+        data-part="skip"
+        aria-label={`${g.closed ? "+" : "−"} ${g.range}`}
+        aria-expanded={!g.closed}
+        onClick={() => book.rule(sheet, "groups", { ...g, closed: !g.closed })}
+        className="absolute start-0.5 top-0.5 z-10 flex size-3.5 items-center justify-center rounded-sm border border-[#5b6678] bg-white text-[11px] leading-none text-[#17202e]"
       >
-        {colName(i)}
-        {canEdit && (
-          <span
-            data-part="size-c"
-            data-i={i}
-            onDoubleClick={() => p.onFit(i)}
-            className="absolute inset-y-0 -end-1 z-10 w-2 cursor-col-resize touch-none pointer-coarse:w-4"
-          />
-        )}
-      </div>
-    ));
+        {g.closed ? "+" : "−"}
+      </button>
+    );
+  };
+  const colHeads = (a: number, b: number) =>
+    Array.from({ length: Math.max(0, b - a + 1) }, (_, k) => a + k)
+      .filter((i) => x[i + 1] > x[i])
+      .map((i) => (
+        <div
+          key={i}
+          data-part="col"
+          className={`${head} border-e border-b ${i >= range.c1 && i <= range.c2 ? "bg-[#dce6fd] font-semibold text-[#1a3fa8]" : "bg-[#eef1f6] text-[#3f4a5c]"}`}
+          style={{ left: x[i], top: 0, width: x[i + 1] - x[i], height: HH }}
+        >
+          {colName(i)}
+          {fold("c", i)}
+          {canEdit && (
+            <span
+              data-part="size-c"
+              data-i={i}
+              onDoubleClick={() => p.onFit(i)}
+              className="absolute inset-y-0 -end-1 z-10 w-2 cursor-col-resize touch-none pointer-coarse:w-4"
+            />
+          )}
+        </div>
+      ));
   const rowHeads = (a: number, b: number) =>
     Array.from({ length: Math.max(0, b - a + 1) }, (_, k) => a + k)
       .filter((i) => y[i + 1] > y[i])
@@ -512,6 +633,7 @@ export function Grid(p: GridProps) {
           style={{ top: y[i], left: 0, height: y[i + 1] - y[i], width: HW }}
         >
           {i + 1}
+          {fold("r", i)}
           {canEdit && (
             <span
               data-part="size-r"
@@ -531,6 +653,7 @@ export function Grid(p: GridProps) {
   return (
     <div
       dir="ltr"
+      style={{ zoom: p.zoom }}
       className="relative min-h-0 min-w-0 flex-1 overflow-hidden bg-[#f6f8fb] text-[13px] text-[#17202e] [color-scheme:light]"
     >
       <div
@@ -569,7 +692,7 @@ export function Grid(p: GridProps) {
             {zone({ r1: r0, r2: r1, c1: c0, c2: c1 })}
             {[...sheet.charts.values()].map((ch) => (
               <div key={ch.id} data-part="skip">
-                <ChartBox book={book} sheet={sheet} chart={ch} canEdit={canEdit} locale={locale} w={w} />
+                <ChartBox zoom={p.zoom} book={book} sheet={sheet} chart={ch} canEdit={canEdit} locale={locale} w={w} />
               </div>
             ))}
             {canEdit && (

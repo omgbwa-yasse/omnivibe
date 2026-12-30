@@ -22,6 +22,7 @@ type Arg = Value | Matrix;
 type Node =
   | { t: "val"; v: Value }
   | { t: "ref"; sheet: string | null; x: Range; one: boolean }
+  | { t: "name"; name: string }
   | { t: "fn"; name: string; args: (Node | null)[] }
   | { t: "op"; op: string; a: Node; b: Node }
   | { t: "neg"; a: Node }
@@ -105,6 +106,41 @@ export const FRENCH: Record<string, string> = {
   PLANCHER: "FLOOR",
   VRAI: "TRUE",
   FAUX: "FALSE",
+  "MOYENNE.SI.ENS": "AVERAGEIFS",
+  "MAX.SI.ENS": "MAXIFS",
+  "MIN.SI.ENS": "MINIFS",
+  "SOUS.TOTAL": "SUBTOTAL",
+  "SI.NON.DISP": "IFNA",
+  "EST.NON.DISP": "ISNA",
+  "SI.MULTIPLE": "SWITCH",
+  CAR: "CHAR",
+  EPURAGE: "CLEAN",
+  REMPLACER: "REPLACE",
+  LIEN_HYPERTEXTE: "HYPERLINK",
+  ALEA: "RAND",
+  "ALEA.ENTRE.BORNES": "RANDBETWEEN",
+  ECARTYPEP: "STDEVP",
+  "MOYENNE.GEOMETRIQUE": "GEOMEAN",
+  "SOMME.CARRES": "SUMSQ",
+  CENTILE: "PERCENTILE",
+  "COEFFICIENT.CORRELATION": "CORREL",
+  TRONQUE: "TRUNC",
+  "ARRONDI.AU.MULTIPLE": "MROUND",
+  "EST.PAIR": "ISEVEN",
+  "EST.IMPAIR": "ISODD",
+  PGCD: "GCD",
+  PPCM: "LCM",
+  HEURE: "HOUR",
+  SECONDE: "SECOND",
+  TEMPS: "TIME",
+  DATEVAL: "DATEVALUE",
+  "NO.SEMAINE.ISO": "ISOWEEKNUM",
+  "SERIE.JOUR.OUVRE": "WORKDAY",
+  "FRACTION.ANNEE": "YEARFRAC",
+  NPM: "NPER",
+  AMORLIN: "SLN",
+  LIGNES: "ROWS",
+  COLONNES: "COLUMNS",
 };
 const ENGLISH = Object.fromEntries(
   Object.entries(FRENCH)
@@ -231,7 +267,7 @@ export function parse(formula: string): Node {
       const name = t.s.toUpperCase();
       if (!is("(")) {
         if (name === "TRUE" || name === "FALSE") return { t: "val", v: name === "TRUE" };
-        throw err("#NAME?");
+        return { t: "name", name: t.s };
       }
       i++;
       const args: (Node | null)[] = [];
@@ -256,6 +292,8 @@ export type Book = {
   /** Used size of a sheet, null when it does not exist. */
   size(sheet: string): { rows: number; cols: number } | null;
   value(sheet: string, r: number, c: number): Value;
+  /** Cells of a named range, « Feuille 1!B2:B9 ». */
+  named?(name: string): string | null;
 };
 type Env = { book: Book; sheet: string; r: number; c: number };
 
@@ -656,14 +694,140 @@ const F: Record<string, Fn> = {
     }
     return (lo + hi) / 2;
   },
+  AVERAGEIFS: (a) => mean(picked(a[0], matching(a, 1))),
+  MAXIFS: (a) => Math.max(...few(picked(a[0], matching(a, 1)))),
+  MINIFS: (a) => Math.min(...few(picked(a[0], matching(a, 1)))),
+  SUBTOTAL: (a, env) => {
+    const fn = ["", "AVERAGE", "COUNT", "COUNTA", "MAX", "MIN", "PRODUCT", "STDEV", "STDEVP", "SUM", "VAR", "VARP"][
+      num(a[0]) % 100
+    ];
+    if (!fn) throw err("#VALUE!");
+    return F[fn](a.slice(1), env);
+  },
+  EXACT: (a) => str(a[0]) === str(a[1]),
+  CHAR: (a) => String.fromCodePoint(Math.max(1, Math.trunc(num(a[0])))),
+  CODE: (a) => str(a[0]).codePointAt(0) ?? 0,
+  CLEAN: (a) => str(a[0]).replace(/[\x00-\x1f]/g, ""),
+  REPLACE: (a) => {
+    const [t, i, n] = [str(a[0]), num(a[1]) - 1, num(a[2])];
+    if (i < 0 || n < 0) throw err("#VALUE!");
+    return t.slice(0, i) + str(a[3]) + t.slice(i + n);
+  },
+  T: (a) => (typeof one(a[0]) === "string" ? one(a[0]) : ""),
+  N: (a) => (typeof one(a[0]) === "string" ? 0 : num(a[0])),
+  HYPERLINK: (a) => (a[1] === undefined ? str(a[0]) : one(a[1])),
+  RAND: () => Math.random(),
+  RANDBETWEEN: (a) => {
+    const [x, y] = [Math.ceil(num(a[0])), Math.floor(num(a[1]))];
+    if (y < x) throw err("#NUM!");
+    return x + Math.floor(Math.random() * (y - x + 1));
+  },
+  VAR: (a) => variance(numbers(a), 1),
+  VARP: (a) => variance(numbers(a), 0),
+  STDEVP: (a) => Math.sqrt(variance(numbers(a), 0)),
+  MODE: (a) => {
+    const counts = new Map<number, number>();
+    for (const n of numbers(a)) counts.set(n, (counts.get(n) ?? 0) + 1);
+    const best = Math.max(0, ...counts.values());
+    if (best < 2) throw err("#N/A");
+    return [...counts].find((x) => x[1] === best)![0];
+  },
+  GEOMEAN: (a) => finite(Math.exp(mean(numbers(a).map(Math.log)))),
+  SUMSQ: (a) => sum(numbers(a).map((n) => n * n)),
+  PERCENTILE: (a) => {
+    const l = some(numbers([a[0]])).sort((x, y) => x - y);
+    const k = num(a[1]);
+    if (k < 0 || k > 1) throw err("#NUM!");
+    const i = k * (l.length - 1);
+    return l[Math.floor(i)] + (l[Math.ceil(i)] - l[Math.floor(i)]) * (i % 1);
+  },
+  QUARTILE: (a, env) => F.PERCENTILE([a[0], num(a[1]) / 4], env),
+  CORREL: (a) => {
+    const [x, y] = [all([a[0]]), all([a[1]])];
+    if (x.length !== y.length) throw err("#N/A");
+    const pairs = x.flatMap((v, i) => (typeof v === "number" && typeof y[i] === "number" ? [[v, y[i] as number]] : []));
+    const [p, q] = [mean(pairs.map((k) => k[0])), mean(pairs.map((k) => k[1]))];
+    const part = (i: number, m: number) => sum(pairs.map((k) => (k[i] - m) ** 2));
+    const d = Math.sqrt(part(0, p) * part(1, q));
+    if (!d) throw err("#DIV/0!");
+    return sum(pairs.map((k) => (k[0] - p) * (k[1] - q))) / d;
+  },
+  TRUNC: (a) => round(num(a[0]), num(a[1] ?? 0), "down"),
+  MROUND: (a) => step(num(a[0]), num(a[1]), Math.round),
+  QUOTIENT: (a) => {
+    if (!num(a[1])) throw err("#DIV/0!");
+    return Math.trunc(num(a[0]) / num(a[1]));
+  },
+  ISEVEN: (a) => Math.trunc(num(a[0])) % 2 === 0,
+  ISODD: (a) => Math.trunc(num(a[0])) % 2 !== 0,
+  GCD: (a) => numbers(a).reduce((x, y) => gcd(x, y), 0),
+  LCM: (a) => numbers(a).reduce((x, y) => (x && y ? Math.abs(x * y) / gcd(x, y) : 0), 1),
+  FACT: (a) => {
+    const n = Math.trunc(num(a[0]));
+    if (n < 0 || n > 170) throw err("#NUM!");
+    let r = 1;
+    for (let i = 2; i <= n; i++) r *= i;
+    return r;
+  },
+  SIN: (a) => Math.sin(num(a[0])),
+  COS: (a) => Math.cos(num(a[0])),
+  TAN: (a) => Math.tan(num(a[0])),
+  ATAN: (a) => Math.atan(num(a[0])),
+  DEGREES: (a) => (num(a[0]) * 180) / Math.PI,
+  RADIANS: (a) => (num(a[0]) * Math.PI) / 180,
+  SECOND: (a) => fromSerial(num(a[0])).getUTCSeconds(),
+  TIME: (a) => (num(a[0]) * 3600 + num(a[1]) * 60 + num(a[2] ?? 0)) / 86400,
+  DATEVALUE: (a) => Math.floor(num(str(a[0]))),
+  ISOWEEKNUM: (a) => {
+    const n = Math.floor(num(a[0]));
+    const thursday = n + 3 - ((fromSerial(n).getUTCDay() + 6) % 7);
+    const year = fromSerial(thursday).getUTCFullYear();
+    return Math.floor((thursday - toSerial(year, 1, 1)) / 7) + 1;
+  },
+  WORKDAY: (a) => {
+    let d = Math.floor(num(a[0]));
+    let n = Math.trunc(num(a[1]));
+    if (Math.abs(n) > 50_000) throw err("#NUM!");
+    const off = new Set(a[2] === undefined || a[2] === null ? [] : numbers([a[2]]).map(Math.floor));
+    const by = Math.sign(n);
+    while (n) {
+      d += by;
+      if (fromSerial(d).getUTCDay() % 6 && !off.has(d)) n -= by;
+    }
+    return d;
+  },
+  YEARFRAC: (a) => Math.abs(num(a[1]) - num(a[0])) / 365.25,
+  NPER: (a) => {
+    const [rate, pay, now, later] = [num(a[0]), num(a[1]), num(a[2]), num(a[3] ?? 0)];
+    if (!rate) return finite(-(now + later) / pay);
+    return finite(Math.log((pay - later * rate) / (pay + now * rate)) / Math.log(1 + rate));
+  },
+  SLN: (a) => finite((num(a[0]) - num(a[1])) / num(a[2])),
   ISBLANK: (a) => one(a[0]) === null,
   ISNUMBER: (a) => typeof one(a[0]) === "number",
   ISTEXT: (a) => typeof one(a[0]) === "string",
 };
+F["AVERAGE.IFS"] = F.AVERAGEIFS;
+F["VAR.S"] = F.VAR;
+F["VAR.P"] = F.VARP;
+F["STDEV.P"] = F.STDEVP;
+F["MODE.SNGL"] = F.MODE;
+F["PERCENTILE.INC"] = F.PERCENTILE;
+F["QUARTILE.INC"] = F.QUARTILE;
 F.STDEVS = F.STDEV;
 F["STDEV.S"] = F.STDEV;
 F["RANK.EQ"] = F.RANK;
 
+const gcd = (x: number, y: number): number => {
+  let [a, b] = [Math.abs(Math.trunc(x)), Math.abs(Math.trunc(y))];
+  while (b) [a, b] = [b, a % b];
+  return a;
+};
+function variance(l: number[], less: 0 | 1): number {
+  if (l.length <= less) throw err("#DIV/0!");
+  const m = mean(l);
+  return sum(l.map((x) => (x - m) ** 2)) / (l.length - less);
+}
 function mean(l: number[]): number {
   if (!l.length) throw err("#DIV/0!");
   return sum(l) / l.length;
@@ -693,7 +857,20 @@ function need2(i: number) {
   return i + 1;
 }
 
-export const FUNCTIONS = [...Object.keys(F), "IF", "IFS", "IFERROR", "ISERROR", "ROW", "COLUMN"].sort();
+export const FUNCTIONS = [
+  ...Object.keys(F),
+  "IF",
+  "IFS",
+  "IFERROR",
+  "IFNA",
+  "ISERROR",
+  "ISNA",
+  "ROW",
+  "COLUMN",
+  "ROWS",
+  "COLUMNS",
+  "SWITCH",
+].sort();
 
 function evaluate(n: Node, env: Env): Arg {
   switch (n.t) {
@@ -703,6 +880,12 @@ function evaluate(n: Node, env: Env): Arg {
       return -num(evaluate(n.a, env));
     case "pct":
       return num(evaluate(n.a, env)) / 100;
+    case "name": {
+      const ref = env.book.named?.(n.name);
+      const tree = ref ? parse(ref) : null;
+      if (tree?.t !== "ref") throw err("#NAME?");
+      return evaluate(tree, env);
+    }
     case "ref": {
       const sheet = n.sheet ?? env.sheet;
       const size = env.book.size(sheet);
@@ -739,7 +922,14 @@ function evaluate(n: Node, env: Env): Arg {
         for (let i = 0; i + 1 < n.args.length; i += 2) if (bool(arg(i))) return arg(i + 1);
         throw err("#N/A");
       }
-      if (n.name === "IFERROR" || n.name === "ISERROR") {
+      if (n.name === "SWITCH") {
+        const v = one(arg(0));
+        let i = 1;
+        for (; i + 1 < n.args.length; i += 2) if (compare(v, one(arg(i))) === 0) return arg(i + 1);
+        if (i < n.args.length) return arg(i);
+        throw err("#N/A");
+      }
+      if (["IFERROR", "ISERROR", "IFNA", "ISNA"].includes(n.name)) {
         let v: Arg;
         try {
           v = arg(0);
@@ -747,8 +937,13 @@ function evaluate(n: Node, env: Env): Arg {
           if (!isErr(e)) throw e;
           v = e;
         }
-        const bad = isErr(one(v));
-        return n.name === "ISERROR" ? bad : bad ? arg(1) : v;
+        const x = one(v);
+        const bad = isErr(x) && (!n.name.endsWith("NA") || x.code === "#N/A");
+        return n.name.startsWith("IS") ? bad : bad ? arg(1) : v;
+      }
+      if (n.name === "ROWS" || n.name === "COLUMNS") {
+        const m = arg(0);
+        return !isMatrix(m) ? 1 : n.name === "ROWS" ? m.length : (m[0]?.length ?? 0);
       }
       if (n.name === "ROW" || n.name === "COLUMN") {
         const ref = n.args[0];

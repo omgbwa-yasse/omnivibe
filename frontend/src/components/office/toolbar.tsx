@@ -38,6 +38,8 @@ export function Tool({
   );
 }
 
+export const FONTS = ["Arial", "Calibri", "Cambria", "Courier New", "Georgia", "Times New Roman", "Verdana"];
+
 export const Sep = () => <span className="mx-1 h-5 w-px shrink-0 bg-line" aria-hidden />;
 
 /** One row of tools; it scrolls sideways on narrow screens. */
@@ -102,7 +104,12 @@ export function Menu({
         onClick={() => {
           if (at) return setAt(null);
           const r = button.current!.getBoundingClientRect();
-          setAt({ left: Math.max(8, Math.min(r.left, window.innerWidth - 272)), top: r.bottom + 4 });
+          // Inside a zoomed part of the page, fixed positions are zoomed too.
+          const zoom = r.height / button.current!.offsetHeight || 1;
+          setAt({
+            left: Math.max(8, Math.min(r.left, window.innerWidth - 272)) / zoom,
+            top: (r.bottom + 4) / zoom,
+          });
         }}
         className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md px-1.5 text-sm hover:bg-gray-100 disabled:opacity-40 aria-expanded:bg-gray-100 dark:hover:bg-gray-800 dark:aria-expanded:bg-gray-800 pointer-coarse:h-11 pointer-coarse:min-w-11"
       >

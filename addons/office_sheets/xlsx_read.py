@@ -11,6 +11,7 @@ from openpyxl import load_workbook
 from openpyxl.styles.colors import COLOR_INDEX
 from openpyxl.worksheet.formula import ArrayFormula, DataTableFormula
 
+from . import rules
 from .book import (
     MAX_CELLS,
     MAX_COLS,
@@ -54,7 +55,7 @@ def _color(c, theme: list[str]) -> str | None:
     return "#" + "".join(f"{max(0, min(255, p)):02x}" for p in parts)
 
 
-def _style(cell, theme, normal: float) -> dict:
+def _style(cell, theme, normal: float, family: str) -> dict:
     out: dict = {}
     f = cell.font
     if f.b:
@@ -67,6 +68,8 @@ def _style(cell, theme, normal: float) -> dict:
         out["s"] = True
     if f.sz and abs(f.sz - normal) > 0.4:
         out["size"] = round(f.sz)
+    if f.name and f.name not in (family, "Calibri", "Arial"):
+        out["font"] = f.name[:60]
     color = _color(f.color, theme)
     if color and color != "#000000":
         out["color"] = color
@@ -81,9 +84,22 @@ def _style(cell, theme, normal: float) -> dict:
         out["align"] = "center"
     if a.wrap_text:
         out["wrap"] = True
+    if a.vertical in ("top", "bottom") and not (a.vertical == "top" and a.wrap_text):
+        out["va"] = a.vertical
+    if a.textRotation and a.textRotation != 255:         # 91 to 180: from 1 to 90 degrees downwards
+        out["rot"] = 90 - a.textRotation if a.textRotation > 90 else a.textRotation
     b = cell.border
-    if sum(bool(x and x.style) for x in (b.left, b.right, b.top, b.bottom)) >= 3:
-        out["border"] = True
+    sides = "".join(k for k, x in zip("trbl", (b.top, b.right, b.bottom, b.left), strict=True) if x and x.style)
+    if sides:
+        line = next(x for x in (b.top, b.right, b.bottom, b.left) if x and x.style)
+        out["border"] = True if len(sides) >= 3 else sides
+        if line.style in ("medium", "thick"):
+            out["bs"] = "thick"
+        elif "ash" in line.style:
+            out["bs"] = "dash"
+        ink = _color(line.color, theme)
+        if ink and ink != "#000000":
+            out["bc"] = ink
     if cell.number_format and cell.number_format != "General":
         out["fmt"] = "dd/mm/yyyy" if cell.number_format == "mm-dd-yy" else cell.number_format
     return out
@@ -99,13 +115,16 @@ def _value(v):
 
 def _charts(ws) -> list[dict]:
     kinds = {"barChart": "bar", "bar3DChart": "bar", "lineChart": "line", "areaChart": "area", "pieChart": "pie",
-             "doughnutChart": "pie"}
+             "doughnutChart": "donut", "scatterChart": "scatter"}
     out = []
     for ch in getattr(ws, "_charts", []):
         kind = kinds.get(ch.tagname)
+        if kind == "bar":
+            kind = "hbar" if ch.barDir == "bar" else "stack" if ch.grouping == "stacked" else "bar"
         refs = []
         for s in ch.ser:
-            for part in (s.val and s.val.numRef, s.cat and (s.cat.strRef or s.cat.numRef),
+            values, labels = (s.yVal, s.xVal) if kind == "scatter" else (s.val, s.cat)
+            for part in (values and values.numRef, labels and (labels.strRef or labels.numRef),
                          s.tx and getattr(s.tx, "strRef", None)):
                 if part and part.f:
                     sheet, _, area = part.f.rpartition("!")
@@ -139,6 +158,7 @@ def load(data: bytes, ctx) -> dict:
         values = load_workbook(io.BytesIO(data), data_only=True)
     theme = theme_of(book)
     normal = (book._fonts[0].sz if len(book._fonts) else None) or 11
+    family = (book._fonts[0].name if len(book._fonts) else None) or ""
     sheets, total = [], 0
     for ws in book.worksheets[:MAX_SHEETS]:
         known = values[ws.title]
@@ -162,9 +182,11 @@ def load(data: bytes, ctx) -> dict:
             elif v is not None and v != "":
                 out["v"] = _value(v)
             if cell.has_style:
-                style = _style(cell, theme, normal)
+                style = _style(cell, theme, normal, family)
                 if style:
                     out["s"] = style
+            if cell.comment is not None and (cell.comment.text or "").strip():
+                out["n"] = cell.comment.text.strip()[:2000]
             if not out:
                 continue
             if r > MAX_ROWS or c > MAX_COLS:
@@ -192,10 +214,52 @@ def load(data: bytes, ctx) -> dict:
             sheet["freeze"] = {"rows": int(m[2]) - 1, "cols": col_index(m[1])}
         if ws.auto_filter.ref and RANGE.match(ws.auto_filter.ref):
             sheet["filter"] = {"row": corners(ws.auto_filter.ref)[0] + 1, "hidden": {}}
+        filtered = corners(ws.auto_filter.ref) if "filter" in sheet else (0, 0, -1, 0)
+        rows = [r for r, d in ws.row_dimensions.items()
+                if d.hidden and not d.outlineLevel and r <= sheet["rows"] and not filtered[0] < r - 1 <= filtered[2]]
+        cols = [col_name(i - 1) for d in ws.column_dimensions.values() if d.hidden and not d.outlineLevel
+                for i in range(d.min or 0, min(d.max or 0, sheet["cols"]) + 1) if i]
+        if rows or cols:
+            sheet["hide"] = {"rows": sorted(rows), "cols": cols}
+        if groups := _groups(ws, sheet):
+            sheet["groups"] = groups
+        sheet |= rules.read(ws, lambda c: _color(c, theme))
+        if tab := _color(ws.sheet_properties.tabColor, theme):
+            sheet["color"] = tab
+        if ws.sheet_state != "visible":
+            sheet["hidden"] = True
+        if ws.sheet_view.showGridLines is False:
+            sheet["plain"] = True
         sheets.append(sheet)
     if not sheets:
         raise ValueError("no sheet")
-    return {"sheets": sheets}
+    names = {}
+    for name, d in book.defined_names.items():
+        where, _, zone = (d.attr_text or "").rpartition("!")
+        if where and not d.hidden and RANGE.match(bare := zone.replace("$", "")):
+            names[name] = f"{where}!{bare}"
+    return {"sheets": sheets, **({"names": names} if names else {})}
+
+
+def _groups(ws, sheet: dict) -> list[dict]:
+    """Outline levels → one group per run of rows or columns."""
+    rows = {r: (d.outlineLevel, d.hidden) for r, d in ws.row_dimensions.items() if d.outlineLevel}
+    cols = {i: (d.outlineLevel, d.hidden) for d in ws.column_dimensions.values() if d.outlineLevel
+            for i in range(d.min or 0, min(d.max or 0, sheet["cols"]) + 1)}
+    out: list[dict] = []
+    for axis, levels in (("r", rows), ("c", cols)):
+        for depth in range(1, 1 + max((v[0] for v in levels.values()), default=0)):
+            run: list[int] = []
+            for i in [*sorted(k for k, v in levels.items() if v[0] >= depth), None]:
+                if run and i != run[-1] + 1:
+                    a, b = run[0], run[-1]
+                    out.append({"id": f"g{len(out)}", "axis": axis,
+                                "range": f"A{a}:A{b}" if axis == "r" else f"{col_name(a - 1)}1:{col_name(b - 1)}1",
+                                "closed": all(levels[k][1] for k in run)})
+                    run = []
+                if i is not None:
+                    run.append(i)
+    return out[:200]
 
 
 def load_csv(data: bytes, ctx) -> dict:

@@ -85,6 +85,7 @@ export function PublicView({ doc, token }: { doc: PublicDoc; token: string }) {
           ) : live ? (
             <RichEditor
               docId={0}
+              entity={0}
               live={live}
               canEdit={false}
               paged={doc.kind === "word"}

@@ -15,6 +15,9 @@ La présence et les curseurs passent par le cache Django. Avec plusieurs process
 ## Départ d'une personne
 Dans `/office`, **Transférer** donne ses documents à une autre personne. Les partages restent en place. Vous n'accédez pas au contenu.
 
+## Rappels des notes
+La tâche planifiée `office_reminders` envoie les rappels toutes les 5 minutes. Sans planificateur en service, aucun rappel ne part.
+
 ## Stockage
 Les fichiers suivent l'espace de stockage choisi pour l'application (serveur, NAS) et ses copies de sécurité.
 

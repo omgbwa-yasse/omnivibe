@@ -2,6 +2,7 @@
 
 import {
   AlignCenter,
+  AlignVerticalJustifyCenter,
   AlignLeft,
   AlignRight,
   ArrowDownAZ,
@@ -11,12 +12,17 @@ import {
   ChartColumn,
   ChevronDown,
   Eraser,
+  ExternalLink,
   Grid2x2,
   Italic,
+  Link2,
   ListFilter,
+  MessageSquareText,
   PaintBucket,
+  Paintbrush,
   Plus,
   Redo2,
+  RotateCw,
   Search,
   Sigma,
   Snowflake,
@@ -36,14 +42,19 @@ import { useT } from "@/i18n/client";
 import { colorOf, type Live } from "../live";
 import { printHtml } from "../print";
 import { fill } from "../text";
-import { Colors, Menu, MenuItem, Sep, Tool, Toolbar } from "../toolbar";
+import { Colors, FONTS, Menu, MenuItem, Sep, Tool, Toolbar } from "../toolbar";
 import type { Comment, EditorHandle } from "../types";
 import { a1, colName, inside, norm, parseRange, rangeName, refsOf, type Range } from "./address";
 import { editText } from "./edit-text";
-import { formatValue } from "./format";
-import { FRENCH, FUNCTIONS, toCanonical } from "./formula";
+import { formatValue, nowSerial } from "./format";
+import { FormulaError, FRENCH, FUNCTIONS, toCanonical, type Value } from "./formula";
+import { SheetDialogs, writePivot, type SheetAsk } from "./dialogs";
 import { cellCss, Grid, type Cell, type Outline } from "./grid";
+import { SheetMenus } from "./menus";
 import { chartOf, Workbook, type CellData, type Sheet, type Style } from "./model";
+import { moreWords } from "./more-words";
+import { at as ruleAt, choicesOf, look, valid } from "./rules";
+import { linkOf, pivotTable, trimSpaces } from "./tools";
 import {
   bookText,
   decimals,
@@ -66,7 +77,14 @@ type Anchor = { s: string; r: string; c: string };
 const REFS = ["#7c3aed", "#0f766e", "#c2410c", "#be185d", "#15803d"];
 const LOCAL = Object.fromEntries(Object.entries(FRENCH).map(([fr, en]) => [en, fr]));
 /** Cells copied here, recognised at the next paste by their text. */
-let clip: { text: string; r: number; c: number; cells: (CellData | null)[][]; cut: boolean } | null = null;
+let clip: {
+  text: string;
+  r: number;
+  c: number;
+  cells: (CellData | null)[][];
+  values: Value[][];
+  cut: boolean;
+} | null = null;
 
 export function SheetEditor({
   live,
@@ -83,6 +101,7 @@ export function SheetEditor({
 }) {
   const { locale } = useT();
   const w = sheetWords(locale);
+  const x9 = moreWords(locale);
   const [book] = useState(() => new Workbook(live.doc));
   useEffect(() => book.attach(), [book]);
   const version = useSyncExternalStore(
@@ -96,11 +115,27 @@ export function SheetEditor({
   const [menu, setMenu] = useState<{ left: number; top: number } | null>(null);
   const [filter, setFilter] = useState<{ c: number; left: number; top: number } | null>(null);
   const [finding, setFinding] = useState(false);
+  const [ask, setAsk] = useState<SheetAsk | null>(null);
+  const [say, setSay] = useState("");
+  const [zoom, setZoom] = useState(100);
+  const [formulas, setFormulas] = useState(false);
+  const [brush, setBrush] = useState<Style | null>(null);
+  const [choose, setChoose] = useState<{ at: Cell; left: number; top: number } | null>(null);
+  const plain = useRef(false);
+  useEffect(() => {
+    if (!say) return;
+    const timer = setTimeout(() => setSay(""), 6000);
+    return () => clearTimeout(timer);
+  }, [say]);
+  useEffect(() => {
+    book.onRefused = () => setSay(x9.refused);
+    return () => void (book.onRefused = null);
+  }, [book, x9.refused]);
   const input = useRef<HTMLTextAreaElement>(null);
   const bar = useRef<HTMLInputElement>(null);
 
   const sheets = book.all();
-  const sheet = book.byId(current) ?? sheets[0];
+  const sheet = book.byId(current) ?? sheets.find((s) => !s.hidden) ?? sheets[0];
   const sel = picked[sheet.id];
   const a = (sel && sheet.place(sel.a.r, sel.a.c)) ?? { r: 0, c: 0 };
   const b = (sel && sheet.place(sel.b.r, sel.b.c)) ?? a;
@@ -153,16 +188,24 @@ export function SheetEditor({
   /* ── Editing one cell ── */
   function startEdit(text: string | null) {
     if (!canEdit) return;
+    if (book.lockOf(sheet, r, c)) return setSay(x9.refused);
     const from = editText(cell, locale);
     setEdit({ at: idsOf(a), sheet: sheet.id, text: text ?? from, quick: text !== null, ref: null, from });
   }
+  const tabbed = useRef<{ r: number; c: number; from: number } | null>(null);
   function commit(): void {
     if (!edit) return;
     const s = book.byId(edit.sheet);
     const at = s?.place(edit.at.r, edit.at.c);
     setEdit(null);
     if (!s || !at || edit.text === edit.from) return;
+    const rule = ruleAt(s.rules.dv, at.r, at.c);
+    const before = s.cell(at.r, at.c);
     book.type(s, at.r, at.c, closeParens(edit.text), locale);
+    if (rule?.strict && !valid(book, s, rule, book.value(s, at.r, at.c))) {
+      book.write(s, at.r, at.c, before ?? { n: undefined });
+      return setSay(rule.help || x9.invalid);
+    }
     fitRow(s, at.r);
   }
   /** A row with wrapped texts grows to show them. */
@@ -206,7 +249,13 @@ export function SheetEditor({
 
   /* ── Moves ── */
   const step = (from: number, by: number, axis: "r" | "c"): number => {
-    if (axis === "c") return Math.max(0, Math.min(sheet.cols.length - 1, from + by));
+    if (axis === "c") {
+      const cols = sheet.colOff.size
+        ? sheet.cols.flatMap((_, i) => (sheet.colOff.has(i) ? [] : [i]))
+        : sheet.cols.map((_, i) => i);
+      const k = Math.max(0, cols.indexOf(from));
+      return cols[Math.max(0, Math.min(cols.length - 1, k + by))];
+    }
     const k = visible.indexOf(from);
     return visible[Math.max(0, Math.min(visible.length - 1, (k < 0 ? 0 : k) + by))];
   };
@@ -234,8 +283,17 @@ export function SheetEditor({
   }
   /** After Enter or Tab: next cell, inside the selection when there is one. */
   function advance(by: 1 | -1, axis: "r" | "c") {
-    if (single || sheet.mergeList().some((m) => rangeName(m) === rangeName(range)))
+    if (single || sheet.mergeList().some((m) => rangeName(m) === rangeName(range))) {
+      // A row typed with Tab: Enter comes back under its first cell.
+      const from = tabbed.current?.r === a.r && tabbed.current.c === a.c ? tabbed.current.from : a.c;
+      tabbed.current = null;
+      if (axis === "r" && by > 0 && from !== a.c) {
+        const to = { r: step(a.r, 1, "r"), c: from };
+        return select(to, to);
+      }
+      if (axis === "c") tabbed.current = { r: a.r, c: step(a.c, by, "c"), from };
       return go(by, axis, { shiftKey: false });
+    }
     const [h, wide] = [range.r2 - range.r1 + 1, range.c2 - range.c1 + 1];
     const i = axis === "r" ? (c - range.c1) * h + (r - range.r1) : (r - range.r1) * wide + (c - range.c1);
     const n = (i + by + h * wide) % (h * wide);
@@ -286,8 +344,16 @@ export function SheetEditor({
     if (arrows[k]) go(...arrows[k], { shiftKey: e.shiftKey, ctrl });
     else if (k === "Tab") advance(e.shiftKey ? -1 : 1, "c");
     else if (k === "Enter") advance(e.shiftKey ? -1 : 1, "r");
+    else if (k === "F2" && e.shiftKey && canEdit) setAsk("note");
     else if (k === "F2") startEdit(null);
-    else if (k === "PageDown" || k === "PageUp") go(k === "PageDown" ? 20 : -20, "r", e);
+    else if (k === " " && canEdit && ruleAt(sheet.rules.dv, r, c)?.kind === "check") toggleCheck();
+    else if (ctrl && canEdit && low === "k") setAsk("link");
+    else if (ctrl && canEdit && k === ";") book.type(sheet, r, c, dayText(locale), locale);
+    else if (ctrl && canEdit && low === "r" && range.c2 > range.c1) book.fill(sheet, { ...range, c2: range.c1 }, range);
+    else if (ctrl && e.shiftKey && low === "v") {
+      plain.current = true;
+      return;
+    } else if (k === "PageDown" || k === "PageUp") go(k === "PageDown" ? 20 : -20, "r", e);
     else if (k === "Home" || k === "End") {
       const used = sheet.used();
       const to =
@@ -332,13 +398,17 @@ export function SheetEditor({
         .join("\n");
       e.clipboardData.setData("text/plain", text);
       const cells = rows.map((i) => book.copyCells(sheet, { ...x, r1: i, r2: i })[0]);
-      clip = { text, r: x.r1, c: x.c1, cells, cut: kind === "cut" };
+      const values = rows.map((i) => Array.from({ length: x.c2 - x.c1 + 1 }, (_, k) => book.value(sheet, i, x.c1 + k)));
+      clip = { text, r: x.r1, c: x.c1, cells, values, cut: kind === "cut" };
       if (kind === "cut" && canEdit) book.clear(sheet, x);
       return;
     }
     if (!canEdit) return;
     const text = e.clipboardData.getData("text/plain").replace(/\r\n?/g, "\n");
     if (!text) return;
+    const bare = plain.current;
+    plain.current = false;
+    if (bare && clip && clip.text === text.replace(/\n$/, "")) return pasteSpecial("values");
     if (clip && clip.text === text.replace(/\n$/, "") && clip.cells.length) {
       // Cut cells keep the cells their formulas read; copied ones follow their new place.
       book.pasteCells(
@@ -364,6 +434,72 @@ export function SheetEditor({
   }
 
   /* ── Commands ── */
+  const toggleCheck = (at: Cell = a) => {
+    const x = sheet.cell(at.r, at.c);
+    book.write(sheet, at.r, at.c, { ...x, f: undefined, v: book.value(sheet, at.r, at.c) !== true });
+  };
+  /** Values without their formulas, formatting alone, or rows and columns exchanged. */
+  function pasteSpecial(what: "values" | "format" | "transposed") {
+    if (!clip) return setSay(x9.pasteNothing);
+    const { cells, values } = clip;
+    const [h, wide] = [cells.length, cells[0].length];
+    const turn = what === "transposed";
+    book.change(() => {
+      book.addTo(sheet, range.r1 + (turn ? wide : h), range.c1 + (turn ? h : wide));
+      cells.forEach((row, i) =>
+        row.forEach((x, j) => {
+          const [p, q] = turn ? [range.r1 + j, range.c1 + i] : [range.r1 + i, range.c1 + j];
+          const v = values[i][j];
+          const own = sheet.cell(p, q);
+          const value = v instanceof FormulaError ? v.code : v;
+          book.write(
+            sheet,
+            p,
+            q,
+            what === "format"
+              ? { ...own, s: x?.s }
+              : { v: value, s: turn ? x?.s : { ...own?.s, fmt: own?.s?.fmt ?? x?.s?.fmt } },
+          );
+        }),
+      );
+    });
+    select(
+      { r: range.r1, c: range.c1 },
+      { r: range.r1 + (turn ? wide : h) - 1, c: range.c1 + (turn ? h : wide) - 1 },
+      book.byId(sheet.id),
+    );
+  }
+  const visibleSheets = sheets.filter((s) => !s.hidden || s === sheet);
+  const table = single ? tableAround(book, sheet, r, c) : range;
+  const link = linkOf(book, sheet, r, c);
+  const follow = (at: Cell) => {
+    const url = linkOf(book, sheet, at.r, at.c);
+    if (url) window.open(url, "_blank", "noopener,noreferrer");
+    return !!url;
+  };
+  // The copied look goes on the next cells picked with the mouse.
+  const brushRef = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    brushRef.current = () => {
+      if (!brush) return;
+      book.change(() => {
+        for (let i = range.r1; i <= Math.min(range.r2, sheet.rows.length - 1); i++)
+          for (let j = range.c1; j <= range.c2; j++) book.write(sheet, i, j, { ...sheet.cell(i, j), s: brush });
+      });
+      setBrush(null);
+    };
+  });
+  useEffect(() => {
+    if (!brush) return;
+    const put = () => setTimeout(() => brushRef.current());
+    const stop = (e: KeyboardEvent) => e.key === "Escape" && setBrush(null);
+    window.addEventListener("pointerup", put);
+    window.addEventListener("keydown", stop);
+    return () => {
+      window.removeEventListener("pointerup", put);
+      window.removeEventListener("keydown", stop);
+    };
+  }, [brush]);
   const css = (patch: Style) => {
     book.style(sheet, range, patch);
     if (patch.wrap || patch.size) for (let i = range.r1; i <= Math.min(range.r2, range.r1 + 200); i++) fitRow(sheet, i);
@@ -371,7 +507,7 @@ export function SheetEditor({
   function sort(down: boolean, by = c, x = single ? tableAround(book, sheet, r, c) : range) {
     const head = sheet.filter ? sheet.rows.indexOf(sheet.filter.row) : -1;
     const skip = head >= x.r1 && head < x.r2 ? head - x.r1 + 1 : hasHeader(book, sheet, x) ? 1 : 0;
-    book.sort(sheet, { ...x, r1: x.r1 + skip }, by, down);
+    book.sort(sheet, { ...x, r1: x.r1 + skip }, [{ c: by, down }]);
   }
   function toggleFilter() {
     if (sheet.filter) return book.set(sheet, "filter", null);
@@ -467,8 +603,10 @@ export function SheetEditor({
   const mine = idsOf(a);
   useEffect(() => {
     if (live.awareness.getLocalState()?.user)
+      book.me = String((live.awareness.getLocalState()?.user as { name?: string })?.name ?? "");
+    if (live.awareness.getLocalState()?.user)
       live.awareness.setLocalStateField("sheet", { s: sheet.id, r: mine.r, c: mine.c });
-  }, [live, sheet.id, mine.r, mine.c]);
+  }, [live, book, sheet.id, mine.r, mine.c]);
   const outlines: Outline[] = peers.flatMap((p) => {
     const at = p.at.s === sheet.id ? sheet.place(p.at.r, p.at.c) : null;
     return at
@@ -571,13 +709,32 @@ export function SheetEditor({
         const v = book.value(sheet, i, j);
         if (typeof v === "number") out.push(v);
       }
-    return out.length ? { n: out.length, sum: out.reduce((p, q) => p + q, 0) } : null;
+    return out.length
+      ? {
+          n: out.length,
+          sum: out.reduce((p, q) => p + q, 0),
+          min: out.reduce((p, q) => Math.min(p, q)),
+          max: out.reduce((p, q) => Math.max(p, q)),
+        }
+      : null;
   }, [book, sheet, version, single, range.r1, range.r2, range.c1, range.c2]);
 
   const rowCount = range.r2 - range.r1 + 1;
   const colCount = range.c2 - range.c1 + 1;
   const cellItems = (close: () => void) => {
     const run = (fn: () => void) => () => (close(), fn());
+    const near = (set: Set<number>, from: number, to: number) => {
+      for (let i = from - 1; i <= to + 1; i++) if (set.has(i)) return true;
+      return false;
+    };
+    const group = (axis: "r" | "c") => {
+      const z = axis === "r" ? { ...range, c1: 0, c2: 0 } : { ...range, r1: 0, r2: 0 };
+      book.rule(sheet, "groups", { id: Math.random().toString(36).slice(2, 9), axis, range: rangeName(z) });
+    };
+    const groups = sheet.rules.groups.filter((g) => {
+      const z = parseRange(g.range);
+      return z && (g.axis === "r" ? z.r1 <= range.r2 && z.r2 >= range.r1 : z.c1 <= range.c2 && z.c2 >= range.c1);
+    });
     const frozen = sheet.freeze.rows + sheet.freeze.cols > 0;
     return (
       <>
@@ -603,6 +760,37 @@ export function SheetEditor({
           )}
         >
           {frozen ? w.unfreeze : w.freeze}
+        </MenuItem>
+        <span className="my-1 border-t border-line" />
+        <MenuItem onClick={run(() => book.setHidden(sheet, "r", range.r1, range.r2, true))}>{x9.hideRows}</MenuItem>
+        <MenuItem onClick={run(() => book.setHidden(sheet, "c", range.c1, range.c2, true))}>{x9.hideCols}</MenuItem>
+        {near(sheet.rowOff, range.r1, range.r2) && (
+          <MenuItem onClick={run(() => book.setHidden(sheet, "r", range.r1, range.r2, false))}>{x9.showRows}</MenuItem>
+        )}
+        {near(sheet.colOff, range.c1, range.c2) && (
+          <MenuItem onClick={run(() => book.setHidden(sheet, "c", range.c1, range.c2, false))}>{x9.showCols}</MenuItem>
+        )}
+        <MenuItem onClick={run(() => group("r"))}>{x9.groupRows}</MenuItem>
+        <MenuItem onClick={run(() => group("c"))}>{x9.groupCols}</MenuItem>
+        {groups.length > 0 && (
+          <MenuItem
+            onClick={run(() =>
+              book.set(
+                sheet,
+                "groups",
+                sheet.rules.groups.filter((g) => !groups.includes(g)),
+              ),
+            )}
+          >
+            {x9.ungroup}
+          </MenuItem>
+        )}
+        <span className="my-1 border-t border-line" />
+        <MenuItem icon={MessageSquareText} onClick={run(() => setAsk("note"))}>
+          {x9.note}
+        </MenuItem>
+        <MenuItem icon={Link2} onClick={run(() => setAsk("link"))}>
+          {x9.link}
         </MenuItem>
         <span className="my-1 border-t border-line" />
         <MenuItem icon={Eraser} onClick={run(() => book.clear(sheet, range))}>
@@ -644,14 +832,53 @@ export function SheetEditor({
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <SheetMenus
+        book={book}
+        sheet={sheet}
+        range={range}
+        table={table}
+        canEdit={canEdit}
+        x={x9}
+        w={w}
+        view={{ zoom, formulas }}
+        setView={(v) => (v.zoom && setZoom(v.zoom), v.formulas !== undefined && setFormulas(v.formulas))}
+        onAsk={setAsk}
+        onChart={addChart}
+        onSort={sort}
+        onFilter={toggleFilter}
+        onPaste={pasteSpecial}
+        onStamp={(what) => book.type(sheet, r, c, what === "today" ? dayText(locale) : stampText(locale), locale)}
+        onCheck={() =>
+          book.rule(sheet, "dv", { id: Math.random().toString(36).slice(2, 9), range: rangeName(range), kind: "check" })
+        }
+        onTrim={() => setSay(fill(x9.trimDone, { n: trimSpaces(book, sheet, table) }))}
+        onRefresh={() => {
+          const out = sheet.pivot && pivotTable(book, sheet.pivot, locale, x9.total);
+          if (out) writePivot(book, sheet, sheet.pivot!, out);
+          else setSay(x9.pivotGone);
+        }}
+        onFit={() => {
+          for (let i = range.c1; i <= Math.min(range.c2, range.c1 + 100); i++) fitColumn(i);
+        }}
+        onShowSheet={(s) => (book.set(s, "hidden", null), setCurrent(s.id))}
+      />
       {canEdit && (
         <Toolbar label={w.tools}>
           <Tool icon={Undo2} label={w.undo} onClick={() => book.undo?.undo()} />
           <Tool icon={Redo2} label={w.redo} onClick={() => book.undo?.redo()} />
+          <Tool
+            icon={Paintbrush}
+            label={x9.paint}
+            active={!!brush}
+            onClick={() => setBrush(brush ? null : { ...cell?.s })}
+          />
           <Sep />
+          <Tool label={w.percent} active={style.fmt === "0%"} onClick={() => css({ fmt: "0%" })}>
+            %
+          </Tool>
           <Menu label={w.format} text={formats.find(([k]) => FORMATS[k] === style.fmt)?.[1] ?? "123"}>
-            {(close) =>
-              formats.map(([k, label]) => (
+            {(close) => [
+              ...formats.map(([k, label]) => (
                 <MenuItem key={k} active={FORMATS[k] === style.fmt} onClick={() => (close(), css({ fmt: FORMATS[k] }))}>
                   <span className="flex justify-between gap-3">
                     {label}
@@ -666,8 +893,11 @@ export function SheetEditor({
                     </span>
                   </span>
                 </MenuItem>
-              ))
-            }
+              )),
+              <MenuItem key="custom" onClick={() => (close(), setAsk("format"))}>
+                {x9.customFormat}
+              </MenuItem>,
+            ]}
           </Menu>
           <Tool label={w.less} onClick={() => css({ fmt: decimals(style.fmt, -1) })}>
             ,0
@@ -680,6 +910,21 @@ export function SheetEditor({
           <Tool icon={Italic} label={w.italic} active={!!style.i} onClick={() => css({ i: !style.i })} />
           <Tool icon={Underline} label={w.underline} active={!!style.u} onClick={() => css({ u: !style.u })} />
           <Tool icon={Strikethrough} label={w.strike} active={!!style.s} onClick={() => css({ s: !style.s })} />
+          <Menu
+            label={x9.font}
+            text={<span className="max-w-20 truncate">{style.font?.split(",")[0].replace(/"/g, "") ?? x9.font}</span>}
+          >
+            {(close) => [
+              <MenuItem key="none" active={!style.font} onClick={() => (close(), css({ font: undefined }))}>
+                {w.general}
+              </MenuItem>,
+              ...FONTS.map((f) => (
+                <MenuItem key={f} active={style.font === f} onClick={() => (close(), css({ font: f }))}>
+                  <span style={{ fontFamily: f }}>{f.split(",")[0].replace(/"/g, "")}</span>
+                </MenuItem>
+              )),
+            ]}
+          </Menu>
           <Menu label={w.size} text={style.size ?? 10}>
             {(close) =>
               [8, 9, 10, 11, 12, 14, 18, 24, 36].map((n) => (
@@ -703,12 +948,49 @@ export function SheetEditor({
               <Colors value={style.bg} none={w.none} onPick={(v) => (close(), css({ bg: v ?? undefined }))} />
             )}
           </Menu>
-          <Tool
-            icon={Grid2x2}
-            label={w.border}
-            active={!!style.border}
-            onClick={() => css({ border: !style.border })}
-          />
+          <Menu icon={Grid2x2} label={x9.borders}>
+            {(close) => {
+              const line = { bc: style.bc, bs: style.bs };
+              return (
+                <>
+                  {(
+                    [
+                      ["all", x9.bAll],
+                      ["outer", x9.bOuter],
+                      ["top", x9.bTop],
+                      ["bottom", x9.bBottom],
+                      ["none", x9.bNone],
+                    ] as const
+                  ).map(([k, label]) => (
+                    <MenuItem key={k} onClick={() => (close(), book.border(sheet, range, k, line))}>
+                      {label}
+                    </MenuItem>
+                  ))}
+                  <span className="my-1 border-t border-line" />
+                  <MenuItem
+                    active={style.bs === "thick"}
+                    disabled={!style.border}
+                    onClick={() => (close(), css({ bs: style.bs === "thick" ? undefined : "thick" }))}
+                  >
+                    {x9.bThick}
+                  </MenuItem>
+                  <MenuItem
+                    active={style.bs === "dash"}
+                    disabled={!style.border}
+                    onClick={() => (close(), css({ bs: style.bs === "dash" ? undefined : "dash" }))}
+                  >
+                    {x9.bDash}
+                  </MenuItem>
+                  {style.border && (
+                    <>
+                      <p className="px-2 pt-2 text-xs text-muted">{x9.bColor}</p>
+                      <Colors value={style.bc} none={w.none} onPick={(v) => (close(), css({ bc: v ?? undefined }))} />
+                    </>
+                  )}
+                </>
+              );
+            }}
+          </Menu>
           <Sep />
           <Tool
             icon={AlignLeft}
@@ -728,6 +1010,46 @@ export function SheetEditor({
             active={style.align === "right"}
             onClick={() => css({ align: style.align === "right" ? undefined : "right" })}
           />
+          <Menu icon={AlignVerticalJustifyCenter} label={x9.valign}>
+            {(close) =>
+              (
+                [
+                  ["top", x9.topA],
+                  ["middle", x9.middleA],
+                  ["bottom", x9.bottomA],
+                ] as const
+              ).map(([k, label]) => (
+                <MenuItem key={k} active={style.va === k} onClick={() => (close(), css({ va: k }))}>
+                  {label}
+                </MenuItem>
+              ))
+            }
+          </Menu>
+          <Menu icon={RotateCw} label={x9.rotate}>
+            {(close) =>
+              (
+                [
+                  [0, x9.noRotate],
+                  [45, x9.up45],
+                  [-45, x9.down45],
+                  [90, x9.up90],
+                  [-90, x9.down90],
+                ] as const
+              ).map(([k, label]) => (
+                <MenuItem
+                  key={k}
+                  active={(style.rot ?? 0) === k}
+                  onClick={() => {
+                    close();
+                    css({ rot: k || undefined });
+                    if (k && sheet.height(range.r1) < 60) book.resize(sheet, "r", range.r1, 80);
+                  }}
+                >
+                  {label}
+                </MenuItem>
+              ))
+            }
+          </Menu>
           <Tool icon={WrapText} label={w.wrap} active={!!style.wrap} onClick={() => css({ wrap: !style.wrap })} />
           <Tool
             icon={TableCellsMerge}
@@ -738,8 +1060,8 @@ export function SheetEditor({
           <Tool icon={Eraser} label={w.clearStyle} onClick={() => book.style(sheet, range, null)} />
           <Sep />
           <Menu icon={Sigma} label={w.functions}>
-            {(close) =>
-              (
+            {(close) => [
+              ...(
                 [
                   ["SUM", w.sum],
                   ["AVERAGE", w.average],
@@ -751,11 +1073,16 @@ export function SheetEditor({
                 <MenuItem key={fn} onClick={() => (close(), quickSum(fn))}>
                   {label}
                 </MenuItem>
-              ))
-            }
+              )),
+              <MenuItem key="all" onClick={() => (close(), setAsk("functions"))}>
+                {x9.allFunctions}…
+              </MenuItem>,
+            ]}
           </Menu>
           <Tool icon={ListFilter} label={w.filter} active={!!sheet.filter} onClick={toggleFilter} />
           <Tool icon={ChartColumn} label={w.chart} onClick={addChart} />
+          <Tool icon={Link2} label={x9.link} onClick={() => setAsk("link")} />
+          <Tool icon={MessageSquareText} label={x9.note} active={!!cell?.n} onClick={() => setAsk("note")} />
           <Menu icon={TableProperties} label={w.cells}>
             {cellItems}
           </Menu>
@@ -795,7 +1122,24 @@ export function SheetEditor({
           }}
           className="h-8 min-w-0 flex-1 rounded-md border border-line bg-surface px-2 text-sm"
         />
+        {link && (
+          <a
+            href={link}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={link}
+            className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-sm text-brand hover:underline"
+          >
+            <ExternalLink className="size-4" aria-hidden />
+            {x9.openLink}
+          </a>
+        )}
       </div>
+      {say && (
+        <p role="status" className="border-b border-line bg-warning-subtle px-3 py-1.5 text-sm text-warning-text">
+          {say}
+        </p>
+      )}
       {finding && (
         <FindBar
           book={book}
@@ -850,6 +1194,12 @@ export function SheetEditor({
           onOpenComment={onOpenComment}
           onFit={fitColumn}
           onAddRows={() => book.addRows(sheet, 200)}
+          formulas={formulas}
+          zoom={zoom / 100}
+          onChoose={(at, kind, box) =>
+            kind === "check" ? toggleCheck(at) : setChoose({ at, left: box.left, top: box.bottom + 2 })
+          }
+          onLink={follow}
         />
         {edit && suggestions.length > 0 && (
           <ul
@@ -876,6 +1226,42 @@ export function SheetEditor({
           {cellItems(() => setMenu(null))}
         </Popup>
       )}
+      {choose && (
+        <Popup left={choose.left} top={choose.top} onClose={() => setChoose(null)}>
+          {["", ...choicesOf(book, sheet, ruleAt(sheet.rules.dv, choose.at.r, choose.at.c) ?? CHOICES)].map((v) => (
+            <MenuItem
+              key={v}
+              active={!!v && String(book.value(sheet, choose.at.r, choose.at.c) ?? "") === v}
+              onClick={() => {
+                book.type(sheet, choose.at.r, choose.at.c, v, locale);
+                setChoose(null);
+              }}
+            >
+              {v || w.emptyValue}
+            </MenuItem>
+          ))}
+        </Popup>
+      )}
+      {ask && (
+        <SheetDialogs
+          key={ask}
+          ask={ask}
+          book={book}
+          sheet={sheet}
+          range={ask === "sort" || ask === "dupes" ? table : range}
+          sources={{ table, r, c }}
+          locale={locale}
+          x={x9}
+          onClose={() => setAsk(null)}
+          onSay={setSay}
+          onWrite={(text) => book.type(sheet, r, c, text, locale)}
+          onFunction={(name) => {
+            startEdit(`=${name}(`);
+            setTimeout(() => input.current?.focus({ preventScroll: true }), 50);
+          }}
+          onCreated={setCurrent}
+        />
+      )}
       {filter && (
         <Popup left={filter.left} top={filter.top} onClose={() => setFilter(null)}>
           <FilterMenu
@@ -894,9 +1280,10 @@ export function SheetEditor({
       )}
       <footer className="flex items-center gap-1 overflow-x-auto border-t border-line bg-surface px-2 py-1 text-sm">
         <div role="tablist" aria-label={w.sheets} className="flex items-center gap-1">
-          {sheets.map((s) => (
+          {visibleSheets.map((s) => (
             <span
               key={s.id}
+              style={s.color ? { boxShadow: `inset 0 -3px 0 ${s.color}` } : undefined}
               className={`flex items-center rounded-md ${s === sheet ? "bg-brand-subtle font-medium text-brand" : ""}`}
             >
               <button
@@ -928,6 +1315,24 @@ export function SheetEditor({
                         <button className="btn-secondary">{w.rename}</button>
                       </form>
                       <MenuItem onClick={() => (close(), setCurrent(book.duplicate(s)))}>{w.duplicate}</MenuItem>
+                      <MenuItem disabled={sheets[0] === s} onClick={() => (close(), book.shift(s, -1))}>
+                        {x9.moveLeft}
+                      </MenuItem>
+                      <MenuItem disabled={sheets.at(-1) === s} onClick={() => (close(), book.shift(s, 1))}>
+                        {x9.moveRight}
+                      </MenuItem>
+                      <MenuItem
+                        disabled={sheets.filter((q) => !q.hidden).length < 2}
+                        onClick={() => {
+                          close();
+                          book.set(s, "hidden", true);
+                          setCurrent(sheets.find((q) => !q.hidden && q !== s)!.id);
+                        }}
+                      >
+                        {x9.hideSheet}
+                      </MenuItem>
+                      <p className="px-2 pt-2 text-xs text-muted">{x9.tabColor}</p>
+                      <Colors value={s.color} none={w.none} onPick={(v) => (close(), book.set(s, "color", v))} />
                       <MenuItem
                         danger
                         disabled={sheets.length < 2}
@@ -955,7 +1360,9 @@ export function SheetEditor({
         {numbers && (
           <p className="ms-auto shrink-0 ps-4 text-xs text-muted tabular-nums" role="status">
             {w.sum} {formatValue(numbers.sum, style.fmt ?? "#,##0.##", locale)} · {w.average}{" "}
-            {formatValue(numbers.sum / numbers.n, style.fmt ?? "#,##0.##", locale)} · {w.count} {numbers.n}
+            {formatValue(numbers.sum / numbers.n, style.fmt ?? "#,##0.##", locale)} · {w.count} {numbers.n} · {w.min}{" "}
+            {formatValue(numbers.min, style.fmt ?? "#,##0.##", locale)} · {w.max}{" "}
+            {formatValue(numbers.max, style.fmt ?? "#,##0.##", locale)}
           </p>
         )}
       </footer>
@@ -963,6 +1370,9 @@ export function SheetEditor({
   );
 }
 
+const CHOICES = { id: "", range: "A1", kind: "list" as const, list: [] };
+const dayText = (locale: string) => formatValue(Math.floor(nowSerial()), "dd/mm/yyyy", locale);
+const stampText = (locale: string) => formatValue(nowSerial(), "dd/mm/yyyy hh:mm", locale);
 const closeParens = (t: string) => {
   if (!t.startsWith("=")) return t;
   const bare = t.replace(/"(?:[^"]|"")*"/g, "");
@@ -1179,6 +1589,7 @@ function printSheet(book: Workbook, s: Sheet, locale: string) {
   for (const r of visibleRows(book, s, locale).filter((i) => i < rows)) {
     const tr = table.insertRow();
     for (let c = 0; c < cols; c++) {
+      if (s.colOff.has(c)) continue;
       const m = merges.find((x) => inside(x, r, c));
       if (m && (m.r1 !== r || m.c1 !== c)) continue;
       const td = tr.insertCell();
@@ -1191,7 +1602,7 @@ function printSheet(book: Workbook, s: Sheet, locale: string) {
       Object.assign(td.style, {
         border: "1px solid #b4bdcb",
         padding: "2pt 5pt",
-        ...cellCss(s.cell(r, c)?.s, typeof v === "number"),
+        ...cellCss(look(book, s, r, c), typeof v === "number"),
       });
       td.style.minWidth = `${Math.round(s.width(c) * 0.6)}px`;
     }

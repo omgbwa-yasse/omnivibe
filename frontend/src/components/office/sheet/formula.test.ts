@@ -105,3 +105,18 @@ test("typed values and formats", () => {
   assert.equal(formatValue(toSerial(2026, 12, 5) + 0.5, "d mmmm yyyy hh:mm", "fr"), "5 décembre 2026 12:00");
   assert.equal(formatValue(0.1 + 0.2, undefined, "fr"), "0,3");
 });
+
+test("functions added for the everyday spreadsheets", () => {
+  const book = { size: () => ({ rows: 3, cols: 1 }), value: (_s: string, r: number) => [1, 2, 4][r] ?? null };
+  const run = (f: string) => compute(f, { book, sheet: "S", r: 9, c: 0 });
+  assert.equal(run("=SUBTOTAL(9,A1:A3)"), 7);
+  assert.equal(run('=MAXIFS(A1:A3,A1:A3,"<4")'), 2);
+  assert.equal(run('=IFNA(MATCH(9,A1:A3,0),"rien")'), "rien");
+  assert.equal(run("=ROWS(A1:A3)"), 3);
+  assert.equal(run('=SWITCH(2,1,"a",2,"b","c")'), "b");
+  assert.equal(run("=GCD(12,18)"), 6);
+  assert.equal(run("=ISOWEEKNUM(DATE(2027,1,1))"), 53);
+  assert.equal(run('=HYPERLINK("https://omni.test","Omni")'), "Omni");
+  assert.equal(run("=PERCENTILE(A1:A3,0.5)"), 2);
+  assert.equal(String(run("=INCONNU")), "#NAME?");
+});

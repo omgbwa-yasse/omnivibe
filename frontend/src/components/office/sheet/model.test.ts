@@ -72,7 +72,7 @@ test("sort, fill, paste, rename, duplicate", () => {
     B2: { f: "=A2*2" },
     B3: { f: "=A3*2" },
   });
-  book.sort(s, { r1: 0, c1: 0, r2: 3, c2: 1 }, 0, false);
+  book.sort(s, { r1: 0, c1: 0, r2: 3, c2: 1 }, [{ c: 0, down: false }]);
   let f = json()[0];
   assert.deepEqual([f.cells.A1.v, f.cells.A2.v, f.cells.A3.v, f.cells.B3.v], [1, 2, 3, 6]);
   book.fill(s, { r1: 0, c1: 0, r2: 1, c2: 0 }, { r1: 0, c1: 0, r2: 5, c2: 0 });

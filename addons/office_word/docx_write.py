@@ -3,19 +3,56 @@ from __future__ import annotations
 
 import io
 import re
+from xml.sax.saxutils import escape
 
 from docx import Document as Docx
 from docx.enum.section import WD_ORIENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.opc.constants import RELATIONSHIP_TYPE
-from docx.oxml import OxmlElement
+from docx.opc.packuri import PackURI
+from docx.opc.part import Part
+from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
+
+from modules.office.richtext import inline_text
+
+from .tex import to_omml
 
 SIZES = {"A4": (210, 297), "A5": (148, 210), "Letter": (216, 279)}
 ALIGN = {"center": WD_ALIGN_PARAGRAPH.CENTER, "right": WD_ALIGN_PARAGRAPH.RIGHT, "justify": WD_ALIGN_PARAGRAPH.JUSTIFY}
 CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 PX = 9525                                                # EMU per CSS pixel
+W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+NUMBERS = {"a": "lowerLetter", "A": "upperLetter", "i": "lowerRoman", "I": "upperRoman"}
+SIGNS = {"circle": "\u25cb", "square": "\u25a0", "dash": "\u2013", "check": "\u2713"}
+FOOT = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes"
+FOOT_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"
+
+
+def _number(value, low: float, high: float) -> float | None:
+    try:
+        n = float(value)
+    except (TypeError, ValueError):
+        return None
+    return min(high, max(low, n)) if n else None
+
+
+def _field(p, code: str, shown: str = "1") -> None:
+    """A Word field (page number…) with the text shown until Word computes it."""
+    for kind in ("begin", None, "separate", "text", "end"):
+        r = p.add_run()
+        if kind is None:
+            el = OxmlElement("w:instrText")
+            el.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+            el.text = f" {code} "
+        elif kind == "text":
+            r.text = shown
+            continue
+        else:
+            el = OxmlElement("w:fldChar")
+            el.set(qn("w:fldCharType"), kind)
+        r._r.append(el)
 
 
 def rgb(value) -> str | None:
@@ -53,12 +90,38 @@ class Writer:
         self.d.core_properties.author = ""
         self.d.styles["Normal"].font.name = "Calibri"
         self.d.styles["Normal"].font.size = Pt(11)
+        self.notes: list[str] = []
+        self.marks = 0
+        self.heads: list[tuple[int, str]] = []
 
     # ── text ──
     def run(self, p, node: dict, parent=None) -> None:
         kind = node.get("type")
         if kind == "hardBreak":
             p.add_run().add_break()
+            return
+        attrs = node.get("attrs") or {}
+        if kind == "chip":
+            node, kind = {"type": "text", "text": str(attrs.get("label") or "")}, "text"
+        elif kind == "equation":
+            p._p.append(to_omml(CONTROL.sub("", str(attrs.get("tex") or ""))))
+            return
+        elif kind == "footnote":
+            self.notes.append(CONTROL.sub("", str(attrs.get("note") or "")))
+            r = p.add_run()
+            r.font.superscript = True
+            ref = OxmlElement("w:footnoteReference")
+            ref.set(qn("w:id"), str(len(self.notes)))
+            r._r.append(ref)
+            return
+        elif kind == "bookmark":
+            self.marks += 1
+            for tag in ("bookmarkStart", "bookmarkEnd"):
+                el = OxmlElement(f"w:{tag}")
+                el.set(qn("w:id"), str(self.marks))
+                if tag == "bookmarkStart":
+                    el.set(qn("w:name"), self.anchor(attrs.get("key")))
+                p._p.append(el)
             return
         if kind != "text":
             for c in node.get("content") or []:
@@ -69,6 +132,10 @@ class Writer:
         f = r.font
         f.bold, f.italic = ("bold" in marks) or None, ("italic" in marks) or None
         f.underline, f.strike = ("underline" in marks) or None, ("strike" in marks) or None
+        if "superscript" in marks:
+            f.superscript = True
+        elif "subscript" in marks:
+            f.subscript = True
         style = marks.get("textStyle", {})
         if color := rgb(style.get("color")):
             f.color.rgb = RGBColor.from_string(color)
@@ -82,17 +149,31 @@ class Writer:
                 "FFF2A8" if "highlight" in marks else None):
             _shade(r._r.get_or_add_rPr(), shade)
         href = str(marks.get("link", {}).get("href") or "")
-        if re.match(r"(https?://|mailto:)", href, re.I):
+        if re.match(r"(https?://|mailto:|#bm-)", href, re.I):
             link = OxmlElement("w:hyperlink")
-            link.set(qn("r:id"), p.part.relate_to(href, RELATIONSHIP_TYPE.HYPERLINK, is_external=True))
+            if href.startswith("#"):
+                link.set(qn("w:anchor"), self.anchor(href[4:]))
+            else:
+                link.set(qn("r:id"), p.part.relate_to(href, RELATIONSHIP_TYPE.HYPERLINK, is_external=True))
             if not color:
                 f.color.rgb = RGBColor(0x1D, 0x4E, 0xD8)
             f.underline = True
             p._p.append(link)
             link.append(r._r)
 
+    @staticmethod
+    def anchor(key) -> str:
+        return "bm_" + re.sub(r"\W", "_", str(key or ""))[:36]
+
     def text(self, p, node: dict) -> None:
         attrs = node.get("attrs") or {}
+        fmt = p.paragraph_format
+        if indent := _number(attrs.get("indent"), 0, 12):
+            fmt.left_indent = Mm(10 * indent)
+        if before := _number(attrs.get("before"), 0, 72):
+            fmt.space_before = Pt(before)
+        if after := _number(attrs.get("after"), 0, 72):
+            fmt.space_after = Pt(after)
         if attrs.get("textAlign") in ALIGN:
             p.alignment = ALIGN[attrs["textAlign"]]
         for c in node.get("content") or []:
@@ -106,13 +187,21 @@ class Writer:
             self.run(p, c)
 
     # ── lists ──
-    def numbering(self, style: str) -> int:
-        """A new numbering for each ordered list: it starts again at 1."""
+    def numbering(self, style: str, start: int = 1, fmt: str = "", sign: str = "") -> int:
+        """A new numbering for each list with its own start, numbers or sign."""
         root = self.d.part.numbering_part.element
         base = self.d.styles[style].element.pPr.numPr.numId.val
         abstract = next(n.abstractNumId.val for n in root.num_lst if n.numId == base)
         num = root.add_num(abstract)
-        num.add_lvlOverride(ilvl=0).add_startOverride(1)
+        over = num.add_lvlOverride(ilvl=0)
+        if not sign:
+            over.add_startOverride(start)
+        if fmt or sign:
+            left = 360 * (int(style[-1]) if style[-1].isdigit() else 1)
+            over.append(parse_xml(
+                f'<w:lvl xmlns:w="{W}" w:ilvl="0"><w:start w:val="{start}"/><w:numFmt w:val="{fmt or "bullet"}"/>'
+                f'<w:lvlText w:val="{sign or "%1."}"/><w:lvlJc w:val="left"/>'
+                f'<w:pPr><w:ind w:left="{left}" w:hanging="360"/></w:pPr></w:lvl>'))
         return num.numId
 
     def list(self, box, node: dict, depth: int) -> None:
@@ -120,7 +209,10 @@ class Writer:
         suffix = f" {level + 1}" if level else ""
         ordered = node.get("type") == "orderedList"
         style = ("List Number" if ordered else "List Bullet") + suffix
-        num = self.numbering(style) if ordered else None
+        attrs = node.get("attrs") or {}
+        sign = SIGNS.get(str(attrs.get("sign") or ""), "") if node.get("type") == "bulletList" else ""
+        num = (self.numbering(style, int(_number(attrs.get("start"), 0, 9999) or 1), NUMBERS.get(attrs.get("type"), ""))
+               if ordered else self.numbering(style, sign=sign) if sign else None)
         for item in node.get("content") or []:
             for i, child in enumerate(item.get("content") or []):
                 if child.get("type") in ("bulletList", "orderedList", "taskList"):
@@ -197,8 +289,10 @@ class Writer:
                 self.block(target, block)
             if len(target.paragraphs) > 1:               # the empty paragraph every new cell starts with
                 first._p.getparent().remove(first._p)
-            if cell.get("type") == "tableHeader":
-                _shade(target._tc.get_or_add_tcPr(), "E8EDF4")
+            header = cell.get("type") == "tableHeader"
+            if fill := rgb((cell.get("attrs") or {}).get("bg")) or ("E8EDF4" if header else None):
+                _shade(target._tc.get_or_add_tcPr(), fill)
+            if header:
                 for p in target.paragraphs:
                     for run in p.runs:
                         run.bold = True
@@ -211,7 +305,10 @@ class Writer:
             self.text(box.add_paragraph(style=f"Heading {min(4, int((node.get('attrs') or {}).get('level') or 1))}"),
                       node)
         elif kind == "paragraph":
-            self.text(box.add_paragraph(style="Quote" if quote else None), node)
+            look = {"title": "Title", "subtitle": "Subtitle"}.get((node.get("attrs") or {}).get("look"))
+            self.text(box.add_paragraph(style="Quote" if quote else look), node)
+        elif kind == "toc":
+            self.contents(box)
         elif kind in ("bulletList", "orderedList", "taskList"):
             self.list(box, node, 0)
         elif kind == "blockquote":
@@ -242,6 +339,51 @@ class Writer:
             for c in node.get("content") or []:
                 self.block(box, c)
 
+    def contents(self, box) -> None:
+        """Table of contents: a Word field, already filled with the headings."""
+        heads = self.heads or [(1, "")]
+        for i, (level, label) in enumerate(heads):
+            p = box.add_paragraph()
+            p.paragraph_format.left_indent = Mm(6 * (level - 1))
+            p.paragraph_format.space_after = Pt(2)
+            if i == 0:
+                _field(p, 'TOC \\o "1-4" \\h \\z \\u', label)
+                last = p._p[-1]                            # the end of the field goes after the last line
+                p._p.remove(last)
+            else:
+                p.add_run(label)
+            if i == len(heads) - 1:
+                p._p.append(last)
+
+    def close(self) -> None:
+        """Footnotes are a part of their own in the file."""
+        if not self.notes:
+            return
+        def note(i: int, inner: str, kind: str = "") -> str:
+            return f'<w:footnote w:id="{i}"{kind}><w:p>{inner}</w:p></w:footnote>'
+        body = (note(-1, "<w:r><w:separator/></w:r>", ' w:type="separator"')
+                + note(0, "<w:r><w:continuationSeparator/></w:r>", ' w:type="continuationSeparator"')
+                + "".join(note(i, '<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteRef/></w:r>'
+                                  f'<w:r><w:t xml:space="preserve"> {escape(n)}</w:t></w:r>')
+                          for i, n in enumerate(self.notes, 1)))
+        xml = f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:footnotes xmlns:w="{W}">{body}</w:footnotes>'
+        part = Part(PackURI("/word/footnotes.xml"), FOOT_TYPE, xml.encode("utf-8"), self.d.part.package)
+        self.d.part.relate_to(part, FOOT)
+
+    def watermark(self, section, text: str) -> None:
+        p = section.header.paragraphs[0]
+        p.add_run()._r.append(parse_xml(
+            f'<w:pict xmlns:w="{W}" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:'
+            'office"><v:shapetype id="_x0000_t136" coordsize="21600,21600" o:spt="136" adj="10800" '
+            'path="m@7,l@8,m@5,21600l@6,21600e"><v:path textpathok="t" o:connecttype="rect"/>'
+            '<v:textpath on="t" fitshape="t"/></v:shapetype><v:shape id="OmniWatermark" type="#_x0000_t136" '
+            'style="position:absolute;margin-left:0;margin-top:0;width:440pt;height:110pt;rotation:315;z-index:-251658752;'
+            'mso-position-horizontal:center;mso-position-horizontal-relative:margin;mso-position-vertical:center;'
+            'mso-position-vertical-relative:margin" o:allowincell="f" fillcolor="#c9ced6" stroked="f">'
+            f'<v:fill opacity=".5"/>'
+            f'<v:textpath style="font-family:Calibri" string="{escape(text, {chr(34): "&quot;"})}"/>'
+            "</v:shape></w:pict>"))
+
     def page(self, page: dict) -> None:
         section = self.d.sections[0]
         w, h = SIZES.get(page.get("size"), SIZES["A4"])
@@ -255,16 +397,40 @@ class Writer:
         for side in ("left", "right", "top", "bottom"):
             setattr(section, f"{side}_margin", Mm(margin))
         for part in ("header", "footer"):
-            if text := CONTROL.sub("", str(page.get(part) or "")):
+            text = CONTROL.sub("", str(page.get(part) or ""))
+            if text or page.get("numbers") == part:
                 p = getattr(section, part).paragraphs[0]
                 p.text, p.alignment = text, WD_ALIGN_PARAGRAPH.CENTER
+                if page.get("numbers") == part:
+                    if text:
+                        p.add_run("  ")
+                    _field(p, "PAGE")
+        columns = int(_number(page.get("columns"), 1, 3) or 1)
+        if columns > 1:
+            cols = section._sectPr.find(qn("w:cols"))
+            if cols is None:
+                cols = OxmlElement("w:cols")
+                section._sectPr.append(cols)
+            cols.set(qn("w:num"), str(columns))
+            cols.set(qn("w:space"), "708")
+        if text := CONTROL.sub("", str(page.get("watermark") or ""))[:40]:
+            self.watermark(section, text)
+        if color := rgb(page.get("color")):
+            back = OxmlElement("w:background")
+            back.set(qn("w:color"), color)
+            self.d.element.insert(0, back)
+            self.d.settings.element.insert(0, OxmlElement("w:displayBackgroundShape"))
 
 
 def dump(content: dict, ctx, title: str) -> bytes:
     w = Writer(ctx, title)
     w.page(content.get("page") or {})
-    for node in content.get("content") or []:
+    nodes = content.get("content") or []
+    w.heads = [(min(4, int((n.get("attrs") or {}).get("level") or 1)), CONTROL.sub("", inline_text(n)))
+               for n in nodes if n.get("type") == "heading"]
+    for node in nodes:
         w.block(w.d, node)
+    w.close()
     out = io.BytesIO()
     w.d.save(out)
     return out.getvalue()
