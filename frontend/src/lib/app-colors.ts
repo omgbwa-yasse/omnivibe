@@ -6,6 +6,7 @@ export const APP_COLORS: Record<string, string> = {
   historical_archives_portal: "#8a5a2b",
   accounting: "#209890",
   manufacturing: "#a8502c",
+  associations: "#3d5a98",
   church: "#b8402c",
   ai_assistant: "#889820",
   analytic: "#6068a8",
