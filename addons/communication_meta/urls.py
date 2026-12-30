@@ -3,7 +3,6 @@ conversation (24-hour window, templates, delivery statuses) and the sending of a
 from __future__ import annotations
 
 import json
-import os
 
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.http import HttpResponse, JsonResponse
@@ -12,6 +11,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from omni.core.permissions import accessible_entities, has_perm
 
+from . import oauth
 from . import services as s
 from .models import MetaAccount
 
@@ -50,8 +50,7 @@ def _entity(request, perm: str, entity_id=None):
 
 
 def webhook_url(acc: MetaAccount) -> str:
-    base = os.environ.get("OMNI_PUBLIC_API_URL", "http://localhost:8000").rstrip("/")
-    return f"{base}/api/v1/communication_meta/webhook/{acc.key}"
+    return f"{s.public_host()}/api/v1/communication_meta/webhook" + ("" if acc.via_app else f"/{acc.key}")
 
 
 def _row(acc: MetaAccount) -> dict:
@@ -65,7 +64,29 @@ def _row(acc: MetaAccount) -> dict:
             "verified_at": acc.verified_at, "last_event_at": acc.last_event_at, "tested_at": acc.tested_at,
             "test_ok": acc.test_ok, "test_error": acc.test_error, "templates_synced_at": acc.templates_synced_at,
             "templates": acc.templates.count(), "approved_templates": acc.templates.filter(status="APPROVED").count(),
-            "is_active": acc.is_active}
+            "is_active": acc.is_active, "via_app": acc.via_app}
+
+
+@csrf_exempt
+def app_webhook(request):
+    """Public endpoint of the Omni application: every page connected in one click (oauth.py)."""
+    if request.method == "GET":
+        challenge = oauth.verify(request.GET.get("hub.mode", ""), request.GET.get("hub.verify_token", ""),
+                                 request.GET.get("hub.challenge", ""))
+        return HttpResponse(challenge, content_type="text/plain") if challenge is not None \
+            else JsonResponse({"message": "Forbidden"}, status=403)
+    if request.method != "POST":
+        return JsonResponse({"message": "Method not allowed"}, status=405)
+    raw = request.body
+    if len(raw) > MAX_BODY:
+        return JsonResponse({"message": "Too large"}, status=413)
+    if not oauth.check_signature(raw, request.headers.get("X-Hub-Signature-256", "")):
+        return JsonResponse({"message": "Bad signature"}, status=403)
+    try:
+        ok = oauth.dispatch(json.loads(raw or b"{}"))
+    except ValueError:
+        return JsonResponse({"message": "Invalid JSON"}, status=400)
+    return JsonResponse({"ok": ok}, status=200 if ok else 500)
 
 
 @csrf_exempt
@@ -190,6 +211,7 @@ def conversation_template(request, pk: int):
 
 
 urlpatterns = [
+    path("communication_meta/webhook", app_webhook),
     path("communication_meta/webhook/<str:key>", webhook),
     path("communication_meta/accounts", accounts),
     path("communication_meta/accounts/<int:pk>", account),

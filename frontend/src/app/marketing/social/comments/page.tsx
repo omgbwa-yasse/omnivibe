@@ -157,7 +157,9 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pro
                       </span>
                       <span className="mt-1 flex items-center gap-3 text-xs text-muted">
                         {when(m.at)}
-                        {data.can_operate && !m.ours && <HideButton id={m.id} hidden={m.hidden} en={en} />}
+                        {data.can_operate && !m.ours && t.network !== "linkedin" && (
+                          <HideButton id={m.id} hidden={m.hidden} en={en} />
+                        )}
                       </span>
                     </li>
                   ))}

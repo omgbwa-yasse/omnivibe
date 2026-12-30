@@ -2,7 +2,10 @@
 export type ModuleScreen = { href: string; fr: string; en: string };
 
 export const MODULE_SCREENS: Record<string, ModuleScreen[]> = {
-  website: [{ href: "/website-editor", fr: "Éditeur visuel et IA", en: "Visual and AI editor" }],
+  website: [
+    { href: "/website-editor", fr: "Éditeur visuel et IA", en: "Visual and AI editor" },
+    { href: "/apps/website/addons", fr: "Add-ons des sites", en: "Site add-ons" },
+  ],
   crm: [
     { href: "/crm/pipeline", fr: "Pipeline (kanban)", en: "Pipeline (kanban)" },
     { href: "/crm/reports", fr: "Entonnoir et prévisions", en: "Funnel and forecast" },
@@ -19,6 +22,7 @@ export const MODULE_SCREENS: Record<string, ModuleScreen[]> = {
   marketing_social_publish: [
     { href: "/marketing/social", fr: "Publications", en: "Posts" },
     { href: "/marketing/social/comments", fr: "Commentaires", en: "Comments" },
+    { href: "/marketing/social/accounts", fr: "Comptes connectés", en: "Connected accounts" },
   ],
   sales: [
     { href: "/sales-stock", fr: "Sorties de stock", en: "Stock issues" },

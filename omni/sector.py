@@ -182,6 +182,8 @@ def _guarded_resource_class():
 def resource_for(model: type[models.Model], prefix: str):
     concrete = [f for f in model._meta.concrete_fields]
     locked = LOCKED | set(getattr(model, "LOCKED", ()))
+    secret = set(getattr(model, "SECRET", ()))       # e.g. encrypted tokens: never sent, never filtered on
+    concrete = [f for f in concrete if f.name not in secret]
     fields = [f.attname for f in concrete]
     writable = [f.attname for f in concrete
                 if f.editable and not f.primary_key and f.name not in ("entity", "created_at", "updated_at")
@@ -199,7 +201,8 @@ def resource_for(model: type[models.Model], prefix: str):
 
 
 def serialize(obj: models.Model) -> dict:
-    return {f.attname: _jsonable(getattr(obj, f.attname)) for f in obj._meta.concrete_fields}
+    secret = getattr(obj, "SECRET", ())
+    return {f.attname: _jsonable(getattr(obj, f.attname)) for f in obj._meta.concrete_fields if f.name not in secret}
 
 
 Action = tuple[type[models.Model], str, Callable[..., Any]]
@@ -353,7 +356,7 @@ def describe(prefix: str, lang: str = "fr") -> dict:
         locked = LOCKED | set(getattr(model, "LOCKED", ()))
         fields = []
         for f in model._meta.concrete_fields:
-            if f.name in ("entity", "created_by"):
+            if f.name in ("entity", "created_by") or f.name in getattr(model, "SECRET", ()):
                 continue
             kind = "relation" if (f.many_to_one or f.one_to_one) else _TYPES.get(f.get_internal_type(), "text")
             item = {"name": f.attname, "field": f.name, "label": tr(str(f.verbose_name)), "type": kind,

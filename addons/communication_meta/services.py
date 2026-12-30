@@ -63,6 +63,8 @@ def save_account(*, entity_id: int, data: dict, account: MetaAccount | None = No
 
     acc = account or MetaAccount(entity_id=entity_id, kind=data.get("kind") or "whatsapp")
     require(acc.kind in dict(MetaAccount.KINDS), "RG-M01", _("Unknown kind of account."), "kind")
+    if acc.via_app:                       # what the login proved cannot be typed over
+        data = {k: v for k, v in data.items() if k in ("name", "is_active")}
     for f in ("name", "provider", "phone_number_id", "waba_id", "display_phone", "page_id", "instagram_id"):
         if f in data:
             setattr(acc, f, str(data[f] or "").strip()[:120])
@@ -96,8 +98,10 @@ def save_account(*, entity_id: int, data: dict, account: MetaAccount | None = No
     if acc.provider == "demo" and not acc.has_secret("app_secret"):
         acc.set_secrets(app_secret="demo-" + uuid.uuid4().hex)      # the simulator signs like Meta does
     if acc.provider == "meta":
-        require(acc.has_secret("access_token"), "RG-M01", _("Give the access token."), "access_token")
-        require(acc.has_secret("app_secret"), "RG-M01", _("Give the app secret (to check Meta's signature)."),
+        require(acc.has_secret("access_token") or acc.via_app and not acc.is_active, "RG-M01",
+                _("Give the access token."), "access_token")
+        require(acc.has_secret("app_secret") or acc.via_app, "RG-M01",
+                _("Give the app secret (to check Meta's signature)."),
                 "app_secret")
     acc.save()
     return acc
@@ -160,11 +164,17 @@ def check_signature(acc: MetaAccount, raw: bytes, header: str) -> bool:
     return bool(header) and acc.has_secret("app_secret") and hmac.compare_digest(signature(acc, raw), header)
 
 
+def public_host() -> str:
+    """Public address of the server; OMNI_PUBLIC_API_URL is given with /api/v1 (see .env.example) or without."""
+    base = os.environ.get("OMNI_PUBLIC_API_URL", "http://localhost:8000").rstrip("/")
+    return base.removesuffix("/api/v1")
+
+
 def _public_url(name: str) -> str:
     url = default_storage.url(name)
     if url.startswith("http"):
         return url[:500]
-    return (os.environ.get("OMNI_PUBLIC_API_URL", "http://localhost:8000").rstrip("/") + url)[:500]
+    return (public_host() + url)[:500]
 
 
 def _attachment(acc: MetaAccount, *, media_id: str = "", url: str = "") -> str:

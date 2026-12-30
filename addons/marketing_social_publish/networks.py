@@ -1,4 +1,5 @@
-"""What leaves for Facebook and Instagram, and what is read from them, through the Meta connector.
+"""What leaves for the networks and what is read from them: Facebook and Instagram through the Meta connector,
+LinkedIn through linkedin.py.
 
 A demonstration account sends nothing and answers as Meta would."""
 from __future__ import annotations
@@ -11,6 +12,8 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from addons.communication_meta import providers as pv
+
+from . import linkedin
 
 GRAPH = pv.GRAPH
 PAGES = 5                                       # at most 5 × 100 comments read again for one post
@@ -29,8 +32,11 @@ def publish(account, network: str, *, text: str, image: str = "") -> tuple[str, 
     """Returns (post id, public link)."""
     if account.provider == "demo":
         pid = f"DEMO_{uuid.uuid4().hex[:12]}"
-        return pid, (f"https://www.instagram.com/p/{pid}" if network == "instagram"
-                     else f"https://www.facebook.com/{account.page_id or 'demo'}/posts/{pid}")
+        return pid, {"instagram": f"https://www.instagram.com/p/{pid}",
+                     "linkedin": f"https://www.linkedin.com/feed/update/{pid}"}.get(
+                         network, f"https://www.facebook.com/{getattr(account, 'page_id', '') or 'demo'}/posts/{pid}")
+    if network == "linkedin":
+        return linkedin.publish(account, text=text, image=image)
     if network == "facebook":
         if image:
             out = _call(account, "POST", f"{account.page_id}/photos", {"url": image, "caption": text})
@@ -52,9 +58,11 @@ def publish(account, network: str, *, text: str, image: str = "") -> tuple[str, 
     return pid, link
 
 
-def reply(account, network: str, comment_id: str, text: str) -> str:
+def reply(account, network: str, comment_id: str, text: str, post_id: str = "") -> str:
     if account.provider == "demo":
         return f"DEMO_{uuid.uuid4().hex[:12]}"
+    if network == "linkedin":
+        return linkedin.reply(account, post_id, comment_id, text)
     edge = "comments" if network == "facebook" else "replies"
     ref = str(_call(account, "POST", f"{_q(comment_id)}/{edge}", {"message": text}).get("id") or "")
     if not ref:
@@ -82,6 +90,8 @@ def comments(account, network: str, post_id: str) -> list[dict]:
     """Comments of a post, parents before their replies."""
     if account.provider == "demo":
         return []
+    if network == "linkedin":
+        return linkedin.comments(account, post_id)
     fields = ("id,message,from,created_time,is_hidden,parent{id}&filter=stream&order=chronological"
               if network == "facebook"
               else "id,text,username,from,timestamp,hidden,replies{id,text,username,from,timestamp,hidden}")

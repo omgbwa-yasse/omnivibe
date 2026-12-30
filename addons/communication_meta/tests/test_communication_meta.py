@@ -189,7 +189,7 @@ def test_graph_requests_built_like_meta_expects(w, monkeypatch):
     g = pv.Graph()
     assert g.send_template(acc, "237699", "bienvenue", "fr", ["Awa"]) == "wamid.REAL"
     method, url, token, body = seen[-1]
-    assert (method, url, token) == ("POST", "https://graph.facebook.com/v20.0/9/messages", "TOK")
+    assert (method, url, token) == ("POST", f"{pv.GRAPH}/9/messages", "TOK")
     assert body["template"]["components"][0]["parameters"] == [{"type": "text", "text": "Awa"}]
     assert s.test_connection(acc).test_ok is True
     monkeypatch.setattr(pv.Graph, "_call", lambda *a, **k: (_ for _ in ()).throw(pv.ProviderError("Meta HTTP 401")))

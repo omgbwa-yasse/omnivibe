@@ -7,12 +7,70 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from omni.core import secrets
 from omni.sector import SectorModel
 
-NETWORKS = [("facebook", _("Facebook")), ("instagram", _("Instagram"))]
+NETWORKS = [("facebook", _("Facebook")), ("instagram", _("Instagram")), ("linkedin", _("LinkedIn"))]
 
 
-class Publication(SectorModel):
+class SocialAccount(SectorModel):
+    """A page connected in one click on a network other than Meta's (those are communication_meta.MetaAccount).
+    Never typed in: connect.py creates it after the login of a person who manages the page."""
+
+    PROVIDERS = [("demo", _("Demonstration (sends nothing)")), ("linkedin", _("LinkedIn"))]
+    SECRET = ("secrets_enc",)
+
+    network = models.CharField(_("network"), max_length=10, choices=[("linkedin", _("LinkedIn"))], editable=False)
+    provider = models.CharField(_("provider"), max_length=10, choices=PROVIDERS, editable=False)
+    name = models.CharField(_("name"), max_length=150, editable=False)
+    external_id = models.CharField(_("page id"), max_length=60, editable=False)
+    secrets_enc = models.TextField(blank=True, editable=False)          # {"access_token", "refresh_token"}, encrypted
+    expires_at = models.DateTimeField(_("authorisation until"), null=True, blank=True, editable=False)
+    renewable = models.BooleanField(_("renewed by itself"), default=False, editable=False)
+    warned_at = models.DateTimeField(null=True, blank=True, editable=False)
+    is_active = models.BooleanField(_("active"), default=True, editable=False)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = _("connected account")
+        constraints = [models.UniqueConstraint(fields=["entity", "network", "external_id"], name="social_account_once")]
+
+    def __str__(self) -> str:
+        return self.name
+
+    def tokens(self) -> dict:
+        return secrets.decrypt_json(self.secrets_enc) if self.secrets_enc else {}
+
+    def set_tokens(self, tokens: dict) -> None:
+        self.secrets_enc = secrets.encrypt_json(tokens) if tokens else ""
+
+
+class ThroughAccount(SectorModel):
+    """Something of one connected account: a Meta account, or an account of another network."""
+
+    account = models.ForeignKey("omni_communication_meta.MetaAccount", null=True, blank=True, on_delete=models.PROTECT,
+                                related_name="+", verbose_name=_("Meta account"))
+    social_account = models.ForeignKey(SocialAccount, null=True, blank=True, on_delete=models.PROTECT,
+                                       related_name="+", verbose_name=_("connected account"))
+
+    class Meta:
+        abstract = True
+
+    @property
+    def via(self):
+        return self.social_account if self.social_account_id else self.account
+
+
+def through(acc) -> dict:
+    """The field of ThroughAccount that holds this account."""
+    return {"social_account" if isinstance(acc, SocialAccount) else "account": acc}
+
+
+def one_account(name: str) -> models.CheckConstraint:
+    return models.CheckConstraint(condition=Q(account__isnull=True) ^ Q(social_account__isnull=True), name=name)
+
+
+class Publication(ThroughAccount):
     """One marketing content on one network of one account; a content may have several."""
 
     class State(models.TextChoices):
@@ -23,8 +81,6 @@ class Publication(SectorModel):
 
     content = models.ForeignKey("omni_marketing.ContentItem", on_delete=models.CASCADE, related_name="+",
                                 verbose_name=_("content"))
-    account = models.ForeignKey("omni_communication_meta.MetaAccount", on_delete=models.PROTECT, related_name="+",
-                                verbose_name=_("Meta account"))
     network = models.CharField(_("network"), max_length=10, choices=NETWORKS, blank=True,
                                help_text=_("Empty: the channel of the content"))
     scheduled_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
@@ -40,13 +96,16 @@ class Publication(SectorModel):
     class Meta:
         ordering = ["-id"]
         constraints = [models.UniqueConstraint(fields=["content", "account", "network"], name="social_publication_once",
-                                               condition=~Q(state="cancelled"))]
+                                               condition=~Q(state="cancelled")),
+                       models.UniqueConstraint(fields=["content", "social_account"], name="social_publication_once_acc",
+                                               condition=~Q(state="cancelled")),
+                       one_account("social_publication_account")]
 
     def __str__(self) -> str:
         return f"{self.content} — {self.get_network_display()}"
 
 
-class Comment(SectorModel):
+class Comment(ThroughAccount):
     """A comment under a post of a connected account, or our answer to it. Never typed in: it comes from the network."""
 
     class State(models.TextChoices):
@@ -54,8 +113,8 @@ class Comment(SectorModel):
         ANSWERED = "answered", _("Answered")
         CLOSED = "closed", _("Closed")
 
-    account = models.ForeignKey("omni_communication_meta.MetaAccount", on_delete=models.CASCADE, related_name="+",
-                                verbose_name=_("Meta account"), editable=False)
+    LOCKED = ("account", "social_account")
+
     network = models.CharField(_("network"), max_length=10, choices=NETWORKS, editable=False)
     publication = models.ForeignKey(Publication, null=True, blank=True, on_delete=models.SET_NULL,
                                     related_name="comments", verbose_name=_("publication"), editable=False)
@@ -78,7 +137,10 @@ class Comment(SectorModel):
 
     class Meta:
         ordering = ["-posted_at"]
-        constraints = [models.UniqueConstraint(fields=["account", "external_id"], name="social_comment_once")]
+        constraints = [models.UniqueConstraint(fields=["account", "external_id"], name="social_comment_once"),
+                       models.UniqueConstraint(fields=["social_account", "external_id"],
+                                               name="social_comment_once_acc"),
+                       one_account("social_comment_account")]
         indexes = [models.Index(fields=["entity", "state", "posted_at"])]
 
     def __str__(self) -> str:

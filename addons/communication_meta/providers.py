@@ -4,12 +4,15 @@ Every call takes the account: its tokens are decrypted only here, for the time o
 from __future__ import annotations
 
 import json
+import os
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
 
-GRAPH = "https://graph.facebook.com/v20.0"
+# Meta keeps a version about two years: v25.0 answers until July 2028 (v20.0 ended on 24 September 2026).
+VERSION = os.environ.get("OMNI_META_GRAPH_VERSION", "v25.0")
+GRAPH = f"https://graph.facebook.com/{VERSION}"
 PNG = (b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
        b"\x00\x00\x00\rIDATx\x9cc\xf8\xff\xff?\x00\x05\xfe\x02\xfe\xa7\x9a\xa0\xa0\x00\x00\x00\x00IEND\xaeB`\x82")
 
@@ -56,7 +59,7 @@ class Demo:
 class Graph:
     def _call(self, method: str, url: str, token: str, body: dict | None = None, raw: bool = False):
         data = json.dumps(body).encode() if body is not None else None
-        headers = {"Authorization": f"Bearer {token}"}
+        headers = {"Authorization": f"Bearer {token}"} if token else {}
         if data is not None:
             headers["Content-Type"] = "application/json"
         req = urllib.request.Request(url, data=data, headers=headers, method=method)

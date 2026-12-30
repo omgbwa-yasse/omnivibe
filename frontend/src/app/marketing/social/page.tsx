@@ -97,8 +97,8 @@ export default async function SocialPage() {
           <EmptyState
             title={
               en
-                ? "No Facebook page or Instagram account is connected"
-                : "Aucune page Facebook ni compte Instagram connecté"
+                ? "No Facebook, Instagram or LinkedIn page is connected"
+                : "Aucune page Facebook, Instagram ou LinkedIn connectée"
             }
             hint={
               en
@@ -106,7 +106,7 @@ export default async function SocialPage() {
                 : "Connectez un compte pour publier et lire les commentaires."
             }
             action={
-              <Link href="/communication/meta" className="btn-primary">
+              <Link href="/marketing/social/accounts" className="btn-primary">
                 {en ? "Connect an account" : "Connecter un compte"}
               </Link>
             }

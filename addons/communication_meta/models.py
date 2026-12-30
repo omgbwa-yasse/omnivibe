@@ -36,6 +36,8 @@ class MetaAccount(models.Model):
     secrets_enc = models.TextField(blank=True, editable=False)          # {"access_token", "app_secret"}, encrypted
     key = models.CharField(max_length=40, unique=True, default=_key, editable=False)
     verify_token = models.CharField(max_length=40, default=_key, editable=False)
+    # Connected by the login of the Omni application (oauth.py): the page is proven, its identifiers are locked.
+    via_app = models.BooleanField(_("connected in one click"), default=False, editable=False)
     verified_at = models.DateTimeField(_("webhook verified at"), null=True, blank=True)
     last_event_at = models.DateTimeField(_("last event"), null=True, blank=True)
     tested_at = models.DateTimeField(_("tested at"), null=True, blank=True)

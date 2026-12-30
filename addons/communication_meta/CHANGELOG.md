@@ -1,6 +1,9 @@
 # Changelog — communication_meta
 
-## Non publié — 2026-12-30
+## 0.2.0 — 2026-12-30
+- Connexion des pages en un clic (`oauth.py`) et webhook commun de l'application, `/communication_meta/webhook`, réservé aux pages ainsi prouvées.
+- API Graph v25.0 (la v20.0 a pris fin le 24 septembre 2026) ; `OMNI_META_GRAPH_VERSION` la change.
+- Corrigé : l'adresse du webhook contenait deux fois `/api/v1` quand `OMNI_PUBLIC_API_URL` se terminait ainsi.
 - Point d'extension `CHANGE_HANDLERS` : les événements du webhook qui ne sont pas des messages (commentaires) sont transmis aux add-ons.
 
 ## 0.1.0 — 2026-12-24

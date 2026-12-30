@@ -8,14 +8,32 @@ FR = {"publication": "publication sur les réseaux", "Scheduled": "Programmée",
       "comment": "commentaire", "in reply to": "en réponse à", "comment id": "identifiant du commentaire",
       "written by us": "écrit par nous", "written by": "écrit par", "author id": "identifiant de l'auteur",
       "posted at": "écrit le", "hidden": "masqué", "assigned to": "confié à", "lead": "piste",
+      "connected account": "compte connecté", "page id": "identifiant de la page",
+      "authorisation until": "autorisé jusqu'au", "renewed by itself": "renouvelé automatiquement",
       "To handle": "À traiter", "Answered": "Répondu", "Closed": "Classé"}
 
 # Refusals of the rules (services.py), written in English in the code.
 MESSAGES = {
-    "Only Facebook and Instagram are connected.":
-        "Seuls Facebook et Instagram sont connectés.",
-    "Choose an active Meta account of the entity.":
-        "Choisissez un compte Meta actif de l'entité.",
+    "Only Facebook, Instagram and LinkedIn are connected.":
+        "Seuls Facebook, Instagram et LinkedIn sont connectés.",
+    "Choose an active account of the entity.":
+        "Choisissez un compte actif de l'entité.",
+    "This account does not publish on this network.":
+        "Ce compte ne publie pas sur ce réseau.",
+    "This account is disconnected: connect it again.":
+        "Ce compte est déconnecté : reconnectez-le.",
+    "LinkedIn cannot hide a comment: delete it on LinkedIn.":
+        "LinkedIn ne permet pas de masquer un commentaire : supprimez-le sur LinkedIn.",
+    "Unknown network.":
+        "Réseau inconnu.",
+    "Unknown account.":
+        "Compte introuvable.",
+    "This network is not set up on this server yet.":
+        "Ce réseau n'est pas encore configuré sur ce serveur.",
+    "This connection has expired. Start again.":
+        "Cette connexion a expiré. Recommencez.",
+    "No page was given: you must manage a page and choose it in the window.":
+        "Aucune page reçue : il faut administrer une page et la choisir dans la fenêtre de connexion.",
     "This account has no Facebook page.":
         "Ce compte n'a pas de page Facebook.",
     "Instagram needs an Instagram account and a visual.":

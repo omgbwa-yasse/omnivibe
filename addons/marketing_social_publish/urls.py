@@ -10,8 +10,9 @@ from django.views.decorators.csrf import csrf_exempt
 from omni.core.permissions import PermissionDenied, accessible_entities, has_perm
 from omni.sector import module_urls
 
+from . import connect
 from . import services as s
-from .models import Comment, Publication
+from .models import Comment, Publication, SocialAccount
 
 M = s.M
 BOXES = {"new": Q(state="new"), "mine": Q(state="new"), "answered": Q(state="answered"), "closed": Q(state="closed"),
@@ -51,8 +52,8 @@ def _pub(p: Publication) -> dict:
     c = p.content
     return {"id": p.pk, "content_id": c.pk, "title": c.title, "body": c.body, "image": c.asset_url,
             "date": c.publish_on, "time": c.publish_time, "content_status": c.status,
-            "network": p.network, "account": p.account.name,
-            "demo": p.account.provider == "demo", "state": p.state, "error": p.error, "url": p.url,
+            "network": p.network, "account": p.via.name,
+            "demo": p.via.provider == "demo", "state": p.state, "error": p.error, "url": p.url,
             "comments": getattr(p, "n_comments", 0), "to_handle": getattr(p, "n_new", 0)}
 
 
@@ -65,16 +66,17 @@ def board(request):
     if denied:
         return denied
     public = Q(comments__ours=False)
-    pubs = Publication.objects.filter(entity_id=eid).select_related("content", "account").annotate(
+    pubs = Publication.objects.filter(entity_id=eid).select_related("content", "account", "social_account").annotate(
         n_comments=Count("comments", filter=public), n_new=Count("comments", filter=public & Q(comments__state="new")))
-    accounts = MetaAccount.objects.filter(entity_id=eid, kind="page", is_active=True)
+    accounts = [*MetaAccount.objects.filter(entity_id=eid, kind="page", is_active=True),
+                *SocialAccount.objects.filter(entity_id=eid, is_active=True)]
     can = has_perm(request.user, f"{M}.operate", entity_id=eid)
     return JsonResponse({
         "waiting": [_pub(p) for p in pubs.filter(state="scheduled").order_by("content__publish_on",
                                                                             "content__publish_time", "id")[:100]],
         "failed": [_pub(p) for p in pubs.filter(state="failed")[:50]],
         "published": [_pub(p) for p in pubs.filter(state="published").order_by("-published_at", "-id")[:50]],
-        "targets": [{"value": f"{a.pk}:{n}", "network": n, "account": a.name, "demo": a.provider == "demo"}
+        "targets": [{"value": f"{s.ref(a)}:{n}", "network": n, "account": a.name, "demo": a.provider == "demo"}
                     for a in accounts for n in s.networks_of(a)],
         "approval": bool(get_setting("marketing", "approval.content_required", entity=eid)),
         "to_handle": Comment.objects.filter(entity_id=eid, parent=None, state="new").count(),
@@ -95,12 +97,8 @@ def compose(request):
         # The content is saved: a refusal of the network stays on its publication, which is tried again.
         if data.get("now") is True and not to_approve:
             pubs = [s.publish_now(p, actor=request.user) for p in pubs]
-    except PermissionDenied as e:
-        return JsonResponse({"message": "You do not have the right to do this.", "permission": e.permission},
-                            status=403)
-    except ValidationError as e:
-        errors = e.message_dict if hasattr(e, "error_dict") else {"__all__": e.messages}
-        return JsonResponse({"message": "Invalid data", "errors": errors}, status=422)
+    except (PermissionDenied, ValidationError) as e:
+        return _refused(e)
     return JsonResponse({"id": item.pk, "to_approve": to_approve, "publications": [
         {"id": p.pk, "network": p.network, "state": p.state, "error": p.error} for p in pubs]}, status=201)
 
@@ -125,12 +123,12 @@ def inbox(request):
         qs = qs.filter(network=network)
     rows = qs.select_related("publication__content", "assignee").annotate(n=Count("replies"))[:100]
     ref = request.GET.get("c") or ""
-    top = base.select_related("publication__content", "account", "assignee").filter(pk=int(ref)).first() \
-        if ref.isdecimal() else None
+    top = base.select_related("publication__content", "account", "social_account", "assignee") \
+        .filter(pk=int(ref)).first() if ref.isdecimal() else None
     can = has_perm(request.user, f"{M}.operate", entity_id=eid)
     thread = None
     if top:
-        thread = {**_comment(top), "network": top.network, "account": top.account.name, "state": top.state,
+        thread = {**_comment(top), "network": top.network, "account": top.via.name, "state": top.state,
                   "post": top.publication.content.title if top.publication else "",
                   "post_text": top.publication.content.body if top.publication else "",
                   "post_url": top.publication.url if top.publication else "",
@@ -179,7 +177,65 @@ def refresh(request):
     return JsonResponse({"new": n, "errors": errors})
 
 
+def _refused(e) -> JsonResponse:
+    if isinstance(e, PermissionDenied):
+        return JsonResponse({"message": "You do not have the right to do this.", "permission": e.permission},
+                            status=403)
+    errors = e.message_dict if hasattr(e, "error_dict") else {"__all__": e.messages}
+    return JsonResponse({"message": "Invalid data", "errors": errors}, status=422)
+
+
+def accounts(request):
+    """The connected accounts, and the networks one may connect."""
+    eid, denied = _entity(request, "view", request.GET.get("entity"))
+    return denied or JsonResponse(connect.overview(eid, request.user))
+
+
+@csrf_exempt
+def account_op(request, op: str):
+    """POST accounts/start {provider} → {url}; accounts/demo; accounts/disconnect {ref}."""
+    data, denied = _post(request)
+    if denied:
+        return denied
+    eid, denied = _entity(request, "manage", data.get("entity"))
+    if denied:
+        return denied
+    try:
+        if op == "start":
+            return JsonResponse({"url": connect.start(entity_id=eid, actor=request.user,
+                                                      provider=str(data.get("provider") or ""))})
+        if op == "demo":
+            return JsonResponse({"name": connect.demo(entity_id=eid, actor=request.user).name})
+        if op == "disconnect":
+            connect.disconnect(entity_id=eid, actor=request.user, ref=str(data.get("ref") or ""))
+            return JsonResponse({"ok": True})
+    except (PermissionDenied, ValidationError) as e:
+        return _refused(e)
+    return JsonResponse({"message": "Unknown action"}, status=404)
+
+
+@csrf_exempt
+def account_finish(request):
+    """POST accounts/finish {code, state}: back from the network. The entity is the one the connection started in."""
+    from omni.api import _auth
+
+    if denied := _auth(request):
+        return denied
+    data, denied = _post(request)
+    if denied:
+        return denied
+    try:
+        eid, names = connect.finish(actor=request.user, code=str(data.get("code") or ""),
+                                    state=str(data.get("state") or ""))
+    except (PermissionDenied, ValidationError) as e:
+        return _refused(e)
+    return JsonResponse({"entity": eid, "names": names})
+
+
 urlpatterns = [
+    path(f"{M}/accounts", accounts),
+    path(f"{M}/accounts/finish", account_finish),
+    path(f"{M}/accounts/<slug:op>", account_op),
     path(f"{M}/board", board),
     path(f"{M}/compose", compose),
     path(f"{M}/inbox", inbox),

@@ -1,12 +1,12 @@
-# Add-on « Réseaux sociaux » du module 24 Marketing : un contenu publié sur Facebook et Instagram à la date prévue, par le
-# connecteur Meta ; commentaires lus, traités, confiés à un collègue, masqués ou transformés en pistes CRM.
+# Add-on « Réseaux sociaux » du module 24 Marketing : un contenu publié sur Facebook, Instagram et LinkedIn à la date
+# prévue ; comptes connectés en un clic ; commentaires lus, traités, confiés à un collègue, masqués ou transformés en pistes CRM.
 name: marketing_social_publish
 label: Social networks
 kind: addon
 parent: marketing
 status: optional
 edition: community
-version: 0.2.0
+version: 0.3.0
 requires:
   modules: [marketing, communication_meta, crm]
 permissions:
@@ -16,7 +16,7 @@ permissions:
     marketing_social_publish.operate: Exécuter les opérations de l'add-on
 events:
   emits: [marketing_social_publish.published, marketing_social_publish.failed,
-          marketing_social_publish.comment_received, marketing_social_publish.comment_assigned]
+          marketing_social_publish.account_expiring, marketing_social_publish.comment_received, marketing_social_publish.comment_assigned]
   consumes: []
 settings:
   - { key: max_attempts, code: P01, type: integer, default: 3, scope: [organisation, entity], section: addons, editable_by: marketing_social_publish.manage, label: Tentatives avant échec }
@@ -25,4 +25,5 @@ scheduled_tasks:
   - { name: marketing_social_publish_due, command: marketing_social_publish_due, schedule: "*/10 * * * *" }
   - { name: marketing_social_comments, command: marketing_social_comments, schedule: "*/15 * * * *" }
 extension_points:
-  uses_services: [communication_meta.CHANGE_HANDLERS, crm.create_lead]
+  uses_services: [communication_meta.CHANGE_HANDLERS, communication_meta.oauth, crm.create_lead]
+environment: [OMNI_PUBLIC_WEB_URL, OMNI_META_APP_ID, OMNI_META_APP_SECRET, OMNI_META_VERIFY_TOKEN, OMNI_META_LOGIN_CONFIG_ID, OMNI_LINKEDIN_CLIENT_ID, OMNI_LINKEDIN_CLIENT_SECRET, OMNI_LINKEDIN_VERSION]

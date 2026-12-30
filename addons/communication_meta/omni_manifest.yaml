@@ -8,7 +8,7 @@ kind: addon
 parent: communication
 status: optional
 edition: community
-version: 0.1.0
+version: 0.2.0
 requires:
   modules: [communication]
 settings:
@@ -24,6 +24,7 @@ configuration_checks: [C01, C02, C03]
 extension_points:
   uses_services: [communication.receive, communication.reply, communication.SEND_GUARDS, communication.SENDERS]
   adds_endpoints:
+    - "GET|POST /api/v1/communication_meta/webhook"
     - "GET|POST /api/v1/communication_meta/webhook/<key>"
     - "GET|POST /api/v1/communication_meta/accounts"
     - "PATCH /api/v1/communication_meta/accounts/<id>"
@@ -33,5 +34,5 @@ extension_points:
 events:
   emits: [communication_meta.message.status]
   consumes: []
-environment: [OMNI_PUBLIC_API_URL, OMNI_SECRETS_KEY]
+environment: [OMNI_PUBLIC_API_URL, OMNI_SECRETS_KEY, OMNI_META_APP_ID, OMNI_META_APP_SECRET, OMNI_META_VERIFY_TOKEN, OMNI_META_LOGIN_CONFIG_ID, OMNI_META_GRAPH_VERSION]
 own_tables: [omni_communication_meta_metaaccount, omni_communication_meta_metatemplate, omni_communication_meta_metamessage]

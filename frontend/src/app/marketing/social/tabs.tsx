@@ -4,17 +4,21 @@ const TABS = [
   { key: "posts", href: "/marketing/social", fr: "Publications", en: "Posts" },
   { key: "comments", href: "/marketing/social/comments", fr: "Commentaires", en: "Comments" },
   { key: "calendar", href: "/marketing/calendar", fr: "Calendrier", en: "Calendar" },
-  { key: "accounts", href: "/communication/meta", fr: "Comptes connectés", en: "Connected accounts" },
+  { key: "accounts", href: "/marketing/social/accounts", fr: "Comptes connectés", en: "Connected accounts" },
 ] as const;
 
-export const NETWORK: Record<string, string> = { facebook: "Facebook", instagram: "Instagram" };
+export const NETWORK: Record<string, string> = {
+  facebook: "Facebook",
+  instagram: "Instagram",
+  linkedin: "LinkedIn",
+};
 
 export function SocialTabs({
   current,
   en,
   toHandle = 0,
 }: {
-  current: "posts" | "comments";
+  current: "posts" | "comments" | "accounts";
   en: boolean;
   toHandle?: number;
 }) {

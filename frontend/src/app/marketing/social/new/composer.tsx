@@ -13,7 +13,9 @@ export type Target = { value: string; network: string; account: string; demo: bo
 /** One text for every chosen network, sent now or at a date. */
 export function Composer({ targets, approval, en }: { targets: Target[]; approval: boolean; en: boolean }) {
   const [state, run, pending] = useActionState<FormState, FormData>(compose, {});
-  const [chosen, setChosen] = useState<string[]>(targets.filter((t) => t.network === "facebook").map((t) => t.value));
+  const [chosen, setChosen] = useState<string[]>(
+    targets.filter((t) => t.network === "facebook" || targets.length === 1).map((t) => t.value),
+  );
   const [later, setLater] = useState(false);
   const instagram = targets.some((t) => t.network === "instagram" && chosen.includes(t.value));
   const err = (name: string) => fieldError(state, name);

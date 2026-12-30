@@ -23,6 +23,7 @@ type Row = Account & {
   templates: number;
   approved_templates: number;
   is_active: boolean;
+  via_app: boolean;
 };
 
 function State({ ok, label }: { ok: boolean; label: string }) {
@@ -84,18 +85,27 @@ export default async function MetaAccountsPage() {
               )}
             </div>
             <AccountOps id={a.id} kind={a.kind} demo={a.provider === "demo"} />
-            <details>
-              <summary className="cursor-pointer text-sm">Webhook et réglages</summary>
-              <div className="flex flex-col gap-3 pt-3">
-                <dl className="grid gap-1 text-xs sm:grid-cols-[8rem_1fr]">
-                  <dt className="text-muted">Webhook</dt>
-                  <dd className="font-mono break-all">{a.webhook_url}</dd>
-                  <dt className="text-muted">Jeton</dt>
-                  <dd className="font-mono break-all">{a.verify_token}</dd>
-                </dl>
-                <AccountForm entity={entityId} account={a} />
-              </div>
-            </details>
+            {a.via_app ? (
+              <p className="text-sm text-muted">
+                Connecté en un clic.{" "}
+                <Link href="/marketing/social/accounts" className="text-brand hover:underline">
+                  Reconnecter ou déconnecter
+                </Link>
+              </p>
+            ) : (
+              <details>
+                <summary className="cursor-pointer text-sm">Webhook et réglages</summary>
+                <div className="flex flex-col gap-3 pt-3">
+                  <dl className="grid gap-1 text-xs sm:grid-cols-[8rem_1fr]">
+                    <dt className="text-muted">Webhook</dt>
+                    <dd className="font-mono break-all">{a.webhook_url}</dd>
+                    <dt className="text-muted">Jeton</dt>
+                    <dd className="font-mono break-all">{a.verify_token}</dd>
+                  </dl>
+                  <AccountForm entity={entityId} account={a} />
+                </div>
+              </details>
+            )}
           </section>
         ))}
         <section className="card flex flex-col gap-3 p-4" aria-labelledby="new-account">

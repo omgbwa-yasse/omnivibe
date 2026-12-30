@@ -26,7 +26,7 @@ import socket
 import ssl
 import threading
 import time
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -111,6 +111,33 @@ def post(url: str, body: bytes, headers: dict[str, str]) -> int:
         return conn.getresponse().status
     finally:
         conn.close()
+
+
+def download(url: str, max_bytes: int) -> bytes:
+    """GET a public file under the same rules; redirects are followed (3 at most) and checked again each time."""
+    for _hop in range(4):
+        check_url(url)
+        parts = urlsplit(url)
+        port = parts.port or (443 if parts.scheme == "https" else 80)
+        ip = resolve_public(parts.hostname or "", port)
+        cls = _PinnedHTTPS if parts.scheme == "https" else _PinnedHTTP
+        conn = cls(parts.hostname or "", ip, port, 15)
+        try:
+            conn.request("GET", (parts.path or "/") + (f"?{parts.query}" if parts.query else ""),
+                         headers={"User-Agent": "Omni/1"})
+            r = conn.getresponse()
+            if r.status in (301, 302, 303, 307, 308) and r.headers.get("Location"):
+                url = urljoin(url, r.headers["Location"])
+                continue
+            if r.status != 200:
+                raise ValueError(f"HTTP {r.status}")
+            content = r.read(max_bytes + 1)
+            if len(content) > max_bytes:
+                raise ValueError("file too large")
+            return content
+        finally:
+            conn.close()
+    raise ValueError("too many redirects")
 
 
 # ---- signing and delivery -----------------------------------------------------------------------

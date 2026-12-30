@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-30
+
+- Comptes connectés en un clic depuis `/marketing/social/accounts` : Facebook, Instagram et LinkedIn ; déconnexion et reconnexion.
+- LinkedIn : publier (texte et image) sur une page d'entreprise, lire les commentaires et y répondre ; page de démonstration.
+- Alerte une semaine avant la fin d'une autorisation ; un compte déconnecté met ses publications en attente.
+
 ## 0.2.0 — 2026-12-30
 
 - L'add-on s'appelle « Réseaux sociaux » ; écrans `/marketing/social`, `/marketing/social/new` et `/marketing/social/comments`.

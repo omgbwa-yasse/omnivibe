@@ -1,7 +1,7 @@
 """Social networks (add-on of module marketing).
 
-RG01 — a content is scheduled on an active Meta account of the same entity (page for Facebook, Instagram id for
-       Instagram), once per account and network; Instagram needs a visual (public image link).
+RG01 — a content is scheduled on an active account of the same entity (Meta page for Facebook, Instagram id for
+       Instagram, company page for LinkedIn), once per account and network; Instagram needs a public image link.
 RG02 — at its date and time (task every 10 minutes) — or at once with `publish_now` — the post is sent. The marketing
        rules are checked before anything leaves: approval, and the right to publish of whoever scheduled it. A content
        waiting for its approval waits here too; a cancelled content cancels its publications.
@@ -9,9 +9,11 @@ RG03 — the content becomes "published" once none of its publications is still 
        link kept). Failure: error kept, retried until P01 attempts (3), then "failed" and the author is warned.
 RG04 — comments come from the webhook of Meta, or from the reading of the recent posts (task every 15 minutes, P02
        days). The same comment is recorded once; ours close the thread, a new one from the public reopens it.
-RG05 — an answer is recorded only once the network has accepted it. Hiding a comment hides it on the network too.
+RG05 — an answer is recorded only once the network has accepted it. Hiding a comment hides it on the network too
+       (LinkedIn has no such thing: refused).
 RG06 — a thread is given to somebody who may operate the add-on in this entity.
 RG07 — a comment becomes a lead of the CRM once, with a phone number or an e-mail (found in its text, or typed).
+RG08, RG09 — connection of the accounts: connect.py.
 """
 from __future__ import annotations
 
@@ -34,12 +36,12 @@ from omni.sector import emit, transition
 
 from . import networks as net
 from .i18n import message
-from .models import NETWORKS, Comment, Publication
+from .models import NETWORKS, Comment, Publication, SocialAccount, through
 
 M = "marketing_social_publish"
 P = Publication.State
 C = Comment.State
-LABEL = {"facebook": "Facebook", "instagram": "Instagram"}
+LABEL = {"facebook": "Facebook", "instagram": "Instagram", "linkedin": "LinkedIn"}
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE = re.compile(r"\+?\d(?:[ .-]?\d){7,14}")
 log = logging.getLogger(__name__)
@@ -62,7 +64,24 @@ def _int(key: str, entity_id: int, default: int) -> int:
 # ── Publications ──────────────────────────────────────────────────────────────────────────────
 
 
+def ref(account) -> str:
+    """Name of an account in the screens: its number, after « s » outside Meta."""
+    return f"s{account.pk}" if isinstance(account, SocialAccount) else str(account.pk)
+
+
+def find_account(entity_id: int, value: str):
+    from addons.communication_meta.models import MetaAccount
+
+    number = value.removeprefix("s")
+    if not number.isdecimal():
+        return None
+    model = SocialAccount if value.startswith("s") else MetaAccount
+    return model.objects.filter(pk=int(number), entity_id=entity_id, is_active=True).first()
+
+
 def networks_of(account) -> list[str]:
+    if isinstance(account, SocialAccount):
+        return [account.network] if account.is_active else []
     if account.kind != "page" or not account.is_active:
         return []
     return [n for n, ref in (("facebook", account.page_id), ("instagram", account.instagram_id)) if ref]
@@ -72,20 +91,23 @@ def networks_of(account) -> list[str]:
 def _check(sender, instance: Publication, **_):
     if instance.pk:
         return
-    c, a = instance.content, instance.account
+    c, a = instance.content, instance.via
     instance.entity_id = c.entity_id
     instance.network = instance.network or c.channel
     if instance.network not in dict(NETWORKS):
-        raise RuleError("RG01", "Only Facebook and Instagram are connected.", "network")
-    if a.entity_id != c.entity_id or not a.is_active:
-        raise RuleError("RG01", "Choose an active Meta account of the entity.", "account")
+        raise RuleError("RG01", "Only Facebook, Instagram and LinkedIn are connected.", "network")
+    if a is None or a.entity_id != c.entity_id or not a.is_active:
+        raise RuleError("RG01", "Choose an active account of the entity.", "account")
+    if (instance.network == "linkedin") != isinstance(a, SocialAccount):
+        raise RuleError("RG01", "This account does not publish on this network.", "account")
     if instance.network == "facebook" and not a.page_id:
         raise RuleError("RG01", "This account has no Facebook page.", "account")
     if instance.network == "instagram" and (not a.instagram_id or not c.asset_url):
         raise RuleError("RG01", "Instagram needs an Instagram account and a visual.", "account")
     if c.status in ("published", "cancelled"):
         raise RuleError("RG01", "This content is already closed.", "content")
-    if Publication.objects.filter(content=c, account=a, network=instance.network).exclude(state=P.CANCELLED).exists():
+    same = Publication.objects.filter(content=c, network=instance.network, **through(a))
+    if same.exclude(state=P.CANCELLED).exists():
         raise RuleError("RG01", "This content is already scheduled on this network.", "network")
 
 
@@ -102,6 +124,8 @@ def blocked(pub: Publication) -> str:
     from modules.marketing.workflows import content_flow
 
     c = pub.content
+    if not pub.via.is_active:
+        return "This account is disconnected: connect it again."
     if c.status == "published":                         # another network of the same content is already out
         return "" if _siblings(pub).filter(state=P.PUBLISHED).exists() else "This content is already closed."
     if c.status not in content_flow.transitions["publish"].sources or (
@@ -141,7 +165,7 @@ def publish_now(pub: Publication, *, actor=None, **_) -> Publication:
         raise RuleError("RG02", why)
     pub.attempts += 1
     try:
-        pid, link = net.publish(pub.account, pub.network, text=_text(pub.content), image=pub.content.asset_url)
+        pid, link = net.publish(pub.via, pub.network, text=_text(pub.content), image=pub.content.asset_url)
     except Exception as e:  # noqa: BLE001 — provider or network error
         pub.error = str(e)[:300]
         if pub.attempts >= _int("max_attempts", pub.entity_id, 3):
@@ -169,7 +193,7 @@ def due(now=None) -> int:
     now = timezone.localtime(now or timezone.now())
     n = 0
     waiting = Publication.objects.filter(state=P.SCHEDULED, content__publish_on__lte=now.date())
-    for pub in waiting.select_related("content", "account", "scheduled_by").order_by("id"):
+    for pub in waiting.select_related("content", "account", "social_account", "scheduled_by").order_by("id"):
         c = pub.content
         when = dt.datetime.combine(c.publish_on, c.publish_time or dt.time(9, 0), tzinfo=now.tzinfo)
         if when > now or not is_enabled(M, pub.entity_id):
@@ -190,7 +214,6 @@ def due(now=None) -> int:
 @transaction.atomic
 def compose(*, entity_id: int, actor, data: dict) -> tuple[object, list[Publication], bool]:
     """One content, written once, scheduled on every chosen network. Returns (content, publications, to approve)."""
-    from addons.communication_meta.models import MetaAccount
     from modules.marketing import services as mk
     from modules.marketing.models import ContentItem
     from modules.marketing.workflows import content_flow
@@ -216,9 +239,9 @@ def compose(*, entity_id: int, actor, data: dict) -> tuple[object, list[Publicat
     chosen = []
     for t in targets:
         pk, _sep, network = t.partition(":")
-        acc = MetaAccount.objects.filter(pk=int(pk) if pk.isdecimal() else 0, entity_id=entity_id).first()
+        acc = find_account(entity_id, pk)
         if acc is None or network not in networks_of(acc):
-            raise RuleError("RG01", "Choose an active Meta account of the entity.", "targets")
+            raise RuleError("RG01", "Choose an active account of the entity.", "targets")
         chosen.append((acc, network))
     item = ContentItem(entity_id=entity_id, title=(title or body or "Publication").splitlines()[0][:200],
                        channel=chosen[0][1], publish_on=on, publish_time=at.replace(second=0, microsecond=0), body=body,
@@ -227,8 +250,8 @@ def compose(*, entity_id: int, actor, data: dict) -> tuple[object, list[Publicat
     mk.validate_content(item)
     item.full_clean(exclude=["entity", "author", "created_by"])
     item.save()
-    pubs = [Publication.objects.create(content=item, account=acc, network=network, scheduled_by=actor,
-                                       created_by=actor) for acc, network in chosen]
+    pubs = [Publication.objects.create(content=item, network=network, scheduled_by=actor, created_by=actor,
+                                       **through(acc)) for acc, network in chosen]
     to_approve = bool(get_setting("marketing", "approval.content_required", entity=entity_id))
     if to_approve:
         item = content_flow.run(item, "submit", actor=actor)
@@ -240,7 +263,7 @@ def compose(*, entity_id: int, actor, data: dict) -> tuple[object, list[Publicat
 
 @receiver(pre_save, sender=Comment)
 def _from_network(sender, instance: Comment, **_):
-    if not instance.account_id or not instance.external_id:
+    if instance.via is None or not instance.external_id:
         raise RuleError("RG04", "Comments come from the networks.")
 
 
@@ -258,6 +281,11 @@ def _set_state(c: Comment, state: str) -> None:
     c.state = state
 
 
+def own_refs(acc) -> tuple:
+    """How the network names us when we write ourselves."""
+    return (net.linkedin.urn(acc),) if isinstance(acc, SocialAccount) else (acc.page_id, acc.instagram_id)
+
+
 @transaction.atomic
 def record(acc, *, network: str, external_id, post_id="", text="", author_name="", author_ref="", posted_at=None,
            hidden: bool | None = None, parent_ref="") -> Comment | None:
@@ -266,7 +294,8 @@ def record(acc, *, network: str, external_id, post_id="", text="", author_name="
     if not external_id:
         return None
     text = str(text or "")
-    old = Comment.objects.filter(account=acc, external_id=external_id).first()
+    mine = through(acc)
+    old = Comment.objects.filter(external_id=external_id, **mine).first()
     if old:
         changed = text and text != old.text or hidden is not None and hidden != old.hidden
         if changed:
@@ -274,13 +303,13 @@ def record(acc, *, network: str, external_id, post_id="", text="", author_name="
             old.save(update_fields=["text", "hidden", "updated_at"])
         return old
     author_ref = str(author_ref or "")[:60]
-    ours = bool(author_ref) and author_ref in (acc.page_id, acc.instagram_id)
-    parent = Comment.objects.filter(account=acc, external_id=str(parent_ref)).first() if parent_ref else None
+    ours = bool(author_ref) and author_ref in own_refs(acc)
+    parent = Comment.objects.filter(external_id=str(parent_ref), **mine).first() if parent_ref else None
     parent = root(parent) if parent else None
-    pub = (Publication.objects.filter(account=acc, network=network, post_id=str(post_id)).first() if post_id
+    pub = (Publication.objects.filter(network=network, post_id=str(post_id), **mine).first() if post_id
            else parent.publication if parent else None)
     c = Comment.objects.create(
-        entity_id=acc.entity_id, account=acc, network=network, publication=pub, parent=parent, ours=ours,
+        entity_id=acc.entity_id, **mine, network=network, publication=pub, parent=parent, ours=ours,
         post_id=str(post_id or (parent.post_id if parent else ""))[:80], external_id=external_id, text=text,
         author_name=str(author_name or "")[:150], author_ref=author_ref, posted_at=posted_at or timezone.now(),
         hidden=bool(hidden), assignee=parent.assignee if parent else None, state=C.CLOSED if ours else C.NEW)
@@ -326,24 +355,28 @@ def on_change(acc, obj: str, change: dict) -> bool:
 
 def refresh(entity_id: int | None = None) -> tuple[int, list[str]]:
     """RG04 — Read again the comments of the recent posts. Returns (new comments, errors)."""
-    pubs = Publication.objects.filter(state=P.PUBLISHED, account__is_active=True).exclude(post_id="") \
-        .exclude(account__provider="demo").select_related("account", "content")
+    pubs = Publication.objects.filter(state=P.PUBLISHED).exclude(post_id="") \
+        .select_related("account", "social_account", "content")
     if entity_id:
         pubs = pubs.filter(entity_id=entity_id)
     n, errors = 0, []
     for pub in pubs:
+        acc = pub.via
+        if not acc.is_active or acc.provider == "demo":
+            continue
         if not is_enabled(M, pub.entity_id) or (pub.published_at or pub.updated_at) < timezone.now() - dt.timedelta(
                 days=_int("comments_days", pub.entity_id, 30)):
             continue
         try:
-            rows = net.comments(pub.account, pub.network, pub.post_id)
+            rows = net.comments(acc, pub.network, pub.post_id)
         except net.pv.ProviderError as e:
             errors.append(f"{pub} : {e}"[:300])
             continue
-        before = Comment.objects.filter(account=pub.account, post_id=pub.post_id).count()
+        known = Comment.objects.filter(post_id=pub.post_id, **through(acc))
+        before = known.count()
         for row in rows:
-            record(pub.account, network=pub.network, post_id=pub.post_id, **row)
-        n += Comment.objects.filter(account=pub.account, post_id=pub.post_id).count() - before
+            record(acc, network=pub.network, post_id=pub.post_id, **row)
+        n += known.count() - before
     return n, errors
 
 
@@ -352,20 +385,26 @@ def _public(c: Comment) -> None:
         raise RuleError("RG05", "This comment is ours.")
 
 
+def _live(c: Comment):
+    if not c.via.is_active:
+        raise RuleError("RG05", "This account is disconnected: connect it again.")
+    return c.via
+
+
 def reply(c: Comment, *, actor=None, text: str = "", **_) -> Comment:
     """RG05 — Answer in public, under the comment. Returns our answer."""
     text, top = str(text or "").strip(), root(c)
     if not text:
         raise RuleError("RG05", "Write the answer.", "text")
     try:
-        ref = net.reply(c.account, c.network, top.external_id, text)
+        sent = net.reply(_live(c), c.network, top.external_id, text, top.post_id)
     except net.pv.ProviderError as e:
         raise RuleError("RG05", str(e), "text") from e
-    acc = c.account
-    mine, _created = Comment.objects.get_or_create(account=acc, external_id=ref[:120], defaults={
+    acc = c.via
+    mine, _created = Comment.objects.get_or_create(external_id=sent[:120], **through(acc), defaults={
         "entity_id": c.entity_id, "network": c.network, "publication": top.publication, "post_id": top.post_id,
         "parent": top, "ours": True, "author_name": acc.name[:150], "text": text, "created_by": actor,
-        "author_ref": acc.instagram_id if c.network == "instagram" else acc.page_id})
+        "author_ref": own_refs(acc)[1 if c.network == "instagram" else 0]})
     if not top.assignee_id and actor:
         _thread(c).update(assignee=actor)
     _set_state(mine, C.ANSWERED)
@@ -375,8 +414,10 @@ def reply(c: Comment, *, actor=None, text: str = "", **_) -> Comment:
 
 def _hide(c: Comment, hidden: bool) -> Comment:
     _public(c)
+    if c.network == "linkedin":
+        raise RuleError("RG05", "LinkedIn cannot hide a comment: delete it on LinkedIn.")
     try:
-        net.hide(c.account, c.network, c.external_id, hidden)
+        net.hide(_live(c), c.network, c.external_id, hidden)
     except net.pv.ProviderError as e:
         raise RuleError("RG05", str(e)) from e
     c.hidden = hidden
@@ -459,20 +500,24 @@ def create_lead(c: Comment, *, actor=None, contact: str = "", **_) -> Comment:
 
 def simulate_comment(pub: Publication, *, actor=None, text: str = "", name: str = "", **_) -> Comment:
     """Demonstration accounts only: a visitor comments the post, through the path of the real webhook."""
-    if pub.account.provider != "demo":
+    acc = pub.via
+    if acc.provider != "demo":
         raise RuleError("RG04", "The simulator only works with a demonstration account.")
     if pub.state != P.PUBLISHED:
         raise RuleError("RG04", "Publish it first.")
     ref, who = f"SIM_{uuid.uuid4().hex[:16]}", {"id": f"9{uuid.uuid4().int % 10**12}"}
     text, name = str(text or "").strip() or "Bonjour, quel est le prix ?", str(name or "").strip() or "Client démo"
-    if pub.network == "facebook":
-        on_change(pub.account, "page", {"field": "feed", "value": {
+    if pub.network == "linkedin":
+        if is_enabled(M, pub.entity_id):
+            record(acc, network="linkedin", external_id=ref, post_id=pub.post_id, text=text, author_name=name)
+    elif pub.network == "facebook":
+        on_change(acc, "page", {"field": "feed", "value": {
             "item": "comment", "verb": "add", "comment_id": ref, "post_id": pub.post_id, "parent_id": pub.post_id,
             "from": {**who, "name": name}, "message": text, "created_time": int(timezone.now().timestamp())}})
     else:
-        on_change(pub.account, "instagram", {"field": "comments", "value": {
+        on_change(acc, "instagram", {"field": "comments", "value": {
             "id": ref, "media": {"id": pub.post_id}, "from": {**who, "username": name}, "text": text}})
-    made = Comment.objects.filter(account=pub.account, external_id=ref).first()
+    made = Comment.objects.filter(external_id=ref, **through(acc)).first()
     if made is None:
         raise RuleError("RG04", "Switch the add-on on for this entity first.")
     return made
