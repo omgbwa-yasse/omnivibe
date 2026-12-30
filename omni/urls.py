@@ -39,6 +39,7 @@ urlpatterns = [
     path("api/v1/entities", api.entities),
     path("api/v1/entities/<int:pk>", api.entity_detail),
     path("api/v1/config/icon-style", config_api.icon_style_view),
+    path("api/v1/config/home-view", config_api.home_view_view),
     path("api/v1/config/export", config_api.export_view),
     path("api/v1/config/import", config_api.import_view),
     path("api/v1/config/<slug:module>/settings", config_api.settings_view),

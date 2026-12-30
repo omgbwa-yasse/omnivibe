@@ -82,11 +82,14 @@ def modules(request):
     if denied := _auth(request):
         return denied
     from omni.core.activation import is_enabled
+    from omni.marketplace import _description
     graph = settings.OMNI_GRAPH
     try:
         entity_id = int(request.GET.get("entity") or 0)
     except ValueError:
         entity_id = 0
+    # ?details=1 adds the presentation of each module (list display of the applications page).
+    details = request.GET.get("details") == "1"
     data = []
     for name in settings.OMNI_MODULES:
         m = graph.manifests[name]
@@ -96,6 +99,7 @@ def modules(request):
             "parent": m.parent, "status": m.status, "requires": list(m.all_requires),
             "depth": max(graph.depth(name) - 1, 0),
             "enabled": is_enabled(name, entity_id) if entity_id else True,
+            **({"description": _description(name)} if details else {}),
         })
     return JsonResponse({"data": data, "total": len(data), "limit": len(data), "offset": 0})
 

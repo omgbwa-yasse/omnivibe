@@ -5,16 +5,13 @@ deleted. A module that is off is hidden and refused by the permission engine; sw
 are back as they were.
 
 GET  /api/v1/marketplace?entity=<id>                        the catalogue
-GET  /api/v1/marketplace/<module>?entity=<id>               one app, with the number of its records
+GET  /api/v1/marketplace/<module>?entity=<id>               one app: its full sheet (omni/app_sheet.py) and the number of its records
 POST /api/v1/marketplace/<module>/install    {"entity": id} administrators only
 POST /api/v1/marketplace/<module>/uninstall  {"entity": id} administrators only
 """
 from __future__ import annotations
 
 import json
-import re
-from functools import cache
-from pathlib import Path
 
 from django.apps import apps
 from django.conf import settings
@@ -22,6 +19,7 @@ from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
+from omni.app_sheet import description, sheet
 from omni.core.activation import enabled_set, is_enabled, optional_modules, set_enabled_modules
 from omni.core.permissions import PermissionDenied, accessible_entities
 
@@ -30,19 +28,10 @@ def _graph():
     return settings.OMNI_GRAPH
 
 
-@cache
 def _description(name: str) -> str:
-    """First paragraph of the module's README (one sentence or two), for the card."""
-    m = _graph().manifests[name]
-    readme = Path(m.path).parent / "README.md" if getattr(m, "path", None) else None
-    if not readme or not readme.exists():
-        return ""
-    for line in readme.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if line and not line.startswith(("#", "-", "*", ">", "|", "```")):
-            text = re.sub(r"[`*_]", "", line)
-            return text if len(text) <= 220 else text[:217].rsplit(" ", 1)[0] + "…"
-    return ""
+    """Short presentation, for the search and the cards (the sheet has the full one)."""
+    text = description(name)
+    return text if len(text) <= 220 else text[:217].rsplit(" ", 1)[0] + "…"
 
 
 def _config(name: str):
@@ -101,7 +90,7 @@ def detail_view(request, module: str):
         return denied
     if module not in optional_modules():
         return JsonResponse({"message": "Unknown application."}, status=404)
-    row = _row(module, entity.pk)
+    row = _row(module, entity.pk) | sheet(module)
     row["records"] = record_count(module, entity.pk)
     row["required_by"] = _dependents(module, entity.pk)
     return JsonResponse(row)

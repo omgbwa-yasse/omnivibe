@@ -190,6 +190,43 @@ export const ADDON_NAMES: Record<string, [string, string]> = {
   evidential_archiving: ["Archivage probant", "Evidential archiving"],
   workflows_visual_editor: ["Éditeur visuel des circuits", "Visual workflow editor"],
   historical_archives_digitization: ["Chaîne de numérisation", "Digitization chain"],
+  accounting_analysis: ["Analyse financière", "Financial analysis"],
+  accounting_sycebnl: ["SYCEBNL (entités à but non lucratif)", "SYCEBNL (non-profit accounting)"],
+  bookstore: ["Librairie-papeterie", "Bookstore and stationery"],
+  budgets_control: ["Contrôle de gestion", "Management control"],
+  church_discipline: ["Discipline de l'église", "Church discipline"],
+  church_evangelism: ["Évangélisation", "Evangelism"],
+  church_sunday_school: ["École du dimanche", "Sunday school"],
+  church_volunteers: ["Bénévoles et ministères", "Volunteers and ministries"],
+  correspondence_receipt: ["Accusés de réception", "Acknowledgements of receipt"],
+  correspondence_routing: ["Circuits du courrier", "Mail routing"],
+  forms_contacts: ["Réponses vers Contacts", "Answers to Contacts"],
+  forms_workflows: ["Réponses vers Workflows", "Answers to Workflows"],
+  internal_audit_analytics: ["Audit analytique des écritures", "Journal entry analytics"],
+  member_cards: ["Cartes de membre", "Member cards"],
+  sales_retail: ["Commerce de détail", "Retail sales"],
+  website_appointments: ["Rendez-vous en ligne", "Online appointments"],
+  website_cinema: ["Billetterie de cinéma en ligne", "Online cinema tickets"],
+  website_crm: ["Site web vers CRM", "Website to CRM"],
+  website_events: ["Événements en ligne", "Online events"],
+  website_forms: ["Formulaires sur le site", "Website forms"],
+  website_gym: ["Planning des cours sur le site", "Online class schedule"],
+  website_helpdesk: ["Support client sur le site", "Online customer support"],
+  website_hotel: ["Réservation d'hôtel en ligne", "Online hotel booking"],
+  website_jobs: ["Offres d'emploi sur le site", "Online job openings"],
+  website_library: ["Catalogue de bibliothèque sur le site", "Online library catalogue"],
+  website_marketing: ["Newsletter sur le site", "Website newsletter"],
+  website_memberships: ["Adhésion en ligne", "Online membership"],
+  website_payments: ["Paiement en ligne sur le site", "Online payments"],
+  website_portal: ["Espace client sur le site", "Customer area"],
+  website_real_estate: ["Annonces immobilières sur le site", "Online property listings"],
+  website_rental: ["Location de véhicules sur le site", "Online vehicle rental"],
+  website_restaurant: ["Restaurant en ligne", "Online restaurant"],
+  website_shop: ["Boutique en ligne", "Online shop"],
+  website_trainings: ["Formations sur le site", "Online training sessions"],
+  website_travel: ["Voyages sur le site", "Online travel packages"],
+  pack_cm: ["Pack pays Cameroun", "Cameroon country pack"],
+  pack_fr: ["Pack pays France", "France country pack"],
 };
 
 /** Home screen of the add-ons that have their own pages (others open on /apps/<add-on>); null: no home. */
@@ -207,7 +244,13 @@ export const ADDON_HOME: Record<string, string | null> = {
 };
 
 /** Links shown on a record of the generic screens when the add-on is on. */
-export const RECORD_ADDONS: { addon: string; module: string; resource: string; label: string; href: (id: string) => string }[] = [
+export const RECORD_ADDONS: {
+  addon: string;
+  module: string;
+  resource: string;
+  label: string;
+  href: (id: string) => string;
+}[] = [
   {
     addon: "workflows_visual_editor",
     module: "workflows",

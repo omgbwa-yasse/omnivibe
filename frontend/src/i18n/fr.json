@@ -127,6 +127,16 @@
     "urgent": "Urgents, ouverts",
     "applications": "Applications",
     "soon": "Bientôt",
+    "version": "Version {{v}}",
+    "statisticsHint": "Chiffres, filtres et exports de toutes les applications.",
+    "view": {
+      "title": "Affichage",
+      "category": "Par catégorie",
+      "mosaic": "Mosaïque",
+      "list": "Liste",
+      "alphabetical": "Ordre alphabétique",
+      "failed": "L'affichage n'a pas pu être enregistré dans votre compte."
+    },
     "categories": {
       "collaboration": "Collaboration",
       "commercial": "Commercial et clients",

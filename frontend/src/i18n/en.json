@@ -127,6 +127,16 @@
     "urgent": "Urgent, open",
     "applications": "Applications",
     "soon": "Coming soon",
+    "version": "Version {{v}}",
+    "statisticsHint": "Figures, filters and exports of every application.",
+    "view": {
+      "title": "Display",
+      "category": "By category",
+      "mosaic": "Mosaic",
+      "list": "List",
+      "alphabetical": "Alphabetical",
+      "failed": "The display could not be saved in your account."
+    },
     "categories": {
       "collaboration": "Collaboration",
       "commercial": "Sales and customers",

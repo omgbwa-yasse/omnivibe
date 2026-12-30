@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { AppLogo } from "@/components/app-logo";
-import { createElement, useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { Import, Puzzle, Search, ShoppingBag } from "lucide-react";
+import { createElement, useMemo, useState } from "react";
+import { Puzzle, Search, ShoppingBag } from "lucide-react";
 
 import { LINKS } from "@/components/nav-links";
 import { useT } from "@/i18n/client";
 import { APP_ICONS } from "@/lib/app-icons";
+import { kindOf, type Kind } from "@/lib/marketplace-catalogue";
 import { moduleIcon } from "@/lib/record-icons";
-import { setInstalled } from "./actions";
+import { InstallState } from "./install-state";
 
 export type ShopApp = {
   name: string;
@@ -27,8 +27,6 @@ export type ShopApp = {
 };
 
 type Status = "all" | "installed" | "available";
-type Kind = "all" | "module" | "addon" | "pack";
-const kindOf = (k: string): Exclude<Kind, "all"> => (k === "addon" ? "addon" : k.endsWith("_pack") ? "pack" : "module");
 
 function Icon({ name, addon }: { name: string; addon: boolean }) {
   return (
@@ -53,7 +51,19 @@ function Icon({ name, addon }: { name: string; addon: boolean }) {
 }
 
 /** Shop of the applications: search, category and status filters, install / switch off (records kept). */
-export function Shop({ apps: raw, canManage, en }: { apps: ShopApp[]; canManage: boolean; en: boolean }) {
+export function Shop({
+  apps: raw,
+  canManage,
+  en,
+  initialCategory = "",
+  initialKind = "module",
+}: {
+  apps: ShopApp[];
+  canManage: boolean;
+  en: boolean;
+  initialCategory?: string;
+  initialKind?: Kind;
+}) {
   const { t } = useT();
   // The interface name of an app that has its own screens (« Présences et congés », not the manifest's).
   const apps = useMemo(
@@ -67,14 +77,10 @@ export function Shop({ apps: raw, canManage, en }: { apps: ShopApp[]; canManage:
     [raw, t, en],
   );
   const T = (fr: string, enText: string) => (en ? enText : fr);
-  const router = useRouter();
   const [q, setQ] = useState("");
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState(initialCategory);
   const [status, setStatus] = useState<Status>("all");
-  const [kind, setKind] = useState<Kind>("module");
-  const [busy, setBusy] = useState("");
-  const [error, setError] = useState("");
-  const [, start] = useTransition();
+  const [kind, setKind] = useState<Kind>(initialKind);
 
   // Every count on the page follows the selected type.
   const ofKind = useMemo(() => apps.filter((a) => kind === "all" || kindOf(a.kind) === kind), [apps, kind]);
@@ -106,17 +112,6 @@ export function Shop({ apps: raw, canManage, en }: { apps: ShopApp[]; canManage:
     // A category without any item of the new type would leave an empty grid: back to all of them.
     if (category && !apps.some((a) => a.category === category && (k === "all" || kindOf(a.kind) === k)))
       setCategory("");
-  };
-
-  const run = (app: ShopApp, install: boolean) => {
-    setBusy(app.name);
-    setError("");
-    start(async () => {
-      const r = await setInstalled(app.name, install);
-      setBusy("");
-      if (!r.ok) setError(`${app.label} — ${r.message}`);
-      router.refresh();
-    });
   };
 
   const chip = (active: boolean) =>
@@ -199,7 +194,7 @@ export function Shop({ apps: raw, canManage, en }: { apps: ShopApp[]; canManage:
       </div>
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-        {/* Categories: a column like an app store (a list on small screens), never a long overflowing line. */}
+        {/* Categories: a column on the right, after the applications (a list on small screens). */}
         <label className="flex flex-col gap-1 text-sm lg:hidden">
           <span className="font-medium">{T("Catégorie", "Category")}</span>
           <select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -213,6 +208,36 @@ export function Shop({ apps: raw, canManage, en }: { apps: ShopApp[]; canManage:
             ))}
           </select>
         </label>
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8">
+            {shown.map((a) => (
+              <li key={a.name} className="card flex min-w-0 flex-col items-center gap-1.5 p-3 pb-2 text-center">
+                <Link
+                  href={`/marketplace/${a.name}`}
+                  className="flex w-full flex-col items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                >
+                  <Icon name={a.name} addon={kindOf(a.kind) === "addon"} />
+                  <h2 className="w-full text-sm font-semibold leading-tight" title={a.label}>
+                    {a.label}
+                  </h2>
+                </Link>
+                <button
+                  type="button"
+                  aria-pressed={category === a.category}
+                  title={T(`Voir la catégorie ${a.categoryLabel}`, `Show ${a.categoryLabel}`)}
+                  onClick={() => setCategory(a.category)}
+                  className="rounded px-1 text-xs text-muted hover:text-brand hover:underline"
+                >
+                  {a.categoryLabel}
+                </button>
+                <div className="mt-auto flex w-full items-center justify-center">
+                  <InstallState name={a.name} label={a.label} installed={a.installed} canManage={canManage} en={en} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          {!shown.length && <p className="card p-6 text-center text-muted">{T("Aucune application.", "No app.")}</p>}
+        </div>
         <nav aria-label={T("Catégories", "Categories")} className="hidden w-60 shrink-0 lg:sticky lg:top-16 lg:block">
           <ul className="card flex flex-col p-1 text-sm">
             {[
@@ -235,55 +260,6 @@ export function Shop({ apps: raw, canManage, en }: { apps: ShopApp[]; canManage:
             ))}
           </ul>
         </nav>
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          {error && (
-            <p
-              role="alert"
-              className="rounded-md border border-danger bg-danger-subtle px-3 py-2 text-sm text-danger-text"
-            >
-              {error}
-            </p>
-          )}
-
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8">
-            {shown.map((a) => (
-              <li key={a.name} className="card flex min-w-0 flex-col items-center gap-1.5 p-3 pb-2 text-center">
-                <Link
-                  href={`/marketplace/${a.name}`}
-                  className="flex w-full flex-col items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                >
-                  <Icon name={a.name} addon={kindOf(a.kind) === "addon"} />
-                  <h2 className="w-full text-sm font-semibold leading-tight" title={a.label}>
-                    {a.label}
-                  </h2>
-                  <p className="w-full text-xs text-muted">{a.categoryLabel}</p>
-                </Link>
-                <div className="mt-auto flex w-full items-center justify-center">
-                  {!a.installed && canManage ? (
-                    <button
-                      type="button"
-                      className="btn-primary text-sm"
-                      disabled={busy === a.name}
-                      onClick={() => run(a, true)}
-                    >
-                      {busy === a.name ? T("Installation…", "Installing…") : T("Installer", "Install")}
-                    </button>
-                  ) : a.installed ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-success-subtle px-2 py-0.5 text-xs font-medium text-success-text">
-                      <Import className="size-3.5" aria-hidden />
-                      {T("Installée", "Installed")}
-                    </span>
-                  ) : (
-                    <span className="text-xs text-muted">
-                      {T("Demandez à votre administrateur", "Ask your administrator")}
-                    </span>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-          {!shown.length && <p className="card p-6 text-center text-muted">{T("Aucune application.", "No app.")}</p>}
-        </div>
       </div>
     </div>
   );

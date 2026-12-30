@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   createElement,
   useEffect,
@@ -12,7 +12,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ChevronDown, House, Menu as MenuIcon, Plus, Search, ShoppingBag } from "lucide-react";
+import { ChevronDown, House, Menu as MenuIcon, Plus, Search } from "lucide-react";
 import { drawerStore } from "@/lib/drawer";
 import { sideMenuOf } from "@/lib/side-menu";
 import { appMenu } from "@/app/apps/menu-action";
@@ -48,7 +48,6 @@ import {
   Network,
   Package,
   Percent,
-  Pin,
   Scale,
   ScrollText,
   Settings2,
@@ -68,7 +67,7 @@ import {
 
 import { useT } from "@/i18n/client";
 
-import { MAX_PINS, togglePin, usePins } from "./pins";
+import { MAX_PINS, usePins } from "./pins";
 
 // `label` / `short` are i18n keys.
 export const LINKS: { href: string; label: string; short: string; icon: LucideIcon }[] = [
@@ -422,157 +421,6 @@ export function NavLinks({ hidden = [] }: { hidden?: string[] }) {
       </nav>
 
       <BottomBar sections={sections} pathname={pathname} />
-    </>
-  );
-}
-
-export type HomeApp = { name: string; label: string; href: string | null };
-
-/** Home page: every application of the registry by category; working ones open and can be pinned to the top
- *  bar (MAX_PINS at most), the others are greyed out. */
-/** Lower case without accents, so « compta » finds « Comptabilité » and « ecole » finds « École ». */
-const fold = (v: string) =>
-  v
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-
-export function AppGrid({
-  title,
-  groups,
-}: {
-  title: string;
-  groups: { key: string; title: string; apps: HomeApp[] }[];
-}) {
-  const { t } = useT();
-  const pins = usePins();
-  const full = pins.length >= MAX_PINS;
-  const router = useRouter();
-  const [query, setQuery] = useState("");
-  const labelOf = (a: HomeApp) => {
-    const link = a.href ? LINKS.find((l) => l.href === a.href) : undefined;
-    return link ? t(link.label) : a.label;
-  };
-  const words = fold(query).split(/\s+/).filter(Boolean);
-  const shown = groups
-    .map((g) => ({
-      ...g,
-      apps: words.length
-        ? g.apps.filter((a) => {
-            const text = fold(`${labelOf(a)} ${g.title}`);
-            return words.every((w) => text.includes(w));
-          })
-        : g.apps,
-    }))
-    .filter((g) => g.apps.length);
-  const first = shown.flatMap((g) => g.apps).find((a) => a.href);
-  return (
-    <>
-      <div className="mb-2 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <h2 className="text-2xl font-medium">{title}</h2>
-        <div role="search" className="relative w-full max-w-sm">
-          <Search
-            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted"
-            aria-hidden
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && first?.href) router.push(first.href);
-              if (e.key === "Escape") setQuery("");
-            }}
-            placeholder={t("nav.searchApps", { defaultValue: "Rechercher une application…" })}
-            aria-label={t("nav.searchApps", { defaultValue: "Rechercher une application…" })}
-            autoComplete="off"
-            className="input w-full ps-9"
-          />
-        </div>
-        <Link href="/marketplace" className="btn-secondary ms-auto flex items-center gap-2">
-          <ShoppingBag className="size-4" aria-hidden />
-          {t("nav.marketplace")}
-        </Link>
-      </div>
-      <p className="mb-6 hidden text-sm text-muted sm:block">
-        {t("nav.pinHint", { count: pins.length, max: MAX_PINS })}
-      </p>
-      {words.length > 0 && (
-        <p className="sr-only" role="status">
-          {shown.reduce((n, g) => n + g.apps.length, 0)} {t("home.applications")}
-        </p>
-      )}
-      {shown.length === 0 && (
-        <p className="mb-8 text-muted">
-          {t("nav.noApp", { defaultValue: "Aucune application ne correspond à « {{q}} ».", q: query })}
-        </p>
-      )}
-      {shown.map((g) => (
-        <section key={g.key} className="mb-8" aria-labelledby={`cat-${g.key}`}>
-          <h3 id={`cat-${g.key}`} className="mb-3 text-xs font-medium tracking-wide text-muted uppercase">
-            {g.title}
-          </h3>
-          <ul className="grid grid-cols-4 gap-x-1 gap-y-4 sm:flex sm:flex-wrap sm:justify-start sm:gap-3">
-            {g.apps.map((a) => {
-              const href = a.href;
-              const link = href ? LINKS.find((l) => l.href === href) : undefined;
-              const Icon = link?.icon ?? moduleIcon(a.name);
-              const label = labelOf(a);
-              if (!href) {
-                return (
-                  <li
-                    key={a.name}
-                    className="card flex h-full w-full flex-col items-center gap-1.5 p-1 text-center opacity-50 grayscale max-sm:border-0 max-sm:bg-transparent max-sm:shadow-none sm:w-36 sm:gap-2 sm:p-3"
-                  >
-                    {APP_ICONS.has(a.name) ? (
-                      <AppLogo name={a.name} className="size-12 drop-shadow-sm sm:size-14" />
-                    ) : (
-                      <span className="grid size-12 place-items-center rounded-xl bg-gray-100 text-muted dark:bg-gray-800">
-                        <Icon className="size-6" aria-hidden />
-                      </span>
-                    )}
-                    <span className="text-xs leading-tight font-medium text-muted sm:text-sm">{label}</span>
-                    <span className="text-[11px] text-muted sm:text-xs">{t("home.soon")}</span>
-                  </li>
-                );
-              }
-              const on = pins.includes(href);
-              return (
-                <li
-                  key={a.name}
-                  className="group card relative flex h-full w-full flex-col items-center gap-1.5 p-1 text-center max-sm:border-0 max-sm:bg-transparent max-sm:shadow-none sm:w-36 sm:gap-2 sm:p-3"
-                >
-                  <Link href={href} className="flex flex-col items-center gap-2 after:absolute after:inset-0">
-                    {APP_ICONS.has(a.name) ? (
-                      <AppLogo name={a.name} className="size-12 drop-shadow-sm sm:size-14" />
-                    ) : (
-                      <span className="grid size-12 place-items-center rounded-xl bg-brand-subtle text-brand">
-                        <Icon className="size-6" aria-hidden />
-                      </span>
-                    )}
-                    <span className="text-xs leading-tight font-medium sm:text-sm">{label}</span>
-                  </Link>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    disabled={!on && full}
-                    onClick={() => togglePin(href)}
-                    title={on ? t("nav.unpin") : full ? t("nav.pinFull", { max: MAX_PINS }) : t("nav.pin")}
-                    aria-label={`${on ? t("nav.unpin") : t("nav.pin")} — ${label}`}
-                    className={`absolute end-2 top-2 z-10 hidden size-7 place-items-center rounded-md sm:grid ${
-                      on
-                        ? "bg-brand text-white"
-                        : "text-muted opacity-0 hover:bg-gray-100 focus-visible:opacity-100 group-hover:opacity-100 group-hover:disabled:opacity-40 dark:hover:bg-gray-800"
-                    }`}
-                  >
-                    <Pin className="size-4" aria-hidden />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
     </>
   );
 }

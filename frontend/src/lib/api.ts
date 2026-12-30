@@ -47,6 +47,8 @@ export type ModuleRow = {
   requires: string[];
   depth: number;
   enabled?: boolean;
+  /** Only with `?details=1`. */
+  description?: string;
 };
 
 export type EntityRow = {
@@ -1008,8 +1010,9 @@ export function productReferences(kind: "units" | "categories", entityId: number
 
 /* ---- Module 3: modules switched on per entity ---- */
 
-export async function modulesFor(entityId: number): Promise<ModuleRow[]> {
-  return (await request<{ data: ModuleRow[] }>("GET", `/modules?entity=${entityId}`)).data;
+export async function modulesFor(entityId: number, details = false): Promise<ModuleRow[]> {
+  return (await request<{ data: ModuleRow[] }>("GET", `/modules?entity=${entityId}${details ? "&details=1" : ""}`))
+    .data;
 }
 
 /* ---- Module 7: webhooks ---- */

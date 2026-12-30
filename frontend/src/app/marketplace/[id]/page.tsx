@@ -1,58 +1,145 @@
+import { createElement } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Puzzle } from "lucide-react";
+import { Check, Lock, Puzzle } from "lucide-react";
 
 import { AppLogo } from "@/components/app-logo";
-import { APP_ICONS } from "@/lib/app-icons";
-import { moduleIcon } from "@/lib/record-icons";
-import { createElement } from "react";
 import { ApiErrorState, Badge, ControlPanel } from "@/components/ui";
 import { getT } from "@/i18n/server";
 import { request, type Me } from "@/lib/api";
+import { APP_ICONS } from "@/lib/app-icons";
+import { APPS } from "@/lib/apps-catalog";
 import { NoEntity, currentEntity } from "@/lib/entity";
-import { APPS, APP_GROUPS } from "@/lib/apps-catalog";
-import { ADDON_NAMES } from "@/lib/addon-names";
+import { HIDDEN_APPS, categoryOf, kindOf, labelOf, type CatalogueRow } from "@/lib/marketplace-catalogue";
 import { MODULE_HREF } from "@/lib/module-routes";
+import { moduleIcon } from "@/lib/record-icons";
 
+import { Changelog, type Release } from "../changelog";
 import { MarketplaceDetailActions } from "../detail-actions";
+import { InstallState } from "../install-state";
 
-type Detail = {
-  name: string;
-  number: number | null;
-  label: string;
-  kind: string;
-  category: string;
-  version: string;
-  description: string;
-  installed: boolean;
-  requires: string[];
+type Block = { kind: "p"; text: string } | { kind: "h"; text: string } | { kind: "list" | "steps"; items: string[] };
+
+/** GET /marketplace/<app>: the row and its sheet, read from the documents of the application. */
+type Detail = CatalogueRow & {
   records: number;
   required_by: string[];
-};
-
-type CatalogueRow = {
-  name: string;
-  number: number | null;
-  label: string;
-  kind: string;
-  category: string;
-  version: string;
-  description: string;
-  installed: boolean;
-  requires: string[];
+  users: string;
+  features: string[];
+  contents: { title: string; items: string[] }[];
+  guide: { title: string; blocks: Block[] }[];
+  settings: string[];
+  changelog: Release[];
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  return { title: (await params).id };
+  const { id } = await params;
+  const { t, locale } = await getT();
+  return { title: labelOf({ name: id, label: id }, locale.startsWith("en"), t) };
 }
 
-export default async function MarketplaceDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  if (!/^[a-z_]+$/.test(id)) notFound();
-  const { t, locale } = await getT();
-  const en = locale.startsWith("en");
+function AppIcon({ name, addon, locked, big }: { name: string; addon: boolean; locked?: string; big?: boolean }) {
+  const size = big ? "size-32 sm:size-36" : "size-16";
+  return (
+    <span className="relative block shrink-0">
+      {APP_ICONS.has(name) ? (
+        <AppLogo name={name} className={size} />
+      ) : (
+        <span className={`grid ${size} place-items-center rounded-[22%] bg-brand-subtle text-brand`}>
+          {createElement(moduleIcon(name), { className: big ? "size-16" : "size-7", "aria-hidden": true })}
+        </span>
+      )}
+      {locked && (
+        <span
+          className="absolute -top-1 -start-1 grid size-6 place-items-center rounded-full border-2 border-surface bg-amber-600 text-white shadow-sm"
+          title={locked}
+        >
+          <Lock className="size-3" aria-label={locked} />
+        </span>
+      )}
+      {addon && (
+        <span
+          className={`absolute -bottom-1 -end-1 grid place-items-center rounded-full border-2 border-surface bg-violet-600 text-white shadow-sm ${big ? "size-9" : "size-6"}`}
+          title="Extension"
+        >
+          <Puzzle className={big ? "size-5" : "size-3"} aria-label="Extension" />
+        </span>
+      )}
+    </span>
+  );
+}
 
+async function AppGrid({
+  rows,
+  en,
+  canManage,
+  locked,
+  narrow,
+}: {
+  rows: CatalogueRow[];
+  en: boolean;
+  canManage: boolean;
+  locked?: string;
+  narrow?: boolean;
+}) {
+  const { t } = await getT();
+  return (
+    <ul
+      className={`grid grid-cols-2 gap-3 ${narrow ? "sm:grid-cols-4 lg:grid-cols-2" : "sm:grid-cols-3 xl:grid-cols-4"}`}
+    >
+      {rows.map((row) => {
+        const label = labelOf(row, en, t);
+        return (
+          <li key={row.name} className="card flex min-w-0 flex-col items-center gap-1.5 p-3 pb-2 text-center">
+            <Link
+              href={`/marketplace/${row.name}`}
+              className="flex w-full flex-col items-center gap-2 rounded-md outline-none hover:text-brand focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <AppIcon name={row.name} addon={row.kind === "addon"} locked={locked} />
+              <span className="w-full text-sm leading-tight font-semibold break-words">{label}</span>
+            </Link>
+            <div className="mt-auto flex w-full justify-center">
+              <InstallState name={row.name} label={label} installed={row.installed} canManage={canManage} en={en} />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Blocks({ blocks }: { blocks: Block[] }) {
+  return blocks.map((b, i) => {
+    if (b.kind === "h")
+      return (
+        <h4 key={i} className="font-semibold">
+          {b.text}
+        </h4>
+      );
+    if (b.kind === "p") return <p key={i}>{b.text}</p>;
+    const List = b.kind === "steps" ? "ol" : "ul";
+    return (
+      <List key={i} className={`space-y-1 ps-5 ${b.kind === "steps" ? "list-decimal" : "list-disc"}`}>
+        {b.items.map((item, j) => (
+          <li key={j}>{item}</li>
+        ))}
+      </List>
+    );
+  });
+}
+
+function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h2 className="text-lg font-semibold">{title}</h2>
+      {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
+async function load(id: string) {
   try {
     const entity = await currentEntity();
     if (!entity) throw new NoEntity();
@@ -61,129 +148,84 @@ export default async function MarketplaceDetailPage({ params }: { params: Promis
       request<Me>("GET", "/auth/me"),
       request<{ data: CatalogueRow[] }>("GET", `/marketplace?entity=${entity.id}`),
     ]);
-    const app = APPS.find((a) => a.module === detail.name);
-    const named = ADDON_NAMES[detail.name];
-    const label = app ? (en ? app.en : app.fr) : named ? named[en ? 1 : 0] : detail.label;
-    const group = app ? APP_GROUPS.find((g) => g.id === app.group) : undefined;
-    const category = group ? (en ? group.en : group.fr) : detail.category;
-    const href =
-      MODULE_HREF[detail.name] ?? (APPS.some((a) => a.module === detail.name) ? `/apps/${detail.name}` : null);
+    return { detail, me, rows: catalogue.data, error: null };
+  } catch (error) {
+    return { detail: null, me: null, rows: [], error };
+  }
+}
 
-    const labelOf = (row: CatalogueRow) => {
-      const listed = APPS.find((a) => a.module === row.name);
-      if (listed) return en ? listed.en : listed.fr;
-      const named = ADDON_NAMES[row.name];
-      return named ? named[en ? 1 : 0] : row.label;
-    };
-    const categoryKeyOf = (row: CatalogueRow): string => {
-      if (!row.category && row.kind === "addon") {
-        const parent = catalogue.data.find((x) => x.name === row.requires[0]);
-        if (parent) return categoryKeyOf(parent);
-      }
-      const listed = APPS.find((a) => a.module === row.name);
-      if (listed) return listed.group;
-      return row.category || "other";
-    };
+/** Sheet of an application: presentation on the left, then the apps of the same category and its history. */
+export default async function MarketplaceDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!/^[a-z0-9_]+$/.test(id)) notFound();
+  const { t, locale } = await getT();
+  const en = locale.startsWith("en");
+  const T = (fr: string, enText: string) => (en ? enText : fr);
 
-    const rowsByName = new Map(catalogue.data.map((row) => [row.name, row]));
-    const currentCategoryKey = categoryKeyOf({ ...detail, requires: detail.requires } as CatalogueRow);
-    const linkedNames = [...new Set([...detail.requires, ...detail.required_by])].filter(
-      (name) => name !== detail.name,
-    );
-    const linked = linkedNames.map((name) => rowsByName.get(name)).filter((row): row is CatalogueRow => Boolean(row));
-    const availableVariants =
-      detail.kind === "addon"
-        ? catalogue.data
-            .filter((row) => row.kind === "addon" && row.name !== detail.name && !row.installed)
-            .filter((row) => detail.requires.some((requirement) => row.requires.includes(requirement)))
-            .sort((a, b) => labelOf(a).localeCompare(labelOf(b), en ? "en" : "fr"))
-        : catalogue.data
-            .filter((row) => row.kind === "addon" && !row.installed)
-            .filter((row) => row.requires.includes(detail.name))
-            .sort((a, b) => labelOf(a).localeCompare(labelOf(b), en ? "en" : "fr"));
-    const sameCategory = catalogue.data
-      .filter((row) => row.name !== detail.name && categoryKeyOf(row) === currentCategoryKey)
-      .filter((row) => row.name !== "ai_shell" && row.name !== "ai_gateway")
-      .sort((a, b) => labelOf(a).localeCompare(labelOf(b), en ? "en" : "fr"))
-      .slice(0, 12);
-    const suggestions = catalogue.data
-      .filter((row) => !row.installed && row.name !== detail.name)
-      .filter((row) => row.name !== "ai_shell" && row.name !== "ai_gateway")
-      .sort((a, b) => labelOf(a).localeCompare(labelOf(b), en ? "en" : "fr"))
-      .slice(0, 12);
+  const { detail, me, rows, error } = await load(id);
+  if (!detail || !me) return <ApiErrorState error={error instanceof NoEntity ? t("modules.title") : error} />;
 
-    const AppCard = ({ row }: { row: CatalogueRow }) => {
-      const appLabel = labelOf(row);
-      return (
-        <Link
-          href={`/marketplace/${row.name}`}
-          className="card flex min-w-0 flex-col items-center gap-2 p-3 text-center hover:border-brand"
-        >
-          <span className="relative block">
-            {APP_ICONS.has(row.name) ? (
-              <AppLogo name={row.name} className="size-20" />
-            ) : (
-              <span className="grid size-20 shrink-0 place-items-center rounded-[22%] bg-brand-subtle text-brand">
-                {createElement(moduleIcon(row.name), { className: "size-8", "aria-hidden": true })}
-              </span>
-            )}
-            {row.kind === "addon" && (
-              <span
-                className="absolute -bottom-1 -end-1 grid size-6 place-items-center rounded-full border-2 border-surface bg-violet-600 text-white shadow-sm"
-                title="Extension"
-              >
-                <Puzzle className="size-3" aria-label="Extension" />
-              </span>
-            )}
-          </span>
-          <span className="w-full text-sm font-semibold leading-tight">{appLabel}</span>
-        </Link>
-      );
-    };
+  const label = labelOf(detail, en, t);
+  const category = categoryOf(detail, rows, en);
+  const kind = kindOf(detail.kind);
+  const canManage = me.is_superuser;
+  const href = MODULE_HREF[detail.name] ?? (APPS.some((a) => a.module === detail.name) ? `/apps/${detail.name}` : null);
 
-    return (
-      <>
-        <ControlPanel crumbs={[{ label: t("nav.marketplace"), href: "/marketplace" }, { label }]} />
-        <div className="p-4">
-          <article className="card mx-auto max-w-4xl p-6">
+  const byLabel = (a: CatalogueRow, b: CatalogueRow) =>
+    labelOf(a, en, t).localeCompare(labelOf(b, en, t), en ? "en" : "fr");
+  const others = rows.filter((r) => r.name !== detail.name && !HIDDEN_APPS.has(r.name)).sort(byLabel);
+  const required = others.filter((r) => detail.requires.includes(r.name));
+  const requiredBy = others.filter((r) => detail.required_by.includes(r.name) && !detail.requires.includes(r.name));
+  // Add-ons of the app; for an add-on, the other add-ons of the same app.
+  const addons = others.filter(
+    (r) =>
+      r.kind === "addon" &&
+      !detail.required_by.includes(r.name) &&
+      (detail.kind === "addon"
+        ? detail.requires.some((name) => r.requires.includes(name))
+        : r.requires.includes(detail.name)),
+  );
+  const sameCategory = others
+    .filter((r) => kindOf(r.kind) === kind && categoryOf(r, rows, en).key === category.key)
+    .slice(0, 12);
+
+  return (
+    <>
+      <ControlPanel crumbs={[{ label: t("nav.marketplace"), href: "/marketplace" }, { label }]} />
+      <div className="mx-auto grid max-w-[100rem] gap-6 p-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_minmax(32rem,1fr)] xl:grid-cols-[minmax(0,1fr)_17rem_19rem] xl:grid-rows-1">
+        <div className="flex min-w-0 flex-col gap-6 lg:row-span-2 xl:row-span-1">
+          <article className="card p-6">
             <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-start sm:text-start">
-              <span className="relative block shrink-0">
-                {APP_ICONS.has(detail.name) ? (
-                  <AppLogo name={detail.name} className="size-32 sm:size-40" />
-                ) : (
-                  <span className="grid size-32 shrink-0 place-items-center rounded-[22%] bg-brand-subtle text-brand sm:size-40">
-                    {createElement(moduleIcon(detail.name), { className: "size-16", "aria-hidden": true })}
-                  </span>
-                )}
-                {detail.kind === "addon" && (
-                  <span
-                    className="absolute -bottom-2 -end-2 grid size-10 place-items-center rounded-full border-4 border-surface bg-violet-600 text-white shadow-sm"
-                    title="Extension"
-                  >
-                    <Puzzle className="size-5" aria-label="Extension" />
-                  </span>
-                )}
-              </span>
+              <AppIcon name={detail.name} addon={detail.kind === "addon"} big />
               <div className="min-w-0 flex-1">
                 <div className="mb-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                  {detail.installed && <Badge tone="success">{en ? "Installed" : "Installée"}</Badge>}
-                  {detail.number && <Badge>{en ? `App ${detail.number}` : `Application n° ${detail.number}`}</Badge>}
-                  <Badge>{category}</Badge>
+                  {detail.installed && <Badge tone="success">{T("Installée", "Installed")}</Badge>}
+                  {detail.number && <Badge>{T(`Application n° ${detail.number}`, `App ${detail.number}`)}</Badge>}
+                  <Link
+                    href={`/marketplace?category=${encodeURIComponent(category.key)}&type=${kind}`}
+                    className="hover:underline"
+                    title={T(`Voir la catégorie ${category.label}`, `Show ${category.label}`)}
+                  >
+                    <Badge>{category.label}</Badge>
+                  </Link>
                 </div>
                 <h1 className="text-2xl font-semibold">{label}</h1>
                 <p className="mt-1 text-sm text-muted">
-                  {detail.kind === "addon" ? (en ? "Add-on" : "Extension") : en ? "Application" : "Application"} · v
-                  {detail.version}
+                  {{ module: "Application", addon: T("Extension", "Add-on"), pack: "Pack" }[kind]} · v{detail.version}
                 </p>
-                {detail.description && (
-                  <p className="mt-4 whitespace-pre-line text-sm leading-6">{detail.description}</p>
+                <p className="mt-4 leading-7">{detail.description}</p>
+                {detail.users && (
+                  <p className="mt-3 text-sm">
+                    <span className="font-semibold">{T("Pour qui : ", "Made for: ")}</span>
+                    {detail.users}
+                  </p>
                 )}
                 <div className="mt-5">
                   <MarketplaceDetailActions
                     name={detail.name}
                     label={label}
                     installed={detail.installed}
-                    canManage={me.is_superuser}
+                    canManage={canManage}
                     records={detail.records}
                     requiredBy={detail.required_by}
                     href={href}
@@ -194,65 +236,110 @@ export default async function MarketplaceDetailPage({ params }: { params: Promis
             </div>
           </article>
 
-          {availableVariants.length > 0 && (
-            <section className="mx-auto mt-6 max-w-4xl">
-              <h2 className="mb-3 text-lg font-semibold">{en ? "Available variants" : "Variantes disponibles"}</h2>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-                {availableVariants.map((row) => (
-                  <li key={row.name}>
-                    <AppCard row={row} />
+          {detail.features.length > 0 && (
+            <Section title={T("Fonctionnalités", "Features")}>
+              <ul className="card grid gap-x-6 gap-y-2 p-5 text-sm sm:grid-cols-2">
+                {detail.features.map((f) => (
+                  <li key={f} className="flex gap-2">
+                    <Check className="mt-0.5 size-4 shrink-0 text-success-text" aria-hidden />
+                    <span>{f}</span>
                   </li>
                 ))}
               </ul>
-            </section>
+            </Section>
           )}
 
-          {linked.length > 0 && (
-            <section className="mx-auto mt-6 max-w-4xl">
-              <h2 className="mb-3 text-lg font-semibold">{en ? "Linked applications" : "Applications liées"}</h2>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-                {linked.map((row) => (
-                  <li key={row.name}>
-                    <AppCard row={row} />
-                  </li>
+          {detail.contents.length > 0 && (
+            <Section title={T("Ce que vous y gérez", "What you manage in it")}>
+              <dl className="card grid gap-4 p-5 text-sm sm:grid-cols-2">
+                {detail.contents.map((g) => (
+                  <div key={g.title}>
+                    <dt className="font-semibold">{g.title || T("Général", "General")}</dt>
+                    <dd className="mt-1 text-muted">{g.items.join(" · ")}</dd>
+                  </div>
                 ))}
-              </ul>
-            </section>
+              </dl>
+            </Section>
           )}
 
-          {sameCategory.length > 0 && (
-            <section className="mx-auto mt-6 max-w-4xl">
-              <h2 className="mb-3 text-lg font-semibold">
-                {en ? `More in ${category}` : `Applications de la catégorie ${category}`}
-              </h2>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-                {sameCategory.map((row) => (
-                  <li key={row.name}>
-                    <AppCard row={row} />
-                  </li>
+          {detail.guide.length > 0 && (
+            <Section title={T("Comment ça marche", "How it works")}>
+              <div className="card divide-y divide-line">
+                {detail.guide.map((s, i) => (
+                  <details key={s.title} open={i === 0} className="p-4">
+                    <summary className="cursor-pointer font-semibold">{s.title}</summary>
+                    <div className="mt-3 space-y-3 text-sm leading-6">
+                      <Blocks blocks={s.blocks} />
+                    </div>
+                  </details>
                 ))}
-              </ul>
-            </section>
+              </div>
+            </Section>
           )}
 
-          {suggestions.length > 0 && (
-            <section className="mx-auto mt-6 max-w-4xl">
-              <h2 className="mb-3 text-lg font-semibold">
-                {en ? "Suggested applications" : "Applications suggérées à installer"}
-              </h2>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-                {suggestions.map((row) => (
-                  <li key={row.name}>
-                    <AppCard row={row} />
-                  </li>
+          {detail.settings.length > 0 && (
+            <details className="card p-4">
+              <summary className="cursor-pointer font-semibold">
+                {T(
+                  `Réglages disponibles (${detail.settings.length})`,
+                  `Available settings (${detail.settings.length})`,
+                )}
+              </summary>
+              <ul className="mt-3 list-disc space-y-1 ps-5 text-sm">
+                {detail.settings.map((s) => (
+                  <li key={s}>{s}</li>
                 ))}
               </ul>
-            </section>
+            </details>
+          )}
+
+          {required.length > 0 && (
+            <Section
+              title={T("Applications obligatoires", "Required applications")}
+              hint={T(
+                `${label} ne fonctionne pas sans elles : elles sont installées en même temps.`,
+                `${label} does not work without them: they are installed with it.`,
+              )}
+            >
+              <AppGrid rows={required} en={en} canManage={canManage} locked={T("Obligatoire", "Required")} />
+            </Section>
+          )}
+          {requiredBy.length > 0 && (
+            <Section title={T(`Applications qui utilisent ${label}`, `Applications that use ${label}`)}>
+              <AppGrid rows={requiredBy} en={en} canManage={canManage} />
+            </Section>
+          )}
+          {addons.length > 0 && (
+            <Section title={T("Extensions disponibles", "Available add-ons")}>
+              <AppGrid rows={addons} en={en} canManage={canManage} />
+            </Section>
           )}
         </div>
-      </>
-    );
-  } catch (error) {
-    return <ApiErrorState error={error instanceof NoEntity ? t("modules.title") : error} />;
-  }
+
+        {sameCategory.length > 0 && (
+          <aside className="min-w-0">
+            <h2 className="mb-3 text-lg font-semibold">
+              <Link
+                href={`/marketplace?category=${encodeURIComponent(category.key)}&type=${kind}`}
+                className="hover:text-brand hover:underline"
+              >
+                {category.label}
+              </Link>
+            </h2>
+            <AppGrid rows={sameCategory} en={en} canManage={canManage} narrow />
+          </aside>
+        )}
+
+        {/* As tall as the content of the page: the panel is laid over its column, so it never makes the page longer. */}
+        <aside className="relative h-[32rem] min-w-0 lg:h-auto lg:min-h-[32rem]">
+          <div className="flex h-full flex-col lg:absolute lg:inset-0">
+            <h2 className="mb-3 text-lg font-semibold">{T("Évolutions", "What's new")}</h2>
+            <div className="min-h-0 flex-1">
+              <Changelog key={detail.name} releases={detail.changelog} version={detail.version} en={en} />
+            </div>
+          </div>
+        </aside>
+      </div>
+    </>
+  );
 }

@@ -195,3 +195,23 @@ def icon_style_view(request):
             defaults={"value": style, "updated_by": request.user})
     style = row.value if row and row.value in ICON_STYLES else "realistic"
     return Response({"style": style, "can_edit": can_edit})
+
+
+HOME_VIEWS = ("category", "mosaic", "list", "alphabetical")
+
+
+@api_view(["GET", "PUT"])
+def home_view_view(request):
+    """Display of the applications page, kept in the account of the person signed in.
+
+    GET  /api/v1/config/home-view      {view}
+    PUT  /api/v1/config/home-view      {view}
+    """
+    mine = {"module": "core", "key": "home_view", "level": "user", "target_id": request.user.pk}
+    if request.method == "PUT":
+        view = str(request.data.get("view") or "")
+        if view not in HOME_VIEWS:
+            raise ValidationError({"view": [_("Unknown display.")]})
+        SettingValue.objects.update_or_create(**mine, defaults={"value": view, "updated_by": request.user})
+    row = SettingValue.objects.filter(**mine).first()
+    return Response({"view": row.value if row and row.value in HOME_VIEWS else "category"})
